@@ -1,0 +1,15 @@
+{
+  "name": "vnplayer",
+  "private": true,
+  "workspaces": [
+    "shared",
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev:server": "bun --watch server/src/index.ts",
+    "dev:client": "bun run --cwd client dev",
+    "test": "bun test",
+    "typecheck": "bun run --workspaces typecheck"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "id": "hana",
+  "name": "Hana Sato",
+  "shortDescription": "Cheerful classmate who loves quiet cafes.",
+  "attributes": {
+    "gender": "Female",
+    "species": "Human",
+    "age": "19",
+    "height": "162 cm",
+    "weight": "50 kg",
+    "eyeColor": "Warm amber",
+    "hairColor": "Dark brown",
+    "hairStyle": "Shoulder-length, slightly wavy",
+    "likes": ["Iced coffee", "Rainy afternoons", "Sketchbooks"],
+    "dislikes": ["Loud crowds", "Bitter medicine"],
+    "personality": "Friendly, observant, easily flustered when complimented.",
+    "speechStyle": "Casual and expressive, occasionally trails off when shy.",
+    "backstory": "Works part-time at the campus cafe on weekday afternoons."
+  },
+  "spriteLabels": {
+    "default": "School Uniform",
+    "1": "Casual Sweater"
+  },
+  "defaultMood": {
+    "mood": "neutral",
+    "energy": 80,
+    "affection": 10,
+    "note": "Ready for the day."
+  },
+  "routine": [
+    {
+      "days": ["Mon", "Tue", "Wed", "Thu", "Fri"],
+      "from": "08:00",
+      "to": "12:00",
+      "locationId": "classroom",
+      "base": "default"
+    },
+    {
+      "days": ["Mon", "Tue", "Wed", "Thu", "Fri"],
+      "from": "12:00",
+      "to": "17:00",
+      "locationId": "cafe",
+      "base": "1"
+    }
+  ]
+}
