@@ -1,0 +1,52 @@
+import type { LLMProvider, ProviderTurnContext, ProviderTurnOutput } from "./types.ts";
+
+/**
+ * Deterministic local Mock AI provider for offline / $0 testing of
+ * 3-beat VN pacing, *action* narration, face switching, outfit switching, and mood updates.
+ */
+export class MockLLMProvider implements LLMProvider {
+  readonly kind = "mock";
+
+  async generateTurn(ctx: ProviderTurnContext): Promise<ProviderTurnOutput> {
+    const msg = ctx.playerMessage.trim();
+    const lower = msg.toLowerCase();
+    const locName = ctx.location.name;
+    const timeStr = `${ctx.clock.formattedTime} (${ctx.clock.period})`;
+
+    // Test keyword: outfit change
+    if (lower.includes("outfit") || lower.includes("change")) {
+      const nextBase =
+        ctx.characterState.currentBase === "1" ? "default" : "1";
+      return {
+        rawText: [
+          `<beat face="surprise">*${ctx.character.name} blinks and glances down at her clothes.* "Oh, you want me to change outfits?"</beat>`,
+          `<beat face="happy" base="${nextBase}">*She steps aside for a moment and comes back in a different look.* "There! How does this one look for ${locName}?"</beat>`,
+          `<state mood="happy" affection_delta="2" note="Changed outfit during conversation." />`,
+        ].join("\n"),
+      };
+    }
+
+    // Test keyword: annoyed / mad reaction
+    if (lower.includes("mad") || lower.includes("annoy") || lower.includes("rude")) {
+      return {
+        rawText: [
+          `<beat face="surprise">*${ctx.character.name} pauses mid-sentence, caught off guard.* "Wait... did you really just say that?"</beat>`,
+          `<beat face="mad">*She crosses her arms and narrows her eyes.* "That's not very nice, especially right here in ${locName}."</beat>`,
+          `<beat face="annoy">*She lets out a small sigh and looks away.* "Hmph... you owe me an apology later."</beat>`,
+          `<state mood="annoyed" affection_delta="-2" note="Got teased by the player." />`,
+        ].join("\n"),
+      };
+    }
+
+    // Default 3-beat VN interaction cycling through surprise -> blush -> happy
+    const preview = msg.length > 60 ? `${msg.slice(0, 57)}...` : msg;
+    return {
+      rawText: [
+        `<beat face="surprise">*${ctx.character.name} looks up as you speak in ${locName}.* "Oh! I didn't expect to hear '${preview}' at ${timeStr}."</beat>`,
+        `<beat face="blush">*She fidgets slightly, a faint smile tugging at her lips.* "Honestly, it's nice having you stop by and talk with me."</beat>`,
+        `<beat face="happy">*Her expression brightens as she leans forward.* "So, what should we do next today?"</beat>`,
+        `<state mood="happy" affection_delta="1" note="Had a warm chat at ${locName}." />`,
+      ].join("\n"),
+    };
+  }
+}

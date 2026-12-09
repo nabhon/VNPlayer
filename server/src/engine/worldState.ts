@@ -1,13 +1,17 @@
-import type {
-  CharacterRuntimeState,
-  LoadedCharacter,
-  LoadedLocation,
-  PresentNpc,
-  RoamSceneState,
-  WorldClock,
+import {
+  resolveBaseSprite,
+  type BaseKey,
+  type CharacterRuntimeState,
+  type ChatHistoryEntry,
+  type LoadedCharacter,
+  type LoadedLocation,
+  type PresentNpc,
+  type RoamSceneState,
+  type VNTurnResponse,
+  type WorldClock,
 } from "@vnplayer/shared";
 import { advanceClock, createClock, sleepUntilMorning } from "./clock.ts";
-import { resolvePresentNpcs } from "./routine.ts";
+import { findActiveRoutine, resolvePresentNpcs } from "./routine.ts";
 
 export interface WorldStateOptions {
   initialLocationId?: string;
@@ -21,6 +25,8 @@ export class WorldStateManager {
   private clock: WorldClock;
   private currentLocationId: string | null;
   private runtimeStates = new Map<string, CharacterRuntimeState>();
+  private chatHistories = new Map<string, ChatHistoryEntry[]>();
+  private nextMessageId = 1;
   private rng: () => number;
 
   private cachedSceneKey: string | null = null;
@@ -75,6 +81,98 @@ export class WorldStateManager {
 
   getClock(): WorldClock {
     return this.clock;
+  }
+
+  getCharacterState(character: LoadedCharacter): CharacterRuntimeState {
+    this.ensureCharacterStates([character]);
+    return this.runtimeStates.get(character.id)!;
+  }
+
+  getEffectiveBase(character: LoadedCharacter): BaseKey {
+    const state = this.getCharacterState(character);
+    if (state.currentBase) {
+      return resolveBaseSprite(character.availableBases, state.currentBase);
+    }
+    const activeRoutine = findActiveRoutine(character, this.clock);
+    return resolveBaseSprite(
+      character.availableBases,
+      activeRoutine?.base ?? "default"
+    );
+  }
+
+  getChatHistory(characterId: string): ChatHistoryEntry[] {
+    return [...(this.chatHistories.get(characterId) ?? [])];
+  }
+
+  recordChatTurn(
+    character: LoadedCharacter,
+    locationId: string,
+    playerMessage: string,
+    rawAssistantOutput: string,
+    turn: VNTurnResponse,
+    minutesPerTurn = 5
+  ): { characterState: CharacterRuntimeState; clock: WorldClock } {
+    const state = this.getCharacterState(character);
+    const history = this.chatHistories.get(character.id) ?? [];
+
+    history.push({
+      id: this.nextMessageId++,
+      characterId: character.id,
+      role: "user",
+      rawText: playerMessage,
+      locationId,
+      day: this.clock.day,
+      formattedTime: this.clock.formattedTime,
+    });
+
+    // Advance clock for the conversation turn
+    this.clock = advanceClock(this.clock, minutesPerTurn);
+
+    // Apply sprite updates from beats (last beat's face & any base switch)
+    for (const beat of turn.beats) {
+      state.currentFace = beat.face;
+      if (beat.base) {
+        state.currentBase = beat.base;
+      }
+    }
+
+    // Apply mood / affection / energy updates
+    if (turn.moodUpdate) {
+      if (turn.moodUpdate.mood) state.mood = turn.moodUpdate.mood;
+      if (turn.moodUpdate.note) state.statusNote = turn.moodUpdate.note;
+      if (typeof turn.moodUpdate.affectionDelta === "number") {
+        state.affection = Math.max(
+          0,
+          Math.min(100, state.affection + turn.moodUpdate.affectionDelta)
+        );
+      }
+      if (typeof turn.moodUpdate.energyDelta === "number") {
+        state.energy = Math.max(
+          0,
+          Math.min(100, state.energy + turn.moodUpdate.energyDelta)
+        );
+      }
+    }
+    state.lastInteractedDay = this.clock.day;
+
+    history.push({
+      id: this.nextMessageId++,
+      characterId: character.id,
+      role: "assistant",
+      rawText: rawAssistantOutput,
+      beats: turn.beats,
+      locationId,
+      day: this.clock.day,
+      formattedTime: this.clock.formattedTime,
+    });
+
+    this.chatHistories.set(character.id, history);
+    this.invalidateSceneCache();
+
+    return {
+      characterState: { ...state },
+      clock: this.clock,
+    };
   }
 
   getScene(

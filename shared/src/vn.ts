@@ -1,6 +1,6 @@
 import type { BaseKey, FaceKey } from "./sprites.ts";
 import type { AnchorSlot, LoadedLocation } from "./location.ts";
-import type { WorldClock } from "./world.ts";
+import type { CharacterRuntimeState, WorldClock } from "./world.ts";
 
 export interface VNBeat {
   face: FaceKey;
@@ -19,6 +19,26 @@ export interface MoodUpdate {
 export interface VNTurnResponse {
   beats: VNBeat[];
   moodUpdate?: MoodUpdate;
+}
+
+export interface ChatHistoryEntry {
+  id: number;
+  characterId: string;
+  role: "user" | "assistant";
+  rawText: string;
+  beats?: VNBeat[];
+  locationId: string;
+  day: number;
+  formattedTime: string;
+}
+
+export interface ChatTurnResult {
+  characterId: string;
+  beats: VNBeat[];
+  moodUpdate?: MoodUpdate;
+  characterState: CharacterRuntimeState;
+  clock: WorldClock;
+  rawOutput: string;
 }
 
 export interface PresentNpc {

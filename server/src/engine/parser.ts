@@ -1,0 +1,241 @@
+import {
+  resolveBaseSprite,
+  resolveFaceSprite,
+  type BaseKey,
+  type LoadedCharacter,
+  type MoodUpdate,
+  type VNBeat,
+  type VNTurnResponse,
+} from "@vnplayer/shared";
+
+function parseAttributes(attrText: string): Record<string, string> {
+  const attrs: Record<string, string> = {};
+  const regex = /([a-zA-Z0-9_-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
+  let match: RegExpExecArray | null;
+  while ((match = regex.exec(attrText)) !== null) {
+    const key = match[1]!.toLowerCase();
+    const val = match[2] ?? match[3] ?? "";
+    attrs[key] = val.trim();
+  }
+  return attrs;
+}
+
+function splitActionAndDialogue(body: string): {
+  action?: string;
+  dialogue?: string;
+} {
+  const actions: string[] = [];
+  const withoutActions = body
+    .replace(/\*([^*]+)\*/g, (_m, inner: string) => {
+      const trimmed = inner.trim();
+      if (trimmed) actions.push(trimmed);
+      return " ";
+    })
+    .replace(/\s+/g, " ")
+    .trim();
+
+  // Strip surrounding straight or curly quotes from spoken dialogue
+  const cleanedDialogue = withoutActions
+    .replace(/^["“]+|["”]+$/g, "")
+    .trim();
+
+  return {
+    ...(actions.length > 0 ? { action: actions.join(" ") } : {}),
+    ...(cleanedDialogue ? { dialogue: cleanedDialogue } : {}),
+  };
+}
+
+function parseStateTag(rawText: string): MoodUpdate | undefined {
+  const stateMatch = /<state\b([^>]*)\/?>/i.exec(rawText);
+  if (!stateMatch) return undefined;
+  const attrs = parseAttributes(stateMatch[1] ?? "");
+
+  const update: MoodUpdate = {};
+  if (attrs.mood) update.mood = attrs.mood;
+  if (attrs.note) update.note = attrs.note;
+
+  const aff = attrs.affection_delta ?? attrs.affectiondelta;
+  if (aff !== undefined && !Number.isNaN(Number(aff))) {
+    update.affectionDelta = Number(aff);
+  }
+  const energy = attrs.energy_delta ?? attrs.energydelta;
+  if (energy !== undefined && !Number.isNaN(Number(energy))) {
+    update.energyDelta = Number(energy);
+  }
+
+  return Object.keys(update).length > 0 ? update : undefined;
+}
+
+function fallbackPlainTextToBeats(
+  rawText: string,
+  character: LoadedCharacter,
+  fallbackFace: string,
+  maxBeats: number
+): VNBeat[] {
+  const cleaned = rawText
+    .replace(/<state\b[^>]*\/?>/gi, "")
+    .replace(/<\/?beat\b[^>]*>/gi, "")
+    .trim();
+
+  const face = resolveFaceSprite(character.availableFaces, fallbackFace);
+  if (!cleaned) {
+    return [{ face, dialogue: "..." }];
+  }
+
+  // Split by blank lines or sentences into up to maxBeats chunks
+  const paragraphs = cleaned
+    .split(/\n+/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+
+  const chunks =
+    paragraphs.length > 1
+      ? paragraphs
+      : cleaned
+          .split(/(?<=[.!?])\s+/)
+          .map((s) => s.trim())
+          .filter(Boolean);
+
+  const clamped = chunks.slice(0, Math.max(1, maxBeats));
+  return clamped.map((chunk) => {
+    const parts = splitActionAndDialogue(chunk);
+    return {
+      face,
+      ...parts,
+      ...(!parts.action && !parts.dialogue ? { dialogue: chunk } : {}),
+    };
+  });
+}
+
+/**
+ * Parses XML-style <beat face="..." base="...">...</beat> and <state ... /> tags
+ * into a validated VNTurnResponse with 1..maxBeats beats.
+ */
+export function parseTagTurn(
+  rawText: string,
+  character: LoadedCharacter,
+  currentBase: BaseKey,
+  maxBeats = 3,
+  fallbackFace = "neutral"
+): VNTurnResponse {
+  const safeMax = Math.max(1, Math.min(3, Math.floor(maxBeats)));
+  const moodUpdate = parseStateTag(rawText);
+
+  const beatRegex = /<beat\b([^>]*)>([\s\S]*?)<\/beat>/gi;
+  const beats: VNBeat[] = [];
+  let match: RegExpExecArray | null;
+
+  while ((match = beatRegex.exec(rawText)) !== null && beats.length < safeMax) {
+    const attrs = parseAttributes(match[1] ?? "");
+    const body = (match[2] ?? "").trim();
+    if (!body) continue;
+
+    const face = resolveFaceSprite(character.availableFaces, attrs.face);
+    const resolvedBase = attrs.base
+      ? resolveBaseSprite(character.availableBases, attrs.base)
+      : undefined;
+
+    const parts = splitActionAndDialogue(body);
+    beats.push({
+      face,
+      ...(resolvedBase && resolvedBase !== currentBase ? { base: resolvedBase } : {}),
+      ...parts,
+      ...(!parts.action && !parts.dialogue ? { dialogue: body } : {}),
+    });
+  }
+
+  if (beats.length === 0) {
+    return {
+      beats: fallbackPlainTextToBeats(rawText, character, fallbackFace, safeMax),
+      ...(moodUpdate ? { moodUpdate } : {}),
+    };
+  }
+
+  return {
+    beats,
+    ...(moodUpdate ? { moodUpdate } : {}),
+  };
+}
+
+/**
+ * Normalizes OpenAI-style function calling JSON (deliver_vn_turn) into a validated VNTurnResponse.
+ */
+export function parseToolTurn(
+  toolArgs: unknown,
+  character: LoadedCharacter,
+  currentBase: BaseKey,
+  maxBeats = 3,
+  fallbackFace = "neutral"
+): VNTurnResponse {
+  const safeMax = Math.max(1, Math.min(3, Math.floor(maxBeats)));
+  if (!toolArgs || typeof toolArgs !== "object") {
+    return {
+      beats: [
+        {
+          face: resolveFaceSprite(character.availableFaces, fallbackFace),
+          dialogue: "...",
+        },
+      ],
+    };
+  }
+
+  const obj = toolArgs as {
+    beats?: Array<{
+      face?: string;
+      base?: string;
+      action?: string;
+      dialogue?: string;
+    }>;
+    mood?: string;
+    affectionDelta?: number;
+    energyDelta?: number;
+    note?: string;
+  };
+
+  const rawBeats = Array.isArray(obj.beats) ? obj.beats.slice(0, safeMax) : [];
+  const beats: VNBeat[] = rawBeats
+    .map((b) => {
+      const face = resolveFaceSprite(character.availableFaces, b?.face);
+      const resolvedBase = b?.base
+        ? resolveBaseSprite(character.availableBases, b.base)
+        : undefined;
+      const action = typeof b?.action === "string" ? b.action.trim() : undefined;
+      const dialogue =
+        typeof b?.dialogue === "string" ? b.dialogue.trim() : undefined;
+
+      return {
+        face,
+        ...(resolvedBase && resolvedBase !== currentBase ? { base: resolvedBase } : {}),
+        ...(action ? { action } : {}),
+        ...(dialogue ? { dialogue } : {}),
+      };
+    })
+    .filter((b) => b.action || b.dialogue);
+
+  const moodUpdate: MoodUpdate = {};
+  if (typeof obj.mood === "string" && obj.mood.trim()) {
+    moodUpdate.mood = obj.mood.trim();
+  }
+  if (typeof obj.affectionDelta === "number" && !Number.isNaN(obj.affectionDelta)) {
+    moodUpdate.affectionDelta = obj.affectionDelta;
+  }
+  if (typeof obj.energyDelta === "number" && !Number.isNaN(obj.energyDelta)) {
+    moodUpdate.energyDelta = obj.energyDelta;
+  }
+  if (typeof obj.note === "string" && obj.note.trim()) {
+    moodUpdate.note = obj.note.trim();
+  }
+
+  return {
+    beats:
+      beats.length > 0
+        ? beats
+        : [
+            {
+              face: resolveFaceSprite(character.availableFaces, fallbackFace),
+              dialogue: "...",
+            },
+          ],
+    ...(Object.keys(moodUpdate).length > 0 ? { moodUpdate } : {}),
+  };
+}

@@ -1,4 +1,3 @@
-import { useState } from "react";
 import type { PresentNpc, RoamSceneState } from "@vnplayer/shared";
 import { SpriteRenderer } from "./SpriteRenderer.tsx";
 
@@ -6,7 +5,7 @@ export interface RoamViewProps {
   scene: RoamSceneState;
   busy?: boolean;
   onMove: (targetLocationId: string) => void;
-  onSelectNpc?: (npc: PresentNpc) => void;
+  onSelectNpc: (npc: PresentNpc) => void;
 }
 
 export function RoamView({
@@ -15,13 +14,6 @@ export function RoamView({
   onMove,
   onSelectNpc,
 }: RoamViewProps) {
-  const [selectedNpc, setSelectedNpc] = useState<PresentNpc | null>(null);
-
-  function handleNpcClick(npc: PresentNpc) {
-    setSelectedNpc(npc);
-    onSelectNpc?.(npc);
-  }
-
   return (
     <div className="relative flex-1 flex flex-col overflow-hidden bg-slate-950 min-h-[580px]">
       {/* Scene Viewport */}
@@ -49,7 +41,7 @@ export function RoamView({
           <button
             key={npc.characterId}
             type="button"
-            onClick={() => handleNpcClick(npc)}
+            onClick={() => onSelectNpc(npc)}
             style={{
               left: `${npc.slot.xPercent}%`,
               bottom: `${Math.max(0, 100 - npc.slot.yPercent)}%`,
@@ -90,33 +82,6 @@ export function RoamView({
             </div>
           </div>
         )}
-
-        {/* M2 Click Preview Banner (wired to VN Interact Mode in M3) */}
-        {selectedNpc &&
-          scene.presentNpcs.some((n) => n.characterId === selectedNpc.characterId) && (
-            <div className="absolute bottom-4 left-1/2 z-40 -translate-x-1/2 w-[92%] max-w-xl rounded-xl border border-indigo-400/40 bg-slate-950/90 px-5 py-3.5 shadow-2xl backdrop-blur">
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <div className="text-sm font-semibold text-indigo-300">
-                    {selectedNpc.name}
-                    <span className="ml-2 text-xs font-normal text-slate-400">
-                      (base: {selectedNpc.base}, face: {selectedNpc.face}, slot:{" "}
-                      {selectedNpc.slot.id})
-                    </span>
-                  </div>
-                  <p className="mt-0.5 text-xs text-slate-300">
-                    Character selected! Clicking here will enter 3-beat VN Interact Mode in Milestone 3.
-                  </p>
-                </div>
-                <button
-                  onClick={() => setSelectedNpc(null)}
-                  className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700 cursor-pointer"
-                >
-                  Close
-                </button>
-              </div>
-            </div>
-          )}
       </div>
 
       {/* Bottom Direct Travel Bar */}
@@ -131,10 +96,7 @@ export function RoamView({
               <button
                 key={loc.id}
                 disabled={busy || isCurrent}
-                onClick={() => {
-                  setSelectedNpc(null);
-                  onMove(loc.id);
-                }}
+                onClick={() => onMove(loc.id)}
                 className={`rounded-lg px-3.5 py-1.5 text-sm font-medium transition cursor-pointer disabled:cursor-default ${
                   isCurrent
                     ? "bg-indigo-600 text-white shadow-sm"
@@ -150,7 +112,7 @@ export function RoamView({
           })}
         </div>
         <div className="text-xs text-slate-400">
-          {scene.presentNpcs.length} NPC(s) here
+          {scene.presentNpcs.length} NPC(s) here · Click a character to talk
         </div>
       </footer>
     </div>
