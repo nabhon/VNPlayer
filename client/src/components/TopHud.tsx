@@ -8,6 +8,7 @@ export interface TopHudProps {
   viewMode: AppViewMode;
   busy?: boolean;
   onChangeViewMode: (mode: AppViewMode) => void;
+  onOpenPresets: () => void;
   onWait: (minutes: number) => void;
   onSleep: () => void;
 }
@@ -25,6 +26,7 @@ export function TopHud({
   viewMode,
   busy = false,
   onChangeViewMode,
+  onOpenPresets,
   onWait,
   onSleep,
 }: TopHudProps) {
@@ -84,8 +86,14 @@ export function TopHud({
         </div>
       )}
 
-      {/* Right: Time Controls */}
+      {/* Right: Time & Preset Controls */}
       <div className="flex items-center gap-1.5 text-xs">
+        <button
+          onClick={onOpenPresets}
+          className="rounded-lg border border-emerald-500/40 bg-emerald-600/20 px-2.5 py-1.5 font-medium text-emerald-200 hover:bg-emerald-600/35 transition cursor-pointer mr-1"
+        >
+          AI & Presets
+        </button>
         <button
           disabled={busy}
           onClick={() => onWait(30)}

@@ -19,12 +19,26 @@ export interface PromptBlock {
   content: string;
 }
 
+export interface ContextSettings {
+  maxContextTokens: number;
+  maxHistoryMessages: number;
+  autoSummarize: boolean;
+  summarizeThreshold: number;
+  keepRecentMessages: number;
+}
+
+export interface ChatMessagePayload {
+  role: "system" | "user" | "assistant";
+  content: string;
+}
+
 export interface PresetConfig {
   id: string;
   name: string;
   controlMode: ControlMode;
   maxBeats: number;
   sampler: SamplerSettings;
+  context?: ContextSettings;
   blocks: PromptBlock[];
 }
 

@@ -1,6 +1,7 @@
 import {
   resolveBaseSprite,
   type BaseKey,
+  type CharacterMemory,
   type CharacterRuntimeState,
   type ChatHistoryEntry,
   type LoadedCharacter,
@@ -26,6 +27,7 @@ export class WorldStateManager {
   private currentLocationId: string | null;
   private runtimeStates = new Map<string, CharacterRuntimeState>();
   private chatHistories = new Map<string, ChatHistoryEntry[]>();
+  private characterMemories = new Map<string, CharacterMemory>();
   private nextMessageId = 1;
   private rng: () => number;
 
@@ -102,6 +104,34 @@ export class WorldStateManager {
 
   getChatHistory(characterId: string): ChatHistoryEntry[] {
     return [...(this.chatHistories.get(characterId) ?? [])];
+  }
+
+  getMemory(characterId: string): CharacterMemory {
+    const existing = this.characterMemories.get(characterId);
+    if (existing) return { ...existing };
+    return {
+      characterId,
+      summary: "",
+      lastSummarizedMsgId: 0,
+    };
+  }
+
+  setMemory(
+    characterId: string,
+    summary: string,
+    lastSummarizedMsgId?: number
+  ): CharacterMemory {
+    const prev = this.getMemory(characterId);
+    const next: CharacterMemory = {
+      characterId,
+      summary,
+      lastSummarizedMsgId:
+        typeof lastSummarizedMsgId === "number"
+          ? lastSummarizedMsgId
+          : prev.lastSummarizedMsgId,
+    };
+    this.characterMemories.set(characterId, next);
+    return { ...next };
   }
 
   recordChatTurn(

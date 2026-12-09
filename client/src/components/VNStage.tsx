@@ -1,16 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type {
   BaseKey,
+  CharacterMemory,
   CharacterRuntimeState,
   ChatHistoryEntry,
   ChatTurnResult,
   FaceKey,
   LoadedLocation,
   PresentNpc,
+  TurnDebugInfo,
   VNBeat,
   WorldClock,
 } from "@vnplayer/shared";
 import { SpriteRenderer } from "./SpriteRenderer.tsx";
+import { PromptInspector } from "./drawers/PromptInspector.tsx";
 
 export interface VNStageProps {
   npc: PresentNpc;
@@ -28,7 +31,18 @@ export function VNStage({
   const [characterState, setCharacterState] =
     useState<CharacterRuntimeState | null>(null);
   const [history, setHistory] = useState<ChatHistoryEntry[]>([]);
+  const [memory, setMemory] = useState<CharacterMemory>({
+    characterId: npc.characterId,
+    summary: "",
+    lastSummarizedMsgId: 0,
+  });
+  const [memoryDraft, setMemoryDraft] = useState("");
+  const [memoryBusy, setMemoryBusy] = useState(false);
+  const [memoryNotice, setMemoryNotice] = useState<string | null>(null);
   const [showLog, setShowLog] = useState(false);
+  const [showMemory, setShowMemory] = useState(false);
+  const [showInspector, setShowInspector] = useState(false);
+  const [lastDebug, setLastDebug] = useState<TurnDebugInfo | null>(null);
 
   const [currentBase, setCurrentBase] = useState<BaseKey>(npc.base);
   const [currentFace, setCurrentFace] = useState<FaceKey>(npc.face);
@@ -56,10 +70,15 @@ export function VNStage({
         const data = (await res.json()) as {
           characterState: CharacterRuntimeState;
           history: ChatHistoryEntry[];
+          memory?: CharacterMemory;
         };
         if (cancelled) return;
         setCharacterState(data.characterState);
         setHistory(data.history);
+        if (data.memory) {
+          setMemory(data.memory);
+          setMemoryDraft(data.memory.summary);
+        }
         if (data.characterState.currentBase) {
           setCurrentBase(data.characterState.currentBase);
         }
@@ -162,6 +181,7 @@ export function VNStage({
 
       const result = (await res.json()) as ChatTurnResult;
       setCharacterState(result.characterState);
+      if (result.debug) setLastDebug(result.debug);
       onClockUpdate(result.clock);
 
       setBeats(result.beats);
@@ -199,6 +219,64 @@ export function VNStage({
     }
   }
 
+  async function handleSaveMemory() {
+    setMemoryBusy(true);
+    setMemoryNotice(null);
+    try {
+      const res = await fetch(
+        `/api/chat/memory/${encodeURIComponent(npc.characterId)}`,
+        {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ summary: memoryDraft }),
+        }
+      );
+      if (!res.ok) throw new Error("Failed to save memory");
+      const data = (await res.json()) as { memory: CharacterMemory };
+      setMemory(data.memory);
+      setMemoryNotice("Timeline memory saved.");
+    } catch (err) {
+      setMemoryNotice(err instanceof Error ? err.message : "Save failed");
+    } finally {
+      setMemoryBusy(false);
+    }
+  }
+
+  async function handleSummarizeNow() {
+    setMemoryBusy(true);
+    setMemoryNotice(null);
+    try {
+      const res = await fetch(
+        `/api/chat/summarize/${encodeURIComponent(npc.characterId)}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ keepRecent: 4 }),
+        }
+      );
+      const data = (await res.json()) as {
+        memory?: CharacterMemory;
+        summarizedCount?: number;
+        message?: string;
+        error?: string;
+      };
+      if (!res.ok) throw new Error(data.error ?? "Summarize failed");
+      if (data.memory) {
+        setMemory(data.memory);
+        setMemoryDraft(data.memory.summary);
+      }
+      setMemoryNotice(
+        data.summarizedCount
+          ? `Summarized ${data.summarizedCount} older message(s) into memory.`
+          : data.message ?? "Nothing new to summarize."
+      );
+    } catch (err) {
+      setMemoryNotice(err instanceof Error ? err.message : "Summarize failed");
+    } finally {
+      setMemoryBusy(false);
+    }
+  }
+
   // Split typedChars cleanly across action and dialogue
   const actionLen = activeBeat?.action?.length ?? 0;
   const visibleAction = activeBeat?.action
@@ -230,6 +308,24 @@ export function VNStage({
         </div>
 
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              setMemoryDraft(memory.summary);
+              setMemoryNotice(null);
+              setShowMemory(true);
+            }}
+            className="rounded-lg border border-amber-400/30 bg-slate-950/75 px-3 py-1.5 text-xs font-medium text-amber-200 hover:bg-slate-800 backdrop-blur cursor-pointer"
+          >
+            Memory
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowInspector(true)}
+            className="rounded-lg border border-indigo-400/30 bg-slate-950/75 px-3 py-1.5 text-xs font-medium text-indigo-200 hover:bg-slate-800 backdrop-blur cursor-pointer"
+          >
+            Inspector
+          </button>
           <button
             type="button"
             onClick={() => setShowLog((v) => !v)}
@@ -426,6 +522,65 @@ export function VNStage({
           </div>
         </div>
       )}
+      {/* Timeline Memory & Summarize Modal */}
+      {showMemory && (
+        <div className="absolute inset-0 z-40 flex items-center justify-center bg-slate-950/80 p-6 backdrop-blur-sm">
+          <div className="flex w-full max-w-2xl flex-col rounded-2xl border border-slate-700 bg-slate-900 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-800 px-5 py-3.5">
+              <div>
+                <h2 className="text-sm font-semibold text-white">
+                  Timeline Memory — {npc.name}
+                </h2>
+                <p className="text-[11px] text-slate-400">
+                  Injected into the {"{{memorySummary}}"} block so older events stay consistent.
+                </p>
+              </div>
+              <button
+                onClick={() => setShowMemory(false)}
+                className="rounded-lg bg-slate-800 px-3 py-1 text-xs text-slate-300 hover:bg-slate-700 cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
+            <div className="p-5 space-y-3">
+              {memoryNotice && (
+                <div className="rounded-lg border border-indigo-500/30 bg-indigo-950/50 px-3 py-2 text-xs text-indigo-200">
+                  {memoryNotice}
+                </div>
+              )}
+              <textarea
+                rows={7}
+                value={memoryDraft}
+                onChange={(e) => setMemoryDraft(e.target.value)}
+                placeholder="Write or auto-generate key timeline facts (e.g. 'Day 1 Morning: Met at Classroom 2-B, promised to visit Cafe together.')"
+                className="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-xs text-slate-200 font-mono focus:border-indigo-400 focus:outline-none"
+              />
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <button
+                  disabled={memoryBusy}
+                  onClick={handleSummarizeNow}
+                  className="rounded-lg border border-amber-500/40 bg-amber-600/20 px-3.5 py-2 text-xs font-medium text-amber-200 hover:bg-amber-600/30 disabled:opacity-50 cursor-pointer"
+                >
+                  {memoryBusy ? "Working..." : "Summarize Older Chat"}
+                </button>
+                <button
+                  disabled={memoryBusy}
+                  onClick={handleSaveMemory}
+                  className="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500 disabled:opacity-50 cursor-pointer"
+                >
+                  Save Memory
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <PromptInspector
+        open={showInspector}
+        debug={lastDebug}
+        onClose={() => setShowInspector(false)}
+      />
     </div>
   );
 }

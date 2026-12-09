@@ -1,8 +1,10 @@
 import type {
   CharacterRuntimeState,
   ChatHistoryEntry,
+  ChatMessagePayload,
   LoadedCharacter,
   LoadedLocation,
+  PresetConfig,
   WorldClock,
 } from "@vnplayer/shared";
 
@@ -13,6 +15,8 @@ export interface ProviderTurnContext {
   clock: WorldClock;
   playerMessage: string;
   history: readonly ChatHistoryEntry[];
+  preset: PresetConfig;
+  messages: readonly ChatMessagePayload[];
 }
 
 export interface ProviderTurnOutput {
@@ -22,5 +26,8 @@ export interface ProviderTurnOutput {
 
 export interface LLMProvider {
   readonly kind: string;
+  readonly model: string;
   generateTurn(ctx: ProviderTurnContext): Promise<ProviderTurnOutput>;
+  summarize(messages: readonly ChatMessagePayload[], maxTokens?: number): Promise<string>;
+  testConnection(): Promise<{ ok: boolean; message: string }>;
 }

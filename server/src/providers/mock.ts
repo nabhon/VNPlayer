@@ -1,11 +1,14 @@
+import type { ChatMessagePayload } from "@vnplayer/shared";
 import type { LLMProvider, ProviderTurnContext, ProviderTurnOutput } from "./types.ts";
 
 /**
  * Deterministic local Mock AI provider for offline / $0 testing of
- * 3-beat VN pacing, *action* narration, face switching, outfit switching, and mood updates.
+ * 3-beat VN pacing, *action* narration, face switching, outfit switching,
+ * mood updates, and timeline summarization.
  */
 export class MockLLMProvider implements LLMProvider {
   readonly kind = "mock";
+  readonly model = "mock-vn-local";
 
   async generateTurn(ctx: ProviderTurnContext): Promise<ProviderTurnOutput> {
     const msg = ctx.playerMessage.trim();
@@ -13,7 +16,6 @@ export class MockLLMProvider implements LLMProvider {
     const locName = ctx.location.name;
     const timeStr = `${ctx.clock.formattedTime} (${ctx.clock.period})`;
 
-    // Test keyword: outfit change
     if (lower.includes("outfit") || lower.includes("change")) {
       const nextBase =
         ctx.characterState.currentBase === "1" ? "default" : "1";
@@ -26,7 +28,6 @@ export class MockLLMProvider implements LLMProvider {
       };
     }
 
-    // Test keyword: annoyed / mad reaction
     if (lower.includes("mad") || lower.includes("annoy") || lower.includes("rude")) {
       return {
         rawText: [
@@ -38,7 +39,6 @@ export class MockLLMProvider implements LLMProvider {
       };
     }
 
-    // Default 3-beat VN interaction cycling through surprise -> blush -> happy
     const preview = msg.length > 60 ? `${msg.slice(0, 57)}...` : msg;
     return {
       rawText: [
@@ -47,6 +47,27 @@ export class MockLLMProvider implements LLMProvider {
         `<beat face="happy">*Her expression brightens as she leans forward.* "So, what should we do next today?"</beat>`,
         `<state mood="happy" affection_delta="1" note="Had a warm chat at ${locName}." />`,
       ].join("\n"),
+    };
+  }
+
+  async summarize(messages: readonly ChatMessagePayload[]): Promise<string> {
+    const userContent = messages.find((m) => m.role === "user")?.content ?? "";
+    const lines = userContent
+      .split("\n")
+      .filter((l) => l.startsWith("[Day "))
+      .slice(-4);
+    if (lines.length === 0) {
+      return "- Earlier conversation summarized (Mock AI).";
+    }
+    return lines
+      .map((l) => `- ${l.length > 110 ? `${l.slice(0, 107)}...` : l}`)
+      .join("\n");
+  }
+
+  async testConnection(): Promise<{ ok: boolean; message: string }> {
+    return {
+      ok: true,
+      message: "Mock AI provider is active (offline, $0 cost).",
     };
   }
 }
