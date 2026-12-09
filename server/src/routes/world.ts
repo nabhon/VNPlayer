@@ -1,0 +1,62 @@
+import { Hono } from "hono";
+import { loadAllGameData } from "../loaders/dataLoader.ts";
+import type { WorldStateManager } from "../engine/worldState.ts";
+
+export function createWorldRoutes(
+  dataRoot: string,
+  worldState: WorldStateManager
+) {
+  const world = new Hono();
+
+  world.get("/scene", async (c) => {
+    const data = await loadAllGameData(dataRoot);
+    const scene = worldState.getScene(data.characters, data.locations);
+    return c.json(scene);
+  });
+
+  world.post("/move", async (c) => {
+    const body = (await c.req.json().catch(() => null)) as {
+      targetLocationId?: string;
+      travelMinutes?: number;
+    } | null;
+
+    if (!body?.targetLocationId || typeof body.targetLocationId !== "string") {
+      return c.json({ error: "Missing targetLocationId" }, 400);
+    }
+
+    const data = await loadAllGameData(dataRoot);
+    try {
+      const scene = worldState.moveTo(
+        body.targetLocationId,
+        data.characters,
+        data.locations,
+        typeof body.travelMinutes === "number" ? body.travelMinutes : 10
+      );
+      return c.json(scene);
+    } catch (err) {
+      return c.json(
+        { error: err instanceof Error ? err.message : "Failed to move" },
+        404
+      );
+    }
+  });
+
+  world.post("/wait", async (c) => {
+    const body = (await c.req.json().catch(() => null)) as {
+      minutes?: number;
+    } | null;
+
+    const minutes = typeof body?.minutes === "number" ? body.minutes : 30;
+    const data = await loadAllGameData(dataRoot);
+    const scene = worldState.wait(minutes, data.characters, data.locations);
+    return c.json(scene);
+  });
+
+  world.post("/sleep", async (c) => {
+    const data = await loadAllGameData(dataRoot);
+    const scene = worldState.sleep(data.characters, data.locations);
+    return c.json(scene);
+  });
+
+  return world;
+}

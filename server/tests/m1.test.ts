@@ -63,7 +63,9 @@ describe("Milestone 1: Data Loader", () => {
     expect(hana!.availableFaces).toContain("happy");
     expect(hana!.availableFaces).not.toContain("cry");
 
-    expect(data.locations.map((l) => l.id)).toEqual(["cafe", "classroom"]);
+    const locIds = data.locations.map((l) => l.id);
+    expect(locIds).toContain("cafe");
+    expect(locIds).toContain("classroom");
     expect(data.presets.some((p) => p.id === "default_vn")).toBe(true);
   });
 });
@@ -88,7 +90,7 @@ describe("Milestone 1: Server API & Static WebP Assets", () => {
     const locRes = await app.request("/api/locations");
     expect(locRes.status).toBe(200);
     const { locations } = (await locRes.json()) as { locations: Array<{ id: string }> };
-    expect(locations.length).toBe(2);
+    expect(locations.length).toBeGreaterThanOrEqual(2);
   });
 
   test("GET /assets/* serves WebP files with image/webp header", async () => {

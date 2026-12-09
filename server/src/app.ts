@@ -2,13 +2,17 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { resolve, sep } from "node:path";
 import { loadAllGameData } from "./loaders/dataLoader.ts";
+import { WorldStateManager, type WorldStateOptions } from "./engine/worldState.ts";
+import { createWorldRoutes } from "./routes/world.ts";
 
 export interface AppOptions {
   dataRoot?: string;
+  worldStateOptions?: WorldStateOptions;
 }
 
 export function createApp(options: AppOptions = {}) {
   const dataRoot = resolve(options.dataRoot ?? resolve(import.meta.dir, "../..", "data"));
+  const worldState = new WorldStateManager(options.worldStateOptions);
   const app = new Hono();
 
   app.use("/api/*", cors());
@@ -18,9 +22,11 @@ export function createApp(options: AppOptions = {}) {
       ok: true,
       runtime: "bun",
       bunVersion: Bun.version,
-      milestone: 1,
+      milestone: 2,
     });
   });
+
+  app.route("/api/world", createWorldRoutes(dataRoot, worldState));
 
   app.get("/api/characters", async (c) => {
     const data = await loadAllGameData(dataRoot);

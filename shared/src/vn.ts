@@ -26,6 +26,8 @@ export interface PresentNpc {
   name: string;
   base: BaseKey;
   face: FaceKey;
+  availableBases: BaseKey[];
+  availableFaces: FaceKey[];
   mood: string;
   slot: AnchorSlot;
 }
@@ -33,5 +35,6 @@ export interface PresentNpc {
 export interface RoamSceneState {
   clock: WorldClock;
   location: LoadedLocation;
+  allLocations: LoadedLocation[];
   presentNpcs: PresentNpc[];
 }
