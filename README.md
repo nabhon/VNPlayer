@@ -12,9 +12,15 @@ VNPlayer blends the prompt configurability of SillyTavern (OpenRouter / OpenAI-c
 - [Architecture](docs/ARCHITECTURE.md) — Folder layout, runtime architecture, game loop, sprite compositor, and API routes
 - [Data & SQLite Schema](docs/DATA_SCHEMA.md) — Exact JSON schemas (`character.json`, `location.json`, `preset.json`) and SQLite tables
 
-### Milestone Plans
+### Phase 1 Milestones (Completed)
 - [M1: Project Skeleton, Shared Types & 2-Layer WebP Compositor](docs/milestones/M1_skeleton_and_sprites.md)
 - [M2: World Clock, Routine Engine & Roam Mode](docs/milestones/M2_clock_routine_and_roam.md)
 - [M3: VN Interact Mode, 3-Beat Pacing & Mock AI](docs/milestones/M3_vn_stage_and_mock_ai.md)
 - [M4: OpenRouter Integration & SillyTavern-Style Presets](docs/milestones/M4_openrouter_and_presets.md)
 - [M5: SQLite Persistence, Save Slots & Content Editors](docs/milestones/M5_sqlite_saves_and_editors.md)
+
+### Phase 2 Milestones (Planned)
+- [M6: UI Polish, User Persona, Regenerate & Time-Gap Openings](docs/milestones/M6_polish_persona_regen_openings.md)
+- [M7: Group Conversations & Multi-NPC Turn Manager](docs/milestones/M7_group_chat_and_turn_manager.md)
+- [M8: Auto Character Timeline Summary & Lightweight FTS5 Recall](docs/milestones/M8_auto_summary_and_fts_memory.md)
+- [M9: Full World Pack (.zip) Export & Import](docs/milestones/M9_world_pack_zip_import_export.md)

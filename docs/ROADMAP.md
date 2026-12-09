@@ -3,29 +3,40 @@
 ## Vision
 Build a local-first, Bun-powered AI Visual Novel system where:
 1. You **Roam** through custom locations on a persistent **Date & Time** timeline, seeing NPCs placed in the scene based on their schedules and moods.
-2. You **Interact** with any present NPC in a classic **Visual Novel** view, sending chat inputs and receiving **1–3 sequential click-to-advance beats** with `*action*` narration and real-time **2-layer `.webp` sprite** (`base` + `face`) updates.
-3. You retain **SillyTavern-style control** over providers (OpenRouter by default, any OpenAI-compatible API), models, sampler parameters, and ordered prompt presets.
+2. You **Interact** with solo or grouped NPCs in a classic **Visual Novel** view, sending chat inputs and receiving **1–3 sequential click-to-advance beats** with `*action*` narration and real-time **2-layer `.webp` sprite** (`base` + `face`) updates.
+3. You retain **SillyTavern-style control** over providers (OpenRouter by default, any OpenAI-compatible API), models, sampler parameters, ordered prompt presets, user persona, memory summaries, and portable `.zip` world packs.
 
 ---
 
 ## Core Tech Stack
 - **Runtime:** Bun (`>= 1.4`) + TypeScript
-- **Backend:** Hono (HTTP API + static asset serving) + `bun:sqlite`
+- **Backend:** Hono (HTTP API + static asset serving) + `bun:sqlite` (including FTS5)
 - **Frontend:** Vite + React + TypeScript + Tailwind CSS
 - **Sprites & Backgrounds:** Transparent `.webp` (2-layer character sprites: `base` + `face`)
 - **Testing:** `bun test` (unit/integration tests) + browser verification per milestone
 
 ---
 
-## Milestone Overview
+## Phase 1: Core VN Engine & Persistence (Completed)
 
-| Milestone | Focus | Key Test Checkpoint | Detailed Plan |
-| :--- | :--- | :--- | :--- |
-| **M1** | Workspace skeleton, shared types, data loader, 2-layer `.webp` compositor | Toggle `base` + `face` WebP layers in browser; `bun test` schema validation | [M1 Plan](milestones/M1_skeleton_and_sprites.md) |
-| **M2** | World Clock, Routine Resolver, Mood state, and Roam Mode UI | Advance time/travel and watch NPCs move between locations & anchor slots | [M2 Plan](milestones/M2_clock_routine_and_roam.md) |
-| **M3** | VN Stage, 1–3 beat click-to-advance pacing, Turn Parser, and Mock AI | Play full `ROAM ↔ INTERACT` loop with per-beat face swaps at $0 API cost | [M3 Plan](milestones/M3_vn_stage_and_mock_ai.md) |
-| **M4** | OpenRouter / OpenAI-compatible provider, Prompt Builder, and Preset UI | Inspect assembled prompts, switch models/presets, drive VN beats with real AI | [M4 Plan](milestones/M4_openrouter_and_presets.md) |
-| **M5** | SQLite Save/Load slots, rolling timeline memory, Character & Location editors | Restart server & reload exact timeline; create new NPC/location in-app | [M5 Plan](milestones/M5_sqlite_saves_and_editors.md) |
+| Milestone | Status | Focus | Detailed Plan |
+| :--- | :---: | :--- | :--- |
+| **M1** | Done | Workspace skeleton, shared types, data loader, 2-layer `.webp` compositor | [M1 Plan](milestones/M1_skeleton_and_sprites.md) |
+| **M2** | Done | World Clock, Routine Resolver, Mood state, and Roam Mode UI | [M2 Plan](milestones/M2_clock_routine_and_roam.md) |
+| **M3** | Done | VN Stage, 1–3 beat click-to-advance pacing, Turn Parser, and Mock AI | [M3 Plan](milestones/M3_vn_stage_and_mock_ai.md) |
+| **M4** | Done | OpenRouter / OpenAI-compatible provider, Prompt Builder, and Preset Editor | [M4 Plan](milestones/M4_openrouter_and_presets.md) |
+| **M5** | Done | SQLite Save/Load slots, rolling timeline memory, Character & Location editors | [M5 Plan](milestones/M5_sqlite_saves_and_editors.md) |
+
+---
+
+## Phase 2: Polish, Group Chat, Smart Memory & World Packs
+
+| Milestone | Status | Focus | Key Test Checkpoint | Detailed Plan |
+| :--- | :---: | :--- | :--- | :--- |
+| **M6** | Planned | UI polish (remove Sprite Lab), User Persona, Regenerate, Nearby NPC awareness, Time-gap Openings (`>= 90m`) | Regenerate turn cleanly; verify fresh AI opening after 2h wait vs resume after 5m | [M6 Plan](milestones/M6_polish_persona_regen_openings.md) |
+| **M7** | Planned | Group Conversations (add nearby NPCs), Multi-Sprite VN Stage spotlight, NPC ↔ NPC Turn Manager (discuss/argue) | Add 2nd NPC to chat and trigger NPC-to-NPC exchanges with speaker spotlight | [M7 Plan](milestones/M7_group_chat_and_turn_manager.md) |
+| **M8** | Planned | Auto Character Timeline Summary (every N chats, solo & group) + Lightweight SQLite FTS5 keyword recall | Auto-summary triggers after N turns; mentioning old keyword recalls memory in Inspector | [M8 Plan](milestones/M8_auto_summary_and_fts_memory.md) |
+| **M9** | Planned | Full World Pack `.zip` Export & Import (characters + `.webp` sprites + locations + backgrounds + presets) | Export full `.zip`, import into clean workspace with conflict handling (`skip`/`overwrite`/`rename`) | [M9 Plan](milestones/M9_world_pack_zip_import_export.md) |
 
 ---
 
