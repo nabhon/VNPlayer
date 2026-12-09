@@ -1,17 +1,24 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { resolve, sep } from "node:path";
+import type { Database } from "bun:sqlite";
 import { loadAllGameData } from "./loaders/dataLoader.ts";
+import { openDatabase } from "./db/connection.ts";
+import { DatabaseRepository } from "./db/repository.ts";
 import { WorldStateManager, type WorldStateOptions } from "./engine/worldState.ts";
 import { ConfigManager } from "./engine/configManager.ts";
 import { createWorldRoutes } from "./routes/world.ts";
 import { createChatRoutes } from "./routes/chat.ts";
 import { createConfigRoutes } from "./routes/config.ts";
+import { createSaveRoutes } from "./routes/saves.ts";
+import { createEditorRoutes } from "./routes/editors.ts";
 import type { LLMProvider } from "./providers/types.ts";
 import type { ProviderConfig } from "@vnplayer/shared";
 
 export interface AppOptions {
   dataRoot?: string;
+  dbPath?: string;
+  db?: Database;
   worldStateOptions?: WorldStateOptions;
   provider?: LLMProvider;
   initialProviderConfig?: ProviderConfig;
@@ -19,9 +26,20 @@ export interface AppOptions {
 
 export function createApp(options: AppOptions = {}) {
   const dataRoot = resolve(options.dataRoot ?? resolve(import.meta.dir, "../..", "data"));
-  const worldState = new WorldStateManager(options.worldStateOptions);
+  const defaultDbPath =
+    process.env.NODE_ENV === "test"
+      ? ":memory:"
+      : resolve(dataRoot, "saves", "vnplayer.sqlite");
+  const db = options.db ?? openDatabase(options.dbPath ?? defaultDbPath);
+  const repo = new DatabaseRepository(db);
+
+  const worldState = new WorldStateManager({
+    ...options.worldStateOptions,
+    repo,
+  });
   const configManager = new ConfigManager({
     dataRoot,
+    repo,
     initialProviderConfig: options.initialProviderConfig,
     customProviderOverride: options.provider,
   });
@@ -35,15 +53,18 @@ export function createApp(options: AppOptions = {}) {
       ok: true,
       runtime: "bun",
       bunVersion: Bun.version,
-      milestone: 4,
+      milestone: 5,
       provider: activeProvider.kind,
       model: activeProvider.model,
+      activeSaveId: worldState.getActiveSaveId(),
     });
   });
 
   app.route("/api/world", createWorldRoutes(dataRoot, worldState));
   app.route("/api/chat", createChatRoutes(dataRoot, worldState, configManager));
+  app.route("/api/saves", createSaveRoutes(dataRoot, worldState));
   app.route("/api", createConfigRoutes(dataRoot, configManager));
+  app.route("/api", createEditorRoutes(dataRoot));
 
   app.get("/api/characters", async (c) => {
     const data = await loadAllGameData(dataRoot);

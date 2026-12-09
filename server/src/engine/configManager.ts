@@ -5,35 +5,48 @@ import { loadPresets } from "../loaders/dataLoader.ts";
 import { MockLLMProvider } from "../providers/mock.ts";
 import { OpenAICompatibleProvider } from "../providers/openai.ts";
 import type { LLMProvider } from "../providers/types.ts";
+import type { DatabaseRepository } from "../db/repository.ts";
 
 export interface ConfigManagerOptions {
   dataRoot: string;
+  repo?: DatabaseRepository;
   initialProviderConfig?: ProviderConfig;
   customProviderOverride?: LLMProvider;
 }
 
+const PROVIDER_SETTING_KEY = "provider_config";
+const PRESET_SETTING_KEY = "active_preset_id";
+
 export class ConfigManager {
   private dataRoot: string;
+  private repo?: DatabaseRepository;
   private providerConfig: ProviderConfig;
   private activePresetId = "default_vn";
   private customProviderOverride?: LLMProvider;
 
   constructor(options: ConfigManagerOptions) {
     this.dataRoot = options.dataRoot;
+    this.repo = options.repo;
     this.customProviderOverride = options.customProviderOverride;
-    this.providerConfig = options.initialProviderConfig ?? {
-      kind: "mock",
-      baseUrl: "https://openrouter.ai/api/v1",
-      model: "google/gemini-2.5-flash",
-      apiKey: process.env.OPENROUTER_API_KEY ?? "",
-    };
+
+    const savedProvider = this.repo?.getSetting<ProviderConfig>(PROVIDER_SETTING_KEY);
+    const savedPresetId = this.repo?.getSetting<string>(PRESET_SETTING_KEY);
+
+    this.providerConfig = options.initialProviderConfig ??
+      savedProvider ?? {
+        kind: "mock",
+        baseUrl: "https://openrouter.ai/api/v1",
+        model: "google/gemini-2.5-flash",
+        apiKey: process.env.OPENROUTER_API_KEY ?? "",
+      };
+
+    if (savedPresetId) {
+      this.activePresetId = savedPresetId;
+    }
   }
 
   getProviderConfig(): ProviderConfig {
-    return {
-      ...this.providerConfig,
-      // Keep apiKey present for editing; mask flag can be handled by UI
-    };
+    return { ...this.providerConfig };
   }
 
   setProviderConfig(next: Partial<ProviderConfig>): ProviderConfig {
@@ -42,6 +55,7 @@ export class ConfigManager {
       ...next,
     };
     this.customProviderOverride = undefined;
+    this.repo?.setSetting(PROVIDER_SETTING_KEY, this.providerConfig);
     return this.getProviderConfig();
   }
 
@@ -61,6 +75,7 @@ export class ConfigManager {
 
   setActivePresetId(presetId: string): void {
     this.activePresetId = presetId;
+    this.repo?.setSetting(PRESET_SETTING_KEY, presetId);
   }
 
   async getActivePreset(): Promise<PresetConfig> {
@@ -97,7 +112,7 @@ export class ConfigManager {
     }
     await unlink(join(this.dataRoot, "presets", `${safeId}.json`));
     if (this.activePresetId === safeId) {
-      this.activePresetId = "default_vn";
+      this.setActivePresetId("default_vn");
     }
   }
 }

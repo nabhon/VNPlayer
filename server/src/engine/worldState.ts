@@ -8,13 +8,16 @@ import {
   type LoadedLocation,
   type PresentNpc,
   type RoamSceneState,
+  type SaveSlotSummary,
   type VNTurnResponse,
   type WorldClock,
 } from "@vnplayer/shared";
 import { advanceClock, createClock, sleepUntilMorning } from "./clock.ts";
 import { findActiveRoutine, resolvePresentNpcs } from "./routine.ts";
+import type { DatabaseRepository } from "../db/repository.ts";
 
 export interface WorldStateOptions {
+  repo?: DatabaseRepository;
   initialLocationId?: string;
   initialDay?: number;
   initialWeekdayIndex?: number;
@@ -22,7 +25,12 @@ export interface WorldStateOptions {
   rng?: () => number;
 }
 
+const ACTIVE_SAVE_SETTING_KEY = "active_save_id";
+
 export class WorldStateManager {
+  private repo?: DatabaseRepository;
+  private activeSaveId = "slot_default";
+  private playerName = "Player";
   private clock: WorldClock;
   private currentLocationId: string | null;
   private runtimeStates = new Map<string, CharacterRuntimeState>();
@@ -35,19 +43,172 @@ export class WorldStateManager {
   private cachedPresentNpcs: PresentNpc[] = [];
 
   constructor(options: WorldStateOptions = {}) {
+    this.repo = options.repo;
+    this.rng = options.rng ?? Math.random;
     this.clock = createClock(
       options.initialDay ?? 1,
       options.initialWeekdayIndex ?? 0,
       options.initialMinuteOfDay ?? 510 // 08:30
     );
     this.currentLocationId = options.initialLocationId ?? null;
-    this.rng = options.rng ?? Math.random;
+
+    if (this.repo) {
+      this.bootstrapFromDb(options);
+    }
+  }
+
+  private bootstrapFromDb(options: WorldStateOptions): void {
+    if (!this.repo) return;
+    const savedActiveId = this.repo.getSetting<string>(ACTIVE_SAVE_SETTING_KEY);
+    const existing =
+      (savedActiveId ? this.repo.getSave(savedActiveId) : null) ??
+      this.repo.listSaves()[0] ??
+      null;
+
+    if (existing) {
+      this.hydrateFromSave(existing);
+    } else {
+      const created = this.repo.createSave({
+        id: "slot_default",
+        name: "Auto Save",
+        playerName: "Player",
+        currentLocationId: options.initialLocationId ?? "classroom",
+        day: this.clock.day,
+        weekdayIndex: this.clock.weekdayIndex,
+        minuteOfDay: this.clock.minuteOfDay,
+      });
+      this.repo.setSetting(ACTIVE_SAVE_SETTING_KEY, created.id);
+      this.hydrateFromSave(created);
+    }
+  }
+
+  private hydrateFromSave(save: SaveSlotSummary): void {
+    this.activeSaveId = save.id;
+    this.playerName = save.playerName;
+    this.currentLocationId = save.currentLocationId;
+    this.clock = createClock(save.day, save.weekdayIndex, save.minuteOfDay);
+    this.runtimeStates = this.repo
+      ? this.repo.getAllCharacterStates(save.id)
+      : new Map();
+    this.chatHistories.clear();
+    this.characterMemories.clear();
+    this.invalidateSceneCache();
+  }
+
+  getActiveSaveId(): string {
+    return this.activeSaveId;
+  }
+
+  getPlayerName(): string {
+    return this.playerName;
+  }
+
+  listSaves(): SaveSlotSummary[] {
+    if (!this.repo) return [];
+    return this.repo.listSaves();
+  }
+
+  createSave(
+    name: string,
+    playerName: string,
+    startingLocationId: string,
+    characters: readonly LoadedCharacter[],
+    locations: readonly LoadedLocation[]
+  ): { save: SaveSlotSummary; scene: RoamSceneState } {
+    if (!this.repo) {
+      throw new Error("SQLite repository is not configured");
+    }
+    const validLoc =
+      locations.find((l) => l.id === startingLocationId) ?? locations[0];
+    if (!validLoc) {
+      throw new Error("No locations available");
+    }
+
+    const id = `slot_${Date.now()}`;
+    const save = this.repo.createSave({
+      id,
+      name: name.trim() || "New Playthrough",
+      playerName: playerName.trim() || "Player",
+      currentLocationId: validLoc.id,
+      day: 1,
+      weekdayIndex: 0,
+      minuteOfDay: 510, // 08:30
+    });
+    this.repo.setSetting(ACTIVE_SAVE_SETTING_KEY, save.id);
+    this.hydrateFromSave(save);
+    return { save, scene: this.getScene(characters, locations) };
+  }
+
+  loadSave(
+    saveId: string,
+    characters: readonly LoadedCharacter[],
+    locations: readonly LoadedLocation[]
+  ): { save: SaveSlotSummary; scene: RoamSceneState } {
+    if (!this.repo) {
+      throw new Error("SQLite repository is not configured");
+    }
+    const save = this.repo.getSave(saveId);
+    if (!save) {
+      throw new Error(`Save "${saveId}" not found`);
+    }
+    this.repo.setSetting(ACTIVE_SAVE_SETTING_KEY, save.id);
+    this.hydrateFromSave(save);
+    return { save, scene: this.getScene(characters, locations) };
+  }
+
+  deleteSave(
+    saveId: string,
+    characters: readonly LoadedCharacter[],
+    locations: readonly LoadedLocation[]
+  ): { activeSaveId: string; scene: RoamSceneState } {
+    if (!this.repo) {
+      throw new Error("SQLite repository is not configured");
+    }
+    const deleted = this.repo.deleteSave(saveId);
+    if (!deleted) {
+      throw new Error(`Save "${saveId}" not found`);
+    }
+    if (this.activeSaveId === saveId) {
+      const fallback = this.repo.listSaves()[0];
+      if (fallback) {
+        this.repo.setSetting(ACTIVE_SAVE_SETTING_KEY, fallback.id);
+        this.hydrateFromSave(fallback);
+      } else {
+        const recreated = this.repo.createSave({
+          id: "slot_default",
+          name: "Auto Save",
+          playerName: "Player",
+          currentLocationId: locations[0]?.id ?? "classroom",
+          day: 1,
+          weekdayIndex: 0,
+          minuteOfDay: 510,
+        });
+        this.repo.setSetting(ACTIVE_SAVE_SETTING_KEY, recreated.id);
+        this.hydrateFromSave(recreated);
+      }
+    }
+    return {
+      activeSaveId: this.activeSaveId,
+      scene: this.getScene(characters, locations),
+    };
+  }
+
+  private persistWorldToDb(): void {
+    if (!this.repo || !this.currentLocationId) return;
+    this.repo.updateSaveWorld(
+      this.activeSaveId,
+      this.currentLocationId,
+      this.clock.day,
+      this.clock.weekdayIndex,
+      this.clock.minuteOfDay
+    );
   }
 
   private ensureCharacterStates(characters: readonly LoadedCharacter[]): void {
     for (const char of characters) {
       if (!this.runtimeStates.has(char.id)) {
-        this.runtimeStates.set(char.id, {
+        const fromDb = this.repo?.getCharacterState(this.activeSaveId, char.id);
+        const state: CharacterRuntimeState = fromDb ?? {
           characterId: char.id,
           mood: char.defaultMood.mood,
           energy: char.defaultMood.energy,
@@ -56,7 +217,11 @@ export class WorldStateManager {
           currentBase: null,
           currentFace: "neutral",
           lastInteractedDay: null,
-        });
+        };
+        this.runtimeStates.set(char.id, state);
+        if (!fromDb && this.repo) {
+          this.repo.upsertCharacterState(this.activeSaveId, state);
+        }
       }
     }
   }
@@ -74,6 +239,7 @@ export class WorldStateManager {
     const preferred =
       locations.find((l) => l.id === "classroom") ?? locations[0]!;
     this.currentLocationId = preferred.id;
+    this.persistWorldToDb();
     return preferred;
   }
 
@@ -103,10 +269,16 @@ export class WorldStateManager {
   }
 
   getChatHistory(characterId: string): ChatHistoryEntry[] {
+    if (this.repo) {
+      return this.repo.getChatHistory(this.activeSaveId, characterId);
+    }
     return [...(this.chatHistories.get(characterId) ?? [])];
   }
 
   getMemory(characterId: string): CharacterMemory {
+    if (this.repo) {
+      return this.repo.getMemory(this.activeSaveId, characterId);
+    }
     const existing = this.characterMemories.get(characterId);
     if (existing) return { ...existing };
     return {
@@ -130,7 +302,11 @@ export class WorldStateManager {
           ? lastSummarizedMsgId
           : prev.lastSummarizedMsgId,
     };
-    this.characterMemories.set(characterId, next);
+    if (this.repo) {
+      this.repo.upsertMemory(this.activeSaveId, next);
+    } else {
+      this.characterMemories.set(characterId, next);
+    }
     return { ...next };
   }
 
@@ -143,17 +319,33 @@ export class WorldStateManager {
     minutesPerTurn = 5
   ): { characterState: CharacterRuntimeState; clock: WorldClock } {
     const state = this.getCharacterState(character);
-    const history = this.chatHistories.get(character.id) ?? [];
+    const userDay = this.clock.day;
+    const userMinute = this.clock.minuteOfDay;
+    const userFormatted = this.clock.formattedTime;
 
-    history.push({
-      id: this.nextMessageId++,
-      characterId: character.id,
-      role: "user",
-      rawText: playerMessage,
-      locationId,
-      day: this.clock.day,
-      formattedTime: this.clock.formattedTime,
-    });
+    if (this.repo) {
+      this.repo.appendChatMessage({
+        saveId: this.activeSaveId,
+        characterId: character.id,
+        role: "user",
+        rawText: playerMessage,
+        locationId,
+        day: userDay,
+        minuteOfDay: userMinute,
+      });
+    } else {
+      const history = this.chatHistories.get(character.id) ?? [];
+      history.push({
+        id: this.nextMessageId++,
+        characterId: character.id,
+        role: "user",
+        rawText: playerMessage,
+        locationId,
+        day: userDay,
+        formattedTime: userFormatted,
+      });
+      this.chatHistories.set(character.id, history);
+    }
 
     // Advance clock for the conversation turn
     this.clock = advanceClock(this.clock, minutesPerTurn);
@@ -185,18 +377,34 @@ export class WorldStateManager {
     }
     state.lastInteractedDay = this.clock.day;
 
-    history.push({
-      id: this.nextMessageId++,
-      characterId: character.id,
-      role: "assistant",
-      rawText: rawAssistantOutput,
-      beats: turn.beats,
-      locationId,
-      day: this.clock.day,
-      formattedTime: this.clock.formattedTime,
-    });
+    if (this.repo) {
+      this.repo.appendChatMessage({
+        saveId: this.activeSaveId,
+        characterId: character.id,
+        role: "assistant",
+        rawText: rawAssistantOutput,
+        beats: turn.beats,
+        locationId,
+        day: this.clock.day,
+        minuteOfDay: this.clock.minuteOfDay,
+      });
+      this.repo.upsertCharacterState(this.activeSaveId, state);
+      this.persistWorldToDb();
+    } else {
+      const history = this.chatHistories.get(character.id) ?? [];
+      history.push({
+        id: this.nextMessageId++,
+        characterId: character.id,
+        role: "assistant",
+        rawText: rawAssistantOutput,
+        beats: turn.beats,
+        locationId,
+        day: this.clock.day,
+        formattedTime: this.clock.formattedTime,
+      });
+      this.chatHistories.set(character.id, history);
+    }
 
-    this.chatHistories.set(character.id, history);
     this.invalidateSceneCache();
 
     return {
@@ -212,7 +420,7 @@ export class WorldStateManager {
     this.ensureCharacterStates(characters);
     const location = this.resolveCurrentLocation(locations);
 
-    const sceneKey = `${location.id}:${this.clock.day}:${this.clock.minuteOfDay}:${characters.map((c) => c.id).join(",")}`;
+    const sceneKey = `${this.activeSaveId}:${location.id}:${this.clock.day}:${this.clock.minuteOfDay}:${characters.map((c) => c.id).join(",")}`;
     if (this.cachedSceneKey !== sceneKey) {
       this.cachedPresentNpcs = resolvePresentNpcs(
         characters,
@@ -245,6 +453,7 @@ export class WorldStateManager {
     if (this.currentLocationId !== target.id) {
       this.currentLocationId = target.id;
       this.clock = advanceClock(this.clock, travelMinutes);
+      this.persistWorldToDb();
       this.invalidateSceneCache();
     }
     return this.getScene(characters, locations);
@@ -257,6 +466,7 @@ export class WorldStateManager {
   ): RoamSceneState {
     const safeMinutes = Math.max(1, Math.min(1440, Math.floor(minutes)));
     this.clock = advanceClock(this.clock, safeMinutes);
+    this.persistWorldToDb();
     this.invalidateSceneCache();
     return this.getScene(characters, locations);
   }
@@ -266,12 +476,15 @@ export class WorldStateManager {
     locations: readonly LoadedLocation[]
   ): RoamSceneState {
     this.clock = sleepUntilMorning(this.clock, 480);
-    // Reset temporary outfit overrides & restore energy on a new day
     for (const [id, state] of this.runtimeStates.entries()) {
       const char = characters.find((c) => c.id === id);
       state.energy = char?.defaultMood.energy ?? 80;
       state.currentBase = null;
+      if (this.repo) {
+        this.repo.upsertCharacterState(this.activeSaveId, state);
+      }
     }
+    this.persistWorldToDb();
     this.invalidateSceneCache();
     return this.getScene(characters, locations);
   }

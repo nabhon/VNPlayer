@@ -5,12 +5,16 @@ import { RoamView } from "./components/RoamView.tsx";
 import { VNStage } from "./components/VNStage.tsx";
 import { SpriteLab } from "./components/SpriteLab.tsx";
 import { PresetEditor } from "./components/drawers/PresetEditor.tsx";
+import { SaveDrawer } from "./components/drawers/SaveDrawer.tsx";
+import { ContentEditor } from "./components/drawers/ContentEditor.tsx";
 
 export function App() {
   const [viewMode, setViewMode] = useState<AppViewMode>("roam");
   const [scene, setScene] = useState<RoamSceneState | null>(null);
   const [activeNpc, setActiveNpc] = useState<PresentNpc | null>(null);
   const [presetOpen, setPresetOpen] = useState(false);
+  const [savesOpen, setSavesOpen] = useState(false);
+  const [editorsOpen, setEditorsOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -74,6 +78,8 @@ export function App() {
           if (mode !== "roam") setActiveNpc(null);
         }}
         onOpenPresets={() => setPresetOpen(true)}
+        onOpenSaves={() => setSavesOpen(true)}
+        onOpenEditors={() => setEditorsOpen(true)}
         onWait={(minutes) => postWorldAction("/api/world/wait", { minutes })}
         onSleep={() => postWorldAction("/api/world/sleep")}
       />
@@ -113,6 +119,20 @@ export function App() {
       )}
 
       <PresetEditor open={presetOpen} onClose={() => setPresetOpen(false)} />
+      <SaveDrawer
+        open={savesOpen}
+        locations={scene?.allLocations ?? []}
+        onClose={() => setSavesOpen(false)}
+        onSceneLoaded={(nextScene) => {
+          setScene(nextScene);
+          setActiveNpc(null);
+        }}
+      />
+      <ContentEditor
+        open={editorsOpen}
+        onClose={() => setEditorsOpen(false)}
+        onDataChanged={fetchScene}
+      />
     </div>
   );
 }

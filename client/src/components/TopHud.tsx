@@ -9,6 +9,8 @@ export interface TopHudProps {
   busy?: boolean;
   onChangeViewMode: (mode: AppViewMode) => void;
   onOpenPresets: () => void;
+  onOpenSaves: () => void;
+  onOpenEditors: () => void;
   onWait: (minutes: number) => void;
   onSleep: () => void;
 }
@@ -27,6 +29,8 @@ export function TopHud({
   busy = false,
   onChangeViewMode,
   onOpenPresets,
+  onOpenSaves,
+  onOpenEditors,
   onWait,
   onSleep,
 }: TopHudProps) {
@@ -86,8 +90,20 @@ export function TopHud({
         </div>
       )}
 
-      {/* Right: Time & Preset Controls */}
+      {/* Right: Time & Drawer Controls */}
       <div className="flex items-center gap-1.5 text-xs">
+        <button
+          onClick={onOpenSaves}
+          className="rounded-lg border border-sky-500/40 bg-sky-600/20 px-2.5 py-1.5 font-medium text-sky-200 hover:bg-sky-600/35 transition cursor-pointer"
+        >
+          Saves
+        </button>
+        <button
+          onClick={onOpenEditors}
+          className="rounded-lg border border-violet-500/40 bg-violet-600/20 px-2.5 py-1.5 font-medium text-violet-200 hover:bg-violet-600/35 transition cursor-pointer"
+        >
+          Editors
+        </button>
         <button
           onClick={onOpenPresets}
           className="rounded-lg border border-emerald-500/40 bg-emerald-600/20 px-2.5 py-1.5 font-medium text-emerald-200 hover:bg-emerald-600/35 transition cursor-pointer mr-1"

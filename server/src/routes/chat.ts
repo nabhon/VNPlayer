@@ -188,6 +188,7 @@ export function createChatRoutes(
       history,
       memory,
       playerMessage: body.message.trim(),
+      playerName: worldState.getPlayerName(),
     });
 
     const providerOutput = await provider.generateTurn({

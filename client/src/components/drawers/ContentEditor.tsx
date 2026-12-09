@@ -1,0 +1,1005 @@
+import { useEffect, useState } from "react";
+import {
+  BASE_KEYS,
+  FACE_KEYS,
+  WEEKDAYS,
+  type AnchorSlot,
+  type BaseKey,
+  type CharacterConfig,
+  type FaceKey,
+  type LoadedCharacter,
+  type LoadedLocation,
+  type LocationConfig,
+  type RoutineBlock,
+  type Weekday,
+} from "@vnplayer/shared";
+import { SpriteRenderer } from "../SpriteRenderer.tsx";
+
+export interface ContentEditorProps {
+  open: boolean;
+  onClose: () => void;
+  onDataChanged: () => void;
+}
+
+type EditorTab = "characters" | "locations";
+
+function emptyCharacter(): CharacterConfig {
+  return {
+    id: "",
+    name: "",
+    shortDescription: "",
+    attributes: {
+      gender: "Female",
+      species: "Human",
+      age: "19",
+      height: "160 cm",
+      weight: "50 kg",
+      eyeColor: "",
+      hairColor: "",
+      hairStyle: "",
+      likes: [],
+      dislikes: [],
+      personality: "",
+      speechStyle: "",
+      backstory: "",
+    },
+    spriteLabels: { default: "Default Outfit" },
+    defaultMood: { mood: "neutral", energy: 80, affection: 10, note: "" },
+    routine: [],
+  };
+}
+
+function emptyLocation(): LocationConfig {
+  return {
+    id: "",
+    name: "",
+    description: "",
+    background: "",
+    slots: [
+      { id: "slot_1", xPercent: 25, yPercent: 90, scale: 0.72, zIndex: 2 },
+      { id: "slot_2", xPercent: 50, yPercent: 92, scale: 0.78, zIndex: 3 },
+      { id: "slot_3", xPercent: 75, yPercent: 90, scale: 0.72, zIndex: 2 },
+    ],
+  };
+}
+
+export function ContentEditor({
+  open,
+  onClose,
+  onDataChanged,
+}: ContentEditorProps) {
+  const [tab, setTab] = useState<EditorTab>("characters");
+  const [characters, setCharacters] = useState<LoadedCharacter[]>([]);
+  const [locations, setLocations] = useState<LoadedLocation[]>([]);
+  const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(
+    null
+  );
+  const [busy, setBusy] = useState(false);
+
+  // Character editor state
+  const [charDraft, setCharDraft] = useState<CharacterConfig>(emptyCharacter());
+  const [isNewChar, setIsNewChar] = useState(false);
+  const [previewBase, setPreviewBase] = useState<BaseKey>("default");
+  const [previewFace, setPreviewFace] = useState<FaceKey>("neutral");
+  const [cacheBust, setCacheBust] = useState(0);
+
+  // Location editor state
+  const [locDraft, setLocDraft] = useState<LocationConfig>(emptyLocation());
+  const [isNewLoc, setIsNewLoc] = useState(false);
+  const [selectedSlotIdx, setSelectedSlotIdx] = useState<number | null>(null);
+
+  async function refreshAll(selectCharId?: string, selectLocId?: string) {
+    const [cRes, lRes] = await Promise.all([
+      fetch("/api/characters"),
+      fetch("/api/locations"),
+    ]);
+    if (cRes.ok) {
+      const cData = (await cRes.json()) as { characters: LoadedCharacter[] };
+      setCharacters(cData.characters);
+      const targetChar =
+        cData.characters.find((c) => c.id === (selectCharId ?? charDraft.id)) ??
+        cData.characters[0];
+      if (targetChar && !isNewChar) {
+        setCharDraft(targetChar);
+      }
+    }
+    if (lRes.ok) {
+      const lData = (await lRes.json()) as { locations: LoadedLocation[] };
+      setLocations(lData.locations);
+      const targetLoc =
+        lData.locations.find((l) => l.id === (selectLocId ?? locDraft.id)) ??
+        lData.locations[0];
+      if (targetLoc && !isNewLoc) {
+        setLocDraft(targetLoc);
+      }
+    }
+  }
+
+  useEffect(() => {
+    if (!open) return;
+    setNotice(null);
+    refreshAll();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  if (!open) return null;
+
+  const activeLoadedChar = characters.find((c) => c.id === charDraft.id);
+  const activeLoadedLoc = locations.find((l) => l.id === locDraft.id);
+
+  // ---- Character Actions ----
+
+  async function handleSaveCharacter() {
+    setBusy(true);
+    setNotice(null);
+    try {
+      const url = isNewChar
+        ? "/api/characters"
+        : `/api/characters/${encodeURIComponent(charDraft.id)}`;
+      const method = isNewChar ? "POST" : "PUT";
+      const res = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(charDraft),
+      });
+      const data = (await res.json()) as {
+        character?: LoadedCharacter;
+        error?: string;
+      };
+      if (!res.ok) throw new Error(data.error ?? "Save failed");
+      setIsNewChar(false);
+      await refreshAll(data.character?.id);
+      onDataChanged();
+      setNotice({ ok: true, text: `Saved character "${data.character?.name}".` });
+    } catch (err) {
+      setNotice({
+        ok: false,
+        text: err instanceof Error ? err.message : "Save failed",
+      });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleUploadSprite(
+    layer: "base" | "face",
+    key: string,
+    file: File
+  ) {
+    if (!charDraft.id) {
+      setNotice({ ok: false, text: "Save the character first before uploading sprites." });
+      return;
+    }
+    setBusy(true);
+    setNotice(null);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch(
+        `/api/characters/${encodeURIComponent(charDraft.id)}/sprites/${layer}/${key}`,
+        { method: "POST", body: fd }
+      );
+      if (!res.ok) throw new Error("Upload failed");
+      setCacheBust((n) => n + 1);
+      await refreshAll(charDraft.id);
+      onDataChanged();
+      setNotice({ ok: true, text: `Uploaded ${layer}/${key}.webp.` });
+    } catch (err) {
+      setNotice({
+        ok: false,
+        text: err instanceof Error ? err.message : "Upload failed",
+      });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function addRoutineRow() {
+    const row: RoutineBlock = {
+      days: ["Mon", "Tue", "Wed", "Thu", "Fri"],
+      from: "08:00",
+      to: "12:00",
+      locationId: locations[0]?.id ?? "classroom",
+      base: "default",
+    };
+    setCharDraft({ ...charDraft, routine: [...charDraft.routine, row] });
+  }
+
+  function updateRoutine(idx: number, patch: Partial<RoutineBlock>) {
+    const next = [...charDraft.routine];
+    next[idx] = { ...next[idx]!, ...patch };
+    setCharDraft({ ...charDraft, routine: next });
+  }
+
+  function toggleRoutineDay(idx: number, day: Weekday) {
+    const row = charDraft.routine[idx]!;
+    const exists = row.days.includes(day);
+    const days = exists
+      ? row.days.filter((d) => d !== day)
+      : [...row.days, day];
+    updateRoutine(idx, { days });
+  }
+
+  // ---- Location Actions ----
+
+  async function handleSaveLocation() {
+    setBusy(true);
+    setNotice(null);
+    try {
+      const url = isNewLoc
+        ? "/api/locations"
+        : `/api/locations/${encodeURIComponent(locDraft.id)}`;
+      const method = isNewLoc ? "POST" : "PUT";
+      const res = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(locDraft),
+      });
+      const data = (await res.json()) as {
+        location?: LoadedLocation;
+        error?: string;
+      };
+      if (!res.ok) throw new Error(data.error ?? "Save failed");
+      setIsNewLoc(false);
+      await refreshAll(undefined, data.location?.id);
+      onDataChanged();
+      setNotice({ ok: true, text: `Saved location "${data.location?.name}".` });
+    } catch (err) {
+      setNotice({
+        ok: false,
+        text: err instanceof Error ? err.message : "Save failed",
+      });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleUploadBackground(file: File) {
+    if (!locDraft.id) {
+      setNotice({ ok: false, text: "Save the location first before uploading background." });
+      return;
+    }
+    setBusy(true);
+    setNotice(null);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch(
+        `/api/locations/${encodeURIComponent(locDraft.id)}/background`,
+        { method: "POST", body: fd }
+      );
+      if (!res.ok) throw new Error("Upload failed");
+      setCacheBust((n) => n + 1);
+      await refreshAll(undefined, locDraft.id);
+      onDataChanged();
+      setNotice({ ok: true, text: `Uploaded background for "${locDraft.name}".` });
+    } catch (err) {
+      setNotice({
+        ok: false,
+        text: err instanceof Error ? err.message : "Upload failed",
+      });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function handlePlaceSlotClick(e: React.MouseEvent<HTMLDivElement>) {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const xPercent = Math.round(((e.clientX - rect.left) / rect.width) * 100);
+    const yPercent = Math.round(((e.clientY - rect.top) / rect.height) * 100);
+    const nextSlot: AnchorSlot = {
+      id: `slot_${locDraft.slots.length + 1}`,
+      xPercent: Math.max(5, Math.min(95, xPercent)),
+      yPercent: Math.max(20, Math.min(98, yPercent)),
+      scale: 0.75,
+      zIndex: 2,
+    };
+    const nextSlots = [...locDraft.slots, nextSlot];
+    setLocDraft({ ...locDraft, slots: nextSlots });
+    setSelectedSlotIdx(nextSlots.length - 1);
+  }
+
+  function updateSlot(idx: number, patch: Partial<AnchorSlot>) {
+    const next = [...locDraft.slots];
+    next[idx] = { ...next[idx]!, ...patch };
+    setLocDraft({ ...locDraft, slots: next });
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
+      <div className="flex h-[90vh] w-full max-w-5xl flex-col rounded-2xl border border-slate-700 bg-slate-900 shadow-2xl">
+        {/* Header */}
+        <div className="flex items-center justify-between border-b border-slate-800 px-6 py-4">
+          <div className="flex items-center gap-4">
+            <h2 className="text-base font-semibold text-white">
+              Content Editors
+            </h2>
+            <div className="flex rounded-lg border border-slate-700 bg-slate-950 p-0.5 text-xs">
+              <button
+                onClick={() => setTab("characters")}
+                className={`rounded-md px-3 py-1 font-medium cursor-pointer ${
+                  tab === "characters"
+                    ? "bg-indigo-600 text-white"
+                    : "text-slate-400 hover:text-slate-200"
+                }`}
+              >
+                Characters
+              </button>
+              <button
+                onClick={() => setTab("locations")}
+                className={`rounded-md px-3 py-1 font-medium cursor-pointer ${
+                  tab === "locations"
+                    ? "bg-indigo-600 text-white"
+                    : "text-slate-400 hover:text-slate-200"
+                }`}
+              >
+                Locations & Slots
+              </button>
+            </div>
+          </div>
+          <button
+            onClick={onClose}
+            className="rounded-lg bg-slate-800 px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-700 cursor-pointer"
+          >
+            Close
+          </button>
+        </div>
+
+        {notice && (
+          <div
+            className={`mx-6 mt-3 rounded-lg border px-3.5 py-2 text-xs ${
+              notice.ok
+                ? "border-emerald-500/40 bg-emerald-950/50 text-emerald-200"
+                : "border-rose-500/40 bg-rose-950/50 text-rose-200"
+            }`}
+          >
+            {notice.text}
+          </div>
+        )}
+
+        {/* Body */}
+        <div className="flex-1 overflow-y-auto p-6">
+          {tab === "characters" ? (
+            <div className="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-6">
+              {/* Left Form */}
+              <div className="space-y-5 text-xs">
+                {/* Selector Bar */}
+                <div className="flex flex-wrap items-center gap-2">
+                  <select
+                    value={isNewChar ? "__new__" : charDraft.id}
+                    onChange={(e) => {
+                      if (e.target.value === "__new__") {
+                        setIsNewChar(true);
+                        setCharDraft(emptyCharacter());
+                      } else {
+                        const found = characters.find(
+                          (c) => c.id === e.target.value
+                        );
+                        if (found) {
+                          setIsNewChar(false);
+                          setCharDraft(found);
+                        }
+                      }
+                    }}
+                    className="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
+                  >
+                    {characters.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name} ({c.id})
+                      </option>
+                    ))}
+                    <option value="__new__">+ New Character</option>
+                  </select>
+                  <button
+                    onClick={() => {
+                      setIsNewChar(true);
+                      setCharDraft(emptyCharacter());
+                    }}
+                    className="rounded-lg bg-slate-800 px-3 py-1.5 text-slate-200 hover:bg-slate-700 cursor-pointer"
+                  >
+                    + New
+                  </button>
+                  <button
+                    disabled={busy}
+                    onClick={handleSaveCharacter}
+                    className="rounded-lg bg-indigo-600 px-4 py-1.5 font-semibold text-white hover:bg-indigo-500 cursor-pointer"
+                  >
+                    Save Character
+                  </button>
+                </div>
+
+                {/* Core Identity */}
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-slate-400 mb-1">
+                      Character ID (slug)
+                    </label>
+                    <input
+                      type="text"
+                      disabled={!isNewChar}
+                      value={charDraft.id}
+                      onChange={(e) =>
+                        setCharDraft({ ...charDraft, id: e.target.value })
+                      }
+                      placeholder="e.g. yuki"
+                      className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 font-mono text-white disabled:opacity-60"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-slate-400 mb-1">Name</label>
+                    <input
+                      type="text"
+                      value={charDraft.name}
+                      onChange={(e) =>
+                        setCharDraft({ ...charDraft, name: e.target.value })
+                      }
+                      placeholder="Yuki Tanaka"
+                      className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-slate-400 mb-1">
+                    Short Description
+                  </label>
+                  <input
+                    type="text"
+                    value={charDraft.shortDescription}
+                    onChange={(e) =>
+                      setCharDraft({
+                        ...charDraft,
+                        shortDescription: e.target.value,
+                      })
+                    }
+                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
+                  />
+                </div>
+
+                {/* Structured Attributes */}
+                <div className="grid grid-cols-3 gap-2.5 rounded-xl border border-slate-800 bg-slate-950/60 p-3.5">
+                  {(
+                    [
+                      ["gender", "Gender"],
+                      ["species", "Species / Race"],
+                      ["age", "Age"],
+                      ["height", "Height"],
+                      ["weight", "Weight"],
+                      ["eyeColor", "Eye Color"],
+                      ["hairColor", "Hair Color"],
+                      ["hairStyle", "Hair Style"],
+                    ] as const
+                  ).map(([field, label]) => (
+                    <div key={field}>
+                      <label className="block text-slate-400 mb-1">{label}</label>
+                      <input
+                        type="text"
+                        value={charDraft.attributes[field]}
+                        onChange={(e) =>
+                          setCharDraft({
+                            ...charDraft,
+                            attributes: {
+                              ...charDraft.attributes,
+                              [field]: e.target.value,
+                            },
+                          })
+                        }
+                        className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-white"
+                      />
+                    </div>
+                  ))}
+                  <div>
+                    <label className="block text-slate-400 mb-1">
+                      Likes (comma-sep)
+                    </label>
+                    <input
+                      type="text"
+                      value={charDraft.attributes.likes.join(", ")}
+                      onChange={(e) =>
+                        setCharDraft({
+                          ...charDraft,
+                          attributes: {
+                            ...charDraft.attributes,
+                            likes: e.target.value
+                              .split(",")
+                              .map((s) => s.trim())
+                              .filter(Boolean),
+                          },
+                        })
+                      }
+                      className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-white"
+                    />
+                  </div>
+                  <div className="col-span-3">
+                    <label className="block text-slate-400 mb-1">
+                      Dislikes (comma-sep)
+                    </label>
+                    <input
+                      type="text"
+                      value={charDraft.attributes.dislikes.join(", ")}
+                      onChange={(e) =>
+                        setCharDraft({
+                          ...charDraft,
+                          attributes: {
+                            ...charDraft.attributes,
+                            dislikes: e.target.value
+                              .split(",")
+                              .map((s) => s.trim())
+                              .filter(Boolean),
+                          },
+                        })
+                      }
+                      className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-white"
+                    />
+                  </div>
+                  <div className="col-span-3">
+                    <label className="block text-slate-400 mb-1">
+                      Personality
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={charDraft.attributes.personality}
+                      onChange={(e) =>
+                        setCharDraft({
+                          ...charDraft,
+                          attributes: {
+                            ...charDraft.attributes,
+                            personality: e.target.value,
+                          },
+                        })
+                      }
+                      className="w-full rounded-lg border border-slate-700 bg-slate-900 p-2 text-white"
+                    />
+                  </div>
+                  <div className="col-span-3">
+                    <label className="block text-slate-400 mb-1">
+                      Speech Style & Backstory
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={charDraft.attributes.backstory}
+                      onChange={(e) =>
+                        setCharDraft({
+                          ...charDraft,
+                          attributes: {
+                            ...charDraft.attributes,
+                            backstory: e.target.value,
+                          },
+                        })
+                      }
+                      className="w-full rounded-lg border border-slate-700 bg-slate-900 p-2 text-white"
+                    />
+                  </div>
+                </div>
+
+                {/* Simple Routine Builder */}
+                <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3.5 space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <h3 className="font-semibold uppercase tracking-wider text-slate-400">
+                      Daily Routine
+                    </h3>
+                    <button
+                      onClick={addRoutineRow}
+                      className="rounded bg-slate-800 px-2.5 py-1 text-indigo-300 hover:bg-slate-700 cursor-pointer"
+                    >
+                      + Add Time Block
+                    </button>
+                  </div>
+                  {charDraft.routine.map((row, idx) => (
+                    <div
+                      key={idx}
+                      className="rounded-lg border border-slate-800 bg-slate-900 p-2.5 space-y-2"
+                    >
+                      <div className="flex flex-wrap items-center gap-2">
+                        <input
+                          type="text"
+                          value={row.from}
+                          onChange={(e) =>
+                            updateRoutine(idx, { from: e.target.value })
+                          }
+                          className="w-16 rounded border border-slate-700 bg-slate-950 px-2 py-1 font-mono text-white"
+                        />
+                        <span className="text-slate-500">to</span>
+                        <input
+                          type="text"
+                          value={row.to}
+                          onChange={(e) =>
+                            updateRoutine(idx, { to: e.target.value })
+                          }
+                          className="w-16 rounded border border-slate-700 bg-slate-950 px-2 py-1 font-mono text-white"
+                        />
+                        <select
+                          value={row.locationId}
+                          onChange={(e) =>
+                            updateRoutine(idx, { locationId: e.target.value })
+                          }
+                          className="rounded border border-slate-700 bg-slate-950 px-2 py-1 text-white"
+                        >
+                          {locations.map((l) => (
+                            <option key={l.id} value={l.id}>
+                              {l.name}
+                            </option>
+                          ))}
+                        </select>
+                        <select
+                          value={row.base ?? "default"}
+                          onChange={(e) =>
+                            updateRoutine(idx, {
+                              base: e.target.value as BaseKey,
+                            })
+                          }
+                          className="rounded border border-slate-700 bg-slate-950 px-2 py-1 font-mono text-white"
+                        >
+                          {BASE_KEYS.map((k) => (
+                            <option key={k} value={k}>
+                              base: {k}
+                            </option>
+                          ))}
+                        </select>
+                        <button
+                          onClick={() =>
+                            setCharDraft({
+                              ...charDraft,
+                              routine: charDraft.routine.filter(
+                                (_, i) => i !== idx
+                              ),
+                            })
+                          }
+                          className="ml-auto rounded bg-rose-950/70 px-2 py-1 text-rose-300 cursor-pointer"
+                        >
+                          ✕
+                        </button>
+                      </div>
+                      <div className="flex flex-wrap gap-1">
+                        {WEEKDAYS.map((day) => {
+                          const active = row.days.includes(day);
+                          return (
+                            <button
+                              key={day}
+                              type="button"
+                              onClick={() => toggleRoutineDay(idx, day)}
+                              className={`rounded px-2 py-0.5 text-[10px] font-medium cursor-pointer ${
+                                active
+                                  ? "bg-indigo-600 text-white"
+                                  : "bg-slate-800 text-slate-400"
+                              }`}
+                            >
+                              {day}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Right: Live 2-Layer WebP Preview & Uploader */}
+              <div className="space-y-4 text-xs">
+                <div className="flex flex-col items-center rounded-xl border border-slate-800 bg-slate-950/80 p-3">
+                  {activeLoadedChar ? (
+                    <SpriteRenderer
+                      key={`${activeLoadedChar.id}-${cacheBust}`}
+                      characterId={activeLoadedChar.id}
+                      availableBases={activeLoadedChar.availableBases}
+                      availableFaces={activeLoadedChar.availableFaces}
+                      base={previewBase}
+                      face={previewFace}
+                      className="h-[260px] w-[190px]"
+                    />
+                  ) : (
+                    <div className="flex h-[260px] items-center justify-center text-slate-500 text-center px-4">
+                      Save character to upload & preview .webp sprites
+                    </div>
+                  )}
+                </div>
+
+                {/* Base Uploads */}
+                <div className="space-y-1.5">
+                  <h3 className="font-semibold uppercase tracking-wider text-slate-400">
+                    Base Sprites (.webp)
+                  </h3>
+                  {BASE_KEYS.map((key) => {
+                    const has = activeLoadedChar?.availableBases.includes(key);
+                    return (
+                      <div
+                        key={key}
+                        className="flex items-center justify-between gap-2 rounded-lg border border-slate-800 bg-slate-950/60 px-2.5 py-1.5"
+                      >
+                        <button
+                          onClick={() => setPreviewBase(key)}
+                          className={`font-mono cursor-pointer ${
+                            previewBase === key
+                              ? "text-indigo-300 font-semibold"
+                              : "text-slate-300"
+                          }`}
+                        >
+                          {key} {has ? "✓" : ""}
+                        </button>
+                        <label className="rounded bg-slate-800 px-2 py-0.5 text-[11px] text-slate-200 hover:bg-slate-700 cursor-pointer">
+                          Upload
+                          <input
+                            type="file"
+                            accept=".webp,image/webp"
+                            className="hidden"
+                            onChange={(e) => {
+                              const f = e.target.files?.[0];
+                              if (f) handleUploadSprite("base", key, f);
+                              e.target.value = "";
+                            }}
+                          />
+                        </label>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Face Uploads */}
+                <div className="space-y-1.5">
+                  <h3 className="font-semibold uppercase tracking-wider text-slate-400">
+                    Face Sprites (.webp)
+                  </h3>
+                  {FACE_KEYS.map((key) => {
+                    const has = activeLoadedChar?.availableFaces.includes(key);
+                    return (
+                      <div
+                        key={key}
+                        className="flex items-center justify-between gap-2 rounded-lg border border-slate-800 bg-slate-950/60 px-2.5 py-1.5"
+                      >
+                        <button
+                          onClick={() => setPreviewFace(key)}
+                          className={`font-mono cursor-pointer ${
+                            previewFace === key
+                              ? "text-indigo-300 font-semibold"
+                              : "text-slate-300"
+                          }`}
+                        >
+                          {key} {has ? "✓" : ""}
+                        </button>
+                        <label className="rounded bg-slate-800 px-2 py-0.5 text-[11px] text-slate-200 hover:bg-slate-700 cursor-pointer">
+                          Upload
+                          <input
+                            type="file"
+                            accept=".webp,image/webp"
+                            className="hidden"
+                            onChange={(e) => {
+                              const f = e.target.files?.[0];
+                              if (f) handleUploadSprite("face", key, f);
+                              e.target.value = "";
+                            }}
+                          />
+                        </label>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          ) : (
+            /* Locations & Visual Anchor Slot Placer */
+            <div className="space-y-5 text-xs">
+              <div className="flex flex-wrap items-center gap-2">
+                <select
+                  value={isNewLoc ? "__new__" : locDraft.id}
+                  onChange={(e) => {
+                    if (e.target.value === "__new__") {
+                      setIsNewLoc(true);
+                      setLocDraft(emptyLocation());
+                      setSelectedSlotIdx(null);
+                    } else {
+                      const found = locations.find(
+                        (l) => l.id === e.target.value
+                      );
+                      if (found) {
+                        setIsNewLoc(false);
+                        setLocDraft(found);
+                        setSelectedSlotIdx(null);
+                      }
+                    }
+                  }}
+                  className="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
+                >
+                  {locations.map((l) => (
+                    <option key={l.id} value={l.id}>
+                      {l.name} ({l.id})
+                    </option>
+                  ))}
+                  <option value="__new__">+ New Location</option>
+                </select>
+                <button
+                  onClick={() => {
+                    setIsNewLoc(true);
+                    setLocDraft(emptyLocation());
+                    setSelectedSlotIdx(null);
+                  }}
+                  className="rounded-lg bg-slate-800 px-3 py-1.5 text-slate-200 hover:bg-slate-700 cursor-pointer"
+                >
+                  + New
+                </button>
+                <button
+                  disabled={busy}
+                  onClick={handleSaveLocation}
+                  className="rounded-lg bg-indigo-600 px-4 py-1.5 font-semibold text-white hover:bg-indigo-500 cursor-pointer"
+                >
+                  Save Location
+                </button>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-slate-400 mb-1">
+                    Location ID (slug)
+                  </label>
+                  <input
+                    type="text"
+                    disabled={!isNewLoc}
+                    value={locDraft.id}
+                    onChange={(e) =>
+                      setLocDraft({ ...locDraft, id: e.target.value })
+                    }
+                    placeholder="e.g. rooftop"
+                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 font-mono text-white disabled:opacity-60"
+                  />
+                </div>
+                <div>
+                  <label className="block text-slate-400 mb-1">Name</label>
+                  <input
+                    type="text"
+                    value={locDraft.name}
+                    onChange={(e) =>
+                      setLocDraft({ ...locDraft, name: e.target.value })
+                    }
+                    placeholder="School Rooftop"
+                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-end gap-3">
+                <div className="flex-1">
+                  <label className="block text-slate-400 mb-1">Description</label>
+                  <input
+                    type="text"
+                    value={locDraft.description}
+                    onChange={(e) =>
+                      setLocDraft({ ...locDraft, description: e.target.value })
+                    }
+                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
+                  />
+                </div>
+                <label className="rounded-lg border border-slate-700 bg-slate-800 px-3.5 py-1.5 text-slate-200 hover:bg-slate-700 cursor-pointer">
+                  Upload Background (.webp)
+                  <input
+                    type="file"
+                    accept=".webp,image/webp"
+                    className="hidden"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      if (f) handleUploadBackground(f);
+                      e.target.value = "";
+                    }}
+                  />
+                </label>
+              </div>
+
+              {/* Visual Slot Placer */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold uppercase tracking-wider text-slate-400">
+                    Visual Anchor Slot Placer (Click image to add a slot)
+                  </span>
+                  <span className="text-slate-400">
+                    {locDraft.slots.length} slot(s)
+                  </span>
+                </div>
+                <div
+                  onClick={handlePlaceSlotClick}
+                  className="relative aspect-video w-full overflow-hidden rounded-xl border border-slate-700 bg-slate-950 cursor-crosshair"
+                >
+                  {activeLoadedLoc && (
+                    <img
+                      src={`${activeLoadedLoc.backgroundUrl}?v=${cacheBust}`}
+                      alt={activeLoadedLoc.name}
+                      className="h-full w-full object-cover opacity-85 pointer-events-none"
+                    />
+                  )}
+                  {locDraft.slots.map((slot, idx) => (
+                    <button
+                      key={`${slot.id}-${idx}`}
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedSlotIdx(idx);
+                      }}
+                      style={{
+                        left: `${slot.xPercent}%`,
+                        top: `${slot.yPercent}%`,
+                        transform: "translate(-50%, -50%)",
+                      }}
+                      className={`absolute rounded-full border-2 px-2.5 py-1 font-mono text-[11px] font-semibold shadow-lg cursor-pointer ${
+                        selectedSlotIdx === idx
+                          ? "border-white bg-indigo-600 text-white"
+                          : "border-indigo-300 bg-slate-950/85 text-indigo-200"
+                      }`}
+                    >
+                      {slot.id}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Selected Slot Fine-Tuning */}
+                {selectedSlotIdx !== null && locDraft.slots[selectedSlotIdx] && (
+                  <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-800 bg-slate-950/70 p-3">
+                    <span className="font-mono font-semibold text-indigo-300">
+                      {locDraft.slots[selectedSlotIdx]!.id}
+                    </span>
+                    <label className="flex items-center gap-1.5">
+                      X%
+                      <input
+                        type="number"
+                        min={5}
+                        max={95}
+                        value={locDraft.slots[selectedSlotIdx]!.xPercent}
+                        onChange={(e) =>
+                          updateSlot(selectedSlotIdx, {
+                            xPercent: Number(e.target.value),
+                          })
+                        }
+                        className="w-16 rounded border border-slate-700 bg-slate-900 px-2 py-1 font-mono text-white"
+                      />
+                    </label>
+                    <label className="flex items-center gap-1.5">
+                      Y%
+                      <input
+                        type="number"
+                        min={20}
+                        max={98}
+                        value={locDraft.slots[selectedSlotIdx]!.yPercent}
+                        onChange={(e) =>
+                          updateSlot(selectedSlotIdx, {
+                            yPercent: Number(e.target.value),
+                          })
+                        }
+                        className="w-16 rounded border border-slate-700 bg-slate-900 px-2 py-1 font-mono text-white"
+                      />
+                    </label>
+                    <label className="flex items-center gap-1.5">
+                      Scale
+                      <input
+                        type="number"
+                        step={0.05}
+                        min={0.3}
+                        max={1.5}
+                        value={locDraft.slots[selectedSlotIdx]!.scale}
+                        onChange={(e) =>
+                          updateSlot(selectedSlotIdx, {
+                            scale: Number(e.target.value),
+                          })
+                        }
+                        className="w-16 rounded border border-slate-700 bg-slate-900 px-2 py-1 font-mono text-white"
+                      />
+                    </label>
+                    <button
+                      onClick={() => {
+                        setLocDraft({
+                          ...locDraft,
+                          slots: locDraft.slots.filter(
+                            (_, i) => i !== selectedSlotIdx
+                          ),
+                        });
+                        setSelectedSlotIdx(null);
+                      }}
+                      className="ml-auto rounded bg-rose-950/70 px-3 py-1 text-rose-200 hover:bg-rose-900 cursor-pointer"
+                    >
+                      Remove Slot
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
