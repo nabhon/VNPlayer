@@ -48,6 +48,16 @@ export interface CharacterMemory {
   lastSummarizedMsgId: number;
 }
 
+export interface MemoryEntry {
+  id: number;
+  characterId: string;
+  day: number;
+  locationId: string;
+  participants: string;
+  content: string;
+  createdAt: string;
+}
+
 export interface TurnDebugInfo {
   messages: ChatMessagePayload[];
   rawOutput: string;

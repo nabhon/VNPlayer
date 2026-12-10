@@ -6,6 +6,7 @@ import type {
   ContextSettings,
   LoadedCharacter,
   LoadedLocation,
+  MemoryEntry,
   PresetConfig,
   PresentNpc,
   UserPersona,
@@ -15,9 +16,11 @@ import type {
 export const DEFAULT_CONTEXT_SETTINGS: ContextSettings = {
   maxContextTokens: 8192,
   maxHistoryMessages: 24,
-  autoSummarize: false,
-  summarizeThreshold: 20,
-  keepRecentMessages: 10,
+  autoSummarize: true,
+  summarizeThreshold: 12,
+  keepRecentMessages: 6,
+  enableMemoryRecall: true,
+  maxRecalledMemories: 3,
 };
 
 export interface BuildPromptInput {
@@ -33,6 +36,7 @@ export interface BuildPromptInput {
   groupStates?: ReadonlyMap<string, CharacterRuntimeState>;
   history: readonly ChatHistoryEntry[];
   memory: CharacterMemory;
+  recalledMemories?: readonly MemoryEntry[];
   playerMessage: string;
   playerName?: string;
   userPersona?: UserPersona;
@@ -168,6 +172,7 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
     groupStates,
     history,
     memory,
+    recalledMemories,
     playerMessage,
     playerName = "Player",
     userPersona,
@@ -214,6 +219,15 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
     memorySummary: memory.summary.trim()
       ? `[Memory of Earlier Events]\n${memory.summary.trim()}`
       : "",
+    recalledMemory:
+      recalledMemories && recalledMemories.length > 0
+        ? `[Recalled Past Memories]\n${recalledMemories
+            .map(
+              (m) =>
+                `- [Day ${m.day} @ ${m.locationId}${m.participants ? ` · with ${m.participants}` : ""}] ${m.content}`
+            )
+            .join("\n")}`
+        : "",
   };
 
   const currentPlayerMsg: ChatMessagePayload = {
@@ -228,6 +242,7 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
   const postHistory: ChatMessagePayload[] = [];
   let sawHistoryBlock = false;
   let presetUsedNearbyVar = false;
+  let presetUsedRecallVar = false;
 
   for (const block of preset.blocks) {
     if (!block.enabled) continue;
@@ -238,6 +253,9 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
 
     if (/\{\{\s*nearbyNpcs\s*\}\}/.test(block.content)) {
       presetUsedNearbyVar = true;
+    }
+    if (/\{\{\s*recalledMemory\s*\}\}/.test(block.content)) {
+      presetUsedRecallVar = true;
     }
 
     const rendered = resolveTemplate(block.content, vars).trim();
@@ -260,6 +278,14 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
     preHistory.push({
       role: "system",
       content: `[People Nearby in ${location.name}] You can see the following character(s) present in this same location right now: ${vars.nearbyNpcs}. You are aware they are here and can naturally notice or mention them if relevant.`,
+    });
+  }
+
+  // Auto-inject recalled FTS5 memories right before chat_history if matches exist
+  if (!presetUsedRecallVar && vars.recalledMemory) {
+    preHistory.push({
+      role: "system",
+      content: vars.recalledMemory,
     });
   }
 
@@ -347,24 +373,34 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
 export function buildSummarizeMessages(
   characterName: string,
   existingSummary: string,
-  entriesToSummarize: readonly ChatHistoryEntry[]
+  entriesToSummarize: readonly ChatHistoryEntry[],
+  participantNames?: readonly string[]
 ): ChatMessagePayload[] {
   const transcript = entriesToSummarize
     .map((e) => {
-      const who = e.role === "user" ? "Player" : characterName;
+      const who =
+        e.role === "user"
+          ? "Player"
+          : e.speakerCharacterId ?? characterName;
       return `[Day ${e.day} ${e.formattedTime} @ ${e.locationId}] ${who}: ${e.rawText}`;
     })
     .join("\n");
+
+  const peopleNote =
+    participantNames && participantNames.length > 0
+      ? `Participants involved: ${participantNames.join(", ")}.`
+      : "";
 
   return [
     {
       role: "system",
       content:
-        "You summarize Visual Novel roleplay logs into a concise, factual timeline memory. Preserve key events, promises, mood/relationship shifts, and day/location markers. Keep it under 200 words in plain bullet points.",
+        "You summarize Visual Novel roleplay logs into a concise, factual timeline memory for a character. Preserve what happened, where, when (Day/Time), who was involved, promises made, and relationship shifts. Keep it under 200 words in plain bullet points.",
     },
     {
       role: "user",
       content: [
+        peopleNote,
         existingSummary.trim()
           ? `Existing Memory Summary:\n${existingSummary.trim()}\n`
           : "",

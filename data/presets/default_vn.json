@@ -14,9 +14,11 @@
   "context": {
     "maxContextTokens": 8192,
     "maxHistoryMessages": 24,
-    "autoSummarize": false,
-    "summarizeThreshold": 20,
-    "keepRecentMessages": 10
+    "autoSummarize": true,
+    "summarizeThreshold": 12,
+    "keepRecentMessages": 6,
+    "enableMemoryRecall": true,
+    "maxRecalledMemories": 3
   },
   "blocks": [
     {

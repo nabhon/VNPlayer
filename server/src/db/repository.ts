@@ -5,6 +5,7 @@ import type {
   CharacterRuntimeState,
   ChatHistoryEntry,
   FaceKey,
+  MemoryEntry,
   SaveSlotSummary,
   VNBeat,
 } from "@vnplayer/shared";
@@ -55,6 +56,50 @@ interface MemoryRow {
   character_id: string;
   summary: string;
   last_summarized_msg_id: number;
+}
+
+interface MemoryEntryRow {
+  id: number;
+  save_id: string;
+  character_id: string;
+  day: number;
+  location_id: string;
+  participants: string;
+  content: string;
+  created_at: string;
+}
+
+const STOP_WORDS = new Set([
+  "the", "and", "for", "are", "but", "not", "you", "all", "can", "had", "her",
+  "was", "one", "our", "out", "day", "get", "has", "him", "his", "how", "man",
+  "new", "now", "old", "see", "two", "way", "who", "did", "its", "let", "put",
+  "say", "she", "too", "use", "that", "with", "have", "this", "will", "your",
+  "from", "they", "know", "want", "been", "good", "much", "some", "time",
+  "very", "when", "come", "here", "just", "like", "long", "make", "many",
+  "more", "only", "over", "such", "take", "than", "them", "well", "were",
+  "what", "about", "there", "their", "would", "could", "should", "really",
+  "think", "going", "doing", "still", "where", "remember",
+]);
+
+function extractSearchTerms(text: string): string[] {
+  const words = text
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .split(/\s+/)
+    .filter((w) => w.length >= 3 && !STOP_WORDS.has(w));
+  return [...new Set(words)].slice(0, 8);
+}
+
+function mapMemoryEntryRow(row: MemoryEntryRow): MemoryEntry {
+  return {
+    id: row.id,
+    characterId: row.character_id,
+    day: row.day,
+    locationId: row.location_id,
+    participants: row.participants,
+    content: row.content,
+    createdAt: row.created_at,
+  };
 }
 
 function mapSaveRow(row: SaveRow): SaveSlotSummary {
@@ -139,6 +184,7 @@ export class DatabaseRepository {
   }
 
   deleteSave(id: string): boolean {
+    this.db.query("DELETE FROM memory_fts WHERE save_id = ?").run(id);
     const res = this.db.query("DELETE FROM saves WHERE id = ?").run(id);
     return res.changes > 0;
   }
@@ -348,6 +394,96 @@ export class DatabaseRepository {
         memory.summary,
         memory.lastSummarizedMsgId
       );
+  }
+
+  // ---- Indexed Memory Entries + SQLite FTS5 Recall ----
+
+  addMemoryEntry(params: {
+    saveId: string;
+    characterId: string;
+    day: number;
+    locationId: string;
+    participants: string;
+    content: string;
+  }): MemoryEntry {
+    const trimmed = params.content.trim();
+    const res = this.db
+      .query(
+        `INSERT INTO memory_entries (save_id, character_id, day, location_id, participants, content)
+         VALUES (?, ?, ?, ?, ?, ?)`
+      )
+      .run(
+        params.saveId,
+        params.characterId,
+        params.day,
+        params.locationId,
+        params.participants,
+        trimmed
+      );
+    const entryId = Number(res.lastInsertRowid);
+
+    this.db
+      .query(
+        `INSERT INTO memory_fts (entry_id, save_id, character_id, content)
+         VALUES (?, ?, ?, ?)`
+      )
+      .run(entryId, params.saveId, params.characterId, trimmed);
+
+    const row = this.db
+      .query<MemoryEntryRow, [number]>(
+        "SELECT * FROM memory_entries WHERE id = ?"
+      )
+      .get(entryId)!;
+    return mapMemoryEntryRow(row);
+  }
+
+  listMemoryEntries(saveId: string, characterId: string): MemoryEntry[] {
+    const rows = this.db
+      .query<MemoryEntryRow, [string, string]>(
+        `SELECT * FROM memory_entries
+         WHERE save_id = ? AND character_id = ?
+         ORDER BY id DESC`
+      )
+      .all(saveId, characterId);
+    return rows.map(mapMemoryEntryRow);
+  }
+
+  deleteMemoryEntry(entryId: number): boolean {
+    this.db.query("DELETE FROM memory_fts WHERE entry_id = ?").run(entryId);
+    const res = this.db
+      .query("DELETE FROM memory_entries WHERE id = ?")
+      .run(entryId);
+    return res.changes > 0;
+  }
+
+  searchMemories(
+    saveId: string,
+    characterId: string,
+    queryText: string,
+    limit = 3
+  ): MemoryEntry[] {
+    const terms = extractSearchTerms(queryText);
+    if (terms.length === 0) return [];
+
+    // Quote each token so FTS5 operators never cause syntax errors
+    const ftsQuery = terms.map((t) => `"${t.replace(/"/g, "")}"`).join(" OR ");
+    const safeLimit = Math.max(1, Math.min(10, Math.floor(limit)));
+
+    try {
+      const rows = this.db
+        .query<MemoryEntryRow, [string, string, string, number]>(
+          `SELECT m.*
+           FROM memory_fts f
+           JOIN memory_entries m ON m.id = f.entry_id
+           WHERE f.save_id = ? AND f.character_id = ? AND memory_fts MATCH ?
+           ORDER BY bm25(memory_fts)
+           LIMIT ?`
+        )
+        .all(saveId, characterId, ftsQuery, safeLimit);
+      return rows.map(mapMemoryEntryRow);
+    } catch {
+      return [];
+    }
   }
 
   // ---- App Settings ----

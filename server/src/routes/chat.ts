@@ -12,9 +12,12 @@ import { getElapsedMinutes } from "../engine/clock.ts";
 import { makeGroupKey, pickNextGroupSpeaker } from "../engine/groupTurn.ts";
 import {
   buildPromptMessages,
-  buildSummarizeMessages,
   DEFAULT_CONTEXT_SETTINGS,
 } from "../engine/prompt.ts";
+import {
+  maybeAutoSummarizeCharacter,
+  summarizeBatchForCharacter,
+} from "../engine/summarizer.ts";
 import type { WorldStateManager } from "../engine/worldState.ts";
 import type { ConfigManager } from "../engine/configManager.ts";
 
@@ -51,7 +54,38 @@ export function createChatRoutes(
 
   chat.get("/memory/:characterId", async (c) => {
     const characterId = c.req.param("characterId");
-    return c.json({ memory: worldState.getMemory(characterId) });
+    const memory = worldState.getMemory(characterId);
+    const entries = worldState.listMemoryEntries(characterId);
+    const history = worldState.getChatHistory(characterId);
+    const unsummarizedCount = history.filter(
+      (e) => e.id > memory.lastSummarizedMsgId
+    ).length;
+    const preset = await configManager.getActivePreset();
+    const ctx = { ...DEFAULT_CONTEXT_SETTINGS, ...(preset.context ?? {}) };
+    return c.json({
+      memory,
+      entries,
+      unsummarizedCount,
+      summarizeThreshold: ctx.summarizeThreshold,
+    });
+  });
+
+  chat.get("/memory/:characterId/entries", (c) => {
+    const characterId = c.req.param("characterId");
+    const query = (c.req.query("q") ?? "").trim();
+    const entries = query
+      ? worldState.searchMemories(characterId, query, 10)
+      : worldState.listMemoryEntries(characterId);
+    return c.json({ entries, query });
+  });
+
+  chat.delete("/memory/entry/:entryId", (c) => {
+    const entryId = Number(c.req.param("entryId"));
+    if (Number.isNaN(entryId)) {
+      return c.json({ error: "Invalid entryId" }, 400);
+    }
+    const deleted = worldState.deleteMemoryEntry(entryId);
+    return c.json({ ok: deleted });
   });
 
   chat.put("/memory/:characterId", async (c) => {
@@ -113,18 +147,17 @@ export function createChatRoutes(
     }
 
     const provider = configManager.getActiveProvider();
-    const sumMessages = buildSummarizeMessages(
-      character.name,
-      memory.summary,
-      toSummarize
-    );
-    const newSummary = await provider.summarize(sumMessages, 320);
-    const lastId = toSummarize[toSummarize.length - 1]!.id;
-    const updated = worldState.setMemory(character.id, newSummary, lastId);
+    const res = await summarizeBatchForCharacter({
+      worldState,
+      provider,
+      character,
+      entriesToSummarize: toSummarize,
+    });
 
     return c.json({
-      memory: updated,
-      summarizedCount: toSummarize.length,
+      memory: res.memory,
+      createdEntry: res.createdEntry,
+      summarizedCount: res.summarizedCount,
     });
   });
 
@@ -155,36 +188,28 @@ export function createChatRoutes(
     const history = worldState.getChatHistory(character.id);
     let memory = worldState.getMemory(character.id);
 
-    // Optional Auto-Summarize when unsummarized history passes threshold
+    // Auto-Summarize when unsummarized history reaches threshold
     const ctxSettings = {
       ...DEFAULT_CONTEXT_SETTINGS,
       ...(preset.context ?? {}),
     };
-    if (ctxSettings.autoSummarize) {
-      const unsummarized = history.filter(
-        (entry) => entry.id > memory.lastSummarizedMsgId
-      );
-      if (unsummarized.length >= ctxSettings.summarizeThreshold) {
-        const toSummarize = unsummarized.slice(
-          0,
-          Math.max(1, unsummarized.length - ctxSettings.keepRecentMessages)
-        );
-        if (toSummarize.length > 0) {
-          try {
-            const sumMessages = buildSummarizeMessages(
-              character.name,
-              memory.summary,
-              toSummarize
-            );
-            const newSummary = await provider.summarize(sumMessages, 320);
-            const lastId = toSummarize[toSummarize.length - 1]!.id;
-            memory = worldState.setMemory(character.id, newSummary, lastId);
-          } catch {
-            // Do not block the player's turn if auto-summarize fails
-          }
-        }
-      }
-    }
+    memory = await maybeAutoSummarizeCharacter({
+      worldState,
+      provider,
+      character,
+      history,
+      contextSettings: ctxSettings,
+    });
+
+    // Lightweight SQLite FTS5 keyword recall (zero token bloat when nothing matches)
+    const recalledMemories =
+      ctxSettings.enableMemoryRecall !== false
+        ? worldState.searchMemories(
+            character.id,
+            body.message.trim(),
+            ctxSettings.maxRecalledMemories ?? 3
+          )
+        : [];
 
     const builtPrompt = buildPromptMessages({
       preset,
@@ -197,6 +222,7 @@ export function createChatRoutes(
       allCharacters: data.characters,
       history,
       memory,
+      recalledMemories,
       playerMessage: body.message.trim(),
       playerName: worldState.getPlayerName(),
       userPersona: configManager.getUserPersona(),
@@ -621,7 +647,30 @@ export function createChatRoutes(
       const speakerState = worldState.getCharacterState(speaker);
       const effectiveBase = worldState.getEffectiveBase(speaker);
       const history = worldState.getGroupChatHistory(groupKey);
-      const memory = worldState.getMemory(speaker.id);
+      const ctxSettings = {
+        ...DEFAULT_CONTEXT_SETTINGS,
+        ...(preset.context ?? {}),
+      };
+      const participantNames = [
+        worldState.getPlayerName(),
+        ...participants.map((p) => p.name),
+      ];
+      const memory = await maybeAutoSummarizeCharacter({
+        worldState,
+        provider,
+        character: speaker,
+        history,
+        contextSettings: ctxSettings,
+        participantNames,
+      });
+      const recalledMemories =
+        ctxSettings.enableMemoryRecall !== false
+          ? worldState.searchMemories(
+              speaker.id,
+              promptText,
+              ctxSettings.maxRecalledMemories ?? 3
+            )
+          : [];
 
       const groupStates = new Map<string, CharacterRuntimeState>();
       for (const p of participants) {
@@ -641,6 +690,7 @@ export function createChatRoutes(
         groupStates,
         history,
         memory,
+        recalledMemories,
         playerMessage: promptText,
         playerName: worldState.getPlayerName(),
         userPersona: configManager.getUserPersona(),

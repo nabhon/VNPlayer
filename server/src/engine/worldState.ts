@@ -6,6 +6,7 @@ import {
   type ChatHistoryEntry,
   type LoadedCharacter,
   type LoadedLocation,
+  type MemoryEntry,
   type PresentNpc,
   type RoamSceneState,
   type SaveSlotSummary,
@@ -485,6 +486,60 @@ export class WorldStateManager {
       this.characterMemories.set(characterId, next);
     }
     return { ...next };
+  }
+
+  addMemoryEntry(params: {
+    characterId: string;
+    day: number;
+    locationId: string;
+    participants: string;
+    content: string;
+  }): MemoryEntry {
+    if (this.repo) {
+      return this.repo.addMemoryEntry({
+        saveId: this.activeSaveId,
+        ...params,
+      });
+    }
+    return {
+      id: Date.now(),
+      characterId: params.characterId,
+      day: params.day,
+      locationId: params.locationId,
+      participants: params.participants,
+      content: params.content,
+      createdAt: new Date().toISOString(),
+    };
+  }
+
+  listMemoryEntries(characterId: string): MemoryEntry[] {
+    if (this.repo) {
+      return this.repo.listMemoryEntries(this.activeSaveId, characterId);
+    }
+    return [];
+  }
+
+  deleteMemoryEntry(entryId: number): boolean {
+    if (this.repo) {
+      return this.repo.deleteMemoryEntry(entryId);
+    }
+    return false;
+  }
+
+  searchMemories(
+    characterId: string,
+    queryText: string,
+    limit = 3
+  ): MemoryEntry[] {
+    if (this.repo) {
+      return this.repo.searchMemories(
+        this.activeSaveId,
+        characterId,
+        queryText,
+        limit
+      );
+    }
+    return [];
   }
 
   recordChatTurn(

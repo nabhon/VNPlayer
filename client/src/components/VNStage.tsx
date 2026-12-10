@@ -9,6 +9,7 @@ import type {
   GroupTurnResult,
   LoadedLocation,
   LocationMoveSuggestion,
+  MemoryEntry,
   OpenConversationResult,
   PresentNpc,
   TurnDebugInfo,
@@ -71,6 +72,10 @@ export function VNStage({
     lastSummarizedMsgId: 0,
   });
   const [memoryDraft, setMemoryDraft] = useState("");
+  const [memoryEntries, setMemoryEntries] = useState<MemoryEntry[]>([]);
+  const [memorySearch, setMemorySearch] = useState("");
+  const [unsummarizedCount, setUnsummarizedCount] = useState(0);
+  const [summarizeThreshold, setSummarizeThreshold] = useState(12);
   const [memoryBusy, setMemoryBusy] = useState(false);
   const [memoryNotice, setMemoryNotice] = useState<string | null>(null);
   const [showLog, setShowLog] = useState(false);
@@ -550,6 +555,51 @@ export function VNStage({
     }
   }
 
+  const loadMemoryDetails = useCallback(
+    async (charId: string, query = "") => {
+      try {
+        const res = await fetch(
+          `/api/chat/memory/${encodeURIComponent(charId)}`
+        );
+        if (!res.ok) return;
+        const data = (await res.json()) as {
+          memory: CharacterMemory;
+          entries: MemoryEntry[];
+          unsummarizedCount: number;
+          summarizeThreshold: number;
+        };
+        setMemory(data.memory);
+        setMemoryDraft(data.memory.summary);
+        setUnsummarizedCount(data.unsummarizedCount);
+        setSummarizeThreshold(data.summarizeThreshold);
+
+        if (query.trim()) {
+          const searchRes = await fetch(
+            `/api/chat/memory/${encodeURIComponent(charId)}/entries?q=${encodeURIComponent(query.trim())}`
+          );
+          if (searchRes.ok) {
+            const sData = (await searchRes.json()) as { entries: MemoryEntry[] };
+            setMemoryEntries(sData.entries);
+            return;
+          }
+        }
+        setMemoryEntries(data.entries);
+      } catch {
+        // Non-fatal
+      }
+    },
+    []
+  );
+
+  async function handleDeleteMemoryEntry(entryId: number) {
+    const res = await fetch(`/api/chat/memory/entry/${entryId}`, {
+      method: "DELETE",
+    });
+    if (res.ok) {
+      setMemoryEntries((prev) => prev.filter((e) => e.id !== entryId));
+    }
+  }
+
   async function handleSaveMemory() {
     setMemoryBusy(true);
     setMemoryNotice(null);
@@ -596,6 +646,7 @@ export function VNStage({
         setMemory(data.memory);
         setMemoryDraft(data.memory.summary);
       }
+      await loadMemoryDetails(activeSpeaker.characterId, memorySearch);
       setMemoryNotice(
         data.summarizedCount
           ? `Summarized ${data.summarizedCount} older message(s) into memory.`
@@ -831,9 +882,10 @@ export function VNStage({
             <button
               type="button"
               onClick={() => {
-                setMemoryDraft(memory.summary);
                 setMemoryNotice(null);
+                setMemorySearch("");
                 setShowMemory(true);
+                loadMemoryDetails(activeSpeaker.characterId);
               }}
               className="rounded-md border border-slate-500/60 bg-[#050a24]/95 px-2.5 py-0.5 text-amber-200 hover:border-amber-400 cursor-pointer"
             >
@@ -1019,17 +1071,17 @@ export function VNStage({
         </div>
       )}
 
-      {/* Timeline Memory & Summarize Modal */}
+      {/* Timeline Memory, Auto-Summary & FTS5 Recall Modal */}
       {showMemory && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-6 backdrop-blur-sm">
-          <div className="flex w-full max-w-2xl flex-col rounded-2xl border border-slate-700 bg-slate-900 shadow-2xl">
+          <div className="flex max-h-[85vh] w-full max-w-2xl flex-col rounded-2xl border border-slate-700 bg-slate-900 shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-800 px-5 py-3.5">
               <div>
                 <h2 className="text-sm font-semibold text-white">
                   Timeline Memory — {activeSpeaker.name}
                 </h2>
                 <p className="text-[11px] text-slate-400">
-                  Injected into the {"{{memorySummary}}"} block so older events stay consistent.
+                  Unsummarized: <span className="font-mono text-sky-300">{unsummarizedCount} / {summarizeThreshold}</span> msgs · Indexed FTS5 memories auto-recall when keywords match.
                 </p>
               </div>
               <button
@@ -1039,34 +1091,96 @@ export function VNStage({
                 Close
               </button>
             </div>
-            <div className="p-5 space-y-3">
+            <div className="flex-1 overflow-y-auto p-5 space-y-4">
               {memoryNotice && (
                 <div className="rounded-lg border border-sky-500/30 bg-sky-950/50 px-3 py-2 text-xs text-sky-200">
                   {memoryNotice}
                 </div>
               )}
-              <textarea
-                rows={7}
-                value={memoryDraft}
-                onChange={(e) => setMemoryDraft(e.target.value)}
-                placeholder="Write or auto-generate key timeline facts..."
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-xs text-slate-200 font-mono focus:border-sky-400 focus:outline-none"
-              />
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <button
-                  disabled={memoryBusy}
-                  onClick={handleSummarizeNow}
-                  className="rounded-lg border border-amber-500/40 bg-amber-600/20 px-3.5 py-2 text-xs font-medium text-amber-200 hover:bg-amber-600/30 disabled:opacity-50 cursor-pointer"
-                >
-                  {memoryBusy ? "Working..." : "Summarize Older Chat"}
-                </button>
-                <button
-                  disabled={memoryBusy}
-                  onClick={handleSaveMemory}
-                  className="rounded-lg bg-sky-600 px-4 py-2 text-xs font-semibold text-white hover:bg-sky-500 disabled:opacity-50 cursor-pointer"
-                >
-                  Save Memory
-                </button>
+
+              <div className="space-y-2">
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                  Rolling Summary ({"{{memorySummary}}"})
+                </label>
+                <textarea
+                  rows={5}
+                  value={memoryDraft}
+                  onChange={(e) => setMemoryDraft(e.target.value)}
+                  placeholder="Write or auto-generate key timeline facts..."
+                  className="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-xs text-slate-200 font-mono focus:border-sky-400 focus:outline-none"
+                />
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <button
+                    disabled={memoryBusy}
+                    onClick={handleSummarizeNow}
+                    className="rounded-lg border border-amber-500/40 bg-amber-600/20 px-3.5 py-2 text-xs font-medium text-amber-200 hover:bg-amber-600/30 disabled:opacity-50 cursor-pointer"
+                  >
+                    {memoryBusy ? "Working..." : "Summarize Older Chat Now"}
+                  </button>
+                  <button
+                    disabled={memoryBusy}
+                    onClick={handleSaveMemory}
+                    className="rounded-lg bg-sky-600 px-4 py-2 text-xs font-semibold text-white hover:bg-sky-500 disabled:opacity-50 cursor-pointer"
+                  >
+                    Save Summary
+                  </button>
+                </div>
+              </div>
+
+              <hr className="border-slate-800" />
+
+              {/* Indexed FTS5 Memory Entries */}
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                    Indexed Memories ({memoryEntries.length})
+                  </span>
+                  <input
+                    type="text"
+                    value={memorySearch}
+                    onChange={(e) => {
+                      setMemorySearch(e.target.value);
+                      loadMemoryDetails(activeSpeaker.characterId, e.target.value);
+                    }}
+                    placeholder="Test FTS5 keyword recall..."
+                    className="w-56 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-xs text-white placeholder-slate-500 focus:border-sky-400 focus:outline-none"
+                  />
+                </div>
+
+                {memoryEntries.length === 0 ? (
+                  <p className="rounded-xl border border-slate-800 bg-slate-950/40 py-5 text-center text-xs text-slate-500">
+                    {memorySearch.trim()
+                      ? "No indexed memories match those keywords."
+                      : "No indexed memory entries yet. Summaries are indexed automatically after enough turns."}
+                  </p>
+                ) : (
+                  <div className="space-y-2">
+                    {memoryEntries.map((entry) => (
+                      <div
+                        key={entry.id}
+                        className="flex items-start justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/70 p-3 text-xs"
+                      >
+                        <div className="space-y-1">
+                          <div className="text-[10px] font-mono text-sky-300">
+                            Day {entry.day} · {entry.locationId}
+                            {entry.participants ? ` · with ${entry.participants}` : ""}
+                          </div>
+                          <p className="text-slate-200 leading-relaxed">
+                            {entry.content}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteMemoryEntry(entry.id)}
+                          title="Delete memory entry"
+                          className="rounded bg-rose-950/70 px-2 py-0.5 text-[10px] text-rose-200 hover:bg-rose-900 cursor-pointer"
+                        >
+                          ✕
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           </div>

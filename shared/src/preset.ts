@@ -25,6 +25,8 @@ export interface ContextSettings {
   autoSummarize: boolean;
   summarizeThreshold: number;
   keepRecentMessages: number;
+  enableMemoryRecall?: boolean;
+  maxRecalledMemories?: number;
 }
 
 export interface ChatMessagePayload {

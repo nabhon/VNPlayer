@@ -18,25 +18,31 @@ type EditorTab = "connection" | "sampler" | "prompts";
 const DEFAULT_CONTEXT: ContextSettings = {
   maxContextTokens: 8192,
   maxHistoryMessages: 24,
-  autoSummarize: false,
-  summarizeThreshold: 20,
-  keepRecentMessages: 10,
+  autoSummarize: true,
+  summarizeThreshold: 12,
+  keepRecentMessages: 6,
+  enableMemoryRecall: true,
+  maxRecalledMemories: 3,
 };
 
 const TEMPLATE_HINTS = [
   "{{char}}",
   "{{user}}",
+  "{{userPersona}}",
   "{{day}}",
   "{{weekday}}",
   "{{time}}",
   "{{period}}",
   "{{locationName}}",
+  "{{availableLocations}}",
+  "{{nearbyNpcs}}",
   "{{mood}}",
   "{{affection}}",
   "{{gender}}",
   "{{species}}",
   "{{baseLabels}}",
   "{{memorySummary}}",
+  "{{recalledMemory}}",
 ];
 
 export function PresetEditor({ open, onClose }: PresetEditorProps) {
@@ -683,7 +689,7 @@ export function PresetEditor({ open, onClose }: PresetEditorProps) {
                             ...draft,
                             context: {
                               ...ctx,
-                              summarizeThreshold: Number(e.target.value) || 20,
+                              summarizeThreshold: Number(e.target.value) || 12,
                             },
                           })
                         }
@@ -704,13 +710,53 @@ export function PresetEditor({ open, onClose }: PresetEditorProps) {
                             ...draft,
                             context: {
                               ...ctx,
-                              keepRecentMessages: Number(e.target.value) || 10,
+                              keepRecentMessages: Number(e.target.value) || 6,
                             },
                           })
                         }
                         className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 font-mono text-white"
                       />
                     </div>
+                  </div>
+                )}
+
+                <label className="flex items-center gap-2 text-xs text-slate-200 pt-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={ctx.enableMemoryRecall !== false}
+                    onChange={(e) =>
+                      setDraft({
+                        ...draft,
+                        context: { ...ctx, enableMemoryRecall: e.target.checked },
+                      })
+                    }
+                    className="accent-indigo-500"
+                  />
+                  Enable lightweight FTS5 keyword memory recall ({"{{recalledMemory}}"})
+                </label>
+
+                {ctx.enableMemoryRecall !== false && (
+                  <div className="flex items-center gap-3 text-xs pt-1">
+                    <span className="text-slate-400">Max recalled entries:</span>
+                    <input
+                      type="number"
+                      min={1}
+                      max={8}
+                      value={ctx.maxRecalledMemories ?? 3}
+                      onChange={(e) =>
+                        setDraft({
+                          ...draft,
+                          context: {
+                            ...ctx,
+                            maxRecalledMemories: Math.max(
+                              1,
+                              Math.min(8, Number(e.target.value) || 3)
+                            ),
+                          },
+                        })
+                      }
+                      className="w-20 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 font-mono text-white"
+                    />
                   </div>
                 )}
               </div>

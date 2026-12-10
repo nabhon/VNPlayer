@@ -61,6 +61,28 @@ CREATE TABLE IF NOT EXISTS character_memories (
   FOREIGN KEY (save_id) REFERENCES saves(id) ON DELETE CASCADE
 );
 
+CREATE TABLE IF NOT EXISTS memory_entries (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  save_id      TEXT NOT NULL,
+  character_id TEXT NOT NULL,
+  day          INTEGER NOT NULL,
+  location_id  TEXT NOT NULL,
+  participants TEXT NOT NULL DEFAULT '',
+  content      TEXT NOT NULL,
+  created_at   TEXT NOT NULL DEFAULT (datetime('now')),
+  FOREIGN KEY (save_id) REFERENCES saves(id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_memory_entries_save_char
+  ON memory_entries (save_id, character_id, id DESC);
+
+CREATE VIRTUAL TABLE IF NOT EXISTS memory_fts USING fts5(
+  entry_id UNINDEXED,
+  save_id UNINDEXED,
+  character_id UNINDEXED,
+  content
+);
+
 CREATE TABLE IF NOT EXISTS app_settings (
   key                 TEXT PRIMARY KEY,
   value_json          TEXT NOT NULL,
