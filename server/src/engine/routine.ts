@@ -84,6 +84,21 @@ export function resolveCharacterPlacement(
     };
   }
 
+  // Manual Dormitory / Rest-sector assignment overrides routine & random roaming
+  if (
+    runtimeState?.restingLocationId &&
+    allLocations.some((l) => l.id === runtimeState.restingLocationId)
+  ) {
+    return {
+      locationId: runtimeState.restingLocationId,
+      base: resolveBaseSprite(
+        character.availableBases,
+        runtimeState.currentBase ?? "default"
+      ),
+      isRandom: false,
+    };
+  }
+
   // In full random mode, scatter every character across available locations
   if (mode === "random") {
     const picked = pickSeededLocation(

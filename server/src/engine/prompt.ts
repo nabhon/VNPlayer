@@ -1,5 +1,6 @@
 import {
   checkLocationAccess,
+  getMoraleStatusLabel,
   type CharacterMemory,
   type CharacterRuntimeState,
   ChatHistoryEntry,
@@ -232,6 +233,8 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
     backstory: character.attributes.backstory,
     mood: characterState.mood,
     energy: String(characterState.energy),
+    morale: String(characterState.energy),
+    moraleStatus: getMoraleStatusLabel(characterState.energy),
     trust: String(characterState.trust),
     affection: String(characterState.trust),
     statusNote: characterState.statusNote || "None",

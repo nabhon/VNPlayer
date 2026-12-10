@@ -29,6 +29,9 @@ export function createWorldRoutes(
       clock: worldState.getClock(),
       roamingMode,
       characters,
+      restLocations: data.locations
+        .filter((l) => l.isRestLocation)
+        .map((l) => ({ id: l.id, name: l.name })),
     });
   });
 
@@ -109,6 +112,31 @@ export function createWorldRoutes(
     const data = await loadAllGameData(dataRoot);
     const scene = worldState.skipToPeriod(body.period, data.characters, data.locations);
     return c.json(scene);
+  });
+
+  world.post("/rest-assign", async (c) => {
+    const body = (await c.req.json().catch(() => null)) as {
+      characterId?: string;
+      locationId?: string | null;
+    } | null;
+    if (!body?.characterId || typeof body.characterId !== "string") {
+      return c.json({ error: "Missing characterId" }, 400);
+    }
+    const data = await loadAllGameData(dataRoot);
+    try {
+      const scene = worldState.assignCharacterRest(
+        body.characterId,
+        body.locationId,
+        data.characters,
+        data.locations
+      );
+      return c.json(scene);
+    } catch (err) {
+      return c.json(
+        { error: err instanceof Error ? err.message : "Failed to update rest assignment" },
+        400
+      );
+    }
   });
 
   return world;

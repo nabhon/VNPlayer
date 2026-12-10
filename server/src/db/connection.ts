@@ -27,6 +27,7 @@ CREATE TABLE IF NOT EXISTS character_states (
   current_face        TEXT NOT NULL DEFAULT 'neutral',
   last_interacted_day INTEGER,
   last_interacted_minute INTEGER,
+  resting_location_id TEXT,
   updated_at          TEXT NOT NULL DEFAULT (datetime('now')),
   PRIMARY KEY (save_id, character_id),
   FOREIGN KEY (save_id) REFERENCES saves(id) ON DELETE CASCADE
@@ -111,6 +112,9 @@ export function openDatabase(dbPath: string): Database {
     if (cols.some((c) => c.name === "affection")) {
       db.exec("UPDATE character_states SET trust = affection;");
     }
+  }
+  if (!cols.some((c) => c.name === "resting_location_id")) {
+    db.exec("ALTER TABLE character_states ADD COLUMN resting_location_id TEXT;");
   }
 
   // Safe migration for existing databases missing group_key / speaker_character_id on chat_messages

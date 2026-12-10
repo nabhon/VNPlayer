@@ -35,6 +35,7 @@ interface CharStateRow {
   current_face: string;
   last_interacted_day: number | null;
   last_interacted_minute: number | null;
+  resting_location_id: string | null;
 }
 
 interface ChatMsgRow {
@@ -211,6 +212,7 @@ export class DatabaseRepository {
       currentFace: (row.current_face as FaceKey) || "neutral",
       lastInteractedDay: row.last_interacted_day,
       lastInteractedMinute: row.last_interacted_minute ?? null,
+      restingLocationId: row.resting_location_id ?? null,
     };
   }
 
@@ -232,6 +234,7 @@ export class DatabaseRepository {
         currentFace: (row.current_face as FaceKey) || "neutral",
         lastInteractedDay: row.last_interacted_day,
         lastInteractedMinute: row.last_interacted_minute ?? null,
+        restingLocationId: row.resting_location_id ?? null,
       });
     }
     return map;
@@ -241,8 +244,8 @@ export class DatabaseRepository {
     this.db
       .query(
         `INSERT INTO character_states (
-          save_id, character_id, mood, energy, trust, status_note, current_base, current_face, last_interacted_day, last_interacted_minute, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
+          save_id, character_id, mood, energy, trust, status_note, current_base, current_face, last_interacted_day, last_interacted_minute, resting_location_id, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
         ON CONFLICT(save_id, character_id) DO UPDATE SET
           mood = excluded.mood,
           energy = excluded.energy,
@@ -252,6 +255,7 @@ export class DatabaseRepository {
           current_face = excluded.current_face,
           last_interacted_day = excluded.last_interacted_day,
           last_interacted_minute = excluded.last_interacted_minute,
+          resting_location_id = excluded.resting_location_id,
           updated_at = datetime('now')`
       )
       .run(
@@ -264,7 +268,8 @@ export class DatabaseRepository {
         state.currentBase,
         state.currentFace,
         state.lastInteractedDay,
-        state.lastInteractedMinute
+        state.lastInteractedMinute,
+        state.restingLocationId ?? null
       );
   }
 

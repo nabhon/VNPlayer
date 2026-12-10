@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import {
+  getMoraleStatusLabel,
   getTrustTierLabel,
   MAX_OPERATOR_TRUST,
   type CharacterDirectoryEntry,
@@ -20,6 +21,7 @@ interface DirectoryResponse {
   clock: WorldClock;
   roamingMode: WorldRoamingMode;
   characters: CharacterDirectoryEntry[];
+  restLocations?: Array<{ id: string; name: string }>;
 }
 
 export function CharacterTrackerModal({
@@ -30,6 +32,7 @@ export function CharacterTrackerModal({
   onSceneChanged,
 }: CharacterTrackerModalProps) {
   const [characters, setCharacters] = useState<CharacterDirectoryEntry[]>([]);
+  const [restLocations, setRestLocations] = useState<Array<{ id: string; name: string }>>([]);
   const [roamingMode, setRoamingMode] = useState<WorldRoamingMode>("routine");
   const [clock, setClock] = useState<WorldClock | null>(null);
   const [loading, setLoading] = useState(false);
@@ -44,6 +47,7 @@ export function CharacterTrackerModal({
       if (!res.ok) throw new Error("Failed to load character directory");
       const data = (await res.json()) as DirectoryResponse;
       setCharacters(data.characters);
+      setRestLocations(data.restLocations ?? []);
       setRoamingMode(data.roamingMode);
       setClock(data.clock);
     } catch (err) {
@@ -91,6 +95,31 @@ export function CharacterTrackerModal({
       onSceneChanged();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Shuffle failed");
+    } finally {
+      setShuffling(false);
+    }
+  }
+
+  async function handleToggleRest(ch: CharacterDirectoryEntry) {
+    setShuffling(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/world/rest-assign", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          characterId: ch.characterId,
+          locationId: ch.isResting ? null : restLocations[0]?.id,
+        }),
+      });
+      if (!res.ok) {
+        const body = (await res.json().catch(() => null)) as { error?: string } | null;
+        throw new Error(body?.error ?? "Failed to update rest assignment");
+      }
+      await loadDirectory();
+      onSceneChanged();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Rest update failed");
     } finally {
       setShuffling(false);
     }
@@ -185,8 +214,34 @@ export function CharacterTrackerModal({
                 );
                 const trustTier = getTrustTierLabel(ch.trust);
                 const moralePct = Math.max(0, Math.min(100, ch.energy));
+                const moraleTier = getMoraleStatusLabel(ch.energy);
 
-                return (
+                async function handleToggleRest(ch: CharacterDirectoryEntry) {
+    setShuffling(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/world/rest-assign", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          characterId: ch.characterId,
+          locationId: ch.isResting ? null : restLocations[0]?.id,
+        }),
+      });
+      if (!res.ok) {
+        const body = (await res.json().catch(() => null)) as { error?: string } | null;
+        throw new Error(body?.error ?? "Failed to update rest assignment");
+      }
+      await loadDirectory();
+      onSceneChanged();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Rest update failed");
+    } finally {
+      setShuffling(false);
+    }
+  }
+
+  return (
                   <div
                     key={ch.characterId}
                     className={`relative flex gap-3.5 border p-3.5 transition ${
@@ -283,6 +338,12 @@ export function CharacterTrackerModal({
                             </span>
                           )}
 
+                          {ch.isResting && (
+                            <span className="border border-emerald-400/50 bg-emerald-500/15 px-1.5 py-0.5 text-[10px] text-emerald-300 uppercase">
+                              RESTING (+5%/H)
+                            </span>
+                          )}
+
                           {ch.isRandomRoaming && (
                             <span className="border border-amber-400/40 bg-amber-500/10 px-1.5 py-0.5 text-[10px] text-amber-300 uppercase">
                               ROAM
@@ -312,12 +373,21 @@ export function CharacterTrackerModal({
                         </div>
 
                         <div className="flex items-center gap-2">
-                          <span className="w-16 text-amber-300 tracking-wider uppercase">
+                          <span
+                            className="w-16 text-amber-300 tracking-wider uppercase"
+                            title={`Morale Status: ${moraleTier}`}
+                          >
                             Morale
                           </span>
                           <div className="h-1 flex-1 overflow-hidden bg-white/10">
                             <div
-                              className="h-full bg-amber-400"
+                              className={`h-full ${
+                                ch.energy < 25
+                                  ? "bg-rose-500"
+                                  : ch.energy < 50
+                                    ? "bg-amber-500"
+                                    : "bg-amber-400"
+                              }`}
                               style={{ width: `${moralePct}%` }}
                             />
                           </div>
@@ -327,24 +397,46 @@ export function CharacterTrackerModal({
                         </div>
                       </div>
 
-                      {/* Status Note + Deploy/Go button */}
+                      {/* Status Note + Rest / Move buttons */}
                       <div className="flex items-center justify-between gap-2 pt-0.5">
                         <span className="truncate text-[11px] italic text-neutral-400">
-                          {ch.statusNote || "—"}
+                          {ch.statusNote || moraleTier}
                         </span>
 
-                        {ch.currentLocationId && !isHere && (
+                        <div className="flex shrink-0 items-center gap-1.5">
                           <button
                             type="button"
-                            onClick={() => {
-                              onTravelTo(ch.currentLocationId!);
-                              onClose();
-                            }}
-                            className="shrink-0 border border-cyan-400/50 bg-cyan-500/15 px-2.5 py-1 font-mono text-[10px] font-semibold tracking-wider text-cyan-200 uppercase hover:border-cyan-300 hover:bg-cyan-500/30 transition cursor-pointer"
+                            disabled={shuffling}
+                            onClick={() => handleToggleRest(ch)}
+                            title={
+                              ch.isResting
+                                ? "Return Operator to regular shift duty"
+                                : restLocations.length > 0
+                                  ? `Assign Operator to ${restLocations[0]!.name} (+5% Morale/hr, +50% overnight)`
+                                  : "Mark a sector as 'Rest / Dormitory' in Operators & Locations first"
+                            }
+                            className={`border px-2 py-1 font-mono text-[10px] font-semibold tracking-wider uppercase transition cursor-pointer disabled:opacity-45 ${
+                              ch.isResting
+                                ? "border-emerald-400/60 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/30"
+                                : "border-amber-400/45 bg-amber-500/10 text-amber-200 hover:border-amber-300 hover:bg-amber-500/25"
+                            }`}
                           >
-                            MOVE (+10M)
+                            {ch.isResting ? "END REST" : "REST"}
                           </button>
-                        )}
+
+                          {ch.currentLocationId && !isHere && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                onTravelTo(ch.currentLocationId!);
+                                onClose();
+                              }}
+                              className="border border-cyan-400/50 bg-cyan-500/15 px-2.5 py-1 font-mono text-[10px] font-semibold tracking-wider text-cyan-200 uppercase hover:border-cyan-300 hover:bg-cyan-500/30 transition cursor-pointer"
+                            >
+                              MOVE (+10M)
+                            </button>
+                          )}
+                        </div>
                       </div>
                     </div>
                   </div>

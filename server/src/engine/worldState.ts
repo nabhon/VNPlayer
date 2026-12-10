@@ -859,6 +859,7 @@ export class WorldStateManager {
           ? (locationNameById.get(placement.locationId) ?? placement.locationId)
           : null,
         isRandomRoaming: placement.isRandom,
+        isResting: Boolean(state.restingLocationId),
         base: placement.base,
         face: resolveFaceSprite(char.availableFaces, state.currentFace),
         availableBases: char.availableBases,
@@ -974,9 +975,118 @@ export class WorldStateManager {
             : 10;
       this.currentLocationId = target.id;
       this.clock = advanceClock(this.clock, effectiveTravel);
+      this.applyPassiveRestRecovery(effectiveTravel, characters, locations);
       this.persistWorldToDb();
       this.invalidateSceneCache();
     }
+    return this.getScene(characters, locations);
+  }
+
+  private applyPassiveRestRecovery(
+    elapsedMinutes: number,
+    characters: readonly LoadedCharacter[],
+    locations: readonly LoadedLocation[]
+  ): void {
+    if (elapsedMinutes < 12) return;
+    this.ensureCharacterStates(characters);
+    const recovery = Math.max(1, Math.round((elapsedMinutes / 60) * 5));
+    const restLocationIds = new Set(
+      locations.filter((l) => l.isRestLocation).map((l) => l.id)
+    );
+    const mode = this.resolveRoamingMode();
+
+    for (const char of characters) {
+      const state = this.getCharacterState(char);
+      const placement = resolveCharacterPlacement(
+        char,
+        locations,
+        this.clock,
+        state,
+        { roamingMode: mode, shuffleSeed: this.shuffleSeed }
+      );
+      const inRestSector =
+        Boolean(state.restingLocationId) ||
+        (placement.locationId !== null &&
+          restLocationIds.has(placement.locationId));
+
+      if (inRestSector && state.energy < 100) {
+        state.energy = Math.min(100, state.energy + recovery);
+        if (state.energy >= 100 && state.restingLocationId) {
+          state.restingLocationId = null;
+        }
+        if (this.repo) {
+          this.repo.upsertCharacterState(this.activeSaveId, state);
+        }
+      }
+    }
+  }
+
+  private applyOvernightRestRecovery(
+    characters: readonly LoadedCharacter[],
+    locations: readonly LoadedLocation[]
+  ): void {
+    this.ensureCharacterStates(characters);
+    const restLocationIds = new Set(
+      locations.filter((l) => l.isRestLocation).map((l) => l.id)
+    );
+    const mode = this.resolveRoamingMode();
+
+    for (const char of characters) {
+      const state = this.getCharacterState(char);
+      const placement = resolveCharacterPlacement(
+        char,
+        locations,
+        this.clock,
+        state,
+        { roamingMode: mode, shuffleSeed: this.shuffleSeed }
+      );
+      const inRestSector =
+        Boolean(state.restingLocationId) ||
+        (placement.locationId !== null &&
+          restLocationIds.has(placement.locationId));
+      const gain = inRestSector ? 50 : 35;
+      state.energy = Math.min(100, state.energy + gain);
+      if (state.energy >= 100 && state.restingLocationId) {
+        state.restingLocationId = null;
+      }
+      state.currentBase = null;
+      if (this.repo) {
+        this.repo.upsertCharacterState(this.activeSaveId, state);
+      }
+    }
+  }
+
+  assignCharacterRest(
+    characterId: string,
+    locationId: string | null | undefined,
+    characters: readonly LoadedCharacter[],
+    locations: readonly LoadedLocation[]
+  ): RoamSceneState {
+    this.ensureCharacterStates(characters);
+    const char = characters.find((c) => c.id === characterId);
+    if (!char) {
+      throw new Error(`Unknown operator "${characterId}"`);
+    }
+    const state = this.getCharacterState(char);
+
+    if (locationId === null) {
+      state.restingLocationId = null;
+    } else {
+      const target = locationId
+        ? locations.find((l) => l.id === locationId)
+        : locations.find((l) => l.isRestLocation);
+      if (!target) {
+        throw new Error(
+          "No Rest / Dormitory sector is configured yet. Enable 'Rest / Dormitory Sector' on a location in Operators & Locations."
+        );
+      }
+      state.restingLocationId = target.id;
+    }
+
+    if (this.repo) {
+      this.repo.upsertCharacterState(this.activeSaveId, state);
+    }
+    this.invalidateSceneCache();
     return this.getScene(characters, locations);
   }
 
@@ -985,18 +1095,14 @@ export class WorldStateManager {
     characters: readonly LoadedCharacter[],
     locations: readonly LoadedLocation[]
   ): RoamSceneState {
-    const prevDay = this.clock.day;
+    const prevClock = this.clock;
     this.clock = skipToPeriod(this.clock, targetPeriod);
     this.companionOverride = null;
-    if (this.clock.day > prevDay) {
-      for (const [id, state] of this.runtimeStates.entries()) {
-        const char = characters.find((c) => c.id === id);
-        state.energy = char?.defaultMood.energy ?? 80;
-        state.currentBase = null;
-        if (this.repo) {
-          this.repo.upsertCharacterState(this.activeSaveId, state);
-        }
-      }
+    if (this.clock.day > prevClock.day) {
+      this.applyOvernightRestRecovery(characters, locations);
+    } else {
+      const elapsed = Math.max(0, this.clock.minuteOfDay - prevClock.minuteOfDay);
+      this.applyPassiveRestRecovery(elapsed, characters, locations);
     }
     this.persistWorldToDb();
     this.invalidateSceneCache();
@@ -1009,8 +1115,14 @@ export class WorldStateManager {
     locations: readonly LoadedLocation[]
   ): RoamSceneState {
     const safeMinutes = Math.max(1, Math.min(1440, Math.floor(minutes)));
+    const prevDay = this.clock.day;
     this.clock = advanceClock(this.clock, safeMinutes);
     this.companionOverride = null;
+    if (this.clock.day > prevDay) {
+      this.applyOvernightRestRecovery(characters, locations);
+    } else {
+      this.applyPassiveRestRecovery(safeMinutes, characters, locations);
+    }
     this.persistWorldToDb();
     this.invalidateSceneCache();
     return this.getScene(characters, locations);
@@ -1022,14 +1134,7 @@ export class WorldStateManager {
   ): RoamSceneState {
     this.clock = sleepUntilMorning(this.clock, 480);
     this.companionOverride = null;
-    for (const [id, state] of this.runtimeStates.entries()) {
-      const char = characters.find((c) => c.id === id);
-      state.energy = char?.defaultMood.energy ?? 80;
-      state.currentBase = null;
-      if (this.repo) {
-        this.repo.upsertCharacterState(this.activeSaveId, state);
-      }
-    }
+    this.applyOvernightRestRecovery(characters, locations);
     this.persistWorldToDb();
     this.invalidateSceneCache();
     return this.getScene(characters, locations);

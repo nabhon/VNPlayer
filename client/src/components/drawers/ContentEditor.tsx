@@ -1162,6 +1162,142 @@ export function ContentEditor({
                 </label>
               </div>
 
+              {/* Rhodes Island Sector, Strict Navigation & Rest Rules */}
+              <div className="space-y-3 border border-cyan-400/25 bg-black/40 p-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-mono text-[10px] font-bold tracking-[0.2em] text-cyan-400 uppercase">
+                    RHODES ISLAND // SECTOR &amp; NAVIGATION RULES
+                  </span>
+                  <label className="inline-flex items-center gap-2 font-mono text-[11px] text-emerald-300 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(locDraft.isRestLocation)}
+                      onChange={(e) =>
+                        setLocDraft({
+                          ...locDraft,
+                          isRestLocation: e.target.checked,
+                        })
+                      }
+                      className="accent-emerald-400"
+                    />
+                    Rest / Dormitory Sector (+5% Morale/hr, +50% overnight)
+                  </label>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <div>
+                    <label className="block text-slate-400 mb-1">
+                      Deck / Sector Label
+                    </label>
+                    <input
+                      type="text"
+                      value={locDraft.sector ?? ""}
+                      onChange={(e) =>
+                        setLocDraft({ ...locDraft, sector: e.target.value })
+                      }
+                      placeholder="e.g. Command Deck"
+                      className="w-full border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-slate-400 mb-1">
+                      Travel Minutes (default 10)
+                    </label>
+                    <input
+                      type="number"
+                      min={1}
+                      max={120}
+                      value={locDraft.travelMinutes ?? 10}
+                      onChange={(e) =>
+                        setLocDraft({
+                          ...locDraft,
+                          travelMinutes: Math.max(1, Number(e.target.value) || 10),
+                        })
+                      }
+                      className="w-full border border-slate-700 bg-slate-900 px-2.5 py-1.5 font-mono text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-slate-400 mb-1">
+                      Connected Sector IDs (comma-sep)
+                    </label>
+                    <input
+                      type="text"
+                      value={(locDraft.connectedLocationIds ?? []).join(", ")}
+                      onChange={(e) => {
+                        const list = e.target.value
+                          .split(",")
+                          .map((s) => s.trim())
+                          .filter(Boolean);
+                        setLocDraft({
+                          ...locDraft,
+                          connectedLocationIds: list.length > 0 ? list : undefined,
+                        });
+                      }}
+                      placeholder="Leave empty for all"
+                      className="w-full border border-slate-700 bg-slate-900 px-2.5 py-1.5 font-mono text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-slate-400 mb-1">
+                      Access Open From (HH:MM)
+                    </label>
+                    <input
+                      type="text"
+                      value={locDraft.accessHours?.from ?? ""}
+                      onChange={(e) => {
+                        const from = e.target.value;
+                        const to = locDraft.accessHours?.to ?? "";
+                        setLocDraft({
+                          ...locDraft,
+                          accessHours:
+                            from || to ? { from, to } : undefined,
+                        });
+                      }}
+                      placeholder="06:00 (optional)"
+                      className="w-full border border-slate-700 bg-slate-900 px-2.5 py-1.5 font-mono text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-slate-400 mb-1">
+                      Access Open Until (HH:MM)
+                    </label>
+                    <input
+                      type="text"
+                      value={locDraft.accessHours?.to ?? ""}
+                      onChange={(e) => {
+                        const to = e.target.value;
+                        const from = locDraft.accessHours?.from ?? "";
+                        setLocDraft({
+                          ...locDraft,
+                          accessHours:
+                            from || to ? { from, to } : undefined,
+                        });
+                      }}
+                      placeholder="22:00 (optional)"
+                      className="w-full border border-slate-700 bg-slate-900 px-2.5 py-1.5 font-mono text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-slate-400 mb-1">
+                      Lock / Restriction Message
+                    </label>
+                    <input
+                      type="text"
+                      value={locDraft.restrictedReason ?? ""}
+                      onChange={(e) =>
+                        setLocDraft({
+                          ...locDraft,
+                          restrictedReason: e.target.value,
+                        })
+                      }
+                      placeholder="e.g. Closed during Night Shift"
+                      className="w-full border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-white"
+                    />
+                  </div>
+                </div>
+              </div>
+
               {/* Visual Slot Placer & Layer Viewer */}
               <div className="grid grid-cols-1 lg:grid-cols-[1fr_240px] gap-4">
                 <div className="space-y-2">

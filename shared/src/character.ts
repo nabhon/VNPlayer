@@ -61,6 +61,13 @@ export function getTrustTierLabel(trust: number): string {
   return "Unfamiliar";
 }
 
+export function getMoraleStatusLabel(morale: number): string {
+  if (morale >= 80) return "Energized";
+  if (morale >= 50) return "Steady";
+  if (morale >= 25) return "Fatigued";
+  return "Exhausted";
+}
+
 export interface CharacterConfig {
   id: string;
   name: string;

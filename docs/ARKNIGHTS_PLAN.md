@@ -124,6 +124,22 @@ Replace the `+30m / +1h / Sleep` pills under the clock with an Arknights-style *
 
 ---
 
+## Phase 8: Morale Drain & Rest System
+
+Balance AI-driven Morale drain with meaningful, non-AI Dormitory & Overnight Rest recovery.
+
+- **AI-Driven Morale Drain**:
+  - Parse `morale_delta` / `moraledelta` alongside `energy_delta` in `server/src/engine/parser.ts` (and `moraleDelta` in tool calls).
+  - Expose `{{morale}}` and `{{moraleStatus}}` (`Energized`, `Steady`, `Fatigued`, `Exhausted`) in `server/src/engine/prompt.ts`.
+- **Dormitory / Rest-Sector Passive Recovery (`+5% / hour`)**:
+  - Operators in any sector marked `isRestLocation: true` (by schedule or manual rest assignment) recover ~`+5%` Morale per hour as time passes (`Wait`, `Move`, `Skip Shift`), keeping recovery gradual rather than instant.
+- **Overnight Rest Recovery (`+35%` baseline / `+50%` in Dormitory)**:
+  - `Rest Until Next Day` (and cross-day shift skips) restore `+35%` Morale baseline or `+50%` if resting in a Dormitory/Rest sector (clamped to `100%`), auto-releasing rested Operators at `100%`.
+- **Manual Rest Assignment (`POST /api/world/rest-assign`)**:
+  - Doctor can assign fatigued Operators to a Rest/Dormitory sector (or return them to duty) directly from the Operator Tracker (`CharacterTrackerModal.tsx`), and flag sectors as Rest/Dormitory locations in `ContentEditor.tsx`.
+
+---
+
 ## Verification Checklist
 - [ ] TypeScript check (`tsc --noEmit`) passes across `shared`, `server`, and `client`.
 - [ ] `bun test` passes all server tests after backend changes.

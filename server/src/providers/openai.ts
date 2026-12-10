@@ -40,6 +40,7 @@ export function buildDeliverVnTurnTool(
           },
           mood: { type: "string" },
           trustDelta: { type: "number" },
+          moraleDelta: { type: "number" },
           energyDelta: { type: "number" },
           note: { type: "string" },
           suggestMove: {

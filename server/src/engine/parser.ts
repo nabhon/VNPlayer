@@ -64,9 +64,13 @@ function parseStateTag(rawText: string): MoodUpdate | undefined {
   if (trustRaw !== undefined && !Number.isNaN(Number(trustRaw))) {
     update.trustDelta = Number(trustRaw);
   }
-  const energy = attrs.energy_delta ?? attrs.energydelta;
-  if (energy !== undefined && !Number.isNaN(Number(energy))) {
-    update.energyDelta = Number(energy);
+  const moraleRaw =
+    attrs.morale_delta ??
+    attrs.moraledelta ??
+    attrs.energy_delta ??
+    attrs.energydelta;
+  if (moraleRaw !== undefined && !Number.isNaN(Number(moraleRaw))) {
+    update.energyDelta = Number(moraleRaw);
   }
 
   return Object.keys(update).length > 0 ? update : undefined;
@@ -256,6 +260,7 @@ export function parseToolTurn(
     mood?: string;
     trustDelta?: number;
     affectionDelta?: number;
+    moraleDelta?: number;
     energyDelta?: number;
     note?: string;
     suggestMove?: {
@@ -293,8 +298,9 @@ export function parseToolTurn(
   if (typeof rawTrustDelta === "number" && !Number.isNaN(rawTrustDelta)) {
     moodUpdate.trustDelta = rawTrustDelta;
   }
-  if (typeof obj.energyDelta === "number" && !Number.isNaN(obj.energyDelta)) {
-    moodUpdate.energyDelta = obj.energyDelta;
+  const rawMoraleDelta = obj.moraleDelta ?? obj.energyDelta;
+  if (typeof rawMoraleDelta === "number" && !Number.isNaN(rawMoraleDelta)) {
+    moodUpdate.energyDelta = rawMoraleDelta;
   }
   if (typeof obj.note === "string" && obj.note.trim()) {
     moodUpdate.note = obj.note.trim();

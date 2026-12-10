@@ -30,6 +30,7 @@ export interface CharacterDirectoryEntry {
   currentLocationId: string | null;
   currentLocationName: string | null;
   isRandomRoaming: boolean;
+  isResting?: boolean;
   base: BaseKey;
   face: FaceKey;
   availableBases: BaseKey[];
@@ -65,6 +66,7 @@ export interface CharacterRuntimeState {
   currentFace: FaceKey;
   lastInteractedDay: number | null;
   lastInteractedMinute: number | null;
+  restingLocationId?: string | null;
 }
 
 export interface SaveSlotSummary {
