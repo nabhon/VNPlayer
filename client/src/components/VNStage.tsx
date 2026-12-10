@@ -679,7 +679,7 @@ export function VNStage({
   );
 
   return (
-    <div className="relative h-screen w-screen flex flex-col overflow-hidden bg-slate-950">
+    <div className="relative h-[100dvh] w-screen flex flex-col overflow-hidden bg-slate-950">
       {/* Dimmed Location Background */}
       <img
         src={location.backgroundUrl}
@@ -690,13 +690,13 @@ export function VNStage({
 
       {/* Top-Center Group Roster / Nearby Invite Bar (only when 2+ NPCs are here or in group) */}
       {(invitableNpcs.length > 0 || isGroup) && (
-        <div className="fixed top-4 left-1/2 z-40 -translate-x-1/2 flex flex-wrap items-center gap-1.5 rounded-full border border-slate-400/40 bg-[#050a24]/85 px-3 py-1.5 text-[11px] shadow-xl backdrop-blur-md">
+        <div className="fixed top-[4.75rem] sm:top-4 left-1/2 z-40 -translate-x-1/2 max-w-[94vw] flex flex-nowrap sm:flex-wrap items-center gap-1.5 overflow-x-auto no-scrollbar rounded-full border border-slate-400/40 bg-[#050a24]/85 px-3 py-1.5 text-[11px] shadow-xl backdrop-blur-md">
           {participants.map((p) => {
             const isSpeaking = p.characterId === activeSpeakerId;
             return (
               <span
                 key={p.characterId}
-                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-medium ${
+                className={`shrink-0 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-medium ${
                   isSpeaking
                     ? "bg-sky-600 text-white"
                     : "bg-slate-800 text-slate-200"
@@ -724,7 +724,7 @@ export function VNStage({
               type="button"
               disabled={sending}
               onClick={() => handleAddParticipant(nearby)}
-              className="rounded-full border border-emerald-400/40 bg-emerald-950/70 px-2.5 py-0.5 font-medium text-emerald-200 hover:bg-emerald-900/80 transition cursor-pointer"
+              className="shrink-0 rounded-full border border-emerald-400/40 bg-emerald-950/70 px-2.5 py-0.5 font-medium text-emerald-200 hover:bg-emerald-900/80 transition cursor-pointer"
             >
               + Add {nearby.name}
             </button>
@@ -743,10 +743,10 @@ export function VNStage({
           };
           const sizeClass =
             participants.length === 1
-              ? "h-[112vh] w-[112vh]"
+              ? "h-[min(100dvh,128vw)] w-[min(100dvh,128vw)] sm:h-[112dvh] sm:w-[112dvh]"
               : participants.length === 2
-                ? "h-[104vh] w-[104vh]"
-                : "h-[94vh] w-[94vh]";
+                ? "h-[min(90dvh,112vw)] w-[min(90dvh,112vw)] sm:h-[104dvh] sm:w-[104dvh]"
+                : "h-[min(82dvh,98vw)] w-[min(82dvh,98vw)] sm:h-[94dvh] sm:w-[94dvh]";
           const focusScale = isGroup ? (isSpeaking ? 1.03 : 0.94) : 1;
 
           return (
@@ -783,7 +783,7 @@ export function VNStage({
       <div className="flex-1" />
 
       {/* Bottom Classic VN Dialogue Box + Floating Input Box */}
-      <div className="relative z-30 mx-auto w-full max-w-5xl px-5 pb-5 space-y-2.5">
+      <div className="relative z-30 mx-auto w-full max-w-5xl px-2.5 sm:px-5 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:pb-5 space-y-2 sm:space-y-2.5">
         {error && (
           <div className="rounded-lg border border-rose-500/40 bg-rose-950/90 px-4 py-2 text-xs text-rose-200">
             {error}
@@ -792,7 +792,7 @@ export function VNStage({
 
         {/* AI Location Move Suggestion Prompt */}
         {pendingMove && !isTyping && !hasMoreBeats && !sending && (
-          <div className="mx-auto max-w-xl rounded-2xl border-2 border-sky-400/80 bg-[#050a24]/95 px-5 py-4 shadow-[0_12px_36px_rgba(0,0,0,0.8)] backdrop-blur-md">
+          <div className="mx-auto max-w-xl rounded-2xl border-2 border-sky-400/80 bg-[#050a24]/95 px-4 sm:px-5 py-3.5 sm:py-4 shadow-[0_12px_36px_rgba(0,0,0,0.8)] backdrop-blur-md">
             <div className="text-sm font-semibold text-white">
               <span className="text-sky-300">{activeSpeaker.name}</span> wants
               to move to{" "}
@@ -803,7 +803,7 @@ export function VNStage({
                 “{pendingMove.reason}”
               </p>
             )}
-            <div className="mt-3 flex items-center gap-2.5">
+            <div className="mt-3 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-2.5">
               <button
                 type="button"
                 disabled={moving}
@@ -854,28 +854,15 @@ export function VNStage({
         )}
 
         {/* Dialogue Box Wrapper */}
-        <div className="relative pt-4">
-          {/* Overlapping Top-Left Character Nameplate */}
-          <div className="absolute top-0 left-6 z-40 flex items-center gap-2 rounded-xl border-2 border-slate-400/75 bg-[#050a24] px-4 py-1 shadow-lg">
-            <span className="text-sm font-semibold tracking-wide text-white">
-              {activeSpeaker.name}
-            </span>
-            <span className="rounded-full bg-sky-500/20 px-2 py-0.5 text-[10px] font-medium text-sky-200 capitalize">
-              {moodLabel}
-            </span>
-            {typeof affectionVal === "number" && (
-              <span className="text-[11px] text-pink-300">♥ {affectionVal}</span>
-            )}
-          </div>
-
-          {/* Subtle Utility Pills */}
-          <div className="absolute top-0.5 right-6 z-40 flex items-center gap-1.5 text-[11px]">
+        <div className="relative sm:pt-4">
+          {/* Subtle Utility Pills (above nameplate on mobile, floating top-right on desktop) */}
+          <div className="mb-1.5 sm:mb-0 flex items-center justify-end gap-1.5 overflow-x-auto no-scrollbar sm:absolute sm:top-0.5 sm:right-6 z-40 text-[11px]">
             <button
               type="button"
               disabled={sending || history.length === 0}
               onClick={handleRegenerate}
               title="Regenerate last response"
-              className="rounded-md border border-slate-500/60 bg-[#050a24]/95 px-2.5 py-0.5 text-slate-200 hover:border-sky-400 hover:text-white disabled:opacity-40 cursor-pointer"
+              className="shrink-0 rounded-md border border-slate-500/60 bg-[#050a24]/95 px-2.5 py-1 sm:py-0.5 text-slate-200 hover:border-sky-400 hover:text-white disabled:opacity-40 cursor-pointer"
             >
               ↻ Regen
             </button>
@@ -887,79 +874,94 @@ export function VNStage({
                 setShowMemory(true);
                 loadMemoryDetails(activeSpeaker.characterId);
               }}
-              className="rounded-md border border-slate-500/60 bg-[#050a24]/95 px-2.5 py-0.5 text-amber-200 hover:border-amber-400 cursor-pointer"
+              className="shrink-0 rounded-md border border-slate-500/60 bg-[#050a24]/95 px-2.5 py-1 sm:py-0.5 text-amber-200 hover:border-amber-400 cursor-pointer"
             >
               Memory
             </button>
             <button
               type="button"
               onClick={() => setShowLog(true)}
-              className="rounded-md border border-slate-500/60 bg-[#050a24]/95 px-2.5 py-0.5 text-slate-200 hover:border-sky-400 cursor-pointer"
+              className="shrink-0 rounded-md border border-slate-500/60 bg-[#050a24]/95 px-2.5 py-1 sm:py-0.5 text-slate-200 hover:border-sky-400 cursor-pointer"
             >
               Log ({history.length})
             </button>
             <button
               type="button"
               onClick={() => setShowInspector(true)}
-              className="rounded-md border border-slate-500/60 bg-[#050a24]/95 px-2.5 py-0.5 text-indigo-200 hover:border-indigo-400 cursor-pointer"
+              className="shrink-0 rounded-md border border-slate-500/60 bg-[#050a24]/95 px-2.5 py-1 sm:py-0.5 text-indigo-200 hover:border-indigo-400 cursor-pointer"
             >
               Inspect
             </button>
             <button
               type="button"
               onClick={onLeave}
-              className="rounded-md border border-rose-400/50 bg-rose-950/90 px-2.5 py-0.5 text-rose-200 hover:bg-rose-900 cursor-pointer"
+              className="shrink-0 rounded-md border border-rose-400/50 bg-rose-950/90 px-2.5 py-1 sm:py-0.5 text-rose-200 hover:bg-rose-900 cursor-pointer"
             >
               Leave
             </button>
           </div>
 
-          {/* Main Deep-Navy Dialogue Box */}
-          <div
-            onClick={handleAdvanceBeat}
-            className={`relative rounded-2xl border-2 bg-[#050a24]/92 px-7 pt-7 pb-5 shadow-[0_12px_40px_rgba(0,0,0,0.75)] backdrop-blur-md transition ${
-              isTyping || hasMoreBeats
-                ? "border-sky-400/80 cursor-pointer"
-                : "border-slate-400/70"
-            }`}
-          >
-            {(isTyping || hasMoreBeats) && (
-              <div className="absolute top-4 right-5 flex items-center gap-2">
-                {beatQueue.length > 1 && (
-                  <span className="font-mono text-[11px] text-slate-400">
-                    {beatIndex + 1}/{beatQueue.length}
-                  </span>
-                )}
-                <span className="text-xl font-bold text-white animate-pulse">
-                  ➜
-                </span>
-              </div>
-            )}
-
-            <div className="min-h-[84px] pr-12 space-y-1.5 text-[15px] leading-relaxed">
-              {sending ? (
-                <p className="italic text-slate-400 animate-pulse">
-                  {activeSpeaker.name} is thinking...
-                </p>
-              ) : activeBeat ? (
-                <>
-                  {visibleAction && (
-                    <p className="italic text-sky-300/90">*{visibleAction}*</p>
-                  )}
-                  {visibleDialogue && (
-                    <p className="text-white font-normal">“{visibleDialogue}”</p>
-                  )}
-                </>
-              ) : (
-                <p className="italic text-slate-400">
-                  *{activeSpeaker.name} looks toward you, waiting to hear what you say.*
-                </p>
+          <div className="relative pt-4 sm:pt-0">
+            {/* Overlapping Top-Left Character Nameplate */}
+            <div className="absolute top-0 sm:-top-4 left-3 sm:left-6 z-40 flex items-center gap-1.5 sm:gap-2 rounded-xl border-2 border-slate-400/75 bg-[#050a24] px-3 sm:px-4 py-0.5 sm:py-1 shadow-lg">
+              <span className="text-xs sm:text-sm font-semibold tracking-wide text-white">
+                {activeSpeaker.name}
+              </span>
+              <span className="rounded-full bg-sky-500/20 px-2 py-0.5 text-[10px] font-medium text-sky-200 capitalize">
+                {moodLabel}
+              </span>
+              {typeof affectionVal === "number" && (
+                <span className="text-[11px] text-pink-300">♥ {affectionVal}</span>
               )}
+            </div>
+
+            {/* Main Deep-Navy Dialogue Box */}
+            <div
+              onClick={handleAdvanceBeat}
+              className={`relative rounded-2xl border-2 bg-[#050a24]/92 px-4 sm:px-7 pt-6 sm:pt-7 pb-4 sm:pb-5 shadow-[0_12px_40px_rgba(0,0,0,0.75)] backdrop-blur-md transition ${
+                isTyping || hasMoreBeats
+                  ? "border-sky-400/80 cursor-pointer"
+                  : "border-slate-400/70"
+              }`}
+            >
+              {(isTyping || hasMoreBeats) && (
+                <div className="absolute top-3.5 sm:top-4 right-3.5 sm:right-5 flex items-center gap-1.5 sm:gap-2">
+                  {beatQueue.length > 1 && (
+                    <span className="font-mono text-[11px] text-slate-400">
+                      {beatIndex + 1}/{beatQueue.length}
+                    </span>
+                  )}
+                  <span className="text-lg sm:text-xl font-bold text-white animate-pulse">
+                    ➜
+                  </span>
+                </div>
+              )}
+
+              <div className="min-h-[72px] sm:min-h-[84px] pr-9 sm:pr-12 space-y-1.5 text-[14px] sm:text-[15px] leading-relaxed">
+                {sending ? (
+                  <p className="italic text-slate-400 animate-pulse">
+                    {activeSpeaker.name} is thinking...
+                  </p>
+                ) : activeBeat ? (
+                  <>
+                    {visibleAction && (
+                      <p className="italic text-sky-300/90">*{visibleAction}*</p>
+                    )}
+                    {visibleDialogue && (
+                      <p className="text-white font-normal">“{visibleDialogue}”</p>
+                    )}
+                  </>
+                ) : (
+                  <p className="italic text-slate-400">
+                    *{activeSpeaker.name} looks toward you, waiting to hear what you say.*
+                  </p>
+                )}
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Floating Input Box directly underneath */}
+        {/* Floating Input Box directly underneath (16px on mobile to avoid iOS zoom) */}
         <form onSubmit={handleSend} className="flex gap-2">
           <input
             ref={inputRef}
@@ -970,18 +972,18 @@ export function VNStage({
             placeholder={
               inputLocked
                 ? hasMoreBeats
-                  ? "Click the dialogue box or press Space to continue..."
+                  ? "Tap the dialogue box to continue..."
                   : "Waiting..."
                 : isGroup
                   ? `Say something to ${participants.map((p) => p.name).join(" & ")}...`
                   : `Say something to ${activeSpeaker.name}...`
             }
-            className="flex-1 rounded-xl border-2 border-slate-400/70 bg-[#050a24]/92 px-5 py-3 text-sm text-white placeholder-slate-400 shadow-xl backdrop-blur-md focus:border-sky-400 focus:outline-none disabled:opacity-60"
+            className="flex-1 min-w-0 rounded-xl border-2 border-slate-400/70 bg-[#050a24]/92 px-3.5 sm:px-5 py-2.5 sm:py-3 text-base sm:text-sm text-white placeholder-slate-400 shadow-xl backdrop-blur-md focus:border-sky-400 focus:outline-none disabled:opacity-60"
           />
           <button
             type="submit"
             disabled={inputLocked || !input.trim()}
-            className="rounded-xl border-2 border-sky-400/60 bg-sky-600/90 px-6 py-3 text-sm font-semibold text-white shadow-xl hover:bg-sky-500 disabled:opacity-40 transition cursor-pointer disabled:cursor-not-allowed"
+            className="shrink-0 rounded-xl border-2 border-sky-400/60 bg-sky-600/90 px-4 sm:px-6 py-2.5 sm:py-3 text-sm font-semibold text-white shadow-xl hover:bg-sky-500 disabled:opacity-40 transition cursor-pointer disabled:cursor-not-allowed"
           >
             Send
           </button>
@@ -990,19 +992,19 @@ export function VNStage({
 
       {/* History Log Overlay */}
       {showLog && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-6 backdrop-blur-sm">
-          <div className="flex max-h-[80vh] w-full max-w-2xl flex-col rounded-2xl border border-slate-700 bg-slate-900 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-800 px-5 py-3.5">
-              <h2 className="text-sm font-semibold text-white">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-3 sm:p-6 backdrop-blur-sm">
+          <div className="flex max-h-[85dvh] w-full max-w-2xl flex-col rounded-2xl border border-slate-700 bg-slate-900 shadow-2xl">
+            <div className="flex items-center justify-between gap-2 border-b border-slate-800 px-4 sm:px-5 py-3.5">
+              <h2 className="truncate text-sm font-semibold text-white">
                 Conversation Log — {participants.map((p) => p.name).join(" & ")}
               </h2>
-              <div className="flex items-center gap-2">
+              <div className="flex shrink-0 items-center gap-2">
                 {!isGroup && history.length > 0 && (
                   <button
                     onClick={handleDeleteLast}
-                    className="rounded-lg bg-rose-950/70 px-3 py-1 text-xs text-rose-200 hover:bg-rose-900 cursor-pointer"
+                    className="rounded-lg bg-rose-950/70 px-2.5 sm:px-3 py-1 text-xs text-rose-200 hover:bg-rose-900 cursor-pointer"
                   >
-                    Delete Last Turn
+                    Delete Last
                   </button>
                 )}
                 <button
@@ -1013,7 +1015,7 @@ export function VNStage({
                 </button>
               </div>
             </div>
-            <div className="flex-1 overflow-y-auto p-5 space-y-4 text-sm">
+            <div className="flex-1 overflow-y-auto p-3.5 sm:p-5 space-y-3 sm:space-y-4 text-sm">
               {history.length === 0 ? (
                 <p className="text-slate-400 text-center py-8">
                   No messages yet.
@@ -1028,10 +1030,10 @@ export function VNStage({
                   return (
                     <div
                       key={entry.id}
-                      className={`rounded-xl p-3.5 ${
+                      className={`rounded-xl p-3 sm:p-3.5 ${
                         entry.role === "user"
-                          ? "bg-sky-950/60 border border-sky-500/25 ml-8"
-                          : "bg-slate-800/70 border border-slate-700/60 mr-8"
+                          ? "bg-sky-950/60 border border-sky-500/25 ml-3 sm:ml-8"
+                          : "bg-slate-800/70 border border-slate-700/60 mr-3 sm:mr-8"
                       }`}
                     >
                       <div className="flex items-center justify-between text-[11px] text-slate-400 mb-1">
