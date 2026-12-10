@@ -1,4 +1,5 @@
-import type { WorldClock } from "@vnplayer/shared";
+import { useEffect, useState } from "react";
+import type { TimePeriod, WorldClock } from "@vnplayer/shared";
 
 export interface FloatingHudProps {
   clock: WorldClock | null;
@@ -7,6 +8,7 @@ export interface FloatingHudProps {
   showUtilityButtons?: boolean;
   busy?: boolean;
   onWait: (minutes: number) => void;
+  onSkipPeriod: (period: TimePeriod) => void;
   onSleep: () => void;
   onOpenCharacters: () => void;
   onOpenSettings: () => void;
@@ -37,6 +39,13 @@ const PERIOD_ACCENT: Record<
     label: "NIGHT SHIFT",
   },
 };
+
+const SHIFT_OPTIONS: Array<{ period: TimePeriod; label: string; time: string }> = [
+  { period: "morning", label: "MORNING", time: "08:00" },
+  { period: "afternoon", label: "AFTERNOON", time: "12:00" },
+  { period: "evening", label: "EVENING", time: "17:00" },
+  { period: "night", label: "NIGHT", time: "21:00" },
+];
 
 function PeriodGlyph({ period }: { period: WorldClock["period"] }) {
   if (period === "night") {
@@ -89,28 +98,56 @@ export function FloatingHud({
   showUtilityButtons = true,
   busy = false,
   onWait,
+  onSkipPeriod,
   onSleep,
   onOpenCharacters,
   onOpenSettings,
 }: FloatingHudProps) {
+  const [timeMenuOpen, setTimeMenuOpen] = useState(false);
   const period = clock?.period ?? "morning";
   const accent = PERIOD_ACCENT[period];
 
+  // Close time menu when leaving Roam mode or pressing Escape
+  useEffect(() => {
+    if (!showTimeControls && timeMenuOpen) {
+      setTimeMenuOpen(false);
+    }
+  }, [showTimeControls, timeMenuOpen]);
+
+  useEffect(() => {
+    if (!timeMenuOpen) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") setTimeMenuOpen(false);
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [timeMenuOpen]);
+
   return (
     <>
+      {/* Click-outside Backdrop for Time Control Popover */}
+      {timeMenuOpen && (
+        <div
+          className="fixed inset-0 z-30 bg-black/25"
+          onClick={() => setTimeMenuOpen(false)}
+        />
+      )}
+
       {/* Top-Left Rhodes Island Tactical Status HUD */}
-      <div className="pointer-events-none fixed top-3 left-3 sm:top-4 sm:left-4 z-40 flex flex-col gap-2 origin-top-left scale-[0.86] sm:scale-100">
+      <div className="pointer-events-none fixed top-3 left-3 sm:top-4 sm:left-4 z-40 flex flex-col gap-1.5 origin-top-left scale-[0.86] sm:scale-100">
         <div className="pointer-events-auto relative flex items-stretch bg-black/75 border border-white/15 backdrop-blur-md shadow-[0_10px_30px_rgba(0,0,0,0.65)] ak-chamfer-tr">
           {/* Left Vertical Shift Accent Bar */}
           <div className={`w-1 shrink-0 ${accent.bar}`} />
 
-          <div className="px-3.5 py-2 min-w-[205px] sm:min-w-[235px]">
+          <div className="px-3.5 py-2 min-w-[215px] sm:min-w-[245px]">
             {/* Top Technical Tag + Location */}
             <div className="flex items-center justify-between gap-3">
               <span className="font-mono text-[9px] tracking-[0.22em] text-neutral-400 uppercase">
                 RHODES ISLAND // SECTOR
               </span>
-              <span className={`inline-flex items-center gap-1 font-mono text-[10px] tracking-wider uppercase ${accent.text}`}>
+              <span
+                className={`inline-flex items-center gap-1 font-mono text-[10px] tracking-wider uppercase ${accent.text}`}
+              >
                 <PeriodGlyph period={period} />
               </span>
             </div>
@@ -122,47 +159,128 @@ export function FloatingHud({
             {/* Hairline Divider */}
             <div className="my-1.5 h-px w-full bg-white/10" />
 
-            {/* Bottom Row: Time + Day + Shift */}
-            <div className="flex items-baseline justify-between gap-3 font-mono">
+            {/* Bottom Row: Time + Day + Shift + Time Control Trigger */}
+            <div className="flex items-center justify-between gap-2 font-mono">
               <span className="text-sm font-bold tracking-widest text-white">
                 {clock?.formattedTime ?? "--:--"}
               </span>
               <span className="text-[10px] tracking-wider text-neutral-300 uppercase">
-                {clock ? `DAY ${String(clock.day).padStart(2, "0")} · ${clock.weekday}` : "DAY --"}
+                {clock
+                  ? `DAY ${String(clock.day).padStart(2, "0")} · ${clock.weekday}`
+                  : "DAY --"}
               </span>
-              <span className={`text-[9px] font-semibold tracking-widest uppercase ${accent.text}`}>
-                {accent.label.split(" ")[0]}
-              </span>
+
+              {showTimeControls ? (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => setTimeMenuOpen((v) => !v)}
+                  title="Open PRTS Time & Shift Control"
+                  aria-label="Open Time Control"
+                  className={`inline-flex items-center gap-1 border px-2 py-0.5 text-[9px] font-semibold tracking-widest uppercase transition cursor-pointer disabled:opacity-45 ${
+                    timeMenuOpen
+                      ? "border-cyan-400 bg-cyan-500/20 text-cyan-200"
+                      : "border-white/20 bg-white/[0.06] text-neutral-200 hover:border-cyan-400/70 hover:text-cyan-200"
+                  }`}
+                >
+                  <span>SKIP</span>
+                  <span className="text-[8px]">{timeMenuOpen ? "▲" : "▼"}</span>
+                </button>
+              ) : (
+                <span
+                  className={`text-[9px] font-semibold tracking-widest uppercase ${accent.text}`}
+                >
+                  {accent.label.split(" ")[0]}
+                </span>
+              )}
             </div>
           </div>
         </div>
 
-        {/* Tactical Time Controls (Roam Mode only — upgraded further in Phase 7) */}
-        {showTimeControls && (
-          <div className="pointer-events-auto flex items-center gap-1 font-mono text-[11px]">
+        {/* PRTS // Time & Shift Control Popover (Roam Mode only) */}
+        {showTimeControls && timeMenuOpen && (
+          <div className="pointer-events-auto w-[250px] sm:w-[270px] border border-white/15 border-l-2 border-l-cyan-400 bg-[#0d1015]/95 p-3 shadow-[0_18px_48px_rgba(0,0,0,0.85)] backdrop-blur-md space-y-3 font-mono">
+            <div className="flex items-center justify-between border-b border-white/10 pb-1.5">
+              <span className="text-[10px] font-bold tracking-[0.2em] text-cyan-400 uppercase">
+                PRTS // TIME CONTROL
+              </span>
+              <span className={`text-[9px] uppercase ${accent.text}`}>
+                {accent.label}
+              </span>
+            </div>
+
+            {/* Pass Time Increments */}
+            <div className="space-y-1.5">
+              <div className="text-[9px] tracking-[0.18em] text-neutral-400 uppercase">
+                PASS TIME
+              </div>
+              <div className="grid grid-cols-4 gap-1.5">
+                {[
+                  { mins: 15, label: "+15M" },
+                  { mins: 30, label: "+30M" },
+                  { mins: 60, label: "+1H" },
+                  { mins: 120, label: "+2H" },
+                ].map((opt) => (
+                  <button
+                    key={opt.mins}
+                    type="button"
+                    disabled={busy}
+                    onClick={() => {
+                      setTimeMenuOpen(false);
+                      onWait(opt.mins);
+                    }}
+                    className="border border-white/15 bg-white/[0.04] py-1.5 text-[10px] font-semibold text-neutral-200 transition hover:border-cyan-400/75 hover:bg-cyan-500/15 hover:text-cyan-200 disabled:opacity-40 cursor-pointer"
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Skip to Next Shift */}
+            <div className="space-y-1.5">
+              <div className="text-[9px] tracking-[0.18em] text-neutral-400 uppercase">
+                SKIP TO SHIFT
+              </div>
+              <div className="grid grid-cols-2 gap-1.5">
+                {SHIFT_OPTIONS.map((opt) => {
+                  const isCurrentPeriod = opt.period === period;
+                  return (
+                    <button
+                      key={opt.period}
+                      type="button"
+                      disabled={busy}
+                      onClick={() => {
+                        setTimeMenuOpen(false);
+                        onSkipPeriod(opt.period);
+                      }}
+                      className={`flex items-center justify-between border px-2 py-1.5 text-[10px] transition cursor-pointer disabled:opacity-40 ${
+                        isCurrentPeriod
+                          ? "border-cyan-400/50 bg-cyan-500/10 text-cyan-200"
+                          : "border-white/12 bg-white/[0.03] text-neutral-300 hover:border-white/40 hover:bg-white/[0.08] hover:text-white"
+                      }`}
+                    >
+                      <span className="font-semibold">{opt.label}</span>
+                      <span className="text-[9px] text-neutral-400">
+                        {opt.time}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Rest Until Next Day */}
             <button
               type="button"
               disabled={busy}
-              onClick={() => onWait(30)}
-              className="border border-white/15 bg-black/70 px-2.5 py-1 text-neutral-200 backdrop-blur-md transition hover:border-cyan-400/70 hover:bg-black/90 hover:text-cyan-200 disabled:opacity-45 cursor-pointer"
+              onClick={() => {
+                setTimeMenuOpen(false);
+                onSleep();
+              }}
+              className="w-full border border-amber-400/50 bg-amber-500/10 px-3 py-2 text-[10px] font-bold tracking-[0.16em] text-amber-300 uppercase transition hover:border-amber-400 hover:bg-amber-500/20 hover:text-amber-200 disabled:opacity-40 cursor-pointer"
             >
-              +30M
-            </button>
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => onWait(60)}
-              className="border border-white/15 bg-black/70 px-2.5 py-1 text-neutral-200 backdrop-blur-md transition hover:border-cyan-400/70 hover:bg-black/90 hover:text-cyan-200 disabled:opacity-45 cursor-pointer"
-            >
-              +1H
-            </button>
-            <button
-              type="button"
-              disabled={busy}
-              onClick={onSleep}
-              className="border border-amber-400/40 bg-black/70 px-2.5 py-1 text-amber-300 backdrop-blur-md transition hover:border-amber-400 hover:bg-amber-950/50 hover:text-amber-200 disabled:opacity-45 cursor-pointer"
-            >
-              REST
+              REST UNTIL NEXT DAY (08:00)
             </button>
           </div>
         )}
@@ -213,7 +331,7 @@ export function FloatingHud({
               className="h-5 w-5 transition-transform duration-300 group-hover:rotate-45"
             >
               <circle cx="12" cy="12" r="3" />
-              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
             </svg>
           </button>
         </div>

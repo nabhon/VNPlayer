@@ -1,4 +1,5 @@
 import {
+  checkLocationAccess,
   MAX_OPERATOR_TRUST,
   resolveBaseSprite,
   resolveFaceSprite,
@@ -13,11 +14,17 @@ import {
   type PresentNpc,
   type RoamSceneState,
   type SaveSlotSummary,
+  type TimePeriod,
   type VNTurnResponse,
   type WorldClock,
   type WorldRoamingMode,
 } from "@vnplayer/shared";
-import { advanceClock, createClock, sleepUntilMorning } from "./clock.ts";
+import {
+  advanceClock,
+  createClock,
+  skipToPeriod,
+  sleepUntilMorning,
+} from "./clock.ts";
 import {
   findActiveRoutine,
   resolveCharacterPlacement,
@@ -938,23 +945,61 @@ export class WorldStateManager {
     targetLocationId: string,
     characters: readonly LoadedCharacter[],
     locations: readonly LoadedLocation[],
-    travelMinutes = 10,
+    travelMinutes?: number,
     companionCharacterIds?: string[]
   ): RoamSceneState {
     const target = locations.find((l) => l.id === targetLocationId);
     if (!target) {
       throw new Error(`Unknown location "${targetLocationId}"`);
     }
+    const current = this.currentLocationId
+      ? locations.find((l) => l.id === this.currentLocationId)
+      : null;
+    if (current && current.id !== target.id) {
+      const access = checkLocationAccess(current, target, this.clock.minuteOfDay);
+      if (!access.allowed) {
+        throw new Error(access.reason || `Cannot move to ${target.name}`);
+      }
+    }
     this.companionOverride =
       companionCharacterIds && companionCharacterIds.length > 0
         ? { characterIds: [...new Set(companionCharacterIds)], locationId: target.id }
         : null;
     if (this.currentLocationId !== target.id) {
+      const effectiveTravel =
+        typeof travelMinutes === "number"
+          ? travelMinutes
+          : typeof target.travelMinutes === "number"
+            ? target.travelMinutes
+            : 10;
       this.currentLocationId = target.id;
-      this.clock = advanceClock(this.clock, travelMinutes);
+      this.clock = advanceClock(this.clock, effectiveTravel);
       this.persistWorldToDb();
       this.invalidateSceneCache();
     }
+    return this.getScene(characters, locations);
+  }
+
+  skipToPeriod(
+    targetPeriod: TimePeriod,
+    characters: readonly LoadedCharacter[],
+    locations: readonly LoadedLocation[]
+  ): RoamSceneState {
+    const prevDay = this.clock.day;
+    this.clock = skipToPeriod(this.clock, targetPeriod);
+    this.companionOverride = null;
+    if (this.clock.day > prevDay) {
+      for (const [id, state] of this.runtimeStates.entries()) {
+        const char = characters.find((c) => c.id === id);
+        state.energy = char?.defaultMood.energy ?? 80;
+        state.currentBase = null;
+        if (this.repo) {
+          this.repo.upsertCharacterState(this.activeSaveId, state);
+        }
+      }
+    }
+    this.persistWorldToDb();
+    this.invalidateSceneCache();
     return this.getScene(characters, locations);
   }
 

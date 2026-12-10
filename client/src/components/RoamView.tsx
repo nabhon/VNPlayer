@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import type { PresentNpc, RoamSceneState } from "@vnplayer/shared";
+import {
+  checkLocationAccess,
+  type PresentNpc,
+  type RoamSceneState,
+} from "@vnplayer/shared";
 import { SpriteRenderer } from "./SpriteRenderer.tsx";
 
 export interface RoamViewProps {
@@ -18,6 +22,7 @@ export function RoamView({
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const [canPan, setCanPan] = useState(false);
   const [hasPanned, setHasPanned] = useState(false);
+  const [navOpen, setNavOpen] = useState(false);
 
   // Center the 16:9 panoramic canvas when entering a location on narrow/portrait screens
   useEffect(() => {
@@ -33,6 +38,7 @@ export function RoamView({
     };
 
     setHasPanned(false);
+    setNavOpen(false);
     updatePanState(true);
 
     const onResize = () => updatePanState(false);
@@ -40,8 +46,18 @@ export function RoamView({
     return () => window.removeEventListener("resize", onResize);
   }, [scene.location.id]);
 
+  // Close navigation list on Escape
+  useEffect(() => {
+    if (!navOpen) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") setNavOpen(false);
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [navOpen]);
+
   return (
-    <div className="relative h-[100dvh] w-screen overflow-hidden bg-slate-950">
+    <div className="relative h-[100dvh] w-screen overflow-hidden bg-[#0a0c10]">
       {/* Horizontally Scrollable 16:9 Panoramic Stage (exact anchor preservation on mobile!) */}
       <div
         ref={scrollRef}
@@ -61,7 +77,7 @@ export function RoamView({
             className="absolute inset-0 h-full w-full object-cover transition-opacity duration-300 select-none"
             draggable={false}
           />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#03071a]/75 via-transparent to-[#03071a]/25" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-black/30" />
 
           {/* Present NPCs — Center-Anchored at Slot Nodes for Depth & Natural Edge Clipping */}
           <div className="absolute inset-0 overflow-hidden">
@@ -81,7 +97,7 @@ export function RoamView({
                     transformOrigin: "center center",
                   }}
                   className="group absolute cursor-pointer focus:outline-none transition duration-200 hover:brightness-110"
-                  title={`Talk to ${npc.name}`}
+                  title={`Speak with ${npc.name}`}
                 >
                   {/* Soft Ground Shadow under character feet (scales naturally with depth) */}
                   <div
@@ -109,52 +125,182 @@ export function RoamView({
       {/* Empty Area Notice (centered in visible viewport) */}
       {scene.presentNpcs.length === 0 && (
         <div className="pointer-events-none fixed inset-0 z-20 flex items-center justify-center px-6">
-          <div className="rounded-xl border border-slate-400/30 bg-[#050a24]/80 px-5 py-3 text-center text-sm text-slate-200 backdrop-blur">
-            No one is here right now. Try waiting or moving to another location.
+          <div className="border border-white/15 border-l-2 border-l-cyan-400 bg-black/75 px-5 py-3 text-center font-mono text-xs tracking-wider text-neutral-300 uppercase backdrop-blur-md">
+            NO OPERATORS DETECTED IN THIS SECTOR // WAIT OR RELOCATE
           </div>
         </div>
       )}
 
       {/* Subtle Swipe-to-Look-Around Hint on Portrait / Narrow Screens */}
       {canPan && !hasPanned && (
-        <div className="pointer-events-none fixed bottom-24 sm:bottom-24 left-1/2 z-30 -translate-x-1/2 rounded-full border border-sky-400/40 bg-[#050a24]/80 px-3.5 py-1 text-[11px] font-medium text-sky-200 shadow-lg backdrop-blur-md animate-pulse">
-          ← Swipe to look around →
+        <div className="pointer-events-none fixed bottom-20 left-1/2 z-30 -translate-x-1/2 border border-cyan-400/40 bg-black/75 px-3.5 py-1 font-mono text-[10px] tracking-widest text-cyan-200 uppercase shadow-lg backdrop-blur-md animate-pulse">
+          ← SWIPE TO PAN SECTOR →
         </div>
       )}
 
-      {/* Floating Bottom Travel Bar (single-row horizontal scroll on mobile, wrap on desktop) */}
-      <footer className="fixed bottom-3 sm:bottom-5 left-1/2 z-40 -translate-x-1/2 w-[95%] sm:w-[94%] max-w-4xl rounded-2xl border-2 border-slate-400/60 bg-[#050a24]/88 px-3.5 sm:px-5 pt-2.5 sm:pt-3 pb-[calc(0.625rem+env(safe-area-inset-bottom))] sm:pb-3 shadow-2xl backdrop-blur-md flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3">
-        <div className="flex flex-nowrap sm:flex-wrap items-center gap-2 overflow-x-auto no-scrollbar">
-          <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wider text-sky-300 mr-0.5 sm:mr-1">
-            Move:
-          </span>
+      {/* Click-outside Backdrop when Circular Navigation List is Open */}
+      {navOpen && (
+        <div
+          className="fixed inset-0 z-30 bg-black/45 backdrop-blur-[2px]"
+          onClick={() => setNavOpen(false)}
+        />
+      )}
+
+      {/* Expanded Circular Location Preview List (opens above bottom-right button) */}
+      {navOpen && (
+        <div className="fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom))] sm:bottom-24 right-4 sm:right-6 z-40 max-h-[68dvh] overflow-y-auto ak-scroll flex flex-col items-end gap-3 py-1 pr-0.5">
+          <div className="font-mono text-[10px] tracking-[0.22em] text-cyan-300 uppercase bg-black/80 border border-white/15 px-3 py-1 backdrop-blur-md">
+            SECTOR NAVIGATION // SELECT DESTINATION
+          </div>
+
           {scene.allLocations.map((loc) => {
             const isCurrent = loc.id === scene.location.id;
+            const access = checkLocationAccess(
+              scene.location,
+              loc,
+              scene.clock.minuteOfDay
+            );
+            const isDisabled = busy || isCurrent || !access.allowed;
+            const travelMins =
+              typeof loc.travelMinutes === "number" ? loc.travelMinutes : 10;
+
             return (
               <button
                 key={loc.id}
-                disabled={busy || isCurrent}
-                onClick={() => onMove(loc.id)}
-                className={`shrink-0 rounded-lg px-3 sm:px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer disabled:cursor-default ${
-                  isCurrent
-                    ? "bg-sky-500 text-white shadow-sm"
-                    : "bg-slate-800/90 text-slate-200 hover:bg-slate-700"
+                type="button"
+                disabled={isDisabled}
+                onClick={() => {
+                  setNavOpen(false);
+                  onMove(loc.id);
+                }}
+                className={`group flex items-center gap-3 text-right transition ${
+                  isDisabled
+                    ? "cursor-default"
+                    : "cursor-pointer"
                 }`}
               >
-                {loc.name}
-                {!isCurrent && (
-                  <span className="ml-1.5 text-[10px] opacity-75">+10m</span>
-                )}
+                {/* Location Name + Status Tag */}
+                <div
+                  className={`border px-3 py-1.5 backdrop-blur-md transition ${
+                    isCurrent
+                      ? "border-cyan-400/75 bg-cyan-950/70"
+                      : !access.allowed
+                        ? "border-white/10 bg-black/70 opacity-60"
+                        : "border-white/15 bg-black/80 group-hover:border-cyan-400/80 group-hover:bg-black/95"
+                  }`}
+                >
+                  {loc.sector && (
+                    <div className="font-mono text-[9px] tracking-[0.18em] text-neutral-400 uppercase">
+                      {loc.sector}
+                    </div>
+                  )}
+                  <div
+                    className={`text-xs sm:text-sm font-semibold tracking-wide ${
+                      isCurrent
+                        ? "text-cyan-200"
+                        : !access.allowed
+                          ? "text-neutral-400"
+                          : "text-white group-hover:text-cyan-200"
+                    }`}
+                  >
+                    {loc.name}
+                  </div>
+                  <div className="mt-0.5 font-mono text-[10px] uppercase tracking-wider">
+                    {isCurrent ? (
+                      <span className="text-cyan-300">CURRENT SECTOR</span>
+                    ) : !access.allowed ? (
+                      <span className="text-amber-300/90">
+                        LOCKED · {access.reason}
+                      </span>
+                    ) : (
+                      <span className="text-neutral-400 group-hover:text-cyan-300">
+                        TRAVEL +{travelMins}M
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                {/* Circular Location Image Preview */}
+                <div
+                  className={`relative h-14 w-14 sm:h-16 sm:w-16 shrink-0 overflow-hidden rounded-full border-2 bg-black shadow-[0_6px_20px_rgba(0,0,0,0.75)] transition ${
+                    isCurrent
+                      ? "border-cyan-400 ring-2 ring-cyan-400/35"
+                      : !access.allowed
+                        ? "border-white/20 grayscale opacity-55"
+                        : "border-white/40 group-hover:scale-105 group-hover:border-cyan-400"
+                  }`}
+                >
+                  <img
+                    src={loc.backgroundUrl}
+                    alt={loc.name}
+                    className="h-full w-full object-cover transition duration-300 group-hover:scale-110"
+                    draggable={false}
+                  />
+                  {!access.allowed && (
+                    <div className="absolute inset-0 flex items-center justify-center bg-black/55 text-amber-300">
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        className="h-5 w-5"
+                      >
+                        <rect x="5" y="11" width="14" height="10" rx="1" />
+                        <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                      </svg>
+                    </div>
+                  )}
+                </div>
               </button>
             );
           })}
         </div>
-        <div className="hidden sm:block shrink-0 text-xs text-slate-300">
-          {scene.presentNpcs.length > 0
-            ? `${scene.presentNpcs.length} here · Click to talk`
-            : "Area empty"}
-        </div>
-      </footer>
+      )}
+
+      {/* Floating Bottom-Right Navigation Toggle Button */}
+      <button
+        type="button"
+        disabled={busy}
+        onClick={() => setNavOpen((v) => !v)}
+        title={navOpen ? "Close Sector Navigation" : "Open Sector Navigation"}
+        aria-label={navOpen ? "Close Sector Navigation" : "Open Sector Navigation"}
+        className={`fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] sm:bottom-6 right-4 sm:right-6 z-40 flex h-14 w-14 sm:h-15 sm:w-15 flex-col items-center justify-center rounded-full border-2 backdrop-blur-md shadow-[0_10px_30px_rgba(0,0,0,0.75)] transition cursor-pointer disabled:opacity-50 ${
+          navOpen
+            ? "border-cyan-400 bg-cyan-950/90 text-cyan-200"
+            : "border-white/30 bg-black/80 text-white hover:border-cyan-400 hover:bg-black/95 hover:text-cyan-200"
+        }`}
+      >
+        {navOpen ? (
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="square"
+            className="h-5 w-5"
+          >
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        ) : (
+          <>
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.9"
+              strokeLinecap="square"
+              strokeLinejoin="miter"
+              className="h-5 w-5"
+            >
+              <polygon points="3 11 22 2 13 21 11 13 3 11" />
+            </svg>
+            <span className="mt-0.5 font-mono text-[8px] font-bold tracking-[0.16em] uppercase">
+              MOVE
+            </span>
+          </>
+        )}
+      </button>
     </div>
   );
 }

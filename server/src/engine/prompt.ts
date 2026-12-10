@@ -1,6 +1,7 @@
-import type {
-  CharacterMemory,
-  CharacterRuntimeState,
+import {
+  checkLocationAccess,
+  type CharacterMemory,
+  type CharacterRuntimeState,
   ChatHistoryEntry,
   ChatMessagePayload,
   ContextSettings,
@@ -152,12 +153,17 @@ function formatNearbyNpcs(
 
 function formatAvailableLocations(
   allLocations: readonly LoadedLocation[] | undefined,
-  currentLocationId: string
+  currentLocation: LoadedLocation,
+  minuteOfDay: number
 ): string {
   if (!allLocations || allLocations.length === 0) return "None";
-  const others = allLocations.filter((l) => l.id !== currentLocationId);
-  if (others.length === 0) return "None";
-  return others.map((l) => `${l.id} (${l.name})`).join(", ");
+  const reachable = allLocations.filter(
+    (l) =>
+      l.id !== currentLocation.id &&
+      checkLocationAccess(currentLocation, l, minuteOfDay).allowed
+  );
+  if (reachable.length === 0) return "None";
+  return reachable.map((l) => `${l.id} (${l.name})`).join(", ");
 }
 
 export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
@@ -198,7 +204,11 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
     period: clock.period,
     locationName: location.name,
     locationDescription: location.description,
-    availableLocations: formatAvailableLocations(allLocations, location.id),
+    availableLocations: formatAvailableLocations(
+      allLocations,
+      location,
+      clock.minuteOfDay
+    ),
     nearbyNpcs: formatNearbyNpcs(nearbyNpcs, character.id, allCharacters),
     gender: character.attributes.gender,
     race: character.attributes.race || character.attributes.species || "Unknown",

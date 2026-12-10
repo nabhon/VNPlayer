@@ -140,6 +140,22 @@ export function createEditorRoutes(dataRoot: string) {
       name: body.name.trim(),
       description: body.description ?? "",
       background: body.background?.trim() || `${safeId}.webp`,
+      ...(body.sector?.trim() ? { sector: body.sector.trim() } : {}),
+      ...(Array.isArray(body.connectedLocationIds) && body.connectedLocationIds.length > 0
+        ? { connectedLocationIds: body.connectedLocationIds.map((s) => s.trim()).filter(Boolean) }
+        : {}),
+      ...(typeof body.travelMinutes === "number" && body.travelMinutes > 0
+        ? { travelMinutes: Math.floor(body.travelMinutes) }
+        : {}),
+      ...(body.accessHours?.from && body.accessHours?.to
+        ? { accessHours: { from: body.accessHours.from.trim(), to: body.accessHours.to.trim() } }
+        : {}),
+      ...(body.restrictedReason?.trim()
+        ? { restrictedReason: body.restrictedReason.trim() }
+        : {}),
+      ...(typeof body.isRestLocation === "boolean"
+        ? { isRestLocation: body.isRestLocation }
+        : {}),
       slots: Array.isArray(body.slots) ? body.slots : [],
     };
 

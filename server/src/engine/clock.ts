@@ -84,6 +84,13 @@ export function advanceClock(clock: WorldClock, deltaMinutes: number): WorldCloc
   );
 }
 
+export const PERIOD_START_MINUTES: Record<TimePeriod, number> = {
+  morning: 480,   // 08:00
+  afternoon: 720, // 12:00
+  evening: 1020,  // 17:00
+  night: 1260,    // 21:00
+};
+
 export function sleepUntilMorning(
   clock: WorldClock,
   wakeMinute = 480 // 08:00
@@ -92,6 +99,20 @@ export function sleepUntilMorning(
     return createClock(clock.day, clock.weekdayIndex, wakeMinute);
   }
   return createClock(clock.day + 1, (clock.weekdayIndex + 1) % 7, wakeMinute);
+}
+
+/**
+ * Advances the clock to the next occurrence of the requested shift/period start time.
+ */
+export function skipToPeriod(
+  clock: WorldClock,
+  targetPeriod: TimePeriod
+): WorldClock {
+  const targetMinute = PERIOD_START_MINUTES[targetPeriod];
+  if (clock.minuteOfDay < targetMinute) {
+    return createClock(clock.day, clock.weekdayIndex, targetMinute);
+  }
+  return createClock(clock.day + 1, (clock.weekdayIndex + 1) % 7, targetMinute);
 }
 
 /**

@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import type { TimePeriod } from "@vnplayer/shared";
 import { loadAllGameData } from "../loaders/dataLoader.ts";
 import type { WorldStateManager } from "../engine/worldState.ts";
 import type { ConfigManager } from "../engine/configManager.ts";
@@ -66,15 +67,14 @@ export function createWorldRoutes(
         body.targetLocationId,
         data.characters,
         data.locations,
-        typeof body.travelMinutes === "number" ? body.travelMinutes : 10,
+        typeof body.travelMinutes === "number" ? body.travelMinutes : undefined,
         companionIds
       );
       return c.json(scene);
     } catch (err) {
-      return c.json(
-        { error: err instanceof Error ? err.message : "Failed to move" },
-        404
-      );
+      const msg = err instanceof Error ? err.message : "Failed to move";
+      const status = msg.startsWith("Unknown location") ? 404 : 400;
+      return c.json({ error: msg }, status);
     }
   });
 
@@ -92,6 +92,22 @@ export function createWorldRoutes(
   world.post("/sleep", async (c) => {
     const data = await loadAllGameData(dataRoot);
     const scene = worldState.sleep(data.characters, data.locations);
+    return c.json(scene);
+  });
+
+  world.post("/skip-period", async (c) => {
+    const body = (await c.req.json().catch(() => null)) as {
+      period?: TimePeriod;
+    } | null;
+    const valid: TimePeriod[] = ["morning", "afternoon", "evening", "night"];
+    if (!body?.period || !valid.includes(body.period)) {
+      return c.json(
+        { error: 'period must be "morning", "afternoon", "evening", or "night"' },
+        400
+      );
+    }
+    const data = await loadAllGameData(dataRoot);
+    const scene = worldState.skipToPeriod(body.period, data.characters, data.locations);
     return c.json(scene);
   });
 

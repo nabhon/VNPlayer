@@ -120,6 +120,7 @@ export function App() {
         showUtilityButtons={activeNpc === null}
         busy={busy}
         onWait={(minutes) => postWorldAction("/api/world/wait", { minutes })}
+        onSkipPeriod={(period) => postWorldAction("/api/world/skip-period", { period })}
         onSleep={() => postWorldAction("/api/world/sleep")}
         onOpenCharacters={() => setTrackerOpen(true)}
         onOpenSettings={() => setSettingsOpen(true)}
