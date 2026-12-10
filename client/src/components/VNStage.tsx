@@ -679,27 +679,127 @@ export function VNStage({
   );
 
   return (
-    <div className="relative h-[100dvh] w-screen flex flex-col overflow-hidden bg-slate-950">
+    <div className="relative h-[100dvh] w-screen flex flex-col overflow-hidden bg-[#0a0c10]">
       {/* Dimmed Location Background */}
       <img
         src={location.backgroundUrl}
         alt={location.name}
-        className="absolute inset-0 h-full w-full object-cover scale-105 blur-[1.5px] brightness-80"
+        className="absolute inset-0 h-full w-full object-cover scale-105 blur-[1.5px] brightness-75"
       />
-      <div className="absolute inset-0 bg-gradient-to-t from-[#03071a]/85 via-transparent to-[#03071a]/30" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/45 via-transparent to-black/60" />
+
+      {/* Top-Right Monochrome Cutscene Icon Bar (Log, Memory, Inspect, Leave) */}
+      <div className="fixed top-3 right-3 sm:top-4 sm:right-5 z-40 flex items-center gap-3 sm:gap-4 text-white/85">
+        {/* LOG Icon (Arknights speech-bubble style) */}
+        <button
+          type="button"
+          onClick={() => setShowLog(true)}
+          title={`Conversation Log (${history.length})`}
+          aria-label="Conversation Log"
+          className="group relative flex h-9 w-9 items-center justify-center text-white/80 transition hover:text-white cursor-pointer"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="square"
+            strokeLinejoin="miter"
+            className="h-6 w-6 drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)]"
+          >
+            <path d="M3 5h18v12H9l-4 3v-3H3V5z" />
+            <circle cx="8.5" cy="11" r="0.9" fill="currentColor" stroke="none" />
+            <circle cx="12" cy="11" r="0.9" fill="currentColor" stroke="none" />
+            <circle cx="15.5" cy="11" r="0.9" fill="currentColor" stroke="none" />
+          </svg>
+        </button>
+
+        {/* MEMORY Icon */}
+        <button
+          type="button"
+          onClick={() => {
+            setMemoryNotice(null);
+            setMemorySearch("");
+            setShowMemory(true);
+            loadMemoryDetails(activeSpeaker.characterId);
+          }}
+          title="Timeline Memory & Recall"
+          aria-label="Timeline Memory"
+          className="group relative flex h-9 w-9 items-center justify-center text-white/80 transition hover:text-white cursor-pointer"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="square"
+            strokeLinejoin="miter"
+            className="h-6 w-6 drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)]"
+          >
+            <path d="M4 5h16v14H4z" />
+            <path d="M8 9h8M8 13h8M8 16h5" />
+          </svg>
+        </button>
+
+        {/* INSPECT Icon (subtle prompt debug) */}
+        <button
+          type="button"
+          onClick={() => setShowInspector(true)}
+          title="PRTS Prompt Inspector"
+          aria-label="Prompt Inspector"
+          className="group relative flex h-9 w-9 items-center justify-center text-white/60 transition hover:text-cyan-300 cursor-pointer"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="square"
+            strokeLinejoin="miter"
+            className="h-5 w-5 drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)]"
+          >
+            <polyline points="8 7 3 12 8 17" />
+            <polyline points="16 7 21 12 16 17" />
+            <line x1="13.5" y1="5" x2="10.5" y2="19" />
+          </svg>
+        </button>
+
+        {/* LEAVE Icon */}
+        <button
+          type="button"
+          onClick={onLeave}
+          title="Leave Conversation"
+          aria-label="Leave Conversation"
+          className="group relative flex h-9 w-9 items-center justify-center text-white/80 transition hover:text-rose-300 cursor-pointer"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="square"
+            strokeLinejoin="miter"
+            className="h-6 w-6 drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)]"
+          >
+            <path d="M9 21H5V3h4" />
+            <polyline points="16 17 21 12 16 7" />
+            <line x1="21" y1="12" x2="9" y2="12" />
+          </svg>
+        </button>
+      </div>
 
       {/* Top-Center Group Roster / Nearby Invite Bar (only when 2+ NPCs are here or in group) */}
       {(invitableNpcs.length > 0 || isGroup) && (
-        <div className="fixed top-[4.75rem] sm:top-4 left-1/2 z-40 -translate-x-1/2 max-w-[94vw] flex flex-nowrap sm:flex-wrap items-center gap-1.5 overflow-x-auto no-scrollbar rounded-full border border-slate-400/40 bg-[#050a24]/85 px-3 py-1.5 text-[11px] shadow-xl backdrop-blur-md">
+        <div className="fixed top-[4.75rem] sm:top-4 left-1/2 z-40 -translate-x-1/2 max-w-[94vw] flex flex-nowrap sm:flex-wrap items-center gap-1.5 overflow-x-auto no-scrollbar border border-white/15 bg-black/75 px-3 py-1.5 font-mono text-[11px] shadow-xl backdrop-blur-md">
           {participants.map((p) => {
             const isSpeaking = p.characterId === activeSpeakerId;
             return (
               <span
                 key={p.characterId}
-                className={`shrink-0 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-medium ${
+                className={`shrink-0 inline-flex items-center gap-1.5 px-2.5 py-0.5 uppercase tracking-wider ${
                   isSpeaking
-                    ? "bg-sky-600 text-white"
-                    : "bg-slate-800 text-slate-200"
+                    ? "bg-cyan-500/20 border border-cyan-400/70 text-cyan-200 font-semibold"
+                    : "bg-white/5 border border-white/10 text-neutral-300"
                 }`}
               >
                 {p.name}
@@ -724,9 +824,9 @@ export function VNStage({
               type="button"
               disabled={sending}
               onClick={() => handleAddParticipant(nearby)}
-              className="shrink-0 rounded-full border border-emerald-400/40 bg-emerald-950/70 px-2.5 py-0.5 font-medium text-emerald-200 hover:bg-emerald-900/80 transition cursor-pointer"
+              className="shrink-0 border border-emerald-400/45 bg-emerald-950/50 px-2.5 py-0.5 uppercase tracking-wider text-emerald-200 hover:border-emerald-300 hover:bg-emerald-900/60 transition cursor-pointer"
             >
-              + Add {nearby.name}
+              + {nearby.name}
             </button>
           ))}
         </div>
@@ -761,7 +861,7 @@ export function VNStage({
               }}
               className={`absolute transition-all duration-300 ${
                 isGroup && !isSpeaking
-                  ? "brightness-[0.68] saturate-75"
+                  ? "brightness-[0.6] saturate-75"
                   : "brightness-100"
               }`}
             >
@@ -772,253 +872,260 @@ export function VNStage({
                 base={sp.base}
                 face={sp.face}
                 alt={p.name}
-                className={`${sizeClass} max-w-none drop-shadow-[0_18px_36px_rgba(0,0,0,0.7)]`}
+                className={`${sizeClass} max-w-none drop-shadow-[0_18px_36px_rgba(0,0,0,0.75)]`}
               />
             </div>
           );
         })}
       </div>
 
-      {/* Spacer pushes Dialogue Box cleanly to bottom */}
+      {/* Centered Arknights Choice-Bar Move Suggestion Overlay */}
+      {pendingMove && !isTyping && !hasMoreBeats && !sending && (
+        <div className="fixed inset-x-0 top-1/2 z-40 -translate-y-1/2 flex flex-col items-center gap-3 px-4 sm:px-8">
+          {pendingMove.reason && (
+            <div className="max-w-2xl bg-black/75 border-x border-white/30 px-4 py-1 text-center text-xs italic text-neutral-300 backdrop-blur-sm">
+              {activeSpeaker.name}: “{pendingMove.reason}”
+            </div>
+          )}
+
+          <button
+            type="button"
+            disabled={moving}
+            onClick={async () => {
+              setMoving(true);
+              try {
+                await onAcceptMove(
+                  pendingMove.locationId,
+                  participants.map((p) => p.characterId)
+                );
+                setPendingMove(null);
+              } finally {
+                setMoving(false);
+              }
+            }}
+            className="ak-choice-bar w-full max-w-2xl px-6 py-3 sm:py-3.5 text-center text-sm sm:text-base font-normal tracking-wide text-white transition hover:bg-neutral-800/90 hover:border-white disabled:opacity-50 cursor-pointer"
+          >
+            {moving
+              ? "Relocating..."
+              : `Go to ${pendingMove.locationName} with ${activeSpeaker.name} (+10m)`}
+          </button>
+
+          <button
+            type="button"
+            disabled={moving}
+            onClick={() => setPendingMove(null)}
+            className="ak-choice-bar w-full max-w-2xl px-6 py-3 sm:py-3.5 text-center text-sm sm:text-base font-normal tracking-wide text-neutral-300 transition hover:bg-neutral-800/90 hover:border-white hover:text-white disabled:opacity-50 cursor-pointer"
+          >
+            Stay here for now
+          </button>
+        </div>
+      )}
+
+      {/* Spacer pushes Dialogue Gradient Bar cleanly to bottom */}
       <div className="flex-1" />
 
-      {/* Bottom Classic VN Dialogue Box + Floating Input Box */}
-      <div className="relative z-30 mx-auto w-full max-w-5xl px-2.5 sm:px-5 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:pb-5 space-y-2 sm:space-y-2.5">
-        {error && (
-          <div className="rounded-lg border border-rose-500/40 bg-rose-950/90 px-4 py-2 text-xs text-rose-200">
-            {error}
-          </div>
-        )}
+      {/* Bottom Full-Width Arknights Black Bar (Two-Part: Upward Fade Gradient + Solid Black from Name Down) */}
+      <div className="relative z-30 w-full">
+        {/* Part 1: Smooth Transparent-to-Black Gradient Above the Character Name */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none h-24 sm:h-28 w-full bg-gradient-to-t from-black via-black/75 to-transparent"
+        />
 
-        {/* AI Location Move Suggestion Prompt */}
-        {pendingMove && !isTyping && !hasMoreBeats && !sending && (
-          <div className="mx-auto max-w-xl rounded-2xl border-2 border-sky-400/80 bg-[#050a24]/95 px-4 sm:px-5 py-3.5 sm:py-4 shadow-[0_12px_36px_rgba(0,0,0,0.8)] backdrop-blur-md">
-            <div className="text-sm font-semibold text-white">
-              <span className="text-sky-300">{activeSpeaker.name}</span> wants
-              to move to{" "}
-              <span className="text-amber-300">{pendingMove.locationName}</span>
-            </div>
-            {pendingMove.reason && (
-              <p className="mt-1 text-xs italic text-slate-300">
-                “{pendingMove.reason}”
-              </p>
+        {/* Part 2: Pure Black Band Starting at Character Name Down to Bottom */}
+        <div className="w-full bg-black pt-2 sm:pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:pb-6 px-4 sm:px-8">
+          <div className="mx-auto w-full max-w-5xl space-y-3">
+            {error && (
+              <div className="border border-rose-500/60 border-l-4 border-l-rose-500 bg-black/90 px-4 py-2 font-mono text-xs text-rose-200">
+                ALERT // {error}
+              </div>
             )}
-            <div className="mt-3 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-2.5">
-              <button
-                type="button"
-                disabled={moving}
-                onClick={async () => {
-                  setMoving(true);
-                  try {
-                    await onAcceptMove(
-                      pendingMove.locationId,
-                      participants.map((p) => p.characterId)
-                    );
-                    setPendingMove(null);
-                  } finally {
-                    setMoving(false);
-                  }
-                }}
-                className="flex-1 rounded-xl bg-sky-600 px-4 py-2 text-xs font-semibold text-white hover:bg-sky-500 disabled:opacity-50 transition cursor-pointer"
-              >
-                {moving
-                  ? "Moving..."
-                  : `Yes — Move Together to ${pendingMove.locationName} (+10m)`}
-              </button>
-              <button
-                type="button"
-                disabled={moving}
-                onClick={() => setPendingMove(null)}
-                className="rounded-xl border border-slate-600 bg-slate-800/90 px-4 py-2 text-xs font-medium text-slate-200 hover:bg-slate-700 disabled:opacity-50 transition cursor-pointer"
-              >
-                No, stay here
-              </button>
-            </div>
-          </div>
-        )}
 
-        {/* NPC <-> NPC Exchange Controls (Group Mode) */}
-        {isGroup && !isTyping && !hasMoreBeats && !sending && (
-          <div className="flex flex-wrap items-center justify-end gap-2">
-            {otherParticipants.map((other) => (
-              <button
-                key={other.characterId}
-                type="button"
-                onClick={() => handleNpcExchange(other.characterId)}
-                className="rounded-full border border-sky-400/50 bg-[#050a24]/90 px-3.5 py-1 text-xs font-medium text-sky-200 shadow-lg hover:border-sky-300 hover:bg-sky-950/80 transition cursor-pointer"
-              >
-                💬 Let {other.name} Reply
-              </button>
-            ))}
-          </div>
-        )}
+            {/* NPC <-> NPC Exchange Controls (Group Mode) */}
+            {isGroup && !isTyping && !hasMoreBeats && !sending && (
+              <div className="flex flex-wrap items-center justify-end gap-2">
+                {otherParticipants.map((other) => (
+                  <button
+                    key={other.characterId}
+                    type="button"
+                    onClick={() => handleNpcExchange(other.characterId)}
+                    className="border border-white/25 bg-black/75 px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-neutral-200 hover:border-cyan-400 hover:text-cyan-200 transition cursor-pointer"
+                  >
+                    ▸ Let {other.name} Reply
+                  </button>
+                ))}
+              </div>
+            )}
 
-        {/* Dialogue Box Wrapper */}
-        <div className="relative sm:pt-4">
-          {/* Subtle Utility Pills (above nameplate on mobile, floating top-right on desktop) */}
-          <div className="mb-1.5 sm:mb-0 flex items-center justify-end gap-1.5 overflow-x-auto no-scrollbar sm:absolute sm:top-0.5 sm:right-6 z-40 text-[11px]">
-            <button
-              type="button"
-              disabled={sending || history.length === 0}
-              onClick={handleRegenerate}
-              title="Regenerate last response"
-              className="shrink-0 rounded-md border border-slate-500/60 bg-[#050a24]/95 px-2.5 py-1 sm:py-0.5 text-slate-200 hover:border-sky-400 hover:text-white disabled:opacity-40 cursor-pointer"
-            >
-              ↻ Regen
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMemoryNotice(null);
-                setMemorySearch("");
-                setShowMemory(true);
-                loadMemoryDetails(activeSpeaker.characterId);
-              }}
-              className="shrink-0 rounded-md border border-slate-500/60 bg-[#050a24]/95 px-2.5 py-1 sm:py-0.5 text-amber-200 hover:border-amber-400 cursor-pointer"
-            >
-              Memory
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowLog(true)}
-              className="shrink-0 rounded-md border border-slate-500/60 bg-[#050a24]/95 px-2.5 py-1 sm:py-0.5 text-slate-200 hover:border-sky-400 cursor-pointer"
-            >
-              Log ({history.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowInspector(true)}
-              className="shrink-0 rounded-md border border-slate-500/60 bg-[#050a24]/95 px-2.5 py-1 sm:py-0.5 text-indigo-200 hover:border-indigo-400 cursor-pointer"
-            >
-              Inspect
-            </button>
-            <button
-              type="button"
-              onClick={onLeave}
-              className="shrink-0 rounded-md border border-rose-400/50 bg-rose-950/90 px-2.5 py-1 sm:py-0.5 text-rose-200 hover:bg-rose-900 cursor-pointer"
-            >
-              Leave
-            </button>
-          </div>
-
-          <div className="relative pt-4 sm:pt-0">
-            {/* Overlapping Top-Left Character Nameplate */}
-            <div className="absolute top-0 sm:-top-4 left-3 sm:left-6 z-40 flex items-center gap-1.5 sm:gap-2 rounded-xl border-2 border-slate-400/75 bg-[#050a24] px-3 sm:px-4 py-0.5 sm:py-1 shadow-lg">
-              <span className="text-xs sm:text-sm font-semibold tracking-wide text-white">
-                {activeSpeaker.name}
-              </span>
-              <span className="rounded-full bg-sky-500/20 px-2 py-0.5 text-[10px] font-medium text-sky-200 capitalize">
-                {moodLabel}
-              </span>
-              {typeof affectionVal === "number" && (
-                <span className="text-[11px] text-pink-300">♥ {affectionVal}</span>
-              )}
-            </div>
-
-            {/* Main Deep-Navy Dialogue Box */}
-            <div
-              onClick={handleAdvanceBeat}
-              className={`relative rounded-2xl border-2 bg-[#050a24]/92 px-4 sm:px-7 pt-6 sm:pt-7 pb-4 sm:pb-5 shadow-[0_12px_40px_rgba(0,0,0,0.75)] backdrop-blur-md transition ${
-                isTyping || hasMoreBeats
-                  ? "border-sky-400/80 cursor-pointer"
-                  : "border-slate-400/70"
-              }`}
-            >
-              {(isTyping || hasMoreBeats) && (
-                <div className="absolute top-3.5 sm:top-4 right-3.5 sm:right-5 flex items-center gap-1.5 sm:gap-2">
-                  {beatQueue.length > 1 && (
-                    <span className="font-mono text-[11px] text-slate-400">
-                      {beatIndex + 1}/{beatQueue.length}
-                    </span>
-                  )}
-                  <span className="text-lg sm:text-xl font-bold text-white animate-pulse">
-                    ➜
-                  </span>
+            {/* Arknights Dialogue Row: Left Name | Center Text + Input | Right Regen */}
+            <div className="flex items-start gap-3 sm:gap-6">
+              {/* Left Column: Character Name (muted gray, right-aligned like Arknights) */}
+              <div className="w-20 sm:w-36 shrink-0 pt-0.5 text-right select-none">
+                <div className="truncate text-sm sm:text-lg font-medium tracking-wide text-neutral-400">
+                  {activeSpeaker.name}
                 </div>
-              )}
+                <div className="mt-0.5 flex flex-col items-end gap-0.5 font-mono text-[10px] text-neutral-500">
+                  <span className="uppercase tracking-wider">{moodLabel}</span>
+                  {typeof affectionVal === "number" && (
+                    <span className="text-cyan-400/75">{affectionVal}</span>
+                  )}
+                </div>
+              </div>
 
-              <div className="min-h-[72px] sm:min-h-[84px] pr-9 sm:pr-12 space-y-1.5 text-[14px] sm:text-[15px] leading-relaxed">
-                {sending ? (
-                  <p className="italic text-slate-400 animate-pulse">
-                    {activeSpeaker.name} is thinking...
-                  </p>
-                ) : activeBeat ? (
-                  <>
-                    {visibleAction && (
-                      <p className="italic text-sky-300/90">*{visibleAction}*</p>
-                    )}
-                    {visibleDialogue && (
-                      <p className="text-white font-normal">“{visibleDialogue}”</p>
-                    )}
-                  </>
-                ) : (
-                  <p className="italic text-slate-400">
-                    *{activeSpeaker.name} looks toward you, waiting to hear what you say.*
-                  </p>
+              {/* Main Column: Character Text + Integrated Input Directly Below */}
+              <div className="flex-1 min-w-0 space-y-3.5">
+                {/* Clickable Dialogue Text Area */}
+                <div
+                  onClick={handleAdvanceBeat}
+                  className={`min-h-[76px] sm:min-h-[90px] space-y-1.5 leading-relaxed ${
+                    isTyping || hasMoreBeats ? "cursor-pointer" : ""
+                  }`}
+                >
+                  {sending ? (
+                    <p className="italic text-neutral-400 text-[14px] sm:text-[15px] animate-pulse">
+                      {activeSpeaker.name} is thinking...
+                    </p>
+                  ) : activeBeat ? (
+                    <>
+                      {visibleAction && (
+                        <p className="italic text-neutral-400 text-[14px] sm:text-[15px] leading-relaxed">
+                          {visibleAction}
+                        </p>
+                      )}
+                      {visibleDialogue && (
+                        <p className="text-white font-normal text-[15px] sm:text-[17px] leading-relaxed">
+                          {visibleDialogue}
+                          {(isTyping || hasMoreBeats) && (
+                            <span className="ml-2 inline-block text-xs text-cyan-300 animate-pulse">
+                              ▼
+                            </span>
+                          )}
+                        </p>
+                      )}
+                      {!visibleDialogue && (isTyping || hasMoreBeats) && (
+                        <span className="inline-block text-xs text-cyan-300 animate-pulse">
+                          ▼
+                        </span>
+                      )}
+                    </>
+                  ) : (
+                    <p className="italic text-neutral-500 text-[14px] sm:text-[15px]">
+                      {activeSpeaker.name} looks toward you, waiting to hear what you say.
+                    </p>
+                  )}
+                </div>
+
+                {/* Integrated Player Input Directly Below Character Text */}
+                <form
+                  onSubmit={handleSend}
+                  className="flex items-center gap-2 border-t border-white/15 pt-3"
+                >
+                  <input
+                    ref={inputRef}
+                    type="text"
+                    value={input}
+                    disabled={inputLocked}
+                    onChange={(e) => setInput(e.target.value)}
+                    placeholder={
+                      inputLocked
+                        ? hasMoreBeats
+                          ? "Click text or press Space to continue..."
+                          : "Waiting..."
+                        : isGroup
+                          ? `Respond to ${participants.map((p) => p.name).join(" & ")}...`
+                          : `Respond to ${activeSpeaker.name}...`
+                    }
+                    className="flex-1 min-w-0 bg-white/[0.05] border border-white/15 px-3 sm:px-4 py-2 text-base sm:text-sm text-white placeholder-neutral-500 transition focus:border-cyan-400/80 focus:bg-white/[0.08] focus:outline-none disabled:opacity-50"
+                  />
+                  <button
+                    type="submit"
+                    disabled={inputLocked || !input.trim()}
+                    className="shrink-0 border border-white/25 bg-white/10 px-4 sm:px-5 py-2 font-mono text-xs font-semibold tracking-widest text-white uppercase transition hover:border-cyan-400 hover:bg-cyan-500/20 hover:text-cyan-200 disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
+                  >
+                    SEND
+                  </button>
+                </form>
+              </div>
+
+              {/* Right Column: Regen Button & Beat Counter */}
+              <div className="shrink-0 flex flex-col items-center gap-2 pt-0.5">
+                <button
+                  type="button"
+                  disabled={sending || history.length === 0}
+                  onClick={handleRegenerate}
+                  title="Regenerate last response"
+                  aria-label="Regenerate last response"
+                  className="flex h-9 w-9 items-center justify-center border border-white/15 bg-white/[0.04] text-neutral-300 transition hover:border-cyan-400/75 hover:bg-white/10 hover:text-white disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="square"
+                    strokeLinejoin="miter"
+                    className="h-4 w-4"
+                  >
+                    <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                    <polyline points="21 3 21 9 15 9" />
+                  </svg>
+                </button>
+
+                {beatQueue.length > 1 && (isTyping || hasMoreBeats) && (
+                  <span className="font-mono text-[10px] text-neutral-500">
+                    {beatIndex + 1}/{beatQueue.length}
+                  </span>
                 )}
               </div>
             </div>
           </div>
         </div>
-
-        {/* Floating Input Box directly underneath (16px on mobile to avoid iOS zoom) */}
-        <form onSubmit={handleSend} className="flex gap-2">
-          <input
-            ref={inputRef}
-            type="text"
-            value={input}
-            disabled={inputLocked}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder={
-              inputLocked
-                ? hasMoreBeats
-                  ? "Tap the dialogue box to continue..."
-                  : "Waiting..."
-                : isGroup
-                  ? `Say something to ${participants.map((p) => p.name).join(" & ")}...`
-                  : `Say something to ${activeSpeaker.name}...`
-            }
-            className="flex-1 min-w-0 rounded-xl border-2 border-slate-400/70 bg-[#050a24]/92 px-3.5 sm:px-5 py-2.5 sm:py-3 text-base sm:text-sm text-white placeholder-slate-400 shadow-xl backdrop-blur-md focus:border-sky-400 focus:outline-none disabled:opacity-60"
-          />
-          <button
-            type="submit"
-            disabled={inputLocked || !input.trim()}
-            className="shrink-0 rounded-xl border-2 border-sky-400/60 bg-sky-600/90 px-4 sm:px-6 py-2.5 sm:py-3 text-sm font-semibold text-white shadow-xl hover:bg-sky-500 disabled:opacity-40 transition cursor-pointer disabled:cursor-not-allowed"
-          >
-            Send
-          </button>
-        </form>
       </div>
 
       {/* History Log Overlay */}
       {showLog && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-3 sm:p-6 backdrop-blur-sm">
-          <div className="flex max-h-[85dvh] w-full max-w-2xl flex-col rounded-2xl border border-slate-700 bg-slate-900 shadow-2xl">
-            <div className="flex items-center justify-between gap-2 border-b border-slate-800 px-4 sm:px-5 py-3.5">
-              <h2 className="truncate text-sm font-semibold text-white">
-                Conversation Log — {participants.map((p) => p.name).join(" & ")}
-              </h2>
-              <div className="flex shrink-0 items-center gap-2">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 sm:p-6 backdrop-blur-sm"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowLog(false);
+          }}
+        >
+          <div className="flex max-h-[85dvh] w-full max-w-2xl flex-col overflow-hidden border border-white/15 bg-[#101318] shadow-[0_24px_64px_rgba(0,0,0,0.85)]">
+            <div className="ak-stripes flex items-center justify-between gap-2 border-b border-white/12 bg-black/40 px-4 sm:px-5 py-3.5">
+              <div className="flex items-stretch gap-3 min-w-0">
+                <div className="w-1 bg-cyan-400 shrink-0" />
+                <div className="min-w-0">
+                  <div className="font-mono text-[10px] tracking-[0.2em] text-cyan-400 uppercase">
+                    PRTS // COMMS LOG
+                  </div>
+                  <h2 className="truncate text-sm font-bold tracking-wide text-white uppercase">
+                    {participants.map((p) => p.name).join(" & ")}
+                  </h2>
+                </div>
+              </div>
+              <div className="flex shrink-0 items-center gap-2 font-mono">
                 {!isGroup && history.length > 0 && (
                   <button
+                    type="button"
                     onClick={handleDeleteLast}
-                    className="rounded-lg bg-rose-950/70 px-2.5 sm:px-3 py-1 text-xs text-rose-200 hover:bg-rose-900 cursor-pointer"
+                    className="border border-rose-500/45 bg-rose-950/50 px-2.5 py-1 text-[11px] uppercase tracking-wider text-rose-200 hover:border-rose-400 hover:bg-rose-900/60 cursor-pointer"
                   >
-                    Delete Last
+                    DELETE LAST
                   </button>
                 )}
                 <button
+                  type="button"
                   onClick={() => setShowLog(false)}
-                  className="rounded-lg bg-slate-800 px-3 py-1 text-xs text-slate-300 hover:bg-slate-700 cursor-pointer"
+                  className="border border-white/20 bg-white/5 px-3 py-1 text-[11px] uppercase tracking-wider text-neutral-300 hover:border-white/50 hover:text-white cursor-pointer"
                 >
-                  Close
+                  CLOSE
                 </button>
               </div>
             </div>
-            <div className="flex-1 overflow-y-auto p-3.5 sm:p-5 space-y-3 sm:space-y-4 text-sm">
+            <div className="ak-scroll flex-1 overflow-y-auto p-3.5 sm:p-5 space-y-3 text-sm">
               {history.length === 0 ? (
-                <p className="text-slate-400 text-center py-8">
-                  No messages yet.
+                <p className="font-mono text-xs text-neutral-500 text-center py-8 uppercase tracking-widest">
+                  NO COMMS RECORDED YET.
                 </p>
               ) : (
                 history.map((entry) => {
@@ -1030,39 +1137,39 @@ export function VNStage({
                   return (
                     <div
                       key={entry.id}
-                      className={`rounded-xl p-3 sm:p-3.5 ${
+                      className={`border p-3 sm:p-3.5 ${
                         entry.role === "user"
-                          ? "bg-sky-950/60 border border-sky-500/25 ml-3 sm:ml-8"
-                          : "bg-slate-800/70 border border-slate-700/60 mr-3 sm:mr-8"
+                          ? "border-cyan-400/35 border-r-2 border-r-cyan-400 bg-cyan-950/20 ml-3 sm:ml-8"
+                          : "border-white/10 border-l-2 border-l-white/40 bg-[#151921] mr-3 sm:mr-8"
                       }`}
                     >
-                      <div className="flex items-center justify-between text-[11px] text-slate-400 mb-1">
-                        <span className="font-semibold text-slate-200">
-                          {entry.role === "user" ? "You" : spName}
+                      <div className="flex items-center justify-between font-mono text-[10px] text-neutral-400 mb-1.5 uppercase tracking-wider">
+                        <span className="font-semibold text-neutral-200">
+                          {entry.role === "user" ? "DOCTOR" : spName}
                         </span>
                         <span>
-                          Day {entry.day} · {entry.formattedTime}
+                          DAY {String(entry.day).padStart(2, "0")} // {entry.formattedTime}
                         </span>
                       </div>
                       {entry.role === "user" ? (
-                        <p className="text-slate-100">{entry.rawText}</p>
+                        <p className="text-neutral-100">{entry.rawText}</p>
                       ) : entry.beats && entry.beats.length > 0 ? (
                         <div className="space-y-1.5">
                           {entry.beats.map((b, i) => (
                             <div key={i} className="space-y-0.5">
                               {b.action && (
-                                <p className="italic text-sky-300/90 text-xs">
-                                  *{b.action}*
+                                <p className="italic text-neutral-400 text-[13px]">
+                                  {b.action}
                                 </p>
                               )}
                               {b.dialogue && (
-                                <p className="text-slate-100">“{b.dialogue}”</p>
+                                <p className="text-neutral-100">{b.dialogue}</p>
                               )}
                             </div>
                           ))}
                         </div>
                       ) : (
-                        <p className="text-slate-200">{entry.rawText}</p>
+                        <p className="text-neutral-200">{entry.rawText}</p>
                       )}
                     </div>
                   );
@@ -1075,33 +1182,45 @@ export function VNStage({
 
       {/* Timeline Memory, Auto-Summary & FTS5 Recall Modal */}
       {showMemory && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-6 backdrop-blur-sm">
-          <div className="flex max-h-[85vh] w-full max-w-2xl flex-col rounded-2xl border border-slate-700 bg-slate-900 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-800 px-5 py-3.5">
-              <div>
-                <h2 className="text-sm font-semibold text-white">
-                  Timeline Memory — {activeSpeaker.name}
-                </h2>
-                <p className="text-[11px] text-slate-400">
-                  Unsummarized: <span className="font-mono text-sky-300">{unsummarizedCount} / {summarizeThreshold}</span> msgs · Indexed FTS5 memories auto-recall when keywords match.
-                </p>
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 sm:p-6 backdrop-blur-sm"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowMemory(false);
+          }}
+        >
+          <div className="flex max-h-[85dvh] w-full max-w-2xl flex-col overflow-hidden border border-white/15 bg-[#101318] shadow-[0_24px_64px_rgba(0,0,0,0.85)]">
+            <div className="ak-stripes flex items-center justify-between gap-2 border-b border-white/12 bg-black/40 px-4 sm:px-5 py-3.5">
+              <div className="flex items-stretch gap-3 min-w-0">
+                <div className="w-1 bg-amber-400 shrink-0" />
+                <div className="min-w-0">
+                  <div className="font-mono text-[10px] tracking-[0.2em] text-amber-400 uppercase">
+                    PRTS // TIMELINE MEMORY
+                  </div>
+                  <h2 className="truncate text-sm font-bold tracking-wide text-white uppercase">
+                    {activeSpeaker.name}
+                  </h2>
+                  <p className="font-mono text-[10px] text-neutral-400">
+                    UNSUMMARIZED: <span className="text-cyan-300">{unsummarizedCount}/{summarizeThreshold}</span> // FTS5 RECALL ACTIVE
+                  </p>
+                </div>
               </div>
               <button
+                type="button"
                 onClick={() => setShowMemory(false)}
-                className="rounded-lg bg-slate-800 px-3 py-1 text-xs text-slate-300 hover:bg-slate-700 cursor-pointer"
+                className="border border-white/20 bg-white/5 px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-neutral-300 hover:border-white/50 hover:text-white cursor-pointer"
               >
-                Close
+                CLOSE
               </button>
             </div>
-            <div className="flex-1 overflow-y-auto p-5 space-y-4">
+            <div className="ak-scroll flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
               {memoryNotice && (
-                <div className="rounded-lg border border-sky-500/30 bg-sky-950/50 px-3 py-2 text-xs text-sky-200">
+                <div className="border border-cyan-400/40 border-l-2 border-l-cyan-400 bg-cyan-950/30 px-3 py-2 font-mono text-xs text-cyan-200">
                   {memoryNotice}
                 </div>
               )}
 
               <div className="space-y-2">
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                <label className="block font-mono text-[10px] font-semibold uppercase tracking-widest text-neutral-400">
                   Rolling Summary ({"{{memorySummary}}"})
                 </label>
                 <textarea
@@ -1109,32 +1228,34 @@ export function VNStage({
                   value={memoryDraft}
                   onChange={(e) => setMemoryDraft(e.target.value)}
                   placeholder="Write or auto-generate key timeline facts..."
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-xs text-slate-200 font-mono focus:border-sky-400 focus:outline-none"
+                  className="w-full border border-white/15 bg-black/50 p-3 text-xs text-neutral-200 font-mono focus:border-cyan-400 focus:outline-none"
                 />
-                <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2 font-mono">
                   <button
+                    type="button"
                     disabled={memoryBusy}
                     onClick={handleSummarizeNow}
-                    className="rounded-lg border border-amber-500/40 bg-amber-600/20 px-3.5 py-2 text-xs font-medium text-amber-200 hover:bg-amber-600/30 disabled:opacity-50 cursor-pointer"
+                    className="border border-amber-400/50 bg-amber-500/10 px-3.5 py-2 text-[11px] uppercase tracking-wider text-amber-300 hover:bg-amber-500/20 disabled:opacity-50 cursor-pointer"
                   >
-                    {memoryBusy ? "Working..." : "Summarize Older Chat Now"}
+                    {memoryBusy ? "PROCESSING..." : "SUMMARIZE OLDER CHAT"}
                   </button>
                   <button
+                    type="button"
                     disabled={memoryBusy}
                     onClick={handleSaveMemory}
-                    className="rounded-lg bg-sky-600 px-4 py-2 text-xs font-semibold text-white hover:bg-sky-500 disabled:opacity-50 cursor-pointer"
+                    className="border border-cyan-400/70 bg-cyan-500/20 px-4 py-2 text-[11px] font-semibold uppercase tracking-wider text-cyan-200 hover:bg-cyan-500/35 disabled:opacity-50 cursor-pointer"
                   >
-                    Save Summary
+                    SAVE SUMMARY
                   </button>
                 </div>
               </div>
 
-              <hr className="border-slate-800" />
+              <div className="h-px bg-white/10" />
 
               {/* Indexed FTS5 Memory Entries */}
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                  <span className="font-mono text-[10px] font-semibold uppercase tracking-widest text-neutral-400">
                     Indexed Memories ({memoryEntries.length})
                   </span>
                   <input
@@ -1144,30 +1265,30 @@ export function VNStage({
                       setMemorySearch(e.target.value);
                       loadMemoryDetails(activeSpeaker.characterId, e.target.value);
                     }}
-                    placeholder="Test FTS5 keyword recall..."
-                    className="w-56 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-xs text-white placeholder-slate-500 focus:border-sky-400 focus:outline-none"
+                    placeholder="Filter FTS5 recall..."
+                    className="w-56 border border-white/15 bg-black/50 px-2.5 py-1 text-xs text-white placeholder-neutral-500 focus:border-cyan-400 focus:outline-none"
                   />
                 </div>
 
                 {memoryEntries.length === 0 ? (
-                  <p className="rounded-xl border border-slate-800 bg-slate-950/40 py-5 text-center text-xs text-slate-500">
+                  <p className="border border-white/10 bg-black/30 py-5 text-center font-mono text-xs text-neutral-500">
                     {memorySearch.trim()
-                      ? "No indexed memories match those keywords."
-                      : "No indexed memory entries yet. Summaries are indexed automatically after enough turns."}
+                      ? "NO INDEXED MEMORIES MATCH THOSE KEYWORDS."
+                      : "NO INDEXED MEMORY ENTRIES YET."}
                   </p>
                 ) : (
                   <div className="space-y-2">
                     {memoryEntries.map((entry) => (
                       <div
                         key={entry.id}
-                        className="flex items-start justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/70 p-3 text-xs"
+                        className="flex items-start justify-between gap-3 border border-white/10 bg-[#151921] p-3 text-xs"
                       >
                         <div className="space-y-1">
-                          <div className="text-[10px] font-mono text-sky-300">
-                            Day {entry.day} · {entry.locationId}
-                            {entry.participants ? ` · with ${entry.participants}` : ""}
+                          <div className="font-mono text-[10px] text-cyan-300 uppercase">
+                            DAY {String(entry.day).padStart(2, "0")} // {entry.locationId}
+                            {entry.participants ? ` // WITH ${entry.participants}` : ""}
                           </div>
-                          <p className="text-slate-200 leading-relaxed">
+                          <p className="text-neutral-200 leading-relaxed">
                             {entry.content}
                           </p>
                         </div>
@@ -1175,7 +1296,7 @@ export function VNStage({
                           type="button"
                           onClick={() => handleDeleteMemoryEntry(entry.id)}
                           title="Delete memory entry"
-                          className="rounded bg-rose-950/70 px-2 py-0.5 text-[10px] text-rose-200 hover:bg-rose-900 cursor-pointer"
+                          className="border border-rose-500/40 bg-rose-950/50 px-2 py-0.5 text-[10px] text-rose-200 hover:bg-rose-900 cursor-pointer"
                         >
                           ✕
                         </button>
