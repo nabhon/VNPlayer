@@ -7,6 +7,7 @@
     "client"
   ],
   "scripts": {
+    "dev": "bun run scripts/dev.ts",
     "dev:server": "bun --watch server/src/index.ts",
     "dev:client": "bun run --cwd client dev",
     "test": "bun test",
