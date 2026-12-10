@@ -44,6 +44,8 @@ function emptyCharacter(): CharacterConfig {
       backstory: "",
     },
     spriteLabels: { default: "Default Outfit" },
+    spriteScale: 1,
+    spriteOffsetY: 0,
     defaultMood: { mood: "neutral", energy: 80, affection: 10, note: "" },
     routine: [],
   };
@@ -87,6 +89,7 @@ export function ContentEditor({
   const [locDraft, setLocDraft] = useState<LocationConfig>(emptyLocation());
   const [isNewLoc, setIsNewLoc] = useState(false);
   const [selectedSlotIdx, setSelectedSlotIdx] = useState<number | null>(null);
+  const [previewCharId, setPreviewCharId] = useState<string>("");
 
   async function refreshAll(selectCharId?: string, selectLocId?: string) {
     const [cRes, lRes] = await Promise.all([
@@ -674,24 +677,99 @@ export function ContentEditor({
                 </div>
               </div>
 
-              {/* Right: Live 2-Layer WebP Preview & Uploader */}
+              {/* Right: Live 2-Layer WebP Preview, Calibration & Uploader */}
               <div className="space-y-4 text-xs">
-                <div className="flex flex-col items-center rounded-xl border border-slate-800 bg-slate-950/80 p-3">
+                <div className="relative flex flex-col items-center justify-center overflow-hidden rounded-xl border border-slate-800 bg-slate-950/80 p-2 aspect-square w-full">
+                  <div className="pointer-events-none absolute inset-x-0 top-1/2 border-t border-dashed border-slate-700/60" />
+                  <div className="pointer-events-none absolute inset-y-0 left-1/2 border-l border-dashed border-slate-700/60" />
                   {activeLoadedChar ? (
-                    <SpriteRenderer
-                      key={`${activeLoadedChar.id}-${cacheBust}`}
-                      characterId={activeLoadedChar.id}
-                      availableBases={activeLoadedChar.availableBases}
-                      availableFaces={activeLoadedChar.availableFaces}
-                      base={previewBase}
-                      face={previewFace}
-                      className="h-[260px] w-[190px]"
-                    />
+                    <div
+                      style={{
+                        transform: `translateY(${charDraft.spriteOffsetY ?? 0}%) scale(${charDraft.spriteScale ?? 1})`,
+                        transformOrigin: "center center",
+                      }}
+                    >
+                      <SpriteRenderer
+                        key={`${activeLoadedChar.id}-${cacheBust}`}
+                        characterId={activeLoadedChar.id}
+                        availableBases={activeLoadedChar.availableBases}
+                        availableFaces={activeLoadedChar.availableFaces}
+                        base={previewBase}
+                        face={previewFace}
+                        className="h-[230px] w-[230px]"
+                      />
+                    </div>
                   ) : (
-                    <div className="flex h-[260px] items-center justify-center text-slate-500 text-center px-4">
-                      Save character to upload & preview .webp sprites
+                    <div className="flex h-[230px] items-center justify-center text-slate-500 text-center px-4">
+                      Save character to upload & preview 1024×1024 .webp sprites
                     </div>
                   )}
+                </div>
+
+                {/* Per-Character Scale & Offset Calibration */}
+                <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3 space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="font-semibold uppercase tracking-wider text-slate-400">
+                      Sprite Calibration (1024×1024)
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setCharDraft({
+                          ...charDraft,
+                          spriteScale: 1,
+                          spriteOffsetY: 0,
+                        })
+                      }
+                      className="text-[10px] text-sky-300 hover:underline cursor-pointer"
+                    >
+                      Reset
+                    </button>
+                  </div>
+                  <div>
+                    <div className="flex justify-between text-[11px] text-slate-300 mb-0.5">
+                      <span>Scale</span>
+                      <span className="font-mono text-sky-300">
+                        {(charDraft.spriteScale ?? 1).toFixed(2)}×
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      min={0.5}
+                      max={1.8}
+                      step={0.05}
+                      value={charDraft.spriteScale ?? 1}
+                      onChange={(e) =>
+                        setCharDraft({
+                          ...charDraft,
+                          spriteScale: Number(e.target.value),
+                        })
+                      }
+                      className="w-full accent-sky-500"
+                    />
+                  </div>
+                  <div>
+                    <div className="flex justify-between text-[11px] text-slate-300 mb-0.5">
+                      <span>Vertical Offset</span>
+                      <span className="font-mono text-sky-300">
+                        {charDraft.spriteOffsetY ?? 0}%
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      min={-25}
+                      max={25}
+                      step={1}
+                      value={charDraft.spriteOffsetY ?? 0}
+                      onChange={(e) =>
+                        setCharDraft({
+                          ...charDraft,
+                          spriteOffsetY: Number(e.target.value),
+                        })
+                      }
+                      className="w-full accent-sky-500"
+                    />
+                  </div>
                 </div>
 
                 {/* Base Uploads */}
@@ -882,119 +960,266 @@ export function ContentEditor({
                 </label>
               </div>
 
-              {/* Visual Slot Placer */}
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="font-semibold uppercase tracking-wider text-slate-400">
-                    Visual Anchor Slot Placer (Click image to add a slot)
-                  </span>
-                  <span className="text-slate-400">
-                    {locDraft.slots.length} slot(s)
-                  </span>
-                </div>
-                <div
-                  onClick={handlePlaceSlotClick}
-                  className="relative aspect-video w-full overflow-hidden rounded-xl border border-slate-700 bg-slate-950 cursor-crosshair"
-                >
-                  {activeLoadedLoc && (
-                    <img
-                      src={`${activeLoadedLoc.backgroundUrl}?v=${cacheBust}`}
-                      alt={activeLoadedLoc.name}
-                      className="h-full w-full object-cover opacity-85 pointer-events-none"
-                    />
+              {/* Visual Slot Placer & Layer Viewer */}
+              <div className="grid grid-cols-1 lg:grid-cols-[1fr_240px] gap-4">
+                <div className="space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-semibold uppercase tracking-wider text-slate-400">
+                      Center-Anchored Depth Placer (Click image to add node)
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-slate-400">Preview:</span>
+                      <select
+                        value={previewCharId}
+                        onChange={(e) => setPreviewCharId(e.target.value)}
+                        className="rounded border border-slate-700 bg-slate-950 px-2 py-0.5 text-[11px] text-white"
+                      >
+                        <option value="">Silhouette Box</option>
+                        {characters.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div
+                    onClick={handlePlaceSlotClick}
+                    className="relative aspect-video w-full overflow-hidden rounded-xl border border-slate-700 bg-slate-950 cursor-crosshair"
+                  >
+                    {activeLoadedLoc && (
+                      <img
+                        src={`${activeLoadedLoc.backgroundUrl}?v=${cacheBust}`}
+                        alt={activeLoadedLoc.name}
+                        className="h-full w-full object-cover opacity-85 pointer-events-none"
+                      />
+                    )}
+
+                    {/* Center-anchored depth ghosts / character previews sorted by zIndex */}
+                    {locDraft.slots.map((slot, idx) => {
+                      const previewChar = characters.find(
+                        (c) => c.id === previewCharId
+                      );
+                      const finalScale =
+                        slot.scale * (previewChar?.spriteScale ?? 1);
+                      const isSelected = selectedSlotIdx === idx;
+                      return (
+                        <div
+                          key={`${slot.id}-${idx}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setSelectedSlotIdx(idx);
+                          }}
+                          style={{
+                            left: `${slot.xPercent}%`,
+                            top: `${slot.yPercent}%`,
+                            zIndex: slot.zIndex + 10,
+                            transform: `translate(-50%, -50%) scale(${finalScale})`,
+                            transformOrigin: "center center",
+                          }}
+                          className="absolute cursor-pointer"
+                        >
+                          {previewChar ? (
+                            <div
+                              className={`relative h-[220px] w-[220px] rounded-lg transition ${
+                                isSelected
+                                  ? "ring-2 ring-sky-400 bg-sky-500/10"
+                                  : "hover:ring-1 hover:ring-white/50"
+                              }`}
+                            >
+                              <SpriteRenderer
+                                characterId={previewChar.id}
+                                availableBases={previewChar.availableBases}
+                                availableFaces={previewChar.availableFaces}
+                                base="default"
+                                face="neutral"
+                                animateOnChange={false}
+                                className="h-full w-full opacity-90"
+                              />
+                            </div>
+                          ) : (
+                            <div
+                              className={`flex h-[220px] w-[220px] items-center justify-center rounded-xl border-2 border-dashed transition ${
+                                isSelected
+                                  ? "border-sky-400 bg-sky-500/20"
+                                  : "border-indigo-300/60 bg-indigo-950/35 hover:border-white/70"
+                              }`}
+                            />
+                          )}
+
+                          {/* Center Pin Badge */}
+                          <span
+                            className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border px-2 py-0.5 font-mono text-[10px] font-bold shadow ${
+                              isSelected
+                                ? "border-white bg-sky-600 text-white"
+                                : "border-indigo-300 bg-slate-950/90 text-indigo-200"
+                            }`}
+                          >
+                            {slot.id} (L{slot.zIndex})
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Selected Slot Fine-Tuning */}
+                  {selectedSlotIdx !== null && locDraft.slots[selectedSlotIdx] && (
+                    <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-800 bg-slate-950/70 p-3">
+                      <span className="font-mono font-semibold text-sky-300">
+                        {locDraft.slots[selectedSlotIdx]!.id}
+                      </span>
+                      <label className="flex items-center gap-1.5">
+                        X%
+                        <input
+                          type="number"
+                          min={5}
+                          max={95}
+                          value={locDraft.slots[selectedSlotIdx]!.xPercent}
+                          onChange={(e) =>
+                            updateSlot(selectedSlotIdx, {
+                              xPercent: Number(e.target.value),
+                            })
+                          }
+                          className="w-14 rounded border border-slate-700 bg-slate-900 px-2 py-1 font-mono text-white"
+                        />
+                      </label>
+                      <label className="flex items-center gap-1.5">
+                        Y%
+                        <input
+                          type="number"
+                          min={10}
+                          max={100}
+                          value={locDraft.slots[selectedSlotIdx]!.yPercent}
+                          onChange={(e) =>
+                            updateSlot(selectedSlotIdx, {
+                              yPercent: Number(e.target.value),
+                            })
+                          }
+                          className="w-14 rounded border border-slate-700 bg-slate-900 px-2 py-1 font-mono text-white"
+                        />
+                      </label>
+                      <label className="flex items-center gap-1.5">
+                        Scale
+                        <input
+                          type="number"
+                          step={0.05}
+                          min={0.25}
+                          max={1.8}
+                          value={locDraft.slots[selectedSlotIdx]!.scale}
+                          onChange={(e) =>
+                            updateSlot(selectedSlotIdx, {
+                              scale: Number(e.target.value),
+                            })
+                          }
+                          className="w-16 rounded border border-slate-700 bg-slate-900 px-2 py-1 font-mono text-white"
+                        />
+                      </label>
+                      <label className="flex items-center gap-1.5">
+                        Layer (Z)
+                        <input
+                          type="number"
+                          min={0}
+                          max={20}
+                          value={locDraft.slots[selectedSlotIdx]!.zIndex}
+                          onChange={(e) =>
+                            updateSlot(selectedSlotIdx, {
+                              zIndex: Math.max(0, Number(e.target.value)),
+                            })
+                          }
+                          className="w-14 rounded border border-slate-700 bg-slate-900 px-2 py-1 font-mono text-white"
+                        />
+                      </label>
+                      <button
+                        onClick={() => {
+                          setLocDraft({
+                            ...locDraft,
+                            slots: locDraft.slots.filter(
+                              (_, i) => i !== selectedSlotIdx
+                            ),
+                          });
+                          setSelectedSlotIdx(null);
+                        }}
+                        className="ml-auto rounded bg-rose-950/70 px-3 py-1 text-rose-200 hover:bg-rose-900 cursor-pointer"
+                      >
+                        Remove
+                      </button>
+                    </div>
                   )}
-                  {locDraft.slots.map((slot, idx) => (
-                    <button
-                      key={`${slot.id}-${idx}`}
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setSelectedSlotIdx(idx);
-                      }}
-                      style={{
-                        left: `${slot.xPercent}%`,
-                        top: `${slot.yPercent}%`,
-                        transform: "translate(-50%, -50%)",
-                      }}
-                      className={`absolute rounded-full border-2 px-2.5 py-1 font-mono text-[11px] font-semibold shadow-lg cursor-pointer ${
-                        selectedSlotIdx === idx
-                          ? "border-white bg-indigo-600 text-white"
-                          : "border-indigo-300 bg-slate-950/85 text-indigo-200"
-                      }`}
-                    >
-                      {slot.id}
-                    </button>
-                  ))}
                 </div>
 
-                {/* Selected Slot Fine-Tuning */}
-                {selectedSlotIdx !== null && locDraft.slots[selectedSlotIdx] && (
-                  <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-800 bg-slate-950/70 p-3">
-                    <span className="font-mono font-semibold text-indigo-300">
-                      {locDraft.slots[selectedSlotIdx]!.id}
+                {/* Layer Order Viewer (Front -> Back) */}
+                <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-3 flex flex-col gap-2">
+                  <div className="flex items-center justify-between">
+                    <span className="font-semibold uppercase tracking-wider text-slate-400">
+                      Layers (Front → Back)
                     </span>
-                    <label className="flex items-center gap-1.5">
-                      X%
-                      <input
-                        type="number"
-                        min={5}
-                        max={95}
-                        value={locDraft.slots[selectedSlotIdx]!.xPercent}
-                        onChange={(e) =>
-                          updateSlot(selectedSlotIdx, {
-                            xPercent: Number(e.target.value),
-                          })
-                        }
-                        className="w-16 rounded border border-slate-700 bg-slate-900 px-2 py-1 font-mono text-white"
-                      />
-                    </label>
-                    <label className="flex items-center gap-1.5">
-                      Y%
-                      <input
-                        type="number"
-                        min={20}
-                        max={98}
-                        value={locDraft.slots[selectedSlotIdx]!.yPercent}
-                        onChange={(e) =>
-                          updateSlot(selectedSlotIdx, {
-                            yPercent: Number(e.target.value),
-                          })
-                        }
-                        className="w-16 rounded border border-slate-700 bg-slate-900 px-2 py-1 font-mono text-white"
-                      />
-                    </label>
-                    <label className="flex items-center gap-1.5">
-                      Scale
-                      <input
-                        type="number"
-                        step={0.05}
-                        min={0.3}
-                        max={1.5}
-                        value={locDraft.slots[selectedSlotIdx]!.scale}
-                        onChange={(e) =>
-                          updateSlot(selectedSlotIdx, {
-                            scale: Number(e.target.value),
-                          })
-                        }
-                        className="w-16 rounded border border-slate-700 bg-slate-900 px-2 py-1 font-mono text-white"
-                      />
-                    </label>
-                    <button
-                      onClick={() => {
-                        setLocDraft({
-                          ...locDraft,
-                          slots: locDraft.slots.filter(
-                            (_, i) => i !== selectedSlotIdx
-                          ),
-                        });
-                        setSelectedSlotIdx(null);
-                      }}
-                      className="ml-auto rounded bg-rose-950/70 px-3 py-1 text-rose-200 hover:bg-rose-900 cursor-pointer"
-                    >
-                      Remove Slot
-                    </button>
+                    <span className="text-[10px] text-slate-500">
+                      {locDraft.slots.length} node(s)
+                    </span>
                   </div>
-                )}
+                  <p className="text-[10px] text-slate-500">
+                    Higher layer stands in front. Larger scale + lower Y creates foreground depth.
+                  </p>
+                  <div className="space-y-1.5 overflow-y-auto max-h-[300px]">
+                    {[...locDraft.slots]
+                      .map((slot, idx) => ({ slot, idx }))
+                      .sort((a, b) => b.slot.zIndex - a.slot.zIndex)
+                      .map(({ slot, idx }) => {
+                        const isSelected = selectedSlotIdx === idx;
+                        return (
+                          <div
+                            key={`${slot.id}-${idx}`}
+                            onClick={() => setSelectedSlotIdx(idx)}
+                            className={`flex items-center justify-between gap-2 rounded-lg border px-2.5 py-2 cursor-pointer transition ${
+                              isSelected
+                                ? "border-sky-400 bg-sky-950/40"
+                                : "border-slate-800 bg-slate-900/80 hover:border-slate-700"
+                            }`}
+                          >
+                            <div>
+                              <div className="font-mono font-semibold text-white">
+                                {slot.id}
+                                <span className="ml-1.5 rounded bg-indigo-500/25 px-1.5 py-0.5 text-[10px] text-indigo-200">
+                                  Z:{slot.zIndex}
+                                </span>
+                              </div>
+                              <div className="text-[10px] text-slate-400">
+                                {slot.scale.toFixed(2)}× · ({slot.xPercent}%,{" "}
+                                {slot.yPercent}%)
+                              </div>
+                            </div>
+                            <div className="flex flex-col gap-1">
+                              <button
+                                type="button"
+                                title="Bring forward (Z + 1)"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  updateSlot(idx, { zIndex: slot.zIndex + 1 });
+                                }}
+                                className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-200 hover:bg-slate-700 cursor-pointer"
+                              >
+                                ▲
+                              </button>
+                              <button
+                                type="button"
+                                title="Send backward (Z - 1)"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  updateSlot(idx, {
+                                    zIndex: Math.max(0, slot.zIndex - 1),
+                                  });
+                                }}
+                                className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-200 hover:bg-slate-700 cursor-pointer"
+                              >
+                                ▼
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                  </div>
+                </div>
               </div>
             </div>
           )}

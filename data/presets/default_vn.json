@@ -31,7 +31,7 @@
       "name": "World & Timeline",
       "role": "system",
       "enabled": true,
-      "content": "[Timeline] Day {{day}} ({{weekday}}), {{time}} ({{period}}) | Location: {{locationName}} — {{locationDescription}}"
+      "content": "[Timeline] Day {{day}} ({{weekday}}), {{time}} ({{period}}) | Location: {{locationName}} — {{locationDescription}}\nNearby NPCs: {{nearbyNpcs}}\n{{userPersona}}"
     },
     {
       "id": "character_card",

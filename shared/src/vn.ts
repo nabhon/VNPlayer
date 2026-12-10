@@ -58,6 +58,16 @@ export interface ChatTurnResult {
   debug?: TurnDebugInfo;
 }
 
+export interface OpenConversationResult {
+  mode: "opening" | "resume";
+  elapsedMinutes: number | null;
+  characterId: string;
+  beats: VNBeat[];
+  characterState: CharacterRuntimeState;
+  clock: WorldClock;
+  debug?: TurnDebugInfo;
+}
+
 export interface PresentNpc {
   characterId: string;
   name: string;
@@ -65,6 +75,8 @@ export interface PresentNpc {
   face: FaceKey;
   availableBases: BaseKey[];
   availableFaces: FaceKey[];
+  spriteScale: number;
+  spriteOffsetY: number;
   mood: string;
   slot: AnchorSlot;
 }

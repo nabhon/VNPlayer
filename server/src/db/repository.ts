@@ -33,6 +33,7 @@ interface CharStateRow {
   current_base: string | null;
   current_face: string;
   last_interacted_day: number | null;
+  last_interacted_minute: number | null;
 }
 
 interface ChatMsgRow {
@@ -161,6 +162,7 @@ export class DatabaseRepository {
       currentBase: (row.current_base as BaseKey | null) ?? null,
       currentFace: (row.current_face as FaceKey) || "neutral",
       lastInteractedDay: row.last_interacted_day,
+      lastInteractedMinute: row.last_interacted_minute ?? null,
     };
   }
 
@@ -181,6 +183,7 @@ export class DatabaseRepository {
         currentBase: (row.current_base as BaseKey | null) ?? null,
         currentFace: (row.current_face as FaceKey) || "neutral",
         lastInteractedDay: row.last_interacted_day,
+        lastInteractedMinute: row.last_interacted_minute ?? null,
       });
     }
     return map;
@@ -190,8 +193,8 @@ export class DatabaseRepository {
     this.db
       .query(
         `INSERT INTO character_states (
-          save_id, character_id, mood, energy, affection, status_note, current_base, current_face, last_interacted_day, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
+          save_id, character_id, mood, energy, affection, status_note, current_base, current_face, last_interacted_day, last_interacted_minute, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
         ON CONFLICT(save_id, character_id) DO UPDATE SET
           mood = excluded.mood,
           energy = excluded.energy,
@@ -200,6 +203,7 @@ export class DatabaseRepository {
           current_base = excluded.current_base,
           current_face = excluded.current_face,
           last_interacted_day = excluded.last_interacted_day,
+          last_interacted_minute = excluded.last_interacted_minute,
           updated_at = datetime('now')`
       )
       .run(
@@ -211,7 +215,8 @@ export class DatabaseRepository {
         state.statusNote,
         state.currentBase,
         state.currentFace,
-        state.lastInteractedDay
+        state.lastInteractedDay,
+        state.lastInteractedMinute
       );
   }
 
@@ -266,6 +271,11 @@ export class DatabaseRepository {
       day: row.day,
       formattedTime: formatTime(row.minute_of_day),
     }));
+  }
+
+  deleteMessageById(id: number): boolean {
+    const res = this.db.query("DELETE FROM chat_messages WHERE id = ?").run(id);
+    return res.changes > 0;
   }
 
   // ---- Character Memories ----

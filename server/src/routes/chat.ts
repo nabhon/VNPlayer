@@ -1,7 +1,8 @@
 import { Hono } from "hono";
-import type { ChatTurnResult } from "@vnplayer/shared";
+import type { ChatTurnResult, OpenConversationResult } from "@vnplayer/shared";
 import { loadAllGameData } from "../loaders/dataLoader.ts";
 import { parseTagTurn, parseToolTurn } from "../engine/parser.ts";
+import { getElapsedMinutes } from "../engine/clock.ts";
 import {
   buildPromptMessages,
   buildSummarizeMessages,
@@ -185,10 +186,12 @@ export function createChatRoutes(
       location: scene.location,
       clock: scene.clock,
       nearbyNpcs: scene.presentNpcs,
+      allCharacters: data.characters,
       history,
       memory,
       playerMessage: body.message.trim(),
       playerName: worldState.getPlayerName(),
+      userPersona: configManager.getUserPersona(),
     });
 
     const providerOutput = await provider.generateTurn({
@@ -249,6 +252,267 @@ export function createChatRoutes(
     };
 
     return c.json(result);
+  });
+
+  // Time-gap aware opening vs resume when entering VN Interact Mode
+  chat.post("/open", async (c) => {
+    const body = (await c.req.json().catch(() => null)) as {
+      characterId?: string;
+      gapThresholdMinutes?: number;
+    } | null;
+
+    if (!body?.characterId || typeof body.characterId !== "string") {
+      return c.json({ error: "Missing characterId" }, 400);
+    }
+
+    const data = await loadAllGameData(dataRoot);
+    const character = data.characters.find((ch) => ch.id === body.characterId);
+    if (!character) {
+      return c.json({ error: `Unknown character "${body.characterId}"` }, 404);
+    }
+
+    const threshold =
+      typeof body.gapThresholdMinutes === "number"
+        ? Math.max(1, body.gapThresholdMinutes)
+        : 90;
+
+    const scene = worldState.getScene(data.characters, data.locations);
+    const characterState = worldState.getCharacterState(character);
+    const effectiveBase = worldState.getEffectiveBase(character);
+    const history = worldState.getChatHistory(character.id);
+
+    const elapsedMinutes = getElapsedMinutes(
+      characterState.lastInteractedDay,
+      characterState.lastInteractedMinute,
+      scene.clock
+    );
+
+    const lastAssistant = [...history]
+      .reverse()
+      .find((entry) => entry.role === "assistant" && entry.beats && entry.beats.length > 0);
+
+    // Recent conversation: resume seamlessly from the last beat
+    if (
+      elapsedMinutes !== null &&
+      elapsedMinutes < threshold &&
+      lastAssistant?.beats
+    ) {
+      const res: OpenConversationResult = {
+        mode: "resume",
+        elapsedMinutes,
+        characterId: character.id,
+        beats: lastAssistant.beats,
+        characterState: { ...characterState, currentBase: effectiveBase },
+        clock: scene.clock,
+      };
+      return c.json(res);
+    }
+
+    // First meeting OR >= threshold minutes passed: generate fresh opening greeting
+    const preset = await configManager.getActivePreset();
+    const provider = configManager.getActiveProvider();
+    const memory = worldState.getMemory(character.id);
+    const gapText =
+      elapsedMinutes === null
+        ? "This is the first time you are talking today."
+        : `About ${Math.round(elapsedMinutes / 60 * 10) / 10} hours (${elapsedMinutes} minutes) have passed since you last spoke.`;
+
+    const openingPrompt = `[SCENE_OPENING] The player just walked up to talk to you at ${scene.location.name} (${scene.clock.formattedTime}, ${scene.clock.period}). ${gapText} Greet them naturally in character in 1-2 short beats.`;
+
+    const builtPrompt = buildPromptMessages({
+      preset,
+      character,
+      characterState: { ...characterState, currentBase: effectiveBase },
+      location: scene.location,
+      clock: scene.clock,
+      nearbyNpcs: scene.presentNpcs,
+      allCharacters: data.characters,
+      history,
+      memory,
+      playerMessage: openingPrompt,
+      playerName: worldState.getPlayerName(),
+      userPersona: configManager.getUserPersona(),
+    });
+
+    const providerOutput = await provider.generateTurn({
+      character,
+      characterState: { ...characterState, currentBase: effectiveBase },
+      location: scene.location,
+      clock: scene.clock,
+      playerMessage: openingPrompt,
+      history,
+      preset,
+      messages: builtPrompt.messages,
+    });
+
+    const maxBeats = Math.min(2, preset.maxBeats || 3);
+    const parsed = providerOutput.toolArgs
+      ? parseToolTurn(
+          providerOutput.toolArgs,
+          character,
+          effectiveBase,
+          maxBeats,
+          characterState.currentFace
+        )
+      : parseTagTurn(
+          providerOutput.rawText,
+          character,
+          effectiveBase,
+          maxBeats,
+          characterState.currentFace
+        );
+
+    const { characterState: updatedState, clock } = worldState.recordOpeningTurn(
+      character,
+      scene.location.id,
+      providerOutput.rawText,
+      parsed
+    );
+
+    const result: OpenConversationResult = {
+      mode: "opening",
+      elapsedMinutes,
+      characterId: character.id,
+      beats: parsed.beats,
+      characterState: {
+        ...updatedState,
+        currentBase: worldState.getEffectiveBase(character),
+      },
+      clock,
+      debug: {
+        messages: builtPrompt.messages,
+        rawOutput: providerOutput.rawText,
+        estimatedTokens: builtPrompt.estimatedTokens,
+        trimmedHistoryCount: builtPrompt.trimmedHistoryCount,
+        providerKind: provider.kind,
+        model: provider.model,
+      },
+    };
+
+    return c.json(result);
+  });
+
+  // Regenerate last assistant response without duplicating history or advancing clock
+  chat.post("/regenerate", async (c) => {
+    const body = (await c.req.json().catch(() => null)) as {
+      characterId?: string;
+    } | null;
+
+    if (!body?.characterId || typeof body.characterId !== "string") {
+      return c.json({ error: "Missing characterId" }, 400);
+    }
+
+    const data = await loadAllGameData(dataRoot);
+    const character = data.characters.find((ch) => ch.id === body.characterId);
+    if (!character) {
+      return c.json({ error: `Unknown character "${body.characterId}"` }, 404);
+    }
+
+    const history = worldState.getChatHistory(character.id);
+    if (history.length === 0) {
+      return c.json({ error: "No previous turn to regenerate" }, 400);
+    }
+
+    const last = history[history.length - 1]!;
+    const trimmedHistory =
+      last.role === "assistant" ? history.slice(0, -1) : history;
+    const lastUser = [...trimmedHistory]
+      .reverse()
+      .find((entry) => entry.role === "user");
+
+    const promptText = lastUser
+      ? lastUser.rawText
+      : `[SCENE_OPENING] Greet the player naturally in character.`;
+    const historyBeforePrompt = lastUser
+      ? trimmedHistory.filter((e) => e.id < lastUser.id)
+      : trimmedHistory;
+
+    const preset = await configManager.getActivePreset();
+    const provider = configManager.getActiveProvider();
+    const scene = worldState.getScene(data.characters, data.locations);
+    const characterState = worldState.getCharacterState(character);
+    const effectiveBase = worldState.getEffectiveBase(character);
+    const memory = worldState.getMemory(character.id);
+
+    const builtPrompt = buildPromptMessages({
+      preset,
+      character,
+      characterState: { ...characterState, currentBase: effectiveBase },
+      location: scene.location,
+      clock: scene.clock,
+      nearbyNpcs: scene.presentNpcs,
+      allCharacters: data.characters,
+      history: historyBeforePrompt,
+      memory,
+      playerMessage: promptText,
+      playerName: worldState.getPlayerName(),
+      userPersona: configManager.getUserPersona(),
+    });
+
+    const providerOutput = await provider.generateTurn({
+      character,
+      characterState: { ...characterState, currentBase: effectiveBase },
+      location: scene.location,
+      clock: scene.clock,
+      playerMessage: promptText,
+      history: historyBeforePrompt,
+      preset,
+      messages: builtPrompt.messages,
+    });
+
+    const maxBeats = preset.maxBeats || 3;
+    const parsed = providerOutput.toolArgs
+      ? parseToolTurn(
+          providerOutput.toolArgs,
+          character,
+          effectiveBase,
+          maxBeats,
+          characterState.currentFace
+        )
+      : parseTagTurn(
+          providerOutput.rawText,
+          character,
+          effectiveBase,
+          maxBeats,
+          characterState.currentFace
+        );
+
+    const { characterState: updatedState, clock } =
+      worldState.replaceLastAssistantTurn(
+        character,
+        scene.location.id,
+        providerOutput.rawText,
+        parsed
+      );
+
+    const result: ChatTurnResult = {
+      characterId: character.id,
+      beats: parsed.beats,
+      ...(parsed.moodUpdate ? { moodUpdate: parsed.moodUpdate } : {}),
+      characterState: {
+        ...updatedState,
+        currentBase: worldState.getEffectiveBase(character),
+      },
+      clock,
+      rawOutput: providerOutput.rawText,
+      debug: {
+        messages: builtPrompt.messages,
+        rawOutput: providerOutput.rawText,
+        estimatedTokens: builtPrompt.estimatedTokens,
+        trimmedHistoryCount: builtPrompt.trimmedHistoryCount,
+        providerKind: provider.kind,
+        model: provider.model,
+      },
+    };
+
+    return c.json(result);
+  });
+
+  chat.delete("/last/:characterId", async (c) => {
+    const characterId = c.req.param("characterId");
+    const deletedCount = worldState.deleteLastExchange(characterId);
+    const history = worldState.getChatHistory(characterId);
+    return c.json({ deletedCount, history });
   });
 
   return chat;

@@ -49,6 +49,7 @@ function makeFixture() {
     currentBase: "1",
     currentFace: "happy",
     lastInteractedDay: 1,
+    lastInteractedMinute: 510,
   };
 
   const location: LoadedLocation = {

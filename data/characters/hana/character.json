@@ -11,16 +11,25 @@
     "eyeColor": "Warm amber",
     "hairColor": "Dark brown",
     "hairStyle": "Shoulder-length, slightly wavy",
-    "likes": ["Iced coffee", "Rainy afternoons", "Sketchbooks"],
-    "dislikes": ["Loud crowds", "Bitter medicine"],
+    "likes": [
+      "Iced coffee",
+      "Rainy afternoons",
+      "Sketchbooks"
+    ],
+    "dislikes": [
+      "Loud crowds",
+      "Bitter medicine"
+    ],
     "personality": "Friendly, observant, easily flustered when complimented.",
     "speechStyle": "Casual and expressive, occasionally trails off when shy.",
     "backstory": "Works part-time at the campus cafe on weekday afternoons."
   },
   "spriteLabels": {
-    "default": "School Uniform",
-    "1": "Casual Sweater"
+    "1": "Casual Sweater",
+    "default": "School Uniform"
   },
+  "spriteScale": 1.3,
+  "spriteOffsetY": -4,
   "defaultMood": {
     "mood": "neutral",
     "energy": 80,
@@ -29,14 +38,26 @@
   },
   "routine": [
     {
-      "days": ["Mon", "Tue", "Wed", "Thu", "Fri"],
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
       "from": "08:00",
       "to": "12:00",
       "locationId": "classroom",
       "base": "default"
     },
     {
-      "days": ["Mon", "Tue", "Wed", "Thu", "Fri"],
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
       "from": "12:00",
       "to": "17:00",
       "locationId": "cafe",

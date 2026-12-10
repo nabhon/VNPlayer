@@ -14,6 +14,15 @@ export interface WorldClock {
   period: TimePeriod;
 }
 
+export interface UserPersona {
+  name: string;
+  gender: string;
+  species: string;
+  appearance: string;
+  personality: string;
+  notes: string;
+}
+
 export interface CharacterRuntimeState {
   characterId: string;
   mood: string;
@@ -23,6 +32,7 @@ export interface CharacterRuntimeState {
   currentBase: BaseKey | null;
   currentFace: FaceKey;
   lastInteractedDay: number | null;
+  lastInteractedMinute: number | null;
 }
 
 export interface SaveSlotSummary {

@@ -8,6 +8,7 @@ import type {
   LoadedLocation,
   PresetConfig,
   PresentNpc,
+  UserPersona,
   WorldClock,
 } from "@vnplayer/shared";
 
@@ -26,10 +27,12 @@ export interface BuildPromptInput {
   location: LoadedLocation;
   clock: WorldClock;
   nearbyNpcs: readonly PresentNpc[];
+  allCharacters?: readonly LoadedCharacter[];
   history: readonly ChatHistoryEntry[];
   memory: CharacterMemory;
   playerMessage: string;
   playerName?: string;
+  userPersona?: UserPersona;
 }
 
 export interface BuiltPrompt {
@@ -78,6 +81,35 @@ function formatHistoryEntry(entry: ChatHistoryEntry): ChatMessagePayload {
   };
 }
 
+function formatUserPersona(persona?: UserPersona): string {
+  if (!persona) return "";
+  const lines: string[] = [];
+  const header = [persona.gender, persona.species].filter(Boolean).join(", ");
+  lines.push(
+    `[Player: ${persona.name || "Player"}${header ? ` (${header})` : ""}]`
+  );
+  if (persona.appearance.trim()) lines.push(`Appearance: ${persona.appearance.trim()}`);
+  if (persona.personality.trim()) lines.push(`Personality: ${persona.personality.trim()}`);
+  if (persona.notes.trim()) lines.push(`Notes: ${persona.notes.trim()}`);
+  return lines.length > 1 ? lines.join("\n") : "";
+}
+
+function formatNearbyNpcs(
+  nearbyNpcs: readonly PresentNpc[],
+  excludeCharId: string,
+  allCharacters?: readonly LoadedCharacter[]
+): string {
+  const others = nearbyNpcs.filter((n) => n.characterId !== excludeCharId);
+  if (others.length === 0) return "None (just the two of you)";
+  return others
+    .map((n) => {
+      const full = allCharacters?.find((c) => c.id === n.characterId);
+      const outfitLabel = full?.spriteLabels?.[n.base] ?? n.base;
+      return `${n.name} (mood: ${n.mood}, outfit: ${outfitLabel})`;
+    })
+    .join("; ");
+}
+
 export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
   const {
     preset,
@@ -86,10 +118,12 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
     location,
     clock,
     nearbyNpcs,
+    allCharacters,
     history,
     memory,
     playerMessage,
     playerName = "Player",
+    userPersona,
   } = input;
 
   const ctx: ContextSettings = {
@@ -97,20 +131,19 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
     ...(preset.context ?? {}),
   };
 
-  const otherNpcs = nearbyNpcs
-    .filter((n) => n.characterId !== character.id)
-    .map((n) => n.name);
+  const effectiveUserName = userPersona?.name?.trim() || playerName;
 
   const vars: Record<string, string> = {
     char: character.name,
-    user: playerName,
+    user: effectiveUserName,
+    userPersona: formatUserPersona(userPersona),
     day: String(clock.day),
     weekday: clock.weekday,
     time: clock.formattedTime,
     period: clock.period,
     locationName: location.name,
     locationDescription: location.description,
-    nearbyNpcs: otherNpcs.length > 0 ? otherNpcs.join(", ") : "None",
+    nearbyNpcs: formatNearbyNpcs(nearbyNpcs, character.id, allCharacters),
     gender: character.attributes.gender,
     species: character.attributes.species,
     age: character.attributes.age,

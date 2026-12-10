@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import type { PresetConfig, ProviderConfig } from "@vnplayer/shared";
+import type { PresetConfig, ProviderConfig, UserPersona } from "@vnplayer/shared";
 import { loadPresets } from "../loaders/dataLoader.ts";
 import type { ConfigManager } from "../engine/configManager.ts";
 
@@ -27,6 +27,20 @@ export function createConfigRoutes(
     const provider = configManager.getActiveProvider();
     const result = await provider.testConnection();
     return c.json(result, result.ok ? 200 : 400);
+  });
+
+  // User Persona
+  routes.get("/persona", (c) => {
+    return c.json({ persona: configManager.getUserPersona() });
+  });
+
+  routes.put("/persona", async (c) => {
+    const body = (await c.req.json().catch(() => null)) as Partial<UserPersona> | null;
+    if (!body || typeof body !== "object") {
+      return c.json({ error: "Invalid persona payload" }, 400);
+    }
+    const persona = configManager.setUserPersona(body);
+    return c.json({ persona });
   });
 
   // Presets CRUD

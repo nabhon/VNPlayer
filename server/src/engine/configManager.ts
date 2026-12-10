@@ -1,6 +1,6 @@
 import { mkdir, unlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import type { PresetConfig, ProviderConfig } from "@vnplayer/shared";
+import type { PresetConfig, ProviderConfig, UserPersona } from "@vnplayer/shared";
 import { loadPresets } from "../loaders/dataLoader.ts";
 import { MockLLMProvider } from "../providers/mock.ts";
 import { OpenAICompatibleProvider } from "../providers/openai.ts";
@@ -16,11 +16,22 @@ export interface ConfigManagerOptions {
 
 const PROVIDER_SETTING_KEY = "provider_config";
 const PRESET_SETTING_KEY = "active_preset_id";
+const PERSONA_SETTING_KEY = "user_persona";
+
+export const DEFAULT_USER_PERSONA: UserPersona = {
+  name: "Player",
+  gender: "",
+  species: "Human",
+  appearance: "",
+  personality: "",
+  notes: "",
+};
 
 export class ConfigManager {
   private dataRoot: string;
   private repo?: DatabaseRepository;
   private providerConfig: ProviderConfig;
+  private userPersona: UserPersona;
   private activePresetId = "default_vn";
   private customProviderOverride?: LLMProvider;
 
@@ -31,6 +42,7 @@ export class ConfigManager {
 
     const savedProvider = this.repo?.getSetting<ProviderConfig>(PROVIDER_SETTING_KEY);
     const savedPresetId = this.repo?.getSetting<string>(PRESET_SETTING_KEY);
+    const savedPersona = this.repo?.getSetting<UserPersona>(PERSONA_SETTING_KEY);
 
     this.providerConfig = options.initialProviderConfig ??
       savedProvider ?? {
@@ -40,9 +52,26 @@ export class ConfigManager {
         apiKey: process.env.OPENROUTER_API_KEY ?? "",
       };
 
+    this.userPersona = savedPersona
+      ? { ...DEFAULT_USER_PERSONA, ...savedPersona }
+      : { ...DEFAULT_USER_PERSONA };
+
     if (savedPresetId) {
       this.activePresetId = savedPresetId;
     }
+  }
+
+  getUserPersona(): UserPersona {
+    return { ...this.userPersona };
+  }
+
+  setUserPersona(next: Partial<UserPersona>): UserPersona {
+    this.userPersona = {
+      ...this.userPersona,
+      ...next,
+    };
+    this.repo?.setSetting(PERSONA_SETTING_KEY, this.userPersona);
+    return this.getUserPersona();
   }
 
   getProviderConfig(): ProviderConfig {

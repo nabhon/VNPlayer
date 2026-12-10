@@ -217,6 +217,7 @@ export class WorldStateManager {
           currentBase: null,
           currentFace: "neutral",
           lastInteractedDay: null,
+          lastInteractedMinute: null,
         };
         this.runtimeStates.set(char.id, state);
         if (!fromDb && this.repo) {
@@ -376,6 +377,7 @@ export class WorldStateManager {
       }
     }
     state.lastInteractedDay = this.clock.day;
+    state.lastInteractedMinute = this.clock.minuteOfDay;
 
     if (this.repo) {
       this.repo.appendChatMessage({
@@ -411,6 +413,144 @@ export class WorldStateManager {
       characterState: { ...state },
       clock: this.clock,
     };
+  }
+
+  recordOpeningTurn(
+    character: LoadedCharacter,
+    locationId: string,
+    rawAssistantOutput: string,
+    turn: VNTurnResponse
+  ): { characterState: CharacterRuntimeState; clock: WorldClock } {
+    const state = this.getCharacterState(character);
+
+    for (const beat of turn.beats) {
+      state.currentFace = beat.face;
+      if (beat.base) {
+        state.currentBase = beat.base;
+      }
+    }
+    if (turn.moodUpdate?.mood) state.mood = turn.moodUpdate.mood;
+    if (turn.moodUpdate?.note) state.statusNote = turn.moodUpdate.note;
+    state.lastInteractedDay = this.clock.day;
+    state.lastInteractedMinute = this.clock.minuteOfDay;
+
+    if (this.repo) {
+      this.repo.appendChatMessage({
+        saveId: this.activeSaveId,
+        characterId: character.id,
+        role: "assistant",
+        rawText: rawAssistantOutput,
+        beats: turn.beats,
+        locationId,
+        day: this.clock.day,
+        minuteOfDay: this.clock.minuteOfDay,
+      });
+      this.repo.upsertCharacterState(this.activeSaveId, state);
+      this.persistWorldToDb();
+    } else {
+      const history = this.chatHistories.get(character.id) ?? [];
+      history.push({
+        id: this.nextMessageId++,
+        characterId: character.id,
+        role: "assistant",
+        rawText: rawAssistantOutput,
+        beats: turn.beats,
+        locationId,
+        day: this.clock.day,
+        formattedTime: this.clock.formattedTime,
+      });
+      this.chatHistories.set(character.id, history);
+    }
+
+    this.invalidateSceneCache();
+    return { characterState: { ...state }, clock: this.clock };
+  }
+
+  replaceLastAssistantTurn(
+    character: LoadedCharacter,
+    locationId: string,
+    rawAssistantOutput: string,
+    turn: VNTurnResponse
+  ): { characterState: CharacterRuntimeState; clock: WorldClock } {
+    const state = this.getCharacterState(character);
+    const history = this.getChatHistory(character.id);
+    const last = history[history.length - 1];
+
+    if (last && last.role === "assistant") {
+      if (this.repo) {
+        this.repo.deleteMessageById(last.id);
+      } else {
+        const list = this.chatHistories.get(character.id) ?? [];
+        list.pop();
+        this.chatHistories.set(character.id, list);
+      }
+    }
+
+    for (const beat of turn.beats) {
+      state.currentFace = beat.face;
+      if (beat.base) {
+        state.currentBase = beat.base;
+      }
+    }
+    if (turn.moodUpdate?.mood) state.mood = turn.moodUpdate.mood;
+    if (turn.moodUpdate?.note) state.statusNote = turn.moodUpdate.note;
+
+    if (this.repo) {
+      this.repo.appendChatMessage({
+        saveId: this.activeSaveId,
+        characterId: character.id,
+        role: "assistant",
+        rawText: rawAssistantOutput,
+        beats: turn.beats,
+        locationId,
+        day: this.clock.day,
+        minuteOfDay: this.clock.minuteOfDay,
+      });
+      this.repo.upsertCharacterState(this.activeSaveId, state);
+    } else {
+      const list = this.chatHistories.get(character.id) ?? [];
+      list.push({
+        id: this.nextMessageId++,
+        characterId: character.id,
+        role: "assistant",
+        rawText: rawAssistantOutput,
+        beats: turn.beats,
+        locationId,
+        day: this.clock.day,
+        formattedTime: this.clock.formattedTime,
+      });
+      this.chatHistories.set(character.id, list);
+    }
+
+    this.invalidateSceneCache();
+    return { characterState: { ...state }, clock: this.clock };
+  }
+
+  deleteLastExchange(characterId: string): number {
+    const history = this.getChatHistory(characterId);
+    if (history.length === 0) return 0;
+
+    let deleted = 0;
+    const last = history[history.length - 1]!;
+    if (this.repo) {
+      this.repo.deleteMessageById(last.id);
+      deleted++;
+      const prev = history[history.length - 2];
+      if (last.role === "assistant" && prev && prev.role === "user") {
+        this.repo.deleteMessageById(prev.id);
+        deleted++;
+      }
+    } else {
+      const list = this.chatHistories.get(characterId) ?? [];
+      const popped = list.pop();
+      if (popped) deleted++;
+      if (popped?.role === "assistant" && list[list.length - 1]?.role === "user") {
+        list.pop();
+        deleted++;
+      }
+      this.chatHistories.set(characterId, list);
+    }
+    return deleted;
   }
 
   getScene(

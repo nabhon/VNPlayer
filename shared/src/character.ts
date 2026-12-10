@@ -40,6 +40,8 @@ export interface CharacterConfig {
   shortDescription: string;
   attributes: CharacterAttributes;
   spriteLabels?: Partial<Record<BaseKey, string>>;
+  spriteScale?: number;
+  spriteOffsetY?: number;
   defaultMood: CharacterMoodDefault;
   routine: RoutineBlock[];
 }

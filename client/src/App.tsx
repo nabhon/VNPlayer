@@ -1,20 +1,22 @@
 import { useCallback, useEffect, useState } from "react";
 import type { PresentNpc, RoamSceneState, WorldClock } from "@vnplayer/shared";
-import { TopHud, type AppViewMode } from "./components/TopHud.tsx";
+import { FloatingHud } from "./components/FloatingHud.tsx";
 import { RoamView } from "./components/RoamView.tsx";
 import { VNStage } from "./components/VNStage.tsx";
-import { SpriteLab } from "./components/SpriteLab.tsx";
+import { SettingsModal } from "./components/drawers/SettingsModal.tsx";
 import { PresetEditor } from "./components/drawers/PresetEditor.tsx";
 import { SaveDrawer } from "./components/drawers/SaveDrawer.tsx";
 import { ContentEditor } from "./components/drawers/ContentEditor.tsx";
 
 export function App() {
-  const [viewMode, setViewMode] = useState<AppViewMode>("roam");
   const [scene, setScene] = useState<RoamSceneState | null>(null);
   const [activeNpc, setActiveNpc] = useState<PresentNpc | null>(null);
+
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [presetOpen, setPresetOpen] = useState(false);
   const [savesOpen, setSavesOpen] = useState(false);
   const [editorsOpen, setEditorsOpen] = useState(false);
+
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -67,56 +69,54 @@ export function App() {
   }, [fetchScene]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-950 text-slate-100">
-      <TopHud
+    <div className="relative h-screen w-screen overflow-hidden bg-slate-950 text-slate-100">
+      <FloatingHud
         clock={scene?.clock ?? null}
         locationName={scene?.location.name}
-        viewMode={viewMode}
-        busy={busy || activeNpc !== null}
-        onChangeViewMode={(mode) => {
-          setViewMode(mode);
-          if (mode !== "roam") setActiveNpc(null);
-        }}
-        onOpenPresets={() => setPresetOpen(true)}
-        onOpenSaves={() => setSavesOpen(true)}
-        onOpenEditors={() => setEditorsOpen(true)}
+        showTimeControls={activeNpc === null}
+        busy={busy}
         onWait={(minutes) => postWorldAction("/api/world/wait", { minutes })}
         onSleep={() => postWorldAction("/api/world/sleep")}
+        onOpenSettings={() => setSettingsOpen(true)}
       />
 
       {error && (
-        <div className="mx-5 mt-4 rounded-lg border border-rose-500/40 bg-rose-950/60 px-4 py-3 text-sm text-rose-200">
+        <div className="fixed top-24 left-1/2 z-50 -translate-x-1/2 rounded-xl border border-rose-500/50 bg-rose-950/90 px-4 py-2.5 text-xs text-rose-200 shadow-2xl backdrop-blur">
           {error}
         </div>
       )}
 
-      {viewMode === "roam" ? (
-        scene ? (
-          activeNpc ? (
-            <VNStage
-              npc={activeNpc}
-              location={scene.location}
-              onClockUpdate={handleClockUpdate}
-              onLeave={handleLeaveVN}
-            />
-          ) : (
-            <RoamView
-              scene={scene}
-              busy={busy}
-              onMove={(targetLocationId) =>
-                postWorldAction("/api/world/move", { targetLocationId })
-              }
-              onSelectNpc={(npc) => setActiveNpc(npc)}
-            />
-          )
+      {scene ? (
+        activeNpc ? (
+          <VNStage
+            npc={activeNpc}
+            location={scene.location}
+            onClockUpdate={handleClockUpdate}
+            onLeave={handleLeaveVN}
+          />
         ) : (
-          <div className="flex-1 flex items-center justify-center text-sm text-slate-400">
-            Loading world scene...
-          </div>
+          <RoamView
+            scene={scene}
+            busy={busy}
+            onMove={(targetLocationId) =>
+              postWorldAction("/api/world/move", { targetLocationId })
+            }
+            onSelectNpc={(npc) => setActiveNpc(npc)}
+          />
         )
       ) : (
-        <SpriteLab />
+        <div className="flex h-full items-center justify-center text-sm text-slate-400">
+          Loading VNPlayer...
+        </div>
       )}
+
+      <SettingsModal
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        onOpenPresets={() => setPresetOpen(true)}
+        onOpenEditors={() => setEditorsOpen(true)}
+        onOpenSaves={() => setSavesOpen(true)}
+      />
 
       <PresetEditor open={presetOpen} onClose={() => setPresetOpen(false)} />
       <SaveDrawer

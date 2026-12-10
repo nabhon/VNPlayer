@@ -83,7 +83,7 @@ export function SpriteRenderer({
         <img
           src={getBaseSpriteUrl(characterId, resolvedBase)}
           alt={`${alt} base (${resolvedBase})`}
-          className="absolute inset-0 h-full w-full object-contain object-bottom z-10"
+          className="absolute inset-0 h-full w-full object-contain object-center z-10"
           draggable={false}
         />
       )}
@@ -91,7 +91,7 @@ export function SpriteRenderer({
         <img
           src={getFaceSpriteUrl(characterId, resolvedFace)}
           alt={`${alt} face (${resolvedFace})`}
-          className="absolute inset-0 h-full w-full object-contain object-bottom z-20"
+          className="absolute inset-0 h-full w-full object-contain object-center z-20"
           draggable={false}
         />
       )}

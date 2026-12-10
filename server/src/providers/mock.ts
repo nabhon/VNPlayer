@@ -16,6 +16,16 @@ export class MockLLMProvider implements LLMProvider {
     const locName = ctx.location.name;
     const timeStr = `${ctx.clock.formattedTime} (${ctx.clock.period})`;
 
+    if (msg.startsWith("[SCENE_OPENING]")) {
+      return {
+        rawText: [
+          `<beat face="surprise">*${ctx.character.name} glances up as you walk over in ${locName}.* "Oh, hey! Fancy seeing you here at ${timeStr}."</beat>`,
+          `<beat face="happy">*She gives you a warm smile and gestures for you to come closer.* "It's been a little while — how has your ${ctx.clock.period} been going?"</beat>`,
+          `<state mood="happy" affection_delta="0" note="Greeted the player at ${locName}." />`,
+        ].join("\n"),
+      };
+    }
+
     if (lower.includes("outfit") || lower.includes("change")) {
       const nextBase =
         ctx.characterState.currentBase === "1" ? "default" : "1";

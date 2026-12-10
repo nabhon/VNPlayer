@@ -53,7 +53,7 @@ export function createApp(options: AppOptions = {}) {
       ok: true,
       runtime: "bun",
       bunVersion: Bun.version,
-      milestone: 5,
+      milestone: 6,
       provider: activeProvider.kind,
       model: activeProvider.model,
       activeSaveId: worldState.getActiveSaveId(),

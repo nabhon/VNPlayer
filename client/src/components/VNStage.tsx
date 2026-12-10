@@ -7,6 +7,7 @@ import type {
   ChatTurnResult,
   FaceKey,
   LoadedLocation,
+  OpenConversationResult,
   PresentNpc,
   TurnDebugInfo,
   VNBeat,
@@ -58,40 +59,87 @@ export function VNStage({
   const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
-  // Load initial history & runtime state for this character
+  const refreshHistory = useCallback(async () => {
+    try {
+      const res = await fetch(
+        `/api/chat/history/${encodeURIComponent(npc.characterId)}`
+      );
+      if (!res.ok) return;
+      const data = (await res.json()) as {
+        characterState: CharacterRuntimeState;
+        history: ChatHistoryEntry[];
+        memory?: CharacterMemory;
+      };
+      setCharacterState(data.characterState);
+      setHistory(data.history);
+      if (data.memory) {
+        setMemory(data.memory);
+        setMemoryDraft(data.memory.summary);
+      }
+      if (data.characterState.currentBase) {
+        setCurrentBase(data.characterState.currentBase);
+      }
+      setCurrentFace(data.characterState.currentFace);
+    } catch {
+      // Non-fatal
+    }
+  }, [npc.characterId]);
+
+  // On entering VNStage: load history + trigger time-gap aware opening or resume
   useEffect(() => {
     let cancelled = false;
-    async function loadHistory() {
+    async function initConversation() {
+      setSending(true);
       try {
-        const res = await fetch(
-          `/api/chat/history/${encodeURIComponent(npc.characterId)}`
-        );
-        if (!res.ok) return;
-        const data = (await res.json()) as {
-          characterState: CharacterRuntimeState;
-          history: ChatHistoryEntry[];
-          memory?: CharacterMemory;
-        };
+        await refreshHistory();
+        const openRes = await fetch("/api/chat/open", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ characterId: npc.characterId }),
+        });
+        if (!openRes.ok || cancelled) return;
+        const data = (await openRes.json()) as OpenConversationResult;
         if (cancelled) return;
+
         setCharacterState(data.characterState);
-        setHistory(data.history);
-        if (data.memory) {
-          setMemory(data.memory);
-          setMemoryDraft(data.memory.summary);
-        }
         if (data.characterState.currentBase) {
           setCurrentBase(data.characterState.currentBase);
         }
-        setCurrentFace(data.characterState.currentFace);
-      } catch {
-        // Non-fatal; stage still works with PresentNpc defaults
+        onClockUpdate(data.clock);
+        if (data.debug) setLastDebug(data.debug);
+
+        if (data.beats.length > 0) {
+          setBeats(data.beats);
+          if (data.mode === "resume") {
+            // Resume directly showing the final beat already revealed
+            const lastIdx = data.beats.length - 1;
+            const lastBeat = data.beats[lastIdx]!;
+            const fullLen = [lastBeat.action, lastBeat.dialogue]
+              .filter(Boolean)
+              .join("\n").length;
+            setBeatIndex(lastIdx);
+            setCurrentFace(lastBeat.face);
+            setTypedChars(fullLen);
+          } else {
+            // Play fresh opening from Beat 1 with typewriter
+            setBeatIndex(0);
+            setTypedChars(0);
+            await refreshHistory();
+          }
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : "Failed to open chat");
+        }
+      } finally {
+        if (!cancelled) setSending(false);
       }
     }
-    loadHistory();
+    initConversation();
     return () => {
       cancelled = true;
     };
-  }, [npc.characterId]);
+  }, [npc.characterId, onClockUpdate, refreshHistory]);
 
   const activeBeat = beats[beatIndex] ?? null;
   const fullBeatText = activeBeat
@@ -101,14 +149,13 @@ export function VNStage({
   const hasMoreBeats = activeBeat !== null && beatIndex < beats.length - 1;
   const inputLocked = sending || isTyping || hasMoreBeats;
 
-  // Apply sprite updates whenever activeBeat changes
+  // Apply sprite updates when activeBeat changes
   useEffect(() => {
     if (!activeBeat) return;
     setCurrentFace(activeBeat.face);
     if (activeBeat.base) {
       setCurrentBase(activeBeat.base);
     }
-    setTypedChars(0);
   }, [activeBeat]);
 
   // Typewriter timer
@@ -122,10 +169,10 @@ export function VNStage({
 
   // Auto-focus input once beats finish
   useEffect(() => {
-    if (!inputLocked && !showLog) {
+    if (!inputLocked && !showLog && !showMemory && !showInspector) {
       inputRef.current?.focus();
     }
-  }, [inputLocked, showLog]);
+  }, [inputLocked, showLog, showMemory, showInspector]);
 
   const handleAdvanceBeat = useCallback(() => {
     if (!activeBeat) return;
@@ -135,13 +182,14 @@ export function VNStage({
     }
     if (hasMoreBeats) {
       setBeatIndex((idx) => idx + 1);
+      setTypedChars(0);
     }
   }, [activeBeat, isTyping, fullBeatText.length, hasMoreBeats]);
 
-  // Keyboard shortcut: Space / Enter advances beats when input is locked or unfocused
+  // Keyboard shortcut: Space / Enter advances beats when input isn't focused
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
-      if (showLog) return;
+      if (showLog || showMemory || showInspector) return;
       if (e.key !== " " && e.key !== "Enter") return;
       const activeTag = document.activeElement?.tagName.toLowerCase();
       if (activeTag === "input" || activeTag === "textarea") return;
@@ -152,7 +200,7 @@ export function VNStage({
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [showLog, isTyping, hasMoreBeats, handleAdvanceBeat]);
+  }, [showLog, showMemory, showInspector, isTyping, hasMoreBeats, handleAdvanceBeat]);
 
   async function handleSend(e: React.FormEvent) {
     e.preventDefault();
@@ -187,35 +235,55 @@ export function VNStage({
       setBeats(result.beats);
       setBeatIndex(0);
       setTypedChars(0);
-
-      // Update local log immediately
-      setHistory((prev) => [
-        ...prev,
-        {
-          id: Date.now(),
-          characterId: npc.characterId,
-          role: "user",
-          rawText: trimmed,
-          locationId: location.id,
-          day: result.clock.day,
-          formattedTime: result.clock.formattedTime,
-        },
-        {
-          id: Date.now() + 1,
-          characterId: npc.characterId,
-          role: "assistant",
-          rawText: result.rawOutput,
-          beats: result.beats,
-          locationId: location.id,
-          day: result.clock.day,
-          formattedTime: result.clock.formattedTime,
-        },
-      ]);
+      await refreshHistory();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to send message");
       setInput(trimmed);
     } finally {
       setSending(false);
+    }
+  }
+
+  async function handleRegenerate() {
+    if (sending || history.length === 0) return;
+    setSending(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/chat/regenerate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ characterId: npc.characterId }),
+      });
+      if (!res.ok) {
+        const errBody = (await res.json().catch(() => null)) as {
+          error?: string;
+        } | null;
+        throw new Error(errBody?.error ?? `Regenerate failed (${res.status})`);
+      }
+      const result = (await res.json()) as ChatTurnResult;
+      setCharacterState(result.characterState);
+      if (result.debug) setLastDebug(result.debug);
+      onClockUpdate(result.clock);
+
+      setBeats(result.beats);
+      setBeatIndex(0);
+      setTypedChars(0);
+      await refreshHistory();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Regenerate failed");
+    } finally {
+      setSending(false);
+    }
+  }
+
+  async function handleDeleteLast() {
+    if (sending || history.length === 0) return;
+    const res = await fetch(
+      `/api/chat/last/${encodeURIComponent(npc.characterId)}`,
+      { method: "DELETE" }
+    );
+    if (res.ok) {
+      await refreshHistory();
     }
   }
 
@@ -291,146 +359,154 @@ export function VNStage({
   const affectionVal = characterState?.affection;
 
   return (
-    <div className="relative flex-1 flex flex-col overflow-hidden bg-slate-950 min-h-[600px]">
+    <div className="relative h-screen w-screen flex flex-col overflow-hidden bg-slate-950">
       {/* Dimmed Location Background */}
       <img
         src={location.backgroundUrl}
         alt={location.name}
-        className="absolute inset-0 h-full w-full object-cover scale-105 blur-[2px] brightness-75"
+        className="absolute inset-0 h-full w-full object-cover scale-105 blur-[1.5px] brightness-80"
       />
-      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-slate-950/45" />
+      <div className="absolute inset-0 bg-gradient-to-t from-[#03071a]/85 via-transparent to-[#03071a]/30" />
 
-      {/* Top Controls */}
-      <div className="relative z-30 flex items-center justify-between px-5 pt-4">
-        <div className="rounded-lg border border-white/10 bg-slate-950/70 px-3 py-1.5 text-xs text-slate-300 backdrop-blur">
-          Talking with <span className="font-semibold text-white">{npc.name}</span>{" "}
-          at <span className="text-indigo-300">{location.name}</span>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              setMemoryDraft(memory.summary);
-              setMemoryNotice(null);
-              setShowMemory(true);
-            }}
-            className="rounded-lg border border-amber-400/30 bg-slate-950/75 px-3 py-1.5 text-xs font-medium text-amber-200 hover:bg-slate-800 backdrop-blur cursor-pointer"
-          >
-            Memory
-          </button>
-          <button
-            type="button"
-            onClick={() => setShowInspector(true)}
-            className="rounded-lg border border-indigo-400/30 bg-slate-950/75 px-3 py-1.5 text-xs font-medium text-indigo-200 hover:bg-slate-800 backdrop-blur cursor-pointer"
-          >
-            Inspector
-          </button>
-          <button
-            type="button"
-            onClick={() => setShowLog((v) => !v)}
-            className="rounded-lg border border-white/15 bg-slate-950/75 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800 backdrop-blur cursor-pointer"
-          >
-            {showLog ? "Close Log" : `Log (${history.length})`}
-          </button>
-          <button
-            type="button"
-            onClick={onLeave}
-            className="rounded-lg border border-rose-400/30 bg-rose-950/70 px-3.5 py-1.5 text-xs font-medium text-rose-100 hover:bg-rose-900/80 backdrop-blur cursor-pointer"
-          >
-            Leave (Back to Roam)
-          </button>
+      {/* Close-Up Half-Body / 2/3 Centered Character Sprite (1:1 1024x1024 Frame) */}
+      <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center overflow-hidden">
+        <div
+          style={{
+            transform: `translateY(calc(16% + ${npc.spriteOffsetY || 0}%)) scale(${npc.spriteScale || 1})`,
+            transformOrigin: "center center",
+          }}
+        >
+          <SpriteRenderer
+            characterId={npc.characterId}
+            availableBases={npc.availableBases}
+            availableFaces={npc.availableFaces}
+            base={currentBase}
+            face={currentFace}
+            alt={npc.name}
+            className="h-[112vh] w-[112vh] max-w-none drop-shadow-[0_18px_36px_rgba(0,0,0,0.7)]"
+          />
         </div>
       </div>
 
-      {/* Centered Character Sprite */}
-      <div className="relative z-20 flex-1 flex items-end justify-center pointer-events-none">
-        <SpriteRenderer
-          characterId={npc.characterId}
-          availableBases={npc.availableBases}
-          availableFaces={npc.availableFaces}
-          base={currentBase}
-          face={currentFace}
-          alt={npc.name}
-          className="h-[520px] w-[360px] translate-y-12 drop-shadow-[0_16px_32px_rgba(0,0,0,0.65)]"
-        />
-      </div>
+      {/* Spacer pushes Dialogue Box cleanly to bottom */}
+      <div className="flex-1" />
 
-      {/* VN Dialogue Box + Input Bar */}
-      <div className="relative z-30 mx-auto w-full max-w-4xl px-4 pb-5 space-y-2.5">
+      {/* Bottom Classic VN Dialogue Box + Floating Input Box */}
+      <div className="relative z-30 mx-auto w-full max-w-5xl px-5 pb-5 space-y-2.5">
         {error && (
-          <div className="rounded-lg border border-rose-500/40 bg-rose-950/85 px-4 py-2 text-xs text-rose-200">
+          <div className="rounded-lg border border-rose-500/40 bg-rose-950/90 px-4 py-2 text-xs text-rose-200">
             {error}
           </div>
         )}
 
-        {/* Dialogue Box (clickable to advance beats) */}
-        <div
-          onClick={handleAdvanceBeat}
-          className={`relative rounded-2xl border bg-slate-950/88 px-6 py-5 shadow-2xl backdrop-blur-md transition ${
-            isTyping || hasMoreBeats
-              ? "border-indigo-400/60 cursor-pointer"
-              : "border-white/15"
-          }`}
-        >
-          {/* Nameplate & Beat Counter */}
-          <div className="flex items-center justify-between gap-3 mb-2.5">
-            <div className="flex items-center gap-2">
-              <span className="rounded-lg bg-indigo-600/90 px-3 py-0.5 text-sm font-semibold text-white shadow">
-                {npc.name}
-              </span>
-              <span className="rounded-full border border-indigo-400/30 bg-indigo-500/15 px-2.5 py-0.5 text-[11px] text-indigo-200 capitalize">
-                {moodLabel}
-              </span>
-              {typeof affectionVal === "number" && (
-                <span className="rounded-full border border-pink-400/30 bg-pink-500/15 px-2.5 py-0.5 text-[11px] text-pink-200">
-                  ♥ {affectionVal}
+        {/* Dialogue Box Wrapper (with overlapping top-left Character Nameplate) */}
+        <div className="relative pt-4">
+          {/* Overlapping Top-Left Character Nameplate */}
+          <div className="absolute top-0 left-6 z-40 flex items-center gap-2 rounded-xl border-2 border-slate-400/75 bg-[#050a24] px-4 py-1 shadow-lg">
+            <span className="text-sm font-semibold tracking-wide text-white">
+              {npc.name}
+            </span>
+            <span className="rounded-full bg-sky-500/20 px-2 py-0.5 text-[10px] font-medium text-sky-200 capitalize">
+              {moodLabel}
+            </span>
+            {typeof affectionVal === "number" && (
+              <span className="text-[11px] text-pink-300">♥ {affectionVal}</span>
+            )}
+          </div>
+
+          {/* Subtle Utility Pills (top-right edge of dialogue box) */}
+          <div className="absolute top-0.5 right-6 z-40 flex items-center gap-1.5 text-[11px]">
+            <button
+              type="button"
+              disabled={sending || history.length === 0}
+              onClick={handleRegenerate}
+              title="Regenerate last response"
+              className="rounded-md border border-slate-500/60 bg-[#050a24]/95 px-2.5 py-0.5 text-slate-200 hover:border-sky-400 hover:text-white disabled:opacity-40 cursor-pointer"
+            >
+              ↻ Regen
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMemoryDraft(memory.summary);
+                setMemoryNotice(null);
+                setShowMemory(true);
+              }}
+              className="rounded-md border border-slate-500/60 bg-[#050a24]/95 px-2.5 py-0.5 text-amber-200 hover:border-amber-400 cursor-pointer"
+            >
+              Memory
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowLog(true)}
+              className="rounded-md border border-slate-500/60 bg-[#050a24]/95 px-2.5 py-0.5 text-slate-200 hover:border-sky-400 cursor-pointer"
+            >
+              Log ({history.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowInspector(true)}
+              className="rounded-md border border-slate-500/60 bg-[#050a24]/95 px-2.5 py-0.5 text-indigo-200 hover:border-indigo-400 cursor-pointer"
+            >
+              Inspect
+            </button>
+            <button
+              type="button"
+              onClick={onLeave}
+              className="rounded-md border border-rose-400/50 bg-rose-950/90 px-2.5 py-0.5 text-rose-200 hover:bg-rose-900 cursor-pointer"
+            >
+              Leave
+            </button>
+          </div>
+
+          {/* Main Deep-Navy Dialogue Box */}
+          <div
+            onClick={handleAdvanceBeat}
+            className={`relative rounded-2xl border-2 bg-[#050a24]/92 px-7 pt-7 pb-5 shadow-[0_12px_40px_rgba(0,0,0,0.75)] backdrop-blur-md transition ${
+              isTyping || hasMoreBeats
+                ? "border-sky-400/80 cursor-pointer"
+                : "border-slate-400/70"
+            }`}
+          >
+            {/* Right-side Advance Arrow (matching mockup) */}
+            {(isTyping || hasMoreBeats) && (
+              <div className="absolute top-4 right-5 flex items-center gap-2">
+                {beats.length > 1 && (
+                  <span className="font-mono text-[11px] text-slate-400">
+                    {beatIndex + 1}/{beats.length}
+                  </span>
+                )}
+                <span className="text-xl font-bold text-white animate-pulse">
+                  ➜
                 </span>
+              </div>
+            )}
+
+            {/* Dialogue Text */}
+            <div className="min-h-[84px] pr-12 space-y-1.5 text-[15px] leading-relaxed">
+              {sending ? (
+                <p className="italic text-slate-400 animate-pulse">
+                  {npc.name} is thinking...
+                </p>
+              ) : activeBeat ? (
+                <>
+                  {visibleAction && (
+                    <p className="italic text-sky-300/90">*{visibleAction}*</p>
+                  )}
+                  {visibleDialogue && (
+                    <p className="text-white font-normal">“{visibleDialogue}”</p>
+                  )}
+                </>
+              ) : (
+                <p className="italic text-slate-400">
+                  *{npc.name} looks toward you, waiting to hear what you say.*
+                </p>
               )}
             </div>
-
-            {beats.length > 0 && (
-              <span className="font-mono text-xs text-slate-400">
-                Beat {beatIndex + 1} / {beats.length}
-              </span>
-            )}
           </div>
-
-          {/* Dialogue Content */}
-          <div className="min-h-[82px] space-y-1.5 text-[15px] leading-relaxed">
-            {sending ? (
-              <p className="italic text-slate-400 animate-pulse">
-                {npc.name} is thinking...
-              </p>
-            ) : activeBeat ? (
-              <>
-                {visibleAction && (
-                  <p className="italic text-sky-300/90">*{visibleAction}*</p>
-                )}
-                {visibleDialogue && (
-                  <p className="text-slate-100 font-normal">
-                    “{visibleDialogue}”
-                  </p>
-                )}
-              </>
-            ) : (
-              <p className="italic text-slate-400">
-                *{npc.name} notices you approaching and turns to greet you.*
-              </p>
-            )}
-          </div>
-
-          {/* Advance Hint */}
-          {(isTyping || hasMoreBeats) && (
-            <div className="mt-2 flex justify-end">
-              <span className="text-xs font-medium text-indigo-300 animate-pulse">
-                {isTyping ? "Click to finish ▶" : "Click or press Space for next beat ▶"}
-              </span>
-            </div>
-          )}
         </div>
 
-        {/* Player Chat Input */}
+        {/* Separate Floating Input Bar directly underneath */}
         <form onSubmit={handleSend} className="flex gap-2">
           <input
             ref={inputRef}
@@ -441,16 +517,16 @@ export function VNStage({
             placeholder={
               inputLocked
                 ? hasMoreBeats
-                  ? "Click the dialogue box to continue..."
+                  ? "Click the dialogue box or press Space to continue..."
                   : "Waiting..."
-                : `Say something to ${npc.name}... (try "outfit" or "mad" to test Mock AI)`
+                : `Say something to ${npc.name}...`
             }
-            className="flex-1 rounded-xl border border-slate-700/80 bg-slate-900/90 px-4 py-3 text-sm text-white placeholder-slate-400 focus:border-indigo-400 focus:outline-none disabled:opacity-50"
+            className="flex-1 rounded-xl border-2 border-slate-400/70 bg-[#050a24]/92 px-5 py-3 text-sm text-white placeholder-slate-400 shadow-xl backdrop-blur-md focus:border-sky-400 focus:outline-none disabled:opacity-60"
           />
           <button
             type="submit"
             disabled={inputLocked || !input.trim()}
-            className="rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-40 transition cursor-pointer disabled:cursor-not-allowed"
+            className="rounded-xl border-2 border-sky-400/60 bg-sky-600/90 px-6 py-3 text-sm font-semibold text-white shadow-xl hover:bg-sky-500 disabled:opacity-40 transition cursor-pointer disabled:cursor-not-allowed"
           >
             Send
           </button>
@@ -459,18 +535,28 @@ export function VNStage({
 
       {/* History Log Overlay */}
       {showLog && (
-        <div className="absolute inset-0 z-40 flex items-center justify-center bg-slate-950/80 p-6 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-6 backdrop-blur-sm">
           <div className="flex max-h-[80vh] w-full max-w-2xl flex-col rounded-2xl border border-slate-700 bg-slate-900 shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-800 px-5 py-3.5">
               <h2 className="text-sm font-semibold text-white">
                 Conversation Log — {npc.name}
               </h2>
-              <button
-                onClick={() => setShowLog(false)}
-                className="rounded-lg bg-slate-800 px-3 py-1 text-xs text-slate-300 hover:bg-slate-700 cursor-pointer"
-              >
-                Close
-              </button>
+              <div className="flex items-center gap-2">
+                {history.length > 0 && (
+                  <button
+                    onClick={handleDeleteLast}
+                    className="rounded-lg bg-rose-950/70 px-3 py-1 text-xs text-rose-200 hover:bg-rose-900 cursor-pointer"
+                  >
+                    Delete Last Turn
+                  </button>
+                )}
+                <button
+                  onClick={() => setShowLog(false)}
+                  className="rounded-lg bg-slate-800 px-3 py-1 text-xs text-slate-300 hover:bg-slate-700 cursor-pointer"
+                >
+                  Close
+                </button>
+              </div>
             </div>
             <div className="flex-1 overflow-y-auto p-5 space-y-4 text-sm">
               {history.length === 0 ? (
@@ -483,7 +569,7 @@ export function VNStage({
                     key={entry.id}
                     className={`rounded-xl p-3.5 ${
                       entry.role === "user"
-                        ? "bg-indigo-950/60 border border-indigo-500/25 ml-8"
+                        ? "bg-sky-950/60 border border-sky-500/25 ml-8"
                         : "bg-slate-800/70 border border-slate-700/60 mr-8"
                     }`}
                   >
@@ -522,9 +608,10 @@ export function VNStage({
           </div>
         </div>
       )}
+
       {/* Timeline Memory & Summarize Modal */}
       {showMemory && (
-        <div className="absolute inset-0 z-40 flex items-center justify-center bg-slate-950/80 p-6 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-6 backdrop-blur-sm">
           <div className="flex w-full max-w-2xl flex-col rounded-2xl border border-slate-700 bg-slate-900 shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-800 px-5 py-3.5">
               <div>
@@ -544,7 +631,7 @@ export function VNStage({
             </div>
             <div className="p-5 space-y-3">
               {memoryNotice && (
-                <div className="rounded-lg border border-indigo-500/30 bg-indigo-950/50 px-3 py-2 text-xs text-indigo-200">
+                <div className="rounded-lg border border-sky-500/30 bg-sky-950/50 px-3 py-2 text-xs text-sky-200">
                   {memoryNotice}
                 </div>
               )}
@@ -552,8 +639,8 @@ export function VNStage({
                 rows={7}
                 value={memoryDraft}
                 onChange={(e) => setMemoryDraft(e.target.value)}
-                placeholder="Write or auto-generate key timeline facts (e.g. 'Day 1 Morning: Met at Classroom 2-B, promised to visit Cafe together.')"
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-xs text-slate-200 font-mono focus:border-indigo-400 focus:outline-none"
+                placeholder="Write or auto-generate key timeline facts..."
+                className="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-xs text-slate-200 font-mono focus:border-sky-400 focus:outline-none"
               />
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <button
@@ -566,7 +653,7 @@ export function VNStage({
                 <button
                   disabled={memoryBusy}
                   onClick={handleSaveMemory}
-                  className="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500 disabled:opacity-50 cursor-pointer"
+                  className="rounded-lg bg-sky-600 px-4 py-2 text-xs font-semibold text-white hover:bg-sky-500 disabled:opacity-50 cursor-pointer"
                 >
                   Save Memory
                 </button>

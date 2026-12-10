@@ -31,6 +31,8 @@ export function createEditorRoutes(dataRoot: string) {
       shortDescription: body.shortDescription ?? "",
       attributes: body.attributes,
       ...(body.spriteLabels ? { spriteLabels: body.spriteLabels } : {}),
+      ...(typeof body.spriteScale === "number" ? { spriteScale: body.spriteScale } : {}),
+      ...(typeof body.spriteOffsetY === "number" ? { spriteOffsetY: body.spriteOffsetY } : {}),
       defaultMood: body.defaultMood ?? {
         mood: "neutral",
         energy: 80,

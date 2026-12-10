@@ -26,6 +26,7 @@ CREATE TABLE IF NOT EXISTS character_states (
   current_base        TEXT,
   current_face        TEXT NOT NULL DEFAULT 'neutral',
   last_interacted_day INTEGER,
+  last_interacted_minute INTEGER,
   updated_at          TEXT NOT NULL DEFAULT (datetime('now')),
   PRIMARY KEY (save_id, character_id),
   FOREIGN KEY (save_id) REFERENCES saves(id) ON DELETE CASCADE
@@ -73,5 +74,14 @@ export function openDatabase(dbPath: string): Database {
   db.exec("PRAGMA journal_mode = WAL;");
   db.exec("PRAGMA foreign_keys = ON;");
   db.exec(SCHEMA_SQL);
+
+  // Safe migration for existing databases missing last_interacted_minute
+  const cols = db
+    .query<{ name: string }, []>("PRAGMA table_info(character_states)")
+    .all();
+  if (!cols.some((c) => c.name === "last_interacted_minute")) {
+    db.exec("ALTER TABLE character_states ADD COLUMN last_interacted_minute INTEGER;");
+  }
+
   return db;
 }

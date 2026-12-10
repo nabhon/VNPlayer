@@ -93,3 +93,18 @@ export function sleepUntilMorning(
   }
   return createClock(clock.day + 1, (clock.weekdayIndex + 1) % 7, wakeMinute);
 }
+
+/**
+ * Returns elapsed in-game minutes between a prior (day, minuteOfDay) and currentClock.
+ * Returns null if no prior timestamp exists.
+ */
+export function getElapsedMinutes(
+  fromDay: number | null,
+  fromMinute: number | null,
+  toClock: WorldClock
+): number | null {
+  if (fromDay === null || fromMinute === null) return null;
+  const fromTotal = (fromDay - 1) * MINUTES_PER_DAY + fromMinute;
+  const toTotal = (toClock.day - 1) * MINUTES_PER_DAY + toClock.minuteOfDay;
+  return Math.max(0, toTotal - fromTotal);
+}
