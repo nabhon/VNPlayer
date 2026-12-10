@@ -29,14 +29,14 @@ Build a local-first, Bun-powered AI Visual Novel system where:
 
 ---
 
-## Phase 2: Polish, Group Chat, Smart Memory & World Packs
+## Phase 2: Polish, Group Chat, Smart Memory & World Packs (Completed)
 
 | Milestone | Status | Focus | Key Test Checkpoint | Detailed Plan |
 | :--- | :---: | :--- | :--- | :--- |
-| **M6** | Planned | UI polish (remove Sprite Lab), User Persona, Regenerate, Nearby NPC awareness, Time-gap Openings (`>= 90m`) | Regenerate turn cleanly; verify fresh AI opening after 2h wait vs resume after 5m | [M6 Plan](milestones/M6_polish_persona_regen_openings.md) |
-| **M7** | Planned | Group Conversations (add nearby NPCs), Multi-Sprite VN Stage spotlight, NPC ↔ NPC Turn Manager (discuss/argue) | Add 2nd NPC to chat and trigger NPC-to-NPC exchanges with speaker spotlight | [M7 Plan](milestones/M7_group_chat_and_turn_manager.md) |
-| **M8** | Planned | Auto Character Timeline Summary (every N chats, solo & group) + Lightweight SQLite FTS5 keyword recall | Auto-summary triggers after N turns; mentioning old keyword recalls memory in Inspector | [M8 Plan](milestones/M8_auto_summary_and_fts_memory.md) |
-| **M9** | Planned | Full World Pack `.zip` Export & Import (characters + `.webp` sprites + locations + backgrounds + presets) | Export full `.zip`, import into clean workspace with conflict handling (`skip`/`overwrite`/`rename`) | [M9 Plan](milestones/M9_world_pack_zip_import_export.md) |
+| **M6** | Done | Full-bleed VN HUD, Settings modal, User Persona, Regenerate, Nearby NPC awareness, Time-gap Openings (`>= 90m`), Depth staging & AI Move Suggestions | Regenerate turn cleanly; verify fresh AI opening after 2h wait vs resume after 5m | [M6 Plan](milestones/M6_polish_persona_regen_openings.md) |
+| **M7** | Done | Group Conversations (add nearby NPCs), Multi-Sprite VN Stage spotlight, Natural/Lively/Manual NPC ↔ NPC Turn Manager | Add 2nd NPC to chat and trigger natural NPC-to-NPC exchanges with speaker spotlight | [M7 Plan](milestones/M7_group_chat_and_turn_manager.md) |
+| **M8** | Done | Auto Character Timeline Summary (every N chats, solo & group) + Lightweight SQLite FTS5 keyword recall | Auto-summary triggers after N turns; mentioning old keyword recalls memory in Inspector | [M8 Plan](milestones/M8_auto_summary_and_fts_memory.md) |
+| **M9** | Done | Full World Pack `.zip` Export & Import (characters + `.webp` sprites + locations + backgrounds + presets) | Export full `.zip`, import into clean workspace with conflict handling (`skip`/`overwrite`/`rename`) | [M9 Plan](milestones/M9_world_pack_zip_import_export.md) |
 
 ---
 

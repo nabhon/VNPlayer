@@ -10,13 +10,17 @@ import {
   type LoadedCharacter,
   type LocationConfig,
   type LoadedLocation,
+  type LorebookConfig,
   type PresetConfig,
+  type UserPersona,
 } from "@vnplayer/shared";
 
 export interface LoadedGameData {
   characters: LoadedCharacter[];
   locations: LoadedLocation[];
   presets: PresetConfig[];
+  lorebooks: LorebookConfig[];
+  personas: UserPersona[];
 }
 
 async function pathExists(p: string): Promise<boolean> {
@@ -172,12 +176,60 @@ export async function loadPresets(dataRoot: string): Promise<PresetConfig[]> {
   return results.sort((a, b) => a.id.localeCompare(b.id));
 }
 
+export async function loadLorebooks(dataRoot: string): Promise<LorebookConfig[]> {
+  const dir = join(dataRoot, "lorebooks");
+  if (!(await pathExists(dir))) return [];
+
+  const files = await readdir(dir);
+  const results: LorebookConfig[] = [];
+
+  for (const file of files) {
+    if (!file.toLowerCase().endsWith(".json")) continue;
+    const filePath = join(dir, file);
+    try {
+      const raw = JSON.parse(await readFile(filePath, "utf-8")) as LorebookConfig;
+      if (raw && typeof raw.id === "string" && Array.isArray(raw.entries)) {
+        results.push(raw);
+      }
+    } catch {
+      // Skip malformed json files gracefully
+    }
+  }
+
+  return results.sort((a, b) => a.id.localeCompare(b.id));
+}
+
+export async function loadPersonas(dataRoot: string): Promise<UserPersona[]> {
+  const dir = join(dataRoot, "personas");
+  if (!(await pathExists(dir))) return [];
+
+  const files = await readdir(dir);
+  const results: UserPersona[] = [];
+
+  for (const file of files) {
+    if (!file.toLowerCase().endsWith(".json")) continue;
+    const filePath = join(dir, file);
+    try {
+      const raw = JSON.parse(await readFile(filePath, "utf-8")) as UserPersona;
+      if (raw && typeof raw.id === "string" && typeof raw.name === "string") {
+        results.push(raw);
+      }
+    } catch {
+      // Skip malformed json
+    }
+  }
+
+  return results.sort((a, b) => a.id.localeCompare(b.id));
+}
+
 export async function loadAllGameData(dataRoot: string): Promise<LoadedGameData> {
   const absRoot = resolve(dataRoot);
-  const [characters, locations, presets] = await Promise.all([
+  const [characters, locations, presets, lorebooks, personas] = await Promise.all([
     loadCharacters(absRoot),
     loadLocations(absRoot),
     loadPresets(absRoot),
+    loadLorebooks(absRoot),
+    loadPersonas(absRoot),
   ]);
-  return { characters, locations, presets };
+  return { characters, locations, presets, lorebooks, personas };
 }

@@ -7,6 +7,8 @@ import { SettingsModal } from "./components/drawers/SettingsModal.tsx";
 import { PresetEditor } from "./components/drawers/PresetEditor.tsx";
 import { SaveDrawer } from "./components/drawers/SaveDrawer.tsx";
 import { ContentEditor } from "./components/drawers/ContentEditor.tsx";
+import { WorldPackDrawer } from "./components/drawers/WorldPackDrawer.tsx";
+import { LorebookDrawer } from "./components/drawers/LorebookDrawer.tsx";
 
 export function App() {
   const [scene, setScene] = useState<RoamSceneState | null>(null);
@@ -16,6 +18,8 @@ export function App() {
   const [presetOpen, setPresetOpen] = useState(false);
   const [savesOpen, setSavesOpen] = useState(false);
   const [editorsOpen, setEditorsOpen] = useState(false);
+  const [packsOpen, setPacksOpen] = useState(false);
+  const [lorebooksOpen, setLorebooksOpen] = useState(false);
 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -155,6 +159,8 @@ export function App() {
         onOpenPresets={() => setPresetOpen(true)}
         onOpenEditors={() => setEditorsOpen(true)}
         onOpenSaves={() => setSavesOpen(true)}
+        onOpenPacks={() => setPacksOpen(true)}
+        onOpenLorebooks={() => setLorebooksOpen(true)}
       />
 
       <PresetEditor open={presetOpen} onClose={() => setPresetOpen(false)} />
@@ -171,6 +177,15 @@ export function App() {
         open={editorsOpen}
         onClose={() => setEditorsOpen(false)}
         onDataChanged={fetchScene}
+      />
+      <WorldPackDrawer
+        open={packsOpen}
+        onClose={() => setPacksOpen(false)}
+        onImported={fetchScene}
+      />
+      <LorebookDrawer
+        open={lorebooksOpen}
+        onClose={() => setLorebooksOpen(false)}
       />
     </div>
   );

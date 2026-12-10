@@ -6,7 +6,7 @@ import type {
   ProviderConfig,
   UserPersona,
 } from "@vnplayer/shared";
-import { loadPresets } from "../loaders/dataLoader.ts";
+import { loadPersonas, loadPresets } from "../loaders/dataLoader.ts";
 import { MockLLMProvider } from "../providers/mock.ts";
 import { OpenAICompatibleProvider } from "../providers/openai.ts";
 import type { LLMProvider } from "../providers/types.ts";
@@ -22,6 +22,7 @@ export interface ConfigManagerOptions {
 const PROVIDER_SETTING_KEY = "provider_config";
 const PRESET_SETTING_KEY = "active_preset_id";
 const PERSONA_SETTING_KEY = "user_persona";
+const ACTIVE_PERSONA_SETTING_KEY = "active_persona_id";
 const GROUP_SETTING_KEY = "group_chat_settings";
 
 export const DEFAULT_GROUP_CHAT_SETTINGS: GroupChatSettings = {
@@ -30,6 +31,7 @@ export const DEFAULT_GROUP_CHAT_SETTINGS: GroupChatSettings = {
 };
 
 export const DEFAULT_USER_PERSONA: UserPersona = {
+  id: "default",
   name: "Player",
   gender: "",
   species: "Human",
@@ -43,6 +45,7 @@ export class ConfigManager {
   private repo?: DatabaseRepository;
   private providerConfig: ProviderConfig;
   private userPersona: UserPersona;
+  private activePersonaId = "default";
   private groupChatSettings: GroupChatSettings;
   private activePresetId = "default_vn";
   private customProviderOverride?: LLMProvider;
@@ -54,7 +57,8 @@ export class ConfigManager {
 
     const savedProvider = this.repo?.getSetting<ProviderConfig>(PROVIDER_SETTING_KEY);
     const savedPresetId = this.repo?.getSetting<string>(PRESET_SETTING_KEY);
-    const savedPersona = this.repo?.getSetting<UserPersona>(PERSONA_SETTING_KEY);
+    const savedPersona = this.repo?.getSetting<Partial<UserPersona>>(PERSONA_SETTING_KEY);
+    const savedActivePersonaId = this.repo?.getSetting<string>(ACTIVE_PERSONA_SETTING_KEY);
     const savedGroup = this.repo?.getSetting<GroupChatSettings>(GROUP_SETTING_KEY);
 
     this.providerConfig = options.initialProviderConfig ??
@@ -66,8 +70,12 @@ export class ConfigManager {
       };
 
     this.userPersona = savedPersona
-      ? { ...DEFAULT_USER_PERSONA, ...savedPersona }
+      ? { ...DEFAULT_USER_PERSONA, ...savedPersona, id: savedPersona.id || "default" }
       : { ...DEFAULT_USER_PERSONA };
+
+    if (savedActivePersonaId) {
+      this.activePersonaId = savedActivePersonaId;
+    }
 
     this.groupChatSettings = savedGroup
       ? { ...DEFAULT_GROUP_CHAT_SETTINGS, ...savedGroup }
@@ -76,6 +84,88 @@ export class ConfigManager {
     if (savedPresetId) {
       this.activePresetId = savedPresetId;
     }
+  }
+
+  getActivePersonaId(): string {
+    return this.activePersonaId;
+  }
+
+  async listPersonas(): Promise<UserPersona[]> {
+    const onDisk = await loadPersonas(this.dataRoot);
+    if (onDisk.length > 0) {
+      const active = onDisk.find((p) => p.id === this.activePersonaId);
+      if (active) {
+        this.userPersona = active;
+      } else {
+        this.activePersonaId = onDisk[0]!.id;
+        this.userPersona = onDisk[0]!;
+      }
+      return onDisk;
+    }
+    return [{ ...this.userPersona }];
+  }
+
+  async savePersona(persona: Partial<UserPersona> & { id?: string }): Promise<UserPersona> {
+    const rawId = persona.id?.trim() || this.activePersonaId || "default";
+    const safeId =
+      rawId.toLowerCase().replace(/[^a-z0-9_-]/g, "") || `persona_${Date.now()}`;
+
+    const clean: UserPersona = {
+      ...DEFAULT_USER_PERSONA,
+      ...persona,
+      id: safeId,
+      name: persona.name?.trim() || "Player",
+    };
+
+    const dir = join(this.dataRoot, "personas");
+    await mkdir(dir, { recursive: true });
+    await writeFile(
+      join(dir, `${safeId}.json`),
+      JSON.stringify(clean, null, 2),
+      "utf-8"
+    );
+
+    if (safeId === this.activePersonaId) {
+      this.userPersona = clean;
+      this.repo?.setSetting(PERSONA_SETTING_KEY, clean);
+    }
+    return clean;
+  }
+
+  async setActivePersonaId(personaId: string): Promise<UserPersona> {
+    const personas = await this.listPersonas();
+    const found = personas.find((p) => p.id === personaId);
+    if (!found) {
+      throw new Error(`Persona "${personaId}" not found`);
+    }
+    this.activePersonaId = found.id;
+    this.userPersona = found;
+    this.repo?.setSetting(ACTIVE_PERSONA_SETTING_KEY, found.id);
+    this.repo?.setSetting(PERSONA_SETTING_KEY, found);
+    return { ...found };
+  }
+
+  async deletePersona(personaId: string): Promise<{ activePersonaId: string }> {
+    const safeId = personaId.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
+    if (!safeId) throw new Error("Invalid persona id");
+    try {
+      await unlink(join(this.dataRoot, "personas", `${safeId}.json`));
+    } catch {
+      // May not have been persisted on disk yet
+    }
+    const remaining = await loadPersonas(this.dataRoot);
+    if (this.activePersonaId === safeId) {
+      if (remaining[0]) {
+        this.activePersonaId = remaining[0].id;
+        this.userPersona = remaining[0];
+      } else {
+        this.activePersonaId = "default";
+        this.userPersona = { ...DEFAULT_USER_PERSONA };
+      }
+      this.repo?.setSetting(ACTIVE_PERSONA_SETTING_KEY, this.activePersonaId);
+      this.repo?.setSetting(PERSONA_SETTING_KEY, this.userPersona);
+    }
+    return { activePersonaId: this.activePersonaId };
   }
 
   getGroupChatSettings(): GroupChatSettings {

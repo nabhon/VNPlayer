@@ -37,6 +37,7 @@ describe("Milestone 6: Persona, Nearby NPC Awareness, Regenerate & Time-Gap Open
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
+        id: "kaito",
         name: "Kaito",
         gender: "Male",
         species: "Human",

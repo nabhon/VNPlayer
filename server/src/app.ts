@@ -12,6 +12,8 @@ import { createChatRoutes } from "./routes/chat.ts";
 import { createConfigRoutes } from "./routes/config.ts";
 import { createSaveRoutes } from "./routes/saves.ts";
 import { createEditorRoutes } from "./routes/editors.ts";
+import { createPackRoutes } from "./routes/packs.ts";
+import { createLorebookRoutes } from "./routes/lorebooks.ts";
 import type { LLMProvider } from "./providers/types.ts";
 import type { ProviderConfig } from "@vnplayer/shared";
 
@@ -53,7 +55,7 @@ export function createApp(options: AppOptions = {}) {
       ok: true,
       runtime: "bun",
       bunVersion: Bun.version,
-      milestone: 8,
+      milestone: 9,
       provider: activeProvider.kind,
       model: activeProvider.model,
       activeSaveId: worldState.getActiveSaveId(),
@@ -63,6 +65,8 @@ export function createApp(options: AppOptions = {}) {
   app.route("/api/world", createWorldRoutes(dataRoot, worldState));
   app.route("/api/chat", createChatRoutes(dataRoot, worldState, configManager));
   app.route("/api/saves", createSaveRoutes(dataRoot, worldState));
+  app.route("/api/packs", createPackRoutes(dataRoot));
+  app.route("/api/lorebooks", createLorebookRoutes(dataRoot));
   app.route("/api", createConfigRoutes(dataRoot, configManager));
   app.route("/api", createEditorRoutes(dataRoot));
 

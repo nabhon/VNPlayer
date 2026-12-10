@@ -22,6 +22,7 @@ export interface GroupChatSettings {
 }
 
 export interface UserPersona {
+  id: string;
   name: string;
   gender: string;
   species: string;

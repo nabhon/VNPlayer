@@ -18,6 +18,7 @@ import {
   maybeAutoSummarizeCharacter,
   summarizeBatchForCharacter,
 } from "../engine/summarizer.ts";
+import { evaluateLorebooks } from "../engine/lorebook.ts";
 import type { WorldStateManager } from "../engine/worldState.ts";
 import type { ConfigManager } from "../engine/configManager.ts";
 
@@ -211,6 +212,15 @@ export function createChatRoutes(
           )
         : [];
 
+    const triggeredLore = evaluateLorebooks({
+      lorebooks: data.lorebooks,
+      playerMessage: body.message.trim(),
+      history,
+      locationName: scene.location.name,
+      locationDescription: scene.location.description,
+      characterNames: [character.name],
+    });
+
     const builtPrompt = buildPromptMessages({
       preset,
       character,
@@ -223,6 +233,7 @@ export function createChatRoutes(
       history,
       memory,
       recalledMemories,
+      triggeredLore,
       playerMessage: body.message.trim(),
       playerName: worldState.getPlayerName(),
       userPersona: configManager.getUserPersona(),
@@ -672,6 +683,15 @@ export function createChatRoutes(
             )
           : [];
 
+      const triggeredLore = evaluateLorebooks({
+        lorebooks: data.lorebooks,
+        playerMessage: promptText,
+        history,
+        locationName: scene.location.name,
+        locationDescription: scene.location.description,
+        characterNames: participants.map((p) => p.name),
+      });
+
       const groupStates = new Map<string, CharacterRuntimeState>();
       for (const p of participants) {
         groupStates.set(p.id, worldState.getCharacterState(p));
@@ -691,6 +711,7 @@ export function createChatRoutes(
         history,
         memory,
         recalledMemories,
+        triggeredLore,
         playerMessage: promptText,
         playerName: worldState.getPlayerName(),
         userPersona: configManager.getUserPersona(),

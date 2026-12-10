@@ -8,6 +8,8 @@ export interface SettingsModalProps {
   onOpenPresets: () => void;
   onOpenEditors: () => void;
   onOpenSaves: () => void;
+  onOpenPacks: () => void;
+  onOpenLorebooks: () => void;
 }
 
 const GROUP_MODE_OPTIONS: Array<{
@@ -38,6 +40,8 @@ export function SettingsModal({
   onOpenPresets,
   onOpenEditors,
   onOpenSaves,
+  onOpenPacks,
+  onOpenLorebooks,
 }: SettingsModalProps) {
   const [groupSettings, setGroupSettings] = useState<GroupChatSettings>({
     mode: "natural",
@@ -97,7 +101,7 @@ export function SettingsModal({
         {/* Body */}
         <div className="flex-1 overflow-y-auto p-6 space-y-6">
           {/* Quick Tool Launchers */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <button
               type="button"
               onClick={() => {
@@ -143,6 +147,38 @@ export function SettingsModal({
               </span>
               <span className="mt-1 text-xs text-slate-400">
                 Switch playthroughs, create new timelines, or delete SQLite saves.
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onOpenPacks();
+              }}
+              className="flex flex-col items-start rounded-xl border border-amber-500/35 bg-amber-950/30 p-4 text-left transition hover:border-amber-400 hover:bg-amber-950/50 cursor-pointer"
+            >
+              <span className="text-sm font-semibold text-amber-200">
+                World Packs (.zip)
+              </span>
+              <span className="mt-1 text-xs text-slate-400">
+                Export or import full worlds (characters, .webp sprites, locations, presets & lorebooks).
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onOpenLorebooks();
+              }}
+              className="sm:col-span-2 flex flex-col items-start rounded-xl border border-rose-500/35 bg-rose-950/25 p-4 text-left transition hover:border-rose-400 hover:bg-rose-950/45 cursor-pointer"
+            >
+              <span className="text-sm font-semibold text-rose-200">
+                Lorebooks (SillyTavern World Info)
+              </span>
+              <span className="mt-1 text-xs text-slate-400">
+                Create or import/export SillyTavern .json lorebooks with keyword, regex, selective, and recursive triggers.
               </span>
             </button>
           </div>

@@ -34,8 +34,9 @@ export function createConfigRoutes(
     return c.json(result, result.ok ? 200 : 400);
   });
 
-  // User Persona
-  routes.get("/persona", (c) => {
+  // User Persona (legacy single-persona endpoints kept compatible)
+  routes.get("/persona", async (c) => {
+    await configManager.listPersonas();
     return c.json({ persona: configManager.getUserPersona() });
   });
 
@@ -46,6 +47,71 @@ export function createConfigRoutes(
     }
     const persona = configManager.setUserPersona(body);
     return c.json({ persona });
+  });
+
+  // Multi-Persona Entity Management
+  routes.get("/personas", async (c) => {
+    const personas = await configManager.listPersonas();
+    return c.json({
+      personas,
+      activePersonaId: configManager.getActivePersonaId(),
+    });
+  });
+
+  routes.put("/personas/active", async (c) => {
+    const body = (await c.req.json().catch(() => null)) as {
+      personaId?: string;
+    } | null;
+    if (!body?.personaId) {
+      return c.json({ error: "Missing personaId" }, 400);
+    }
+    try {
+      const persona = await configManager.setActivePersonaId(body.personaId);
+      return c.json({ persona, activePersonaId: persona.id });
+    } catch (err) {
+      return c.json(
+        { error: err instanceof Error ? err.message : "Failed to switch persona" },
+        404
+      );
+    }
+  });
+
+  routes.post("/personas", async (c) => {
+    const body = (await c.req.json().catch(() => null)) as
+      | (Partial<UserPersona> & { activate?: boolean })
+      | null;
+    if (!body?.name || !body.name.trim()) {
+      return c.json({ error: "Persona name is required" }, 400);
+    }
+    const saved = await configManager.savePersona(body);
+    if (body.activate !== false) {
+      await configManager.setActivePersonaId(saved.id);
+    }
+    return c.json(
+      { persona: saved, activePersonaId: configManager.getActivePersonaId() },
+      201
+    );
+  });
+
+  routes.put("/personas/:id", async (c) => {
+    const id = c.req.param("id");
+    const body = (await c.req.json().catch(() => null)) as Partial<UserPersona> | null;
+    if (!body) return c.json({ error: "Invalid persona payload" }, 400);
+    const saved = await configManager.savePersona({ ...body, id });
+    return c.json({ persona: saved });
+  });
+
+  routes.delete("/personas/:id", async (c) => {
+    const id = c.req.param("id");
+    try {
+      const res = await configManager.deletePersona(id);
+      return c.json({ ok: true, activePersonaId: res.activePersonaId });
+    } catch (err) {
+      return c.json(
+        { error: err instanceof Error ? err.message : "Delete failed" },
+        400
+      );
+    }
   });
 
   // Group Chat Settings

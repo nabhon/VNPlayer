@@ -9,6 +9,7 @@ import type {
   MemoryEntry,
   PresetConfig,
   PresentNpc,
+  TriggeredLoreEntry,
   UserPersona,
   WorldClock,
 } from "@vnplayer/shared";
@@ -37,6 +38,7 @@ export interface BuildPromptInput {
   history: readonly ChatHistoryEntry[];
   memory: CharacterMemory;
   recalledMemories?: readonly MemoryEntry[];
+  triggeredLore?: readonly TriggeredLoreEntry[];
   playerMessage: string;
   playerName?: string;
   userPersona?: UserPersona;
@@ -173,6 +175,7 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
     history,
     memory,
     recalledMemories,
+    triggeredLore,
     playerMessage,
     playerName = "Player",
     userPersona,
@@ -228,6 +231,13 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
             )
             .join("\n")}`
         : "",
+    lorebook:
+      triggeredLore && triggeredLore.length > 0
+        ? `[World Lore]\n${triggeredLore
+            .map((t) => t.entry.content.trim())
+            .filter(Boolean)
+            .join("\n\n")}`
+        : "",
   };
 
   const currentPlayerMsg: ChatMessagePayload = {
@@ -243,6 +253,19 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
   let sawHistoryBlock = false;
   let presetUsedNearbyVar = false;
   let presetUsedRecallVar = false;
+  let presetUsedLoreVar = false;
+
+  const beforeCharLore = (triggeredLore ?? [])
+    .filter((t) => t.entry.position === 0)
+    .map((t) => t.entry.content.trim())
+    .filter(Boolean);
+  const afterCharLore = (triggeredLore ?? [])
+    .filter((t) => t.entry.position === 1)
+    .map((t) => t.entry.content.trim())
+    .filter(Boolean);
+  const atDepthLore = (triggeredLore ?? []).filter(
+    (t) => t.entry.position === 4 && t.entry.content.trim()
+  );
 
   for (const block of preset.blocks) {
     if (!block.enabled) continue;
@@ -257,9 +280,20 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
     if (/\{\{\s*recalledMemory\s*\}\}/.test(block.content)) {
       presetUsedRecallVar = true;
     }
+    if (/\{\{\s*lorebook\s*\}\}/.test(block.content)) {
+      presetUsedLoreVar = true;
+    }
 
     const rendered = resolveTemplate(block.content, vars).trim();
     if (!rendered) continue;
+
+    // Position 0: inject Before Character Profile block
+    if (block.id === "character_card" && !presetUsedLoreVar && beforeCharLore.length > 0) {
+      preHistory.push({
+        role: "system",
+        content: `[World Info]\n${beforeCharLore.join("\n\n")}`,
+      });
+    }
 
     const msg: ChatMessagePayload = {
       role: block.role,
@@ -269,6 +303,28 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
       preHistory.push(msg);
     } else {
       postHistory.push(msg);
+    }
+
+    // Position 1: inject After Character Profile block
+    if (block.id === "character_card" && !presetUsedLoreVar && afterCharLore.length > 0) {
+      preHistory.push({
+        role: "system",
+        content: `[World Info]\n${afterCharLore.join("\n\n")}`,
+      });
+    }
+  }
+
+  // Fallback if preset had no "character_card" block id
+  const hadCharCard = preset.blocks.some(
+    (b) => b.enabled && b.id === "character_card"
+  );
+  if (!hadCharCard && !presetUsedLoreVar) {
+    const combined = [...beforeCharLore, ...afterCharLore];
+    if (combined.length > 0) {
+      preHistory.push({
+        role: "system",
+        content: `[World Info]\n${combined.join("\n\n")}`,
+      });
     }
   }
 
@@ -356,9 +412,22 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
     trimmedHistoryCount += capped.length;
   }
 
+  // Insert Position 4 (At Depth) lorebook entries into fittedHistory
+  const historyWithDepthLore = [...fittedHistory];
+  if (!presetUsedLoreVar && atDepthLore.length > 0) {
+    for (const item of atDepthLore) {
+      const depth = Math.max(0, Math.floor(item.entry.depth ?? 2));
+      const insertAt = Math.max(0, historyWithDepthLore.length - depth);
+      historyWithDepthLore.splice(insertAt, 0, {
+        role: "system",
+        content: `[World Info] ${item.entry.content.trim()}`,
+      });
+    }
+  }
+
   const messages: ChatMessagePayload[] = [
     ...preHistory,
-    ...fittedHistory,
+    ...historyWithDepthLore,
     currentPlayerMsg,
     ...postHistory,
   ];
