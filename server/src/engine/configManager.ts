@@ -5,6 +5,7 @@ import type {
   PresetConfig,
   ProviderConfig,
   UserPersona,
+  WorldRoamingMode,
 } from "@vnplayer/shared";
 import { loadPersonas, loadPresets } from "../loaders/dataLoader.ts";
 import { MockLLMProvider } from "../providers/mock.ts";
@@ -24,6 +25,7 @@ const PRESET_SETTING_KEY = "active_preset_id";
 const PERSONA_SETTING_KEY = "user_persona";
 const ACTIVE_PERSONA_SETTING_KEY = "active_persona_id";
 const GROUP_SETTING_KEY = "group_chat_settings";
+const ROAMING_MODE_SETTING_KEY = "world_roaming_mode";
 
 export const DEFAULT_GROUP_CHAT_SETTINGS: GroupChatSettings = {
   mode: "natural",
@@ -47,6 +49,7 @@ export class ConfigManager {
   private userPersona: UserPersona;
   private activePersonaId = "default";
   private groupChatSettings: GroupChatSettings;
+  private roamingMode: WorldRoamingMode = "routine";
   private activePresetId = "default_vn";
   private customProviderOverride?: LLMProvider;
 
@@ -60,6 +63,7 @@ export class ConfigManager {
     const savedPersona = this.repo?.getSetting<Partial<UserPersona>>(PERSONA_SETTING_KEY);
     const savedActivePersonaId = this.repo?.getSetting<string>(ACTIVE_PERSONA_SETTING_KEY);
     const savedGroup = this.repo?.getSetting<GroupChatSettings>(GROUP_SETTING_KEY);
+    const savedRoaming = this.repo?.getSetting<WorldRoamingMode>(ROAMING_MODE_SETTING_KEY);
 
     this.providerConfig = options.initialProviderConfig ??
       savedProvider ?? {
@@ -81,9 +85,23 @@ export class ConfigManager {
       ? { ...DEFAULT_GROUP_CHAT_SETTINGS, ...savedGroup }
       : { ...DEFAULT_GROUP_CHAT_SETTINGS };
 
+    if (savedRoaming === "routine" || savedRoaming === "random") {
+      this.roamingMode = savedRoaming;
+    }
+
     if (savedPresetId) {
       this.activePresetId = savedPresetId;
     }
+  }
+
+  getRoamingMode(): WorldRoamingMode {
+    return this.roamingMode;
+  }
+
+  setRoamingMode(mode: WorldRoamingMode): WorldRoamingMode {
+    this.roamingMode = mode === "random" ? "random" : "routine";
+    this.repo?.setSetting(ROAMING_MODE_SETTING_KEY, this.roamingMode);
+    return this.roamingMode;
   }
 
   getActivePersonaId(): string {

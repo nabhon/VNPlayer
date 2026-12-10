@@ -7,6 +7,7 @@ export interface FloatingHudProps {
   busy?: boolean;
   onWait: (minutes: number) => void;
   onSleep: () => void;
+  onOpenCharacters: () => void;
   onOpenSettings: () => void;
 }
 
@@ -90,6 +91,7 @@ export function FloatingHud({
   busy = false,
   onWait,
   onSleep,
+  onOpenCharacters,
   onOpenSettings,
 }: FloatingHudProps) {
   const period = clock?.period ?? "morning";
@@ -161,27 +163,52 @@ export function FloatingHud({
         )}
       </div>
 
-      {/* Top-Right Floating Settings Gear Button */}
-      <button
-        type="button"
-        onClick={onOpenSettings}
-        title="Settings (Persona, AI & Presets, Characters, Locations, Saves)"
-        aria-label="Open Settings"
-        className="fixed top-4 right-4 z-40 flex h-12 w-12 items-center justify-center rounded-full border border-white/20 bg-slate-950/75 text-slate-200 shadow-[0_6px_20px_rgba(0,0,0,0.45)] backdrop-blur-md transition hover:scale-105 hover:border-sky-400/70 hover:text-white cursor-pointer"
-      >
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.9"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="h-6 w-6 transition-transform duration-300 hover:rotate-45"
+      {/* Top-Right Floating Buttons: Character Tracker & Settings */}
+      <div className="fixed top-4 right-4 z-40 flex items-center gap-2">
+        <button
+          type="button"
+          onClick={onOpenCharacters}
+          title="Characters (Where everyone is, mood & affection)"
+          aria-label="Open Character Tracker"
+          className="flex h-12 w-12 items-center justify-center rounded-full border border-white/20 bg-slate-950/75 text-slate-200 shadow-[0_6px_20px_rgba(0,0,0,0.45)] backdrop-blur-md transition hover:scale-105 hover:border-sky-400/70 hover:text-white cursor-pointer"
         >
-          <circle cx="12" cy="12" r="3" />
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
-        </svg>
-      </button>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.9"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="h-6 w-6"
+          >
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          onClick={onOpenSettings}
+          title="Settings (Persona, AI & Presets, Characters, Locations, Saves)"
+          aria-label="Open Settings"
+          className="flex h-12 w-12 items-center justify-center rounded-full border border-white/20 bg-slate-950/75 text-slate-200 shadow-[0_6px_20px_rgba(0,0,0,0.45)] backdrop-blur-md transition hover:scale-105 hover:border-sky-400/70 hover:text-white cursor-pointer"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.9"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="h-6 w-6 transition-transform duration-300 hover:rotate-45"
+          >
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+          </svg>
+        </button>
+      </div>
     </>
   );
 }

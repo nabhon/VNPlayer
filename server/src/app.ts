@@ -35,15 +35,16 @@ export function createApp(options: AppOptions = {}) {
   const db = options.db ?? openDatabase(options.dbPath ?? defaultDbPath);
   const repo = new DatabaseRepository(db);
 
-  const worldState = new WorldStateManager({
-    ...options.worldStateOptions,
-    repo,
-  });
   const configManager = new ConfigManager({
     dataRoot,
     repo,
     initialProviderConfig: options.initialProviderConfig,
     customProviderOverride: options.provider,
+  });
+  const worldState = new WorldStateManager({
+    ...options.worldStateOptions,
+    repo,
+    getRoamingMode: () => configManager.getRoamingMode(),
   });
   const app = new Hono();
 
@@ -62,7 +63,7 @@ export function createApp(options: AppOptions = {}) {
     });
   });
 
-  app.route("/api/world", createWorldRoutes(dataRoot, worldState));
+  app.route("/api/world", createWorldRoutes(dataRoot, worldState, configManager));
   app.route("/api/chat", createChatRoutes(dataRoot, worldState, configManager));
   app.route("/api/saves", createSaveRoutes(dataRoot, worldState));
   app.route("/api/packs", createPackRoutes(dataRoot));

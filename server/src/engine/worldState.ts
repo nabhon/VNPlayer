@@ -1,6 +1,8 @@
 import {
   resolveBaseSprite,
+  resolveFaceSprite,
   type BaseKey,
+  type CharacterDirectoryEntry,
   type CharacterMemory,
   type CharacterRuntimeState,
   type ChatHistoryEntry,
@@ -12,9 +14,14 @@ import {
   type SaveSlotSummary,
   type VNTurnResponse,
   type WorldClock,
+  type WorldRoamingMode,
 } from "@vnplayer/shared";
 import { advanceClock, createClock, sleepUntilMorning } from "./clock.ts";
-import { findActiveRoutine, resolvePresentNpcs } from "./routine.ts";
+import {
+  findActiveRoutine,
+  resolveCharacterPlacement,
+  resolvePresentNpcs,
+} from "./routine.ts";
 import type { DatabaseRepository } from "../db/repository.ts";
 
 export interface WorldStateOptions {
@@ -24,6 +31,7 @@ export interface WorldStateOptions {
   initialWeekdayIndex?: number;
   initialMinuteOfDay?: number;
   rng?: () => number;
+  getRoamingMode?: () => WorldRoamingMode;
 }
 
 const ACTIVE_SAVE_SETTING_KEY = "active_save_id";
@@ -40,6 +48,8 @@ export class WorldStateManager {
   private characterMemories = new Map<string, CharacterMemory>();
   private nextMessageId = 1;
   private rng: () => number;
+  private getRoamingModeFn?: () => WorldRoamingMode;
+  private shuffleSeed = 0;
 
   private cachedSceneKey: string | null = null;
   private cachedPresentNpcs: PresentNpc[] = [];
@@ -47,6 +57,7 @@ export class WorldStateManager {
   constructor(options: WorldStateOptions = {}) {
     this.repo = options.repo;
     this.rng = options.rng ?? Math.random;
+    this.getRoamingModeFn = options.getRoamingMode;
     this.clock = createClock(
       options.initialDay ?? 1,
       options.initialWeekdayIndex ?? 0,
@@ -784,24 +795,92 @@ export class WorldStateManager {
     return deleted;
   }
 
+  private resolveRoamingMode(override?: WorldRoamingMode): WorldRoamingMode {
+    return override ?? this.getRoamingModeFn?.() ?? "routine";
+  }
+
+  shuffleNpcLocations(
+    characters: readonly LoadedCharacter[],
+    locations: readonly LoadedLocation[],
+    roamingMode?: WorldRoamingMode
+  ): RoamSceneState {
+    this.shuffleSeed += 1;
+    this.companionOverride = null;
+    this.invalidateSceneCache();
+    return this.getScene(characters, locations, roamingMode);
+  }
+
+  getCharacterDirectory(
+    characters: readonly LoadedCharacter[],
+    locations: readonly LoadedLocation[],
+    roamingMode?: WorldRoamingMode
+  ): CharacterDirectoryEntry[] {
+    this.ensureCharacterStates(characters);
+    const mode = this.resolveRoamingMode(roamingMode);
+    const locationNameById = new Map(locations.map((l) => [l.id, l.name]));
+
+    return characters.map((char) => {
+      const state = this.getCharacterState(char);
+      const isCompanion =
+        this.companionOverride?.characterIds.includes(char.id) ?? false;
+      const placement = resolveCharacterPlacement(
+        char,
+        locations,
+        this.clock,
+        state,
+        {
+          roamingMode: mode,
+          shuffleSeed: this.shuffleSeed,
+          companionLocationId: isCompanion
+            ? this.companionOverride!.locationId
+            : null,
+        }
+      );
+
+      return {
+        characterId: char.id,
+        name: char.name,
+        shortDescription: char.shortDescription,
+        currentLocationId: placement.locationId,
+        currentLocationName: placement.locationId
+          ? (locationNameById.get(placement.locationId) ?? placement.locationId)
+          : null,
+        isRandomRoaming: placement.isRandom,
+        base: placement.base,
+        face: resolveFaceSprite(char.availableFaces, state.currentFace),
+        availableBases: char.availableBases,
+        availableFaces: char.availableFaces,
+        mood: state.mood,
+        energy: state.energy,
+        affection: state.affection,
+        statusNote: state.statusNote,
+      };
+    });
+  }
+
   getScene(
     characters: readonly LoadedCharacter[],
-    locations: readonly LoadedLocation[]
+    locations: readonly LoadedLocation[],
+    roamingMode?: WorldRoamingMode
   ): RoamSceneState {
     this.ensureCharacterStates(characters);
     const location = this.resolveCurrentLocation(locations);
+    const mode = this.resolveRoamingMode(roamingMode);
 
     const compKey = this.companionOverride
       ? `${this.companionOverride.locationId}:${this.companionOverride.characterIds.join(",")}`
       : "";
-    const sceneKey = `${this.activeSaveId}:${location.id}:${this.clock.day}:${this.clock.minuteOfDay}:${compKey}:${characters.map((c) => c.id).join(",")}`;
+    const sceneKey = `${this.activeSaveId}:${location.id}:${this.clock.day}:${this.clock.minuteOfDay}:${mode}:${this.shuffleSeed}:${compKey}:${characters.map((c) => c.id).join(",")}`;
     if (this.cachedSceneKey !== sceneKey) {
       const present = resolvePresentNpcs(
         characters,
         location,
         this.clock,
         this.runtimeStates,
-        this.rng
+        this.rng,
+        locations,
+        mode,
+        this.shuffleSeed
       );
 
       // If NPC(s) moved here together with the player, ensure they appear in this scene

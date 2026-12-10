@@ -9,12 +9,14 @@ import { SaveDrawer } from "./components/drawers/SaveDrawer.tsx";
 import { ContentEditor } from "./components/drawers/ContentEditor.tsx";
 import { WorldPackDrawer } from "./components/drawers/WorldPackDrawer.tsx";
 import { LorebookDrawer } from "./components/drawers/LorebookDrawer.tsx";
+import { CharacterTrackerModal } from "./components/drawers/CharacterTrackerModal.tsx";
 
 export function App() {
   const [scene, setScene] = useState<RoamSceneState | null>(null);
   const [activeNpc, setActiveNpc] = useState<PresentNpc | null>(null);
 
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [trackerOpen, setTrackerOpen] = useState(false);
   const [presetOpen, setPresetOpen] = useState(false);
   const [savesOpen, setSavesOpen] = useState(false);
   const [editorsOpen, setEditorsOpen] = useState(false);
@@ -118,6 +120,7 @@ export function App() {
         busy={busy}
         onWait={(minutes) => postWorldAction("/api/world/wait", { minutes })}
         onSleep={() => postWorldAction("/api/world/sleep")}
+        onOpenCharacters={() => setTrackerOpen(true)}
         onOpenSettings={() => setSettingsOpen(true)}
       />
 
@@ -161,6 +164,17 @@ export function App() {
         onOpenSaves={() => setSavesOpen(true)}
         onOpenPacks={() => setPacksOpen(true)}
         onOpenLorebooks={() => setLorebooksOpen(true)}
+        onRoamingModeChanged={fetchScene}
+      />
+
+      <CharacterTrackerModal
+        open={trackerOpen}
+        currentLocationId={scene?.location.id ?? null}
+        onClose={() => setTrackerOpen(false)}
+        onTravelTo={(targetLocationId) =>
+          postWorldAction("/api/world/move", { targetLocationId })
+        }
+        onSceneChanged={fetchScene}
       />
 
       <PresetEditor open={presetOpen} onClose={() => setPresetOpen(false)} />

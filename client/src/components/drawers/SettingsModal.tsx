@@ -1,5 +1,9 @@
 import { useEffect, useState } from "react";
-import type { GroupChatMode, GroupChatSettings } from "@vnplayer/shared";
+import type {
+  GroupChatMode,
+  GroupChatSettings,
+  WorldRoamingMode,
+} from "@vnplayer/shared";
 import { PersonaEditor } from "./PersonaEditor.tsx";
 
 export interface SettingsModalProps {
@@ -10,7 +14,25 @@ export interface SettingsModalProps {
   onOpenSaves: () => void;
   onOpenPacks: () => void;
   onOpenLorebooks: () => void;
+  onRoamingModeChanged?: () => void;
 }
+
+const ROAMING_MODE_OPTIONS: Array<{
+  mode: WorldRoamingMode;
+  label: string;
+  desc: string;
+}> = [
+  {
+    mode: "routine",
+    label: "Routine + Random Fallback",
+    desc: "Follows each character's schedule; characters with no routine (or \"random\") roam freely.",
+  },
+  {
+    mode: "random",
+    label: "Full Random Roaming",
+    desc: "Scatters every character randomly across locations each hour (or whenever you Shuffle).",
+  },
+];
 
 const GROUP_MODE_OPTIONS: Array<{
   mode: GroupChatMode;
@@ -42,26 +64,58 @@ export function SettingsModal({
   onOpenSaves,
   onOpenPacks,
   onOpenLorebooks,
+  onRoamingModeChanged,
 }: SettingsModalProps) {
   const [groupSettings, setGroupSettings] = useState<GroupChatSettings>({
     mode: "natural",
     maxFollowUps: 3,
   });
   const [groupSaved, setGroupSaved] = useState(false);
+  const [roamingMode, setRoamingMode] = useState<WorldRoamingMode>("routine");
+  const [roamingSaved, setRoamingSaved] = useState(false);
 
   useEffect(() => {
     if (!open) return;
     setGroupSaved(false);
+    setRoamingSaved(false);
     async function load() {
-      const res = await fetch("/api/group-settings");
-      if (!res.ok) return;
-      const data = (await res.json()) as { groupSettings: GroupChatSettings };
-      setGroupSettings(data.groupSettings);
+      const [groupRes, roamRes] = await Promise.all([
+        fetch("/api/group-settings"),
+        fetch("/api/roaming-mode"),
+      ]);
+      if (groupRes.ok) {
+        const data = (await groupRes.json()) as {
+          groupSettings: GroupChatSettings;
+        };
+        setGroupSettings(data.groupSettings);
+      }
+      if (roamRes.ok) {
+        const data = (await roamRes.json()) as {
+          roamingMode: WorldRoamingMode;
+        };
+        setRoamingMode(data.roamingMode);
+      }
     }
     load();
   }, [open]);
 
   if (!open) return null;
+
+  async function updateRoamingMode(nextMode: WorldRoamingMode) {
+    setRoamingMode(nextMode);
+    setRoamingSaved(false);
+    const res = await fetch("/api/roaming-mode", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ roamingMode: nextMode }),
+    });
+    if (res.ok) {
+      const data = (await res.json()) as { roamingMode: WorldRoamingMode };
+      setRoamingMode(data.roamingMode);
+      setRoamingSaved(true);
+      onRoamingModeChanged?.();
+    }
+  }
 
   async function updateGroupSettings(patch: Partial<GroupChatSettings>) {
     const next = { ...groupSettings, ...patch };
@@ -181,6 +235,45 @@ export function SettingsModal({
                 Create or import/export SillyTavern .json lorebooks with keyword, regex, selective, and recursive triggers.
               </span>
             </button>
+          </div>
+
+          <hr className="border-slate-800" />
+
+          {/* NPC Roaming Mode */}
+          <div className="space-y-3 text-xs">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-sm font-semibold text-white">
+                  NPC Roaming Mode
+                </h3>
+                <p className="text-slate-400">
+                  Choose whether NPCs follow fixed time routines or wander to random locations.
+                </p>
+              </div>
+              {roamingSaved && (
+                <span className="text-emerald-300 font-medium">Saved</span>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {ROAMING_MODE_OPTIONS.map((opt) => (
+                <button
+                  key={opt.mode}
+                  type="button"
+                  onClick={() => updateRoamingMode(opt.mode)}
+                  className={`flex flex-col items-start rounded-xl border p-3 text-left transition cursor-pointer ${
+                    roamingMode === opt.mode
+                      ? "border-amber-400 bg-amber-950/35 text-white"
+                      : "border-slate-800 bg-slate-950/60 text-slate-300 hover:border-slate-700"
+                  }`}
+                >
+                  <span className="font-semibold">{opt.label}</span>
+                  <span className="mt-1 text-[11px] text-slate-400 leading-snug">
+                    {opt.desc}
+                  </span>
+                </button>
+              ))}
+            </div>
           </div>
 
           <hr className="border-slate-800" />

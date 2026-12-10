@@ -14,7 +14,26 @@ export interface WorldClock {
   period: TimePeriod;
 }
 
+export type WorldRoamingMode = "routine" | "random";
+
 export type GroupChatMode = "natural" | "manual" | "lively";
+
+export interface CharacterDirectoryEntry {
+  characterId: string;
+  name: string;
+  shortDescription: string;
+  currentLocationId: string | null;
+  currentLocationName: string | null;
+  isRandomRoaming: boolean;
+  base: BaseKey;
+  face: FaceKey;
+  availableBases: BaseKey[];
+  availableFaces: FaceKey[];
+  mood: string;
+  energy: number;
+  affection: number;
+  statusNote: string;
+}
 
 export interface GroupChatSettings {
   mode: GroupChatMode;

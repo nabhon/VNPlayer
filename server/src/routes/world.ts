@@ -1,16 +1,44 @@
 import { Hono } from "hono";
 import { loadAllGameData } from "../loaders/dataLoader.ts";
 import type { WorldStateManager } from "../engine/worldState.ts";
+import type { ConfigManager } from "../engine/configManager.ts";
 
 export function createWorldRoutes(
   dataRoot: string,
-  worldState: WorldStateManager
+  worldState: WorldStateManager,
+  configManager?: ConfigManager
 ) {
   const world = new Hono();
 
   world.get("/scene", async (c) => {
     const data = await loadAllGameData(dataRoot);
     const scene = worldState.getScene(data.characters, data.locations);
+    return c.json(scene);
+  });
+
+  world.get("/characters", async (c) => {
+    const data = await loadAllGameData(dataRoot);
+    const roamingMode = configManager?.getRoamingMode() ?? "routine";
+    const characters = worldState.getCharacterDirectory(
+      data.characters,
+      data.locations,
+      roamingMode
+    );
+    return c.json({
+      clock: worldState.getClock(),
+      roamingMode,
+      characters,
+    });
+  });
+
+  world.post("/shuffle", async (c) => {
+    const data = await loadAllGameData(dataRoot);
+    const roamingMode = configManager?.getRoamingMode() ?? "routine";
+    const scene = worldState.shuffleNpcLocations(
+      data.characters,
+      data.locations,
+      roamingMode
+    );
     return c.json(scene);
   });
 

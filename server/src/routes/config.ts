@@ -4,6 +4,7 @@ import type {
   PresetConfig,
   ProviderConfig,
   UserPersona,
+  WorldRoamingMode,
 } from "@vnplayer/shared";
 import { loadPresets } from "../loaders/dataLoader.ts";
 import type { ConfigManager } from "../engine/configManager.ts";
@@ -126,6 +127,22 @@ export function createConfigRoutes(
     }
     const groupSettings = configManager.setGroupChatSettings(body);
     return c.json({ groupSettings });
+  });
+
+  // World Roaming Mode (routine vs random)
+  routes.get("/roaming-mode", (c) => {
+    return c.json({ roamingMode: configManager.getRoamingMode() });
+  });
+
+  routes.put("/roaming-mode", async (c) => {
+    const body = (await c.req.json().catch(() => null)) as {
+      roamingMode?: WorldRoamingMode;
+    } | null;
+    if (body?.roamingMode !== "routine" && body?.roamingMode !== "random") {
+      return c.json({ error: 'roamingMode must be "routine" or "random"' }, 400);
+    }
+    const roamingMode = configManager.setRoamingMode(body.roamingMode);
+    return c.json({ roamingMode });
   });
 
   // Presets CRUD
