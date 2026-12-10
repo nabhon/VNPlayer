@@ -177,7 +177,7 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
     recalledMemories,
     triggeredLore,
     playerMessage,
-    playerName = "Player",
+    playerName = "Doctor",
     userPersona,
   } = input;
 
@@ -457,7 +457,7 @@ export function buildSummarizeMessages(
     .map((e) => {
       const who =
         e.role === "user"
-          ? "Player"
+          ? "Doctor"
           : e.speakerCharacterId ?? characterName;
       return `[Day ${e.day} ${e.formattedTime} @ ${e.locationId}] ${who}: ${e.rawText}`;
     })
@@ -472,7 +472,7 @@ export function buildSummarizeMessages(
     {
       role: "system",
       content:
-        "You summarize Visual Novel roleplay logs into a concise, factual timeline memory for a character. Preserve what happened, where, when (Day/Time), who was involved, promises made, and relationship shifts. Keep it under 200 words in plain bullet points.",
+        "You summarize Rhodes Island (Arknights) comms logs into a concise, factual timeline memory for an Operator. Preserve what happened, which sector, when (Day/Time), who was involved, promises or orders given by Doctor, and Trust shifts. Keep it under 200 words in plain bullet points.",
     },
     {
       role: "user",

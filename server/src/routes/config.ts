@@ -6,7 +6,6 @@ import type {
   UserPersona,
   WorldRoamingMode,
 } from "@vnplayer/shared";
-import { loadPresets } from "../loaders/dataLoader.ts";
 import type { ConfigManager } from "../engine/configManager.ts";
 
 export function createConfigRoutes(
@@ -145,54 +144,39 @@ export function createConfigRoutes(
     return c.json({ roamingMode });
   });
 
-  // Presets CRUD
+  // Single Arknights Preset (locked — no multi-preset creation/switching/deletion)
   routes.get("/presets", async (c) => {
-    const presets = await loadPresets(dataRoot);
+    const active = await configManager.getActivePreset();
     return c.json({
-      presets,
-      activePresetId: configManager.getActivePresetId(),
+      presets: [active],
+      activePresetId: active.id,
+      lockedSinglePreset: true,
     });
   });
 
   routes.put("/presets/active", async (c) => {
-    const body = (await c.req.json().catch(() => null)) as {
-      presetId?: string;
-    } | null;
-    if (!body?.presetId) {
-      return c.json({ error: "Missing presetId" }, 400);
-    }
-    const presets = await loadPresets(dataRoot);
-    if (!presets.some((p) => p.id === body.presetId)) {
-      return c.json({ error: `Preset "${body.presetId}" not found` }, 404);
-    }
-    configManager.setActivePresetId(body.presetId);
-    return c.json({ activePresetId: body.presetId });
+    const active = await configManager.getActivePreset();
+    return c.json({ activePresetId: active.id, lockedSinglePreset: true });
   });
 
-  routes.post("/presets", async (c) => {
-    const body = (await c.req.json().catch(() => null)) as PresetConfig | null;
-    if (!body?.id || !body?.name || !Array.isArray(body?.blocks)) {
-      return c.json({ error: "Invalid preset payload" }, 400);
-    }
-    try {
-      const saved = await configManager.savePreset(body);
-      return c.json({ preset: saved }, 201);
-    } catch (err) {
-      return c.json(
-        { error: err instanceof Error ? err.message : "Failed to save preset" },
-        400
-      );
-    }
+  routes.post("/presets", (c) => {
+    return c.json(
+      {
+        error:
+          "Multiple presets are disabled in Arknights mode. Only the single Rhodes Island preset is active.",
+      },
+      403
+    );
   });
 
   routes.put("/presets/:id", async (c) => {
-    const id = c.req.param("id");
+    const active = await configManager.getActivePreset();
     const body = (await c.req.json().catch(() => null)) as PresetConfig | null;
     if (!body?.name || !Array.isArray(body?.blocks)) {
       return c.json({ error: "Invalid preset payload" }, 400);
     }
     try {
-      const saved = await configManager.savePreset({ ...body, id });
+      const saved = await configManager.savePreset({ ...body, id: active.id });
       return c.json({ preset: saved });
     } catch (err) {
       return c.json(
@@ -202,17 +186,14 @@ export function createConfigRoutes(
     }
   });
 
-  routes.delete("/presets/:id", async (c) => {
-    const id = c.req.param("id");
-    try {
-      await configManager.deletePreset(id);
-      return c.json({ ok: true, activePresetId: configManager.getActivePresetId() });
-    } catch (err) {
-      return c.json(
-        { error: err instanceof Error ? err.message : "Failed to delete preset" },
-        400
-      );
-    }
+  routes.delete("/presets/:id", (c) => {
+    return c.json(
+      {
+        error:
+          "Cannot delete the locked Arknights preset.",
+      },
+      403
+    );
   });
 
   return routes;

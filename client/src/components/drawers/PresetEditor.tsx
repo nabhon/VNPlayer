@@ -59,8 +59,6 @@ export function PresetEditor({ open, onClose }: PresetEditorProps) {
   });
   const [showKey, setShowKey] = useState(false);
 
-  const [presets, setPresets] = useState<PresetConfig[]>([]);
-  const [activePresetId, setActivePresetId] = useState("default_vn");
   const [draft, setDraft] = useState<PresetConfig | null>(null);
 
   const [statusMsg, setStatusMsg] = useState<{
@@ -86,8 +84,6 @@ export function PresetEditor({ open, onClose }: PresetEditorProps) {
             presets: PresetConfig[];
             activePresetId: string;
           };
-          setPresets(prData.presets);
-          setActivePresetId(prData.activePresetId);
           const current =
             prData.presets.find((p) => p.id === prData.activePresetId) ??
             prData.presets[0] ??
@@ -153,22 +149,6 @@ export function PresetEditor({ open, onClose }: PresetEditorProps) {
     }
   }
 
-  async function selectPreset(presetId: string) {
-    const found = presets.find((p) => p.id === presetId);
-    if (!found) return;
-    setActivePresetId(presetId);
-    setDraft({
-      ...found,
-      context: { ...DEFAULT_CONTEXT, ...(found.context ?? {}) },
-    });
-    await fetch("/api/presets/active", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ presetId }),
-    });
-    setStatusMsg({ ok: true, text: `Active preset: ${found.name}` });
-  }
-
   async function saveDraftPreset() {
     if (!draft) return;
     setBusy(true);
@@ -179,14 +159,13 @@ export function PresetEditor({ open, onClose }: PresetEditorProps) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(draft),
       });
-      if (!res.ok) throw new Error("Failed to save preset");
+      if (!res.ok) throw new Error("Failed to save Arknights preset");
       const { preset } = (await res.json()) as { preset: PresetConfig };
-      setPresets((prev) =>
-        prev.some((p) => p.id === preset.id)
-          ? prev.map((p) => (p.id === preset.id ? preset : p))
-          : [...prev, preset]
-      );
-      setStatusMsg({ ok: true, text: `Saved preset "${preset.name}".` });
+      setDraft({
+        ...preset,
+        context: { ...DEFAULT_CONTEXT, ...(preset.context ?? {}) },
+      });
+      setStatusMsg({ ok: true, text: `Saved "${preset.name}".` });
     } catch (err) {
       setStatusMsg({
         ok: false,
@@ -195,100 +174,6 @@ export function PresetEditor({ open, onClose }: PresetEditorProps) {
     } finally {
       setBusy(false);
     }
-  }
-
-  async function duplicatePreset() {
-    if (!draft) return;
-    const suffix = String(Date.now()).slice(-4);
-    const copy: PresetConfig = {
-      ...draft,
-      id: `${draft.id}_${suffix}`,
-      name: `${draft.name} (Copy)`,
-    };
-    const res = await fetch("/api/presets", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(copy),
-    });
-    if (!res.ok) return;
-    const { preset } = (await res.json()) as { preset: PresetConfig };
-    setPresets((prev) => [...prev, preset]);
-    setActivePresetId(preset.id);
-    setDraft(preset);
-    await fetch("/api/presets/active", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ presetId: preset.id }),
-    });
-    setStatusMsg({ ok: true, text: `Created preset "${preset.name}".` });
-  }
-
-  async function deleteCurrentPreset() {
-    if (!draft || draft.id === "default_vn") return;
-    const res = await fetch(`/api/presets/${encodeURIComponent(draft.id)}`, {
-      method: "DELETE",
-    });
-    if (!res.ok) return;
-    const remaining = presets.filter((p) => p.id !== draft.id);
-    setPresets(remaining);
-    const next = remaining.find((p) => p.id === "default_vn") ?? remaining[0];
-    if (next) {
-      setActivePresetId(next.id);
-      setDraft({ ...next, context: { ...DEFAULT_CONTEXT, ...(next.context ?? {}) } });
-    }
-    setStatusMsg({ ok: true, text: `Deleted preset "${draft.name}".` });
-  }
-
-  function exportPreset() {
-    if (!draft) return;
-    const blob = new Blob([JSON.stringify(draft, null, 2)], {
-      type: "application/json",
-    });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${draft.id}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-  }
-
-  function importPreset(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = async () => {
-      try {
-        const parsed = JSON.parse(String(reader.result)) as PresetConfig;
-        if (!parsed.id || !parsed.name || !Array.isArray(parsed.blocks)) {
-          throw new Error("Invalid preset JSON format");
-        }
-        const res = await fetch("/api/presets", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(parsed),
-        });
-        if (!res.ok) throw new Error("Server rejected preset");
-        const { preset } = (await res.json()) as { preset: PresetConfig };
-        setPresets((prev) =>
-          prev.some((p) => p.id === preset.id)
-            ? prev.map((p) => (p.id === preset.id ? preset : p))
-            : [...prev, preset]
-        );
-        setActivePresetId(preset.id);
-        setDraft({
-          ...preset,
-          context: { ...DEFAULT_CONTEXT, ...(preset.context ?? {}) },
-        });
-        setStatusMsg({ ok: true, text: `Imported preset "${preset.name}".` });
-      } catch (err) {
-        setStatusMsg({
-          ok: false,
-          text: err instanceof Error ? err.message : "Import failed",
-        });
-      }
-    };
-    reader.readAsText(file);
-    e.target.value = "";
   }
 
   function updateBlock(index: number, patch: Partial<PromptBlock>) {
@@ -334,42 +219,52 @@ export function PresetEditor({ open, onClose }: PresetEditorProps) {
   const ctx = draft?.context ?? DEFAULT_CONTEXT;
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/75 backdrop-blur-sm">
-      <div className="flex h-full w-full max-w-2xl flex-col border-l border-slate-800 bg-slate-900 shadow-2xl">
+    <div
+      className="fixed inset-0 z-50 flex justify-end bg-black/80 backdrop-blur-sm"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="flex h-full w-full max-w-2xl flex-col border-l border-white/15 bg-[#101318] shadow-2xl">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-800 px-6 py-4">
-          <div>
-            <h2 className="text-base font-semibold text-white">
-              AI Connection & SillyTavern-Style Preset Editor
-            </h2>
-            <p className="text-xs text-slate-400">
-              Configure OpenRouter / custom APIs, samplers, context budget, and ordered prompt blocks.
-            </p>
+        <div className="ak-stripes flex items-center justify-between border-b border-white/12 bg-black/40 px-6 py-4">
+          <div className="flex items-stretch gap-3">
+            <div className="w-1 bg-cyan-400" />
+            <div>
+              <div className="font-mono text-[10px] tracking-[0.22em] text-cyan-400 uppercase">
+                PRTS // NEURAL LINK
+              </div>
+              <h2 className="text-base font-bold tracking-wide text-white uppercase">
+                AI Connection &amp; Arknights Protocol
+              </h2>
+            </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-300 hover:bg-slate-700 cursor-pointer"
+            className="border border-white/20 bg-white/5 px-3 py-1.5 font-mono text-xs uppercase tracking-wider text-neutral-300 hover:border-white/50 hover:text-white cursor-pointer"
           >
-            Close
+            CLOSE
           </button>
         </div>
 
         {/* Tabs */}
-        <div className="flex gap-1 border-b border-slate-800 px-6 pt-3 text-xs font-medium">
+        <div className="flex gap-1 border-b border-white/12 bg-black/25 px-6 pt-3 font-mono text-xs uppercase tracking-wider">
           {(
             [
-              ["connection", "1. Connection"],
-              ["sampler", "2. Sampler & Context"],
-              ["prompts", "3. Prompt Manager"],
+              ["connection", "01 // Connection"],
+              ["sampler", "02 // Sampler & Context"],
+              ["prompts", "03 // Arknights Prompt"],
             ] as const
           ).map(([id, label]) => (
             <button
               key={id}
+              type="button"
               onClick={() => setTab(id)}
-              className={`rounded-t-lg px-4 py-2 transition cursor-pointer ${
+              className={`px-4 py-2 transition cursor-pointer ${
                 tab === id
-                  ? "bg-slate-800 text-indigo-300 border-t border-x border-slate-700"
-                  : "text-slate-400 hover:text-slate-200"
+                  ? "bg-[#151921] text-cyan-300 border-t border-x border-white/15 border-t-cyan-400"
+                  : "text-neutral-400 hover:text-neutral-200"
               }`}
             >
               {label}
@@ -780,67 +675,24 @@ export function PresetEditor({ open, onClose }: PresetEditorProps) {
 
           {tab === "prompts" && draft && (
             <div className="space-y-4">
-              {/* Preset Selector & Toolbar */}
-              <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-800 bg-slate-950/70 p-3">
-                <select
-                  value={activePresetId}
-                  onChange={(e) => selectPreset(e.target.value)}
-                  className="flex-1 min-w-[160px] rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-white"
-                >
-                  {presets.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.name} ({p.id})
-                    </option>
-                  ))}
-                </select>
+              {/* Single Locked Arknights Preset Banner */}
+              <div className="flex flex-wrap items-center justify-between gap-3 border border-cyan-400/35 border-l-2 border-l-cyan-400 bg-cyan-950/20 px-4 py-3">
+                <div>
+                  <div className="font-mono text-[10px] tracking-[0.2em] text-cyan-400 uppercase">
+                    SINGLE PRESET MODE // LOCKED
+                  </div>
+                  <div className="text-sm font-semibold text-white">
+                    {draft.name} <span className="font-mono text-xs text-neutral-400">({draft.id})</span>
+                  </div>
+                </div>
                 <button
+                  type="button"
+                  disabled={busy}
                   onClick={saveDraftPreset}
-                  className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500 cursor-pointer"
+                  className="border border-cyan-400/70 bg-cyan-500/20 px-4 py-1.5 font-mono text-xs font-semibold uppercase tracking-wider text-cyan-200 hover:bg-cyan-500/35 disabled:opacity-50 cursor-pointer"
                 >
-                  Save
+                  SAVE PROMPT
                 </button>
-                <button
-                  onClick={duplicatePreset}
-                  className="rounded-lg bg-slate-800 px-2.5 py-1.5 text-xs text-slate-200 hover:bg-slate-700 cursor-pointer"
-                >
-                  Duplicate
-                </button>
-                <button
-                  onClick={exportPreset}
-                  className="rounded-lg bg-slate-800 px-2.5 py-1.5 text-xs text-slate-200 hover:bg-slate-700 cursor-pointer"
-                >
-                  Export
-                </button>
-                <label className="rounded-lg bg-slate-800 px-2.5 py-1.5 text-xs text-slate-200 hover:bg-slate-700 cursor-pointer">
-                  Import
-                  <input
-                    type="file"
-                    accept=".json"
-                    onChange={importPreset}
-                    className="hidden"
-                  />
-                </label>
-                {draft.id !== "default_vn" && (
-                  <button
-                    onClick={deleteCurrentPreset}
-                    className="rounded-lg bg-rose-900/60 px-2.5 py-1.5 text-xs text-rose-200 hover:bg-rose-800 cursor-pointer"
-                  >
-                    Delete
-                  </button>
-                )}
-              </div>
-
-              {/* Preset Display Name */}
-              <div>
-                <label className="block text-xs text-slate-400 mb-1">
-                  Preset Name
-                </label>
-                <input
-                  type="text"
-                  value={draft.name}
-                  onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-sm text-white"
-                />
               </div>
 
               {/* Template Variable Chips */}

@@ -31,14 +31,16 @@ export const DEFAULT_GROUP_CHAT_SETTINGS: GroupChatSettings = {
   maxFollowUps: 3,
 };
 
+export const ARKNIGHTS_PRESET_ID = "arknights";
+
 export const DEFAULT_USER_PERSONA: UserPersona = {
   id: "default",
-  name: "Player",
+  name: "Doctor",
   gender: "",
-  species: "Human",
-  appearance: "",
-  personality: "",
-  notes: "",
+  species: "Unknown",
+  appearance: "Wears the signature dark Rhodes Island coat and hooded visor.",
+  personality: "Calm, tactical, and deeply trusted by Rhodes Island Operators.",
+  notes: "Tactical Commander of Rhodes Island Pharmaceuticals.",
 };
 
 export class ConfigManager {
@@ -49,7 +51,7 @@ export class ConfigManager {
   private activePersonaId = "default";
   private groupChatSettings: GroupChatSettings;
   private roamingMode: WorldRoamingMode = "routine";
-  private activePresetId = "default_vn";
+  private activePresetId = ARKNIGHTS_PRESET_ID;
   private customProviderOverride?: LLMProvider;
 
   constructor(options: ConfigManagerOptions) {
@@ -96,8 +98,10 @@ export class ConfigManager {
       this.roamingMode = savedRoaming;
     }
 
-    if (savedPresetId) {
+    if (savedPresetId && savedPresetId === ARKNIGHTS_PRESET_ID) {
       this.activePresetId = savedPresetId;
+    } else {
+      this.activePresetId = ARKNIGHTS_PRESET_ID;
     }
   }
 
@@ -254,27 +258,28 @@ export class ConfigManager {
     return this.activePresetId;
   }
 
-  setActivePresetId(presetId: string): void {
-    this.activePresetId = presetId;
-    this.repo?.setSetting(PRESET_SETTING_KEY, presetId);
+  setActivePresetId(_presetId: string): void {
+    this.activePresetId = ARKNIGHTS_PRESET_ID;
+    this.repo?.setSetting(PRESET_SETTING_KEY, ARKNIGHTS_PRESET_ID);
   }
 
   async getActivePreset(): Promise<PresetConfig> {
     const presets = await loadPresets(this.dataRoot);
-    const match = presets.find((p) => p.id === this.activePresetId);
-    if (match) return match;
+    const match = presets.find((p) => p.id === ARKNIGHTS_PRESET_ID);
+    if (match) {
+      this.activePresetId = match.id;
+      return match;
+    }
     if (presets[0]) {
       this.activePresetId = presets[0].id;
       return presets[0];
     }
-    throw new Error("No presets found in data/presets/");
+    throw new Error("No Arknights preset found in data/presets/");
   }
 
   async savePreset(preset: PresetConfig): Promise<PresetConfig> {
-    const safeId = preset.id.replace(/[^a-zA-Z0-9_-]/g, "");
-    if (!safeId) {
-      throw new Error("Preset id must contain alphanumeric characters, _ or -.");
-    }
+    const safeId =
+      preset.id.replace(/[^a-zA-Z0-9_-]/g, "") || ARKNIGHTS_PRESET_ID;
     const cleanPreset: PresetConfig = { ...preset, id: safeId };
     const presetsDir = join(this.dataRoot, "presets");
     await mkdir(presetsDir, { recursive: true });
@@ -286,14 +291,7 @@ export class ConfigManager {
     return cleanPreset;
   }
 
-  async deletePreset(presetId: string): Promise<void> {
-    const safeId = presetId.replace(/[^a-zA-Z0-9_-]/g, "");
-    if (!safeId || safeId === "default_vn") {
-      throw new Error("Cannot delete default_vn preset.");
-    }
-    await unlink(join(this.dataRoot, "presets", `${safeId}.json`));
-    if (this.activePresetId === safeId) {
-      this.setActivePresetId("default_vn");
-    }
+  async deletePreset(_presetId: string): Promise<void> {
+    throw new Error("Cannot delete the locked Arknights preset.");
   }
 }

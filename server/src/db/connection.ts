@@ -6,12 +6,12 @@ const SCHEMA_SQL = `
 CREATE TABLE IF NOT EXISTS saves (
   id                  TEXT PRIMARY KEY,
   name                TEXT NOT NULL,
-  player_name         TEXT NOT NULL DEFAULT 'Player',
+  player_name         TEXT NOT NULL DEFAULT 'Doctor',
   current_location_id TEXT NOT NULL,
   day                 INTEGER NOT NULL DEFAULT 1,
   weekday_index       INTEGER NOT NULL DEFAULT 0,
   minute_of_day       INTEGER NOT NULL DEFAULT 510,
-  active_preset_id    TEXT NOT NULL DEFAULT 'default_vn',
+  active_preset_id    TEXT NOT NULL DEFAULT 'arknights',
   created_at          TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at          TEXT NOT NULL DEFAULT (datetime('now'))
 );
