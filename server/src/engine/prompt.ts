@@ -25,6 +25,7 @@ export interface BuildPromptInput {
   character: LoadedCharacter;
   characterState: CharacterRuntimeState;
   location: LoadedLocation;
+  allLocations?: readonly LoadedLocation[];
   clock: WorldClock;
   nearbyNpcs: readonly PresentNpc[];
   allCharacters?: readonly LoadedCharacter[];
@@ -110,12 +111,23 @@ function formatNearbyNpcs(
     .join("; ");
 }
 
+function formatAvailableLocations(
+  allLocations: readonly LoadedLocation[] | undefined,
+  currentLocationId: string
+): string {
+  if (!allLocations || allLocations.length === 0) return "None";
+  const others = allLocations.filter((l) => l.id !== currentLocationId);
+  if (others.length === 0) return "None";
+  return others.map((l) => `${l.id} (${l.name})`).join(", ");
+}
+
 export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
   const {
     preset,
     character,
     characterState,
     location,
+    allLocations,
     clock,
     nearbyNpcs,
     allCharacters,
@@ -143,6 +155,7 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
     period: clock.period,
     locationName: location.name,
     locationDescription: location.description,
+    availableLocations: formatAvailableLocations(allLocations, location.id),
     nearbyNpcs: formatNearbyNpcs(nearbyNpcs, character.id, allCharacters),
     gender: character.attributes.gender,
     species: character.attributes.species,

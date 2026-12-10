@@ -158,4 +158,46 @@ describe("Milestone 6: Persona, Nearby NPC Awareness, Regenerate & Time-Gap Open
     expect(delData.deletedCount).toBe(2);
     expect(delData.history.length).toBe(0);
   });
+
+  test("AI move suggestion returns moveSuggestion and companion travel moves both player and NPC", async () => {
+    const app = createApp({
+      worldStateOptions: {
+        initialLocationId: "classroom",
+        initialDay: 1,
+        initialWeekdayIndex: 0,
+        initialMinuteOfDay: 510, // 08:30 (Hana's routine is classroom, not cafe)
+      },
+    });
+
+    const turnRes = await app.request("/api/chat/turn", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        characterId: "hana",
+        message: "Want to go to the cafe together?",
+      }),
+    });
+    expect(turnRes.status).toBe(200);
+    const turn = (await turnRes.json()) as ChatTurnResult;
+    expect(turn.moveSuggestion).toBeDefined();
+    expect(turn.moveSuggestion!.locationId).toBe("cafe");
+    expect(turn.moveSuggestion!.locationName).toBe("Corner Cafe");
+
+    // Accept move together -> moves to cafe and brings Hana along despite 08:45 routine
+    const moveRes = await app.request("/api/world/move", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        targetLocationId: turn.moveSuggestion!.locationId,
+        companionCharacterId: "hana",
+      }),
+    });
+    expect(moveRes.status).toBe(200);
+    const nextScene = (await moveRes.json()) as {
+      location: { id: string };
+      presentNpcs: Array<{ characterId: string }>;
+    };
+    expect(nextScene.location.id).toBe("cafe");
+    expect(nextScene.presentNpcs.some((n) => n.characterId === "hana")).toBe(true);
+  });
 });

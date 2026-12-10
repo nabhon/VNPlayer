@@ -33,6 +33,7 @@ export class WorldStateManager {
   private playerName = "Player";
   private clock: WorldClock;
   private currentLocationId: string | null;
+  private companionOverride: { characterId: string; locationId: string } | null = null;
   private runtimeStates = new Map<string, CharacterRuntimeState>();
   private chatHistories = new Map<string, ChatHistoryEntry[]>();
   private characterMemories = new Map<string, CharacterMemory>();
@@ -560,14 +561,47 @@ export class WorldStateManager {
     this.ensureCharacterStates(characters);
     const location = this.resolveCurrentLocation(locations);
 
-    const sceneKey = `${this.activeSaveId}:${location.id}:${this.clock.day}:${this.clock.minuteOfDay}:${characters.map((c) => c.id).join(",")}`;
+    const sceneKey = `${this.activeSaveId}:${location.id}:${this.clock.day}:${this.clock.minuteOfDay}:${this.companionOverride?.characterId ?? ""}:${this.companionOverride?.locationId ?? ""}:${characters.map((c) => c.id).join(",")}`;
     if (this.cachedSceneKey !== sceneKey) {
-      this.cachedPresentNpcs = resolvePresentNpcs(
+      const present = resolvePresentNpcs(
         characters,
         location,
         this.clock,
         this.runtimeStates,
         this.rng
+      );
+
+      // If an NPC moved here together with the player, ensure they appear in this scene
+      if (
+        this.companionOverride &&
+        this.companionOverride.locationId === location.id &&
+        !present.some((p) => p.characterId === this.companionOverride!.characterId)
+      ) {
+        const compChar = characters.find(
+          (c) => c.id === this.companionOverride!.characterId
+        );
+        const usedSlotIds = new Set(present.map((p) => p.slot.id));
+        const freeSlot =
+          location.slots.find((s) => !usedSlotIds.has(s.id)) ?? location.slots[0];
+        if (compChar && freeSlot) {
+          const state = this.getCharacterState(compChar);
+          present.push({
+            characterId: compChar.id,
+            name: compChar.name,
+            base: this.getEffectiveBase(compChar),
+            face: state.currentFace,
+            availableBases: compChar.availableBases,
+            availableFaces: compChar.availableFaces,
+            spriteScale: compChar.spriteScale ?? 1,
+            spriteOffsetY: compChar.spriteOffsetY ?? 0,
+            mood: state.mood,
+            slot: freeSlot,
+          });
+        }
+      }
+
+      this.cachedPresentNpcs = present.sort(
+        (a, b) => a.slot.zIndex - b.slot.zIndex
       );
       this.cachedSceneKey = sceneKey;
     }
@@ -584,12 +618,16 @@ export class WorldStateManager {
     targetLocationId: string,
     characters: readonly LoadedCharacter[],
     locations: readonly LoadedLocation[],
-    travelMinutes = 10
+    travelMinutes = 10,
+    companionCharacterId?: string
   ): RoamSceneState {
     const target = locations.find((l) => l.id === targetLocationId);
     if (!target) {
       throw new Error(`Unknown location "${targetLocationId}"`);
     }
+    this.companionOverride = companionCharacterId
+      ? { characterId: companionCharacterId, locationId: target.id }
+      : null;
     if (this.currentLocationId !== target.id) {
       this.currentLocationId = target.id;
       this.clock = advanceClock(this.clock, travelMinutes);
@@ -606,6 +644,7 @@ export class WorldStateManager {
   ): RoamSceneState {
     const safeMinutes = Math.max(1, Math.min(1440, Math.floor(minutes)));
     this.clock = advanceClock(this.clock, safeMinutes);
+    this.companionOverride = null;
     this.persistWorldToDb();
     this.invalidateSceneCache();
     return this.getScene(characters, locations);
@@ -616,6 +655,7 @@ export class WorldStateManager {
     locations: readonly LoadedLocation[]
   ): RoamSceneState {
     this.clock = sleepUntilMorning(this.clock, 480);
+    this.companionOverride = null;
     for (const [id, state] of this.runtimeStates.entries()) {
       const char = characters.find((c) => c.id === id);
       state.energy = char?.defaultMood.energy ?? 80;

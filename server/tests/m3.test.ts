@@ -25,7 +25,7 @@ function makeCharacter(): LoadedCharacter {
     },
     defaultMood: { mood: "neutral", energy: 80, affection: 10, note: "" },
     routine: [],
-    availableBases: ["default", "1"],
+    availableBases: ["default", "alternate"],
     availableFaces: ["neutral", "happy", "blush", "surprise"],
   };
 }
@@ -36,7 +36,7 @@ describe("Milestone 3: Turn Parser", () => {
   test("parses 3 XML beats with actions, dialogue, base change, and state tag", () => {
     const raw = `
       <beat face="surprise">*She blinks.* "Wait, really?"</beat>
-      <beat face="blush" base="1">*She changes into her sweater.* "How is this?"</beat>
+      <beat face="blush" base="alternate">*She changes into her sweater.* "How is this?"</beat>
       <beat face="happy">"Let's grab coffee!"</beat>
       <state mood="happy" affection_delta="2" energy_delta="-5" note="Excited" />
     `;
@@ -49,7 +49,7 @@ describe("Milestone 3: Turn Parser", () => {
     });
     expect(res.beats[1]).toEqual({
       face: "blush",
-      base: "1",
+      base: "alternate",
       action: "She changes into her sweater.",
       dialogue: "How is this?",
     });

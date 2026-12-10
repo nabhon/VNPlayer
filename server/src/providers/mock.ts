@@ -26,9 +26,34 @@ export class MockLLMProvider implements LLMProvider {
       };
     }
 
+    // Test keyword: move / go somewhere
+    const otherLocs = (ctx.allLocations ?? []).filter(
+      (l) => l.id !== ctx.location.id
+    );
+    const mentionedLoc = otherLocs.find(
+      (l) =>
+        lower.includes(l.id.toLowerCase()) ||
+        lower.includes(l.name.toLowerCase())
+    );
+    if (
+      mentionedLoc ||
+      (otherLocs.length > 0 &&
+        (lower.includes("move") || lower.includes("go to") || lower.includes("head to")))
+    ) {
+      const target = mentionedLoc ?? otherLocs[0]!;
+      return {
+        rawText: [
+          `<beat face="happy">*${ctx.character.name}'s eyes light up at the idea.* "Ooh, going to ${target.name} sounds great right now!"</beat>`,
+          `<beat face="blush">*She gathers her things and looks at you expectantly.* "Shall we head over to ${target.name} together?"</beat>`,
+          `<move location="${target.id}" reason="Wants to hang out at ${target.name} with you." />`,
+          `<state mood="happy" affection_delta="1" note="Suggested going to ${target.name}." />`,
+        ].join("\n"),
+      };
+    }
+
     if (lower.includes("outfit") || lower.includes("change")) {
       const nextBase =
-        ctx.characterState.currentBase === "1" ? "default" : "1";
+        ctx.characterState.currentBase === "alternate" ? "default" : "alternate";
       return {
         rawText: [
           `<beat face="surprise">*${ctx.character.name} blinks and glances down at her clothes.* "Oh, you want me to change outfits?"</beat>`,

@@ -24,14 +24,14 @@
       "name": "Main Prompt",
       "role": "system",
       "enabled": true,
-      "content": "You are roleplaying as {{char}} in a Visual Novel. Reply in 1 to {{maxBeats}} <beat face=\"...\"> blocks. Use *asterisks* for actions/narration and quotes for spoken dialogue. Optional outfit changes use base=\"default|1|2|3\". End with <state mood=\"...\" affection_delta=\"0\" />."
+      "content": "You are roleplaying as {{char}} in a Visual Novel. Reply in 1 to {{maxBeats}} <beat face=\"...\"> blocks. Use *asterisks* for actions/narration and quotes for spoken dialogue. Optional outfit changes use base=\"default|alternate|off\" (use \"off\" only if the scene explicitly calls for no clothes). If you want to suggest moving to another available location (or agree to the player's suggestion to go somewhere), include <move location=\"location_id\" reason=\"short reason\" />. End with <state mood=\"...\" affection_delta=\"0\" />."
     },
     {
       "id": "world_context",
       "name": "World & Timeline",
       "role": "system",
       "enabled": true,
-      "content": "[Timeline] Day {{day}} ({{weekday}}), {{time}} ({{period}}) | Location: {{locationName}} — {{locationDescription}}\nNearby NPCs: {{nearbyNpcs}}\n{{userPersona}}"
+      "content": "[Timeline] Day {{day}} ({{weekday}}), {{time}} ({{period}}) | Location: {{locationName}} — {{locationDescription}}\nAvailable Locations: {{availableLocations}}\nNearby NPCs: {{nearbyNpcs}}\n{{userPersona}}"
     },
     {
       "id": "character_card",

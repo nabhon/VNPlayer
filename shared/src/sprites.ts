@@ -1,4 +1,4 @@
-export const BASE_KEYS = ["default", "1", "2", "3"] as const;
+export const BASE_KEYS = ["default", "alternate", "off"] as const;
 export type BaseKey = (typeof BASE_KEYS)[number];
 
 export const FACE_KEYS = [

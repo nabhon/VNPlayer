@@ -29,7 +29,7 @@ function makeTestLocation(): LoadedLocation {
   };
 }
 
-function makeTestCharacter(id: string, base: "default" | "1" = "default"): LoadedCharacter {
+function makeTestCharacter(id: string, base: "default" | "alternate" = "default"): LoadedCharacter {
   return {
     id,
     name: id.toUpperCase(),
@@ -66,7 +66,7 @@ function makeTestCharacter(id: string, base: "default" | "1" = "default"): Loade
         base,
       },
     ],
-    availableBases: ["default", "1"],
+    availableBases: ["default", "alternate"],
     availableFaces: ["neutral", "happy"],
   };
 }
@@ -110,21 +110,21 @@ describe("Milestone 2: World Clock Engine", () => {
 
 describe("Milestone 2: Routine & Random Empty Slot Resolver", () => {
   test("matches routine windows and resolves outfits", () => {
-    const char = makeTestCharacter("hana", "1");
+    const char = makeTestCharacter("hana", "alternate");
     const morning = createClock(1, 0, 9 * 60);
     const afternoon = createClock(1, 0, 13 * 60);
 
     expect(findActiveRoutine(char, morning)?.locationId).toBe("classroom");
     expect(findActiveRoutine(char, afternoon)?.locationId).toBe("cafe");
-    expect(findActiveRoutine(char, afternoon)?.base).toBe("1");
+    expect(findActiveRoutine(char, afternoon)?.base).toBe("alternate");
   });
 
   test("places multiple NPCs into distinct random empty slots with zero overlap", () => {
     const loc = makeTestLocation();
     const chars = [
-      makeTestCharacter("a", "1"),
+      makeTestCharacter("a", "alternate"),
       makeTestCharacter("b", "default"),
-      makeTestCharacter("c", "1"),
+      makeTestCharacter("c", "alternate"),
     ];
     const clock = createClock(1, 0, 13 * 60);
     const states = new Map<string, CharacterRuntimeState>();
@@ -180,7 +180,7 @@ describe("Milestone 2: World API Routes", () => {
     expect(afterMove.clock.formattedTime).toBe("12:40");
     const hanaInCafe = afterMove.presentNpcs.find((n) => n.characterId === "hana");
     expect(hanaInCafe).toBeDefined();
-    expect(hanaInCafe!.base).toBe("1");
+    expect(hanaInCafe!.base).toBe("alternate");
 
     // Sleep -> Day 2 Tue 08:00
     const sleepRes = await app.request("/api/world/sleep", { method: "POST" });

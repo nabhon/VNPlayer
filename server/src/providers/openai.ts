@@ -11,12 +11,15 @@ export interface OpenAIProviderOptions {
   fetchImpl?: typeof fetch;
 }
 
-export function buildDeliverVnTurnTool(maxBeats = 3) {
+export function buildDeliverVnTurnTool(
+  maxBeats = 3,
+  availableLocationIds: readonly string[] = []
+) {
   return {
     type: "function",
     function: {
       name: "deliver_vn_turn",
-      description: `Deliver 1 to ${maxBeats} sequential Visual Novel beats with character face/outfit changes and optional mood update.`,
+      description: `Deliver 1 to ${maxBeats} sequential Visual Novel beats with character face/outfit changes, optional mood update, and optional location move suggestion.`,
       parameters: {
         type: "object",
         properties: {
@@ -39,6 +42,19 @@ export function buildDeliverVnTurnTool(maxBeats = 3) {
           affectionDelta: { type: "number" },
           energyDelta: { type: "number" },
           note: { type: "string" },
+          suggestMove: {
+            type: "object",
+            description:
+              "Optional: call when suggesting to move to another location together or agreeing to the player's request to go somewhere.",
+            properties: {
+              locationId:
+                availableLocationIds.length > 0
+                  ? { type: "string", enum: [...availableLocationIds] }
+                  : { type: "string" },
+              reason: { type: "string" },
+            },
+            required: ["locationId"],
+          },
         },
         required: ["beats"],
       },
@@ -108,7 +124,12 @@ export class OpenAICompatibleProvider implements LLMProvider {
     }
 
     if (preset.controlMode === "tools") {
-      payload.tools = [buildDeliverVnTurnTool(preset.maxBeats || 3)];
+      const otherLocIds = (ctx.allLocations ?? [])
+        .filter((l) => l.id !== ctx.location.id)
+        .map((l) => l.id);
+      payload.tools = [
+        buildDeliverVnTurnTool(preset.maxBeats || 3, otherLocIds),
+      ];
       payload.tool_choice = {
         type: "function",
         function: { name: "deliver_vn_turn" },

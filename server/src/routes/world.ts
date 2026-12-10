@@ -18,6 +18,7 @@ export function createWorldRoutes(
     const body = (await c.req.json().catch(() => null)) as {
       targetLocationId?: string;
       travelMinutes?: number;
+      companionCharacterId?: string;
     } | null;
 
     if (!body?.targetLocationId || typeof body.targetLocationId !== "string") {
@@ -30,7 +31,10 @@ export function createWorldRoutes(
         body.targetLocationId,
         data.characters,
         data.locations,
-        typeof body.travelMinutes === "number" ? body.travelMinutes : 10
+        typeof body.travelMinutes === "number" ? body.travelMinutes : 10,
+        typeof body.companionCharacterId === "string"
+          ? body.companionCharacterId
+          : undefined
       );
       return c.json(scene);
     } catch (err) {

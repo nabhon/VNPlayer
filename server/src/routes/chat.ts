@@ -184,6 +184,7 @@ export function createChatRoutes(
       character,
       characterState: { ...characterState, currentBase: effectiveBase },
       location: scene.location,
+      allLocations: data.locations,
       clock: scene.clock,
       nearbyNpcs: scene.presentNpcs,
       allCharacters: data.characters,
@@ -198,6 +199,7 @@ export function createChatRoutes(
       character,
       characterState: { ...characterState, currentBase: effectiveBase },
       location: scene.location,
+      allLocations: data.locations,
       clock: scene.clock,
       playerMessage: body.message.trim(),
       history,
@@ -212,14 +214,18 @@ export function createChatRoutes(
           character,
           effectiveBase,
           maxBeats,
-          characterState.currentFace
+          characterState.currentFace,
+          data.locations,
+          scene.location.id
         )
       : parseTagTurn(
           providerOutput.rawText,
           character,
           effectiveBase,
           maxBeats,
-          characterState.currentFace
+          characterState.currentFace,
+          data.locations,
+          scene.location.id
         );
 
     const { characterState: updatedState, clock } = worldState.recordChatTurn(
@@ -235,6 +241,7 @@ export function createChatRoutes(
       characterId: character.id,
       beats: parsed.beats,
       ...(parsed.moodUpdate ? { moodUpdate: parsed.moodUpdate } : {}),
+      ...(parsed.moveSuggestion ? { moveSuggestion: parsed.moveSuggestion } : {}),
       characterState: {
         ...updatedState,
         currentBase: worldState.getEffectiveBase(character),
@@ -324,6 +331,7 @@ export function createChatRoutes(
       character,
       characterState: { ...characterState, currentBase: effectiveBase },
       location: scene.location,
+      allLocations: data.locations,
       clock: scene.clock,
       nearbyNpcs: scene.presentNpcs,
       allCharacters: data.characters,
@@ -338,6 +346,7 @@ export function createChatRoutes(
       character,
       characterState: { ...characterState, currentBase: effectiveBase },
       location: scene.location,
+      allLocations: data.locations,
       clock: scene.clock,
       playerMessage: openingPrompt,
       history,
@@ -352,14 +361,18 @@ export function createChatRoutes(
           character,
           effectiveBase,
           maxBeats,
-          characterState.currentFace
+          characterState.currentFace,
+          data.locations,
+          scene.location.id
         )
       : parseTagTurn(
           providerOutput.rawText,
           character,
           effectiveBase,
           maxBeats,
-          characterState.currentFace
+          characterState.currentFace,
+          data.locations,
+          scene.location.id
         );
 
     const { characterState: updatedState, clock } = worldState.recordOpeningTurn(
@@ -439,6 +452,7 @@ export function createChatRoutes(
       character,
       characterState: { ...characterState, currentBase: effectiveBase },
       location: scene.location,
+      allLocations: data.locations,
       clock: scene.clock,
       nearbyNpcs: scene.presentNpcs,
       allCharacters: data.characters,
@@ -453,6 +467,7 @@ export function createChatRoutes(
       character,
       characterState: { ...characterState, currentBase: effectiveBase },
       location: scene.location,
+      allLocations: data.locations,
       clock: scene.clock,
       playerMessage: promptText,
       history: historyBeforePrompt,
@@ -467,14 +482,18 @@ export function createChatRoutes(
           character,
           effectiveBase,
           maxBeats,
-          characterState.currentFace
+          characterState.currentFace,
+          data.locations,
+          scene.location.id
         )
       : parseTagTurn(
           providerOutput.rawText,
           character,
           effectiveBase,
           maxBeats,
-          characterState.currentFace
+          characterState.currentFace,
+          data.locations,
+          scene.location.id
         );
 
     const { characterState: updatedState, clock } =
@@ -489,6 +508,7 @@ export function createChatRoutes(
       characterId: character.id,
       beats: parsed.beats,
       ...(parsed.moodUpdate ? { moodUpdate: parsed.moodUpdate } : {}),
+      ...(parsed.moveSuggestion ? { moveSuggestion: parsed.moveSuggestion } : {}),
       characterState: {
         ...updatedState,
         currentBase: worldState.getEffectiveBase(character),

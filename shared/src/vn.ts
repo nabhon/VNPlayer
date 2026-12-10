@@ -17,9 +17,16 @@ export interface MoodUpdate {
   note?: string;
 }
 
+export interface LocationMoveSuggestion {
+  locationId: string;
+  locationName: string;
+  reason?: string;
+}
+
 export interface VNTurnResponse {
   beats: VNBeat[];
   moodUpdate?: MoodUpdate;
+  moveSuggestion?: LocationMoveSuggestion;
 }
 
 export interface ChatHistoryEntry {
@@ -52,6 +59,7 @@ export interface ChatTurnResult {
   characterId: string;
   beats: VNBeat[];
   moodUpdate?: MoodUpdate;
+  moveSuggestion?: LocationMoveSuggestion;
   characterState: CharacterRuntimeState;
   clock: WorldClock;
   rawOutput: string;

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   BASE_KEYS,
   FACE_KEYS,
@@ -43,7 +43,11 @@ function emptyCharacter(): CharacterConfig {
       speechStyle: "",
       backstory: "",
     },
-    spriteLabels: { default: "Default Outfit" },
+    spriteLabels: {
+      default: "Default Outfit",
+      alternate: "Alternate Outfit",
+      off: "No Clothes",
+    },
     spriteScale: 1,
     spriteOffsetY: 0,
     defaultMood: { mood: "neutral", energy: 80, affection: 10, note: "" },
@@ -90,6 +94,84 @@ export function ContentEditor({
   const [isNewLoc, setIsNewLoc] = useState(false);
   const [selectedSlotIdx, setSelectedSlotIdx] = useState<number | null>(null);
   const [previewCharId, setPreviewCharId] = useState<string>("");
+
+  // Drag / corner-resize state for Location Editor canvas
+  const canvasRef = useRef<HTMLDivElement | null>(null);
+  const didDragRef = useRef(false);
+  const [dragOp, setDragOp] = useState<{
+    mode: "move" | "resize";
+    slotIdx: number;
+    startClientX: number;
+    startClientY: number;
+    startXPercent: number;
+    startYPercent: number;
+    startScale: number;
+    centerPxX: number;
+    centerPxY: number;
+    startDist: number;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!dragOp) return;
+
+    function onPointerMove(e: PointerEvent) {
+      if (!dragOp || !canvasRef.current) return;
+      const rect = canvasRef.current.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+
+      const dx = e.clientX - dragOp.startClientX;
+      const dy = e.clientY - dragOp.startClientY;
+      if (Math.hypot(dx, dy) > 3) {
+        didDragRef.current = true;
+      }
+
+      if (dragOp.mode === "move") {
+        const nextX = Math.round(
+          Math.max(0, Math.min(100, dragOp.startXPercent + (dx / rect.width) * 100))
+        );
+        const nextY = Math.round(
+          Math.max(0, Math.min(100, dragOp.startYPercent + (dy / rect.height) * 100))
+        );
+        setLocDraft((prev) => {
+          const slots = [...prev.slots];
+          const cur = slots[dragOp.slotIdx];
+          if (!cur) return prev;
+          slots[dragOp.slotIdx] = { ...cur, xPercent: nextX, yPercent: nextY };
+          return { ...prev, slots };
+        });
+      } else {
+        const curDist = Math.max(
+          10,
+          Math.hypot(e.clientX - dragOp.centerPxX, e.clientY - dragOp.centerPxY)
+        );
+        const ratio = curDist / Math.max(10, dragOp.startDist);
+        const nextScale =
+          Math.round(Math.max(0.25, Math.min(2.0, dragOp.startScale * ratio)) * 20) /
+          20;
+        setLocDraft((prev) => {
+          const slots = [...prev.slots];
+          const cur = slots[dragOp.slotIdx];
+          if (!cur) return prev;
+          slots[dragOp.slotIdx] = { ...cur, scale: nextScale };
+          return { ...prev, slots };
+        });
+      }
+    }
+
+    function onPointerUp() {
+      setDragOp(null);
+      window.setTimeout(() => {
+        didDragRef.current = false;
+      }, 0);
+    }
+
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", onPointerUp);
+    return () => {
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerUp);
+    };
+  }, [dragOp]);
 
   async function refreshAll(selectCharId?: string, selectLocId?: string) {
     const [cRes, lRes] = await Promise.all([
@@ -287,19 +369,51 @@ export function ContentEditor({
   }
 
   function handlePlaceSlotClick(e: React.MouseEvent<HTMLDivElement>) {
+    if (didDragRef.current) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const xPercent = Math.round(((e.clientX - rect.left) / rect.width) * 100);
     const yPercent = Math.round(((e.clientY - rect.top) / rect.height) * 100);
     const nextSlot: AnchorSlot = {
       id: `slot_${locDraft.slots.length + 1}`,
       xPercent: Math.max(5, Math.min(95, xPercent)),
-      yPercent: Math.max(20, Math.min(98, yPercent)),
+      yPercent: Math.max(15, Math.min(98, yPercent)),
       scale: 0.75,
       zIndex: 2,
     };
     const nextSlots = [...locDraft.slots, nextSlot];
     setLocDraft({ ...locDraft, slots: nextSlots });
     setSelectedSlotIdx(nextSlots.length - 1);
+  }
+
+  function startSlotDrag(
+    e: React.PointerEvent,
+    idx: number,
+    mode: "move" | "resize"
+  ) {
+    e.stopPropagation();
+    e.preventDefault();
+    const slot = locDraft.slots[idx];
+    const rect = canvasRef.current?.getBoundingClientRect();
+    if (!slot || !rect) return;
+    setSelectedSlotIdx(idx);
+    const centerPxX = rect.left + (slot.xPercent / 100) * rect.width;
+    const centerPxY = rect.top + (slot.yPercent / 100) * rect.height;
+    const startDist = Math.max(
+      10,
+      Math.hypot(e.clientX - centerPxX, e.clientY - centerPxY)
+    );
+    setDragOp({
+      mode,
+      slotIdx: idx,
+      startClientX: e.clientX,
+      startClientY: e.clientY,
+      startXPercent: slot.xPercent,
+      startYPercent: slot.yPercent,
+      startScale: slot.scale,
+      centerPxX,
+      centerPxY,
+      startDist,
+    });
   }
 
   function updateSlot(idx: number, patch: Partial<AnchorSlot>) {
@@ -965,7 +1079,7 @@ export function ContentEditor({
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-semibold uppercase tracking-wider text-slate-400">
-                      Center-Anchored Depth Placer (Click image to add node)
+                      Depth Placer (Drag node to move · Grab corner to resize · Click empty to add)
                     </span>
                     <div className="flex items-center gap-2">
                       <span className="text-slate-400">Preview:</span>
@@ -985,18 +1099,20 @@ export function ContentEditor({
                   </div>
 
                   <div
+                    ref={canvasRef}
                     onClick={handlePlaceSlotClick}
-                    className="relative aspect-video w-full overflow-hidden rounded-xl border border-slate-700 bg-slate-950 cursor-crosshair"
+                    className="relative aspect-video w-full overflow-hidden rounded-xl border border-slate-700 bg-slate-950 cursor-crosshair select-none"
                   >
                     {activeLoadedLoc && (
                       <img
                         src={`${activeLoadedLoc.backgroundUrl}?v=${cacheBust}`}
                         alt={activeLoadedLoc.name}
                         className="h-full w-full object-cover opacity-85 pointer-events-none"
+                        draggable={false}
                       />
                     )}
 
-                    {/* Center-anchored depth ghosts / character previews sorted by zIndex */}
+                    {/* Center-anchored draggable & corner-resizable nodes */}
                     {locDraft.slots.map((slot, idx) => {
                       const previewChar = characters.find(
                         (c) => c.id === previewCharId
@@ -1007,10 +1123,8 @@ export function ContentEditor({
                       return (
                         <div
                           key={`${slot.id}-${idx}`}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setSelectedSlotIdx(idx);
-                          }}
+                          onClick={(e) => e.stopPropagation()}
+                          onPointerDown={(e) => startSlotDrag(e, idx, "move")}
                           style={{
                             left: `${slot.xPercent}%`,
                             top: `${slot.yPercent}%`,
@@ -1018,7 +1132,7 @@ export function ContentEditor({
                             transform: `translate(-50%, -50%) scale(${finalScale})`,
                             transformOrigin: "center center",
                           }}
-                          className="absolute cursor-pointer"
+                          className="absolute cursor-grab active:cursor-grabbing touch-none"
                         >
                           {previewChar ? (
                             <div
@@ -1028,6 +1142,7 @@ export function ContentEditor({
                                   : "hover:ring-1 hover:ring-white/50"
                               }`}
                             >
+                              <div className="pointer-events-none absolute bottom-[1.5%] left-1/2 h-[5.5%] w-[44%] -translate-x-1/2 rounded-full bg-black/55 blur-sm" />
                               <SpriteRenderer
                                 characterId={previewChar.id}
                                 availableBases={previewChar.availableBases}
@@ -1048,15 +1163,38 @@ export function ContentEditor({
                             />
                           )}
 
+                          {/* 4 Corner Resize Handles when selected */}
+                          {isSelected && (
+                            <>
+                              {(
+                                [
+                                  "-top-2 -left-2 cursor-nwse-resize",
+                                  "-top-2 -right-2 cursor-nesw-resize",
+                                  "-bottom-2 -left-2 cursor-nesw-resize",
+                                  "-bottom-2 -right-2 cursor-nwse-resize",
+                                ] as const
+                              ).map((posClass, hIdx) => (
+                                <div
+                                  key={hIdx}
+                                  onPointerDown={(e) =>
+                                    startSlotDrag(e, idx, "resize")
+                                  }
+                                  title="Drag corner to resize scale"
+                                  className={`absolute h-4 w-4 rounded-sm border-2 border-white bg-sky-500 shadow-md ${posClass}`}
+                                />
+                              ))}
+                            </>
+                          )}
+
                           {/* Center Pin Badge */}
                           <span
-                            className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border px-2 py-0.5 font-mono text-[10px] font-bold shadow ${
+                            className={`pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border px-2 py-0.5 font-mono text-[10px] font-bold shadow ${
                               isSelected
                                 ? "border-white bg-sky-600 text-white"
                                 : "border-indigo-300 bg-slate-950/90 text-indigo-200"
                             }`}
                           >
-                            {slot.id} (L{slot.zIndex})
+                            {slot.id} (Z:{slot.zIndex})
                           </span>
                         </div>
                       );

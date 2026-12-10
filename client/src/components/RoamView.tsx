@@ -44,13 +44,11 @@ export function RoamView({
               className="group absolute cursor-pointer focus:outline-none transition duration-200 hover:brightness-110"
               title={`Talk to ${npc.name}`}
             >
-              {/* Floating Nameplate above sprite head */}
-              <div className="pointer-events-none absolute -top-2 left-1/2 z-30 -translate-x-1/2 whitespace-nowrap rounded-full border border-slate-400/60 bg-[#050a24]/90 px-3.5 py-1 text-xs font-semibold text-white shadow-lg backdrop-blur transition-all group-hover:-translate-y-1 group-hover:border-sky-400">
-                <span>{npc.name}</span>
-                <span className="ml-1.5 rounded bg-sky-500/25 px-1.5 py-0.5 text-[10px] font-normal text-sky-200">
-                  {npc.mood}
-                </span>
-              </div>
+              {/* Soft Ground Shadow under character feet (scales naturally with depth) */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute bottom-[1.5%] left-1/2 z-0 h-[5.5%] w-[44%] -translate-x-1/2 rounded-full bg-black/60 blur-md"
+              />
 
               {/* Square 1:1 Sprite Frame (matches 1024x1024 sprites natively) */}
               <SpriteRenderer
@@ -60,7 +58,7 @@ export function RoamView({
                 base={npc.base}
                 face={npc.face}
                 alt={npc.name}
-                className="h-[78vh] w-[78vh] max-w-none drop-shadow-[0_14px_28px_rgba(0,0,0,0.6)]"
+                className="relative z-10 h-[78vh] w-[78vh] max-w-none drop-shadow-[0_14px_28px_rgba(0,0,0,0.6)]"
               />
             </button>
           );

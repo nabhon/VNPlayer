@@ -26,14 +26,14 @@ describe("Milestone 1: Universal Sprite Resolver", () => {
   });
 
   test("returns requested base when available, otherwise falls back to default", () => {
-    const available = ["default", "1"];
-    expect(resolveBaseSprite(available, "1")).toBe("1");
-    expect(resolveBaseSprite(available, "3")).toBe("default");
+    const available = ["default", "alternate"];
+    expect(resolveBaseSprite(available, "alternate")).toBe("alternate");
+    expect(resolveBaseSprite(available, "off")).toBe("default");
     expect(resolveBaseSprite(available, "invalid")).toBe("default");
   });
 
   test("exports constant BASE_KEYS and FACE_KEYS", () => {
-    expect(BASE_KEYS).toEqual(["default", "1", "2", "3"]);
+    expect(BASE_KEYS).toEqual(["default", "alternate", "off"]);
     expect(FACE_KEYS).toEqual([
       "neutral",
       "happy",
@@ -58,7 +58,7 @@ describe("Milestone 1: Data Loader", () => {
     expect(hana!.attributes.gender).toBe("Female");
     expect(hana!.attributes.species).toBe("Human");
     expect(hana!.availableBases).toContain("default");
-    expect(hana!.availableBases).toContain("1");
+    expect(hana!.availableBases).toContain("alternate");
     expect(hana!.availableFaces).toContain("neutral");
     expect(hana!.availableFaces).toContain("happy");
     expect(hana!.availableFaces).not.toContain("cry");

@@ -33,10 +33,10 @@ function makeFixture() {
       speechStyle: "Casual",
       backstory: "Works at the cafe.",
     },
-    spriteLabels: { default: "Uniform", "1": "Sweater" },
+    spriteLabels: { default: "Uniform", alternate: "Sweater", off: "No Clothes" },
     defaultMood: { mood: "neutral", energy: 80, affection: 10, note: "" },
     routine: [],
-    availableBases: ["default", "1"],
+    availableBases: ["default", "alternate"],
     availableFaces: ["neutral", "happy", "blush", "surprise"],
   };
 
@@ -46,7 +46,7 @@ function makeFixture() {
     energy: 75,
     affection: 22,
     statusNote: "Feeling good",
-    currentBase: "1",
+    currentBase: "alternate",
     currentFace: "happy",
     lastInteractedDay: 1,
     lastInteractedMinute: 510,
@@ -125,7 +125,7 @@ describe("Milestone 4: SillyTavern-Style Prompt Builder & Context Trimmer", () =
     expect(allText).toContain("Day 2 (Tue) 13:15 at Corner Cafe.");
     expect(allText).toContain("Female Human 162 cm 50 kg Warm amber");
     expect(allText).toContain("Likes: Iced coffee");
-    expect(allText).toContain("Outfits: default (Uniform), 1 (Sweater)");
+    expect(allText).toContain("Outfits: default (Uniform), alternate (Sweater)");
     expect(allText).toContain("Met at classroom.");
     expect(allText).not.toContain("SHOULD_NOT_APPEAR");
 

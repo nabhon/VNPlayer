@@ -12,6 +12,7 @@ export interface ProviderTurnContext {
   character: LoadedCharacter;
   characterState: CharacterRuntimeState;
   location: LoadedLocation;
+  allLocations?: readonly LoadedLocation[];
   clock: WorldClock;
   playerMessage: string;
   history: readonly ChatHistoryEntry[];

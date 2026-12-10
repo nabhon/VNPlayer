@@ -7,6 +7,7 @@ import type {
   ChatTurnResult,
   FaceKey,
   LoadedLocation,
+  LocationMoveSuggestion,
   OpenConversationResult,
   PresentNpc,
   TurnDebugInfo,
@@ -20,6 +21,7 @@ export interface VNStageProps {
   npc: PresentNpc;
   location: LoadedLocation;
   onClockUpdate: (clock: WorldClock) => void;
+  onAcceptMove: (targetLocationId: string, companionCharacterId: string) => Promise<void>;
   onLeave: () => void;
 }
 
@@ -27,6 +29,7 @@ export function VNStage({
   npc,
   location,
   onClockUpdate,
+  onAcceptMove,
   onLeave,
 }: VNStageProps) {
   const [characterState, setCharacterState] =
@@ -56,6 +59,10 @@ export function VNStage({
   // Input state
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
+  const [moving, setMoving] = useState(false);
+  const [pendingMove, setPendingMove] = useState<LocationMoveSuggestion | null>(
+    null
+  );
   const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
@@ -209,6 +216,7 @@ export function VNStage({
 
     setSending(true);
     setError(null);
+    setPendingMove(null);
     setInput("");
 
     try {
@@ -230,6 +238,7 @@ export function VNStage({
       const result = (await res.json()) as ChatTurnResult;
       setCharacterState(result.characterState);
       if (result.debug) setLastDebug(result.debug);
+      setPendingMove(result.moveSuggestion ?? null);
       onClockUpdate(result.clock);
 
       setBeats(result.beats);
@@ -248,6 +257,7 @@ export function VNStage({
     if (sending || history.length === 0) return;
     setSending(true);
     setError(null);
+    setPendingMove(null);
     try {
       const res = await fetch("/api/chat/regenerate", {
         method: "POST",
@@ -263,6 +273,7 @@ export function VNStage({
       const result = (await res.json()) as ChatTurnResult;
       setCharacterState(result.characterState);
       if (result.debug) setLastDebug(result.debug);
+      setPendingMove(result.moveSuggestion ?? null);
       onClockUpdate(result.clock);
 
       setBeats(result.beats);
@@ -396,6 +407,49 @@ export function VNStage({
         {error && (
           <div className="rounded-lg border border-rose-500/40 bg-rose-950/90 px-4 py-2 text-xs text-rose-200">
             {error}
+          </div>
+        )}
+
+        {/* AI Location Move Suggestion Prompt (shown once beats finish) */}
+        {pendingMove && !isTyping && !hasMoreBeats && !sending && (
+          <div className="mx-auto max-w-xl rounded-2xl border-2 border-sky-400/80 bg-[#050a24]/95 px-5 py-4 shadow-[0_12px_36px_rgba(0,0,0,0.8)] backdrop-blur-md">
+            <div className="text-sm font-semibold text-white">
+              <span className="text-sky-300">{npc.name}</span> wants to move to{" "}
+              <span className="text-amber-300">{pendingMove.locationName}</span>
+            </div>
+            {pendingMove.reason && (
+              <p className="mt-1 text-xs italic text-slate-300">
+                “{pendingMove.reason}”
+              </p>
+            )}
+            <div className="mt-3 flex items-center gap-2.5">
+              <button
+                type="button"
+                disabled={moving}
+                onClick={async () => {
+                  setMoving(true);
+                  try {
+                    await onAcceptMove(pendingMove.locationId, npc.characterId);
+                    setPendingMove(null);
+                  } finally {
+                    setMoving(false);
+                  }
+                }}
+                className="flex-1 rounded-xl bg-sky-600 px-4 py-2 text-xs font-semibold text-white hover:bg-sky-500 disabled:opacity-50 transition cursor-pointer"
+              >
+                {moving
+                  ? "Moving..."
+                  : `Yes — Move to ${pendingMove.locationName} (+10m)`}
+              </button>
+              <button
+                type="button"
+                disabled={moving}
+                onClick={() => setPendingMove(null)}
+                className="rounded-xl border border-slate-600 bg-slate-800/90 px-4 py-2 text-xs font-medium text-slate-200 hover:bg-slate-700 disabled:opacity-50 transition cursor-pointer"
+              >
+                No, stay here
+              </button>
+            </div>
           </div>
         )}
 

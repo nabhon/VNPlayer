@@ -3,6 +3,8 @@ import {
   resolveFaceSprite,
   type BaseKey,
   type LoadedCharacter,
+  type LoadedLocation,
+  type LocationMoveSuggestion,
   type MoodUpdate,
   type VNBeat,
   type VNTurnResponse,
@@ -66,6 +68,47 @@ function parseStateTag(rawText: string): MoodUpdate | undefined {
   return Object.keys(update).length > 0 ? update : undefined;
 }
 
+function resolveLocationSuggestion(
+  rawLocation: string | undefined,
+  reason: string | undefined,
+  allLocations?: readonly LoadedLocation[],
+  currentLocationId?: string
+): LocationMoveSuggestion | undefined {
+  if (!rawLocation?.trim() || !allLocations || allLocations.length === 0) {
+    return undefined;
+  }
+  const needle = rawLocation.trim().toLowerCase();
+  const match = allLocations.find(
+    (loc) =>
+      loc.id.toLowerCase() === needle || loc.name.toLowerCase() === needle
+  );
+  if (!match || match.id === currentLocationId) {
+    return undefined;
+  }
+  return {
+    locationId: match.id,
+    locationName: match.name,
+    ...(reason?.trim() ? { reason: reason.trim() } : {}),
+  };
+}
+
+function parseMoveTag(
+  rawText: string,
+  allLocations?: readonly LoadedLocation[],
+  currentLocationId?: string
+): LocationMoveSuggestion | undefined {
+  const match = /<(?:move|suggest_move)\b([^>]*)\/?>/i.exec(rawText);
+  if (!match) return undefined;
+  const attrs = parseAttributes(match[1] ?? "");
+  const rawLoc = attrs.location ?? attrs.locationid ?? attrs.to ?? attrs.target;
+  return resolveLocationSuggestion(
+    rawLoc,
+    attrs.reason,
+    allLocations,
+    currentLocationId
+  );
+}
+
 function fallbackPlainTextToBeats(
   rawText: string,
   character: LoadedCharacter,
@@ -74,6 +117,7 @@ function fallbackPlainTextToBeats(
 ): VNBeat[] {
   const cleaned = rawText
     .replace(/<state\b[^>]*\/?>/gi, "")
+    .replace(/<(?:move|suggest_move)\b[^>]*\/?>/gi, "")
     .replace(/<\/?beat\b[^>]*>/gi, "")
     .trim();
 
@@ -116,10 +160,13 @@ export function parseTagTurn(
   character: LoadedCharacter,
   currentBase: BaseKey,
   maxBeats = 3,
-  fallbackFace = "neutral"
+  fallbackFace = "neutral",
+  allLocations?: readonly LoadedLocation[],
+  currentLocationId?: string
 ): VNTurnResponse {
   const safeMax = Math.max(1, Math.min(3, Math.floor(maxBeats)));
   const moodUpdate = parseStateTag(rawText);
+  const moveSuggestion = parseMoveTag(rawText, allLocations, currentLocationId);
 
   const beatRegex = /<beat\b([^>]*)>([\s\S]*?)<\/beat>/gi;
   const beats: VNBeat[] = [];
@@ -148,12 +195,14 @@ export function parseTagTurn(
     return {
       beats: fallbackPlainTextToBeats(rawText, character, fallbackFace, safeMax),
       ...(moodUpdate ? { moodUpdate } : {}),
+      ...(moveSuggestion ? { moveSuggestion } : {}),
     };
   }
 
   return {
     beats,
     ...(moodUpdate ? { moodUpdate } : {}),
+    ...(moveSuggestion ? { moveSuggestion } : {}),
   };
 }
 
@@ -165,7 +214,9 @@ export function parseToolTurn(
   character: LoadedCharacter,
   currentBase: BaseKey,
   maxBeats = 3,
-  fallbackFace = "neutral"
+  fallbackFace = "neutral",
+  allLocations?: readonly LoadedLocation[],
+  currentLocationId?: string
 ): VNTurnResponse {
   const safeMax = Math.max(1, Math.min(3, Math.floor(maxBeats)));
   if (!toolArgs || typeof toolArgs !== "object") {
@@ -190,6 +241,10 @@ export function parseToolTurn(
     affectionDelta?: number;
     energyDelta?: number;
     note?: string;
+    suggestMove?: {
+      locationId?: string;
+      reason?: string;
+    };
   };
 
   const rawBeats = Array.isArray(obj.beats) ? obj.beats.slice(0, safeMax) : [];
@@ -226,6 +281,13 @@ export function parseToolTurn(
     moodUpdate.note = obj.note.trim();
   }
 
+  const moveSuggestion = resolveLocationSuggestion(
+    obj.suggestMove?.locationId,
+    obj.suggestMove?.reason,
+    allLocations,
+    currentLocationId
+  );
+
   return {
     beats:
       beats.length > 0
@@ -237,5 +299,6 @@ export function parseToolTurn(
             },
           ],
     ...(Object.keys(moodUpdate).length > 0 ? { moodUpdate } : {}),
+    ...(moveSuggestion ? { moveSuggestion } : {}),
   };
 }

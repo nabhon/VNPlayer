@@ -63,6 +63,42 @@ export function App() {
     setScene((prev) => (prev ? { ...prev, clock } : prev));
   }, []);
 
+  const handleAcceptMoveInVN = useCallback(
+    async (targetLocationId: string, companionCharacterId: string) => {
+      setBusy(true);
+      try {
+        const res = await fetch("/api/world/move", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            targetLocationId,
+            companionCharacterId,
+          }),
+        });
+        if (!res.ok) {
+          const errBody = (await res.json().catch(() => null)) as {
+            error?: string;
+          } | null;
+          throw new Error(errBody?.error ?? `Move failed (${res.status})`);
+        }
+        const nextScene = (await res.json()) as RoamSceneState;
+        setScene(nextScene);
+        const updatedNpc = nextScene.presentNpcs.find(
+          (n) => n.characterId === companionCharacterId
+        );
+        if (updatedNpc) {
+          setActiveNpc(updatedNpc);
+        }
+        setError(null);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Failed to move");
+      } finally {
+        setBusy(false);
+      }
+    },
+    []
+  );
+
   const handleLeaveVN = useCallback(() => {
     setActiveNpc(null);
     fetchScene();
@@ -92,6 +128,7 @@ export function App() {
             npc={activeNpc}
             location={scene.location}
             onClockUpdate={handleClockUpdate}
+            onAcceptMove={handleAcceptMoveInVN}
             onLeave={handleLeaveVN}
           />
         ) : (
