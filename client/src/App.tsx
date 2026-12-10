@@ -112,11 +112,12 @@ export function App() {
   }, [fetchScene]);
 
   return (
-    <div className="relative h-[100dvh] w-screen overflow-hidden bg-slate-950 text-slate-100">
+    <div className="relative h-[100dvh] w-screen overflow-hidden bg-[#0a0c10] text-neutral-100">
       <FloatingHud
         clock={scene?.clock ?? null}
         locationName={scene?.location.name}
         showTimeControls={activeNpc === null}
+        showUtilityButtons={activeNpc === null}
         busy={busy}
         onWait={(minutes) => postWorldAction("/api/world/wait", { minutes })}
         onSleep={() => postWorldAction("/api/world/sleep")}
@@ -125,8 +126,9 @@ export function App() {
       />
 
       {error && (
-        <div className="fixed top-24 left-1/2 z-50 -translate-x-1/2 rounded-xl border border-rose-500/50 bg-rose-950/90 px-4 py-2.5 text-xs text-rose-200 shadow-2xl backdrop-blur">
-          {error}
+        <div className="fixed top-20 left-1/2 z-50 -translate-x-1/2 flex items-center gap-2.5 border border-rose-500/60 border-l-4 border-l-rose-500 bg-black/90 px-4 py-2.5 font-mono text-xs text-rose-200 shadow-2xl backdrop-blur-md">
+          <span className="text-rose-400 font-bold tracking-wider">ALERT //</span>
+          <span>{error}</span>
         </div>
       )}
 
@@ -151,8 +153,13 @@ export function App() {
           />
         )
       ) : (
-        <div className="flex h-full items-center justify-center text-sm text-slate-400">
-          Loading VNPlayer...
+        <div className="flex h-full flex-col items-center justify-center gap-3 bg-[#0a0c10] font-mono">
+          <div className="h-0.5 w-32 overflow-hidden bg-white/10">
+            <div className="h-full w-1/2 bg-cyan-400 animate-pulse" />
+          </div>
+          <div className="text-xs tracking-[0.25em] text-neutral-400 uppercase">
+            PRTS // INITIALIZING RHODES ISLAND TERMINAL...
+          </div>
         </div>
       )}
 

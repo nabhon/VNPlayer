@@ -96,37 +96,43 @@ export function CharacterTrackerModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-2.5 sm:p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-2.5 sm:p-4 backdrop-blur-sm"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="flex max-h-[90dvh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-slate-700/80 bg-slate-900 shadow-2xl">
+      <div className="flex max-h-[90dvh] w-full max-w-4xl flex-col overflow-hidden border border-white/15 bg-[#101318] shadow-[0_24px_64px_rgba(0,0,0,0.85)]">
         {/* Header */}
-        <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 border-b border-slate-800 px-4 sm:px-6 py-3.5 sm:py-4">
-          <div>
-            <h2 className="text-base font-semibold text-white">
-              Character Tracker
-            </h2>
-            <p className="text-xs text-slate-400">
-              Live locations, mood, affection, and energy for all characters
-              {clock ? ` · Day ${clock.day} (${clock.weekday}) ${clock.formattedTime}` : ""}
-            </p>
+        <div className="ak-stripes flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 border-b border-white/12 bg-black/40 px-4 sm:px-6 py-3.5 sm:py-4">
+          <div className="flex items-stretch gap-3">
+            <div className="w-1 bg-cyan-400" />
+            <div>
+              <div className="font-mono text-[10px] tracking-[0.22em] text-cyan-400 uppercase">
+                RHODES ISLAND // PERSONNEL ROSTER
+              </div>
+              <h2 className="text-base font-bold tracking-wide text-white uppercase">
+                Operator Tracker
+              </h2>
+              <p className="font-mono text-[11px] text-neutral-400">
+                LIVE SECTOR DEPLOYMENT &amp; STATUS
+                {clock ? ` // DAY ${String(clock.day).padStart(2, "0")} (${clock.weekday.toUpperCase()}) ${clock.formattedTime}` : ""}
+              </p>
+            </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 font-mono">
             <button
               type="button"
               disabled={shuffling}
               onClick={handleToggleRoamingMode}
               title="Switch between Routine schedule and Full Random Roaming"
-              className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition cursor-pointer disabled:opacity-50 ${
+              className={`border px-2.5 py-1.5 text-[11px] uppercase tracking-wider transition cursor-pointer disabled:opacity-50 ${
                 roamingMode === "random"
-                  ? "border-amber-400/60 bg-amber-950/50 text-amber-200 hover:bg-amber-900/60"
-                  : "border-slate-700 bg-slate-800/80 text-slate-300 hover:border-slate-600 hover:text-white"
+                  ? "border-amber-400/70 bg-amber-500/15 text-amber-300 hover:bg-amber-500/25"
+                  : "border-white/15 bg-white/5 text-neutral-300 hover:border-white/40 hover:text-white"
               }`}
             >
-              {roamingMode === "random" ? "Mode: Random Roam" : "Mode: Routine"}
+              {roamingMode === "random" ? "MODE: RANDOM" : "MODE: ROUTINE"}
             </button>
 
             <button
@@ -134,39 +140,39 @@ export function CharacterTrackerModal({
               disabled={shuffling}
               onClick={handleShuffleLocations}
               title="Re-roll locations for randomly roaming characters"
-              className="rounded-lg border border-sky-500/40 bg-sky-950/50 px-3 py-1.5 text-xs font-medium text-sky-200 hover:bg-sky-900/60 transition cursor-pointer disabled:opacity-50"
+              className="border border-cyan-400/45 bg-cyan-500/10 px-2.5 py-1.5 text-[11px] uppercase tracking-wider text-cyan-300 hover:border-cyan-400 hover:bg-cyan-500/20 transition cursor-pointer disabled:opacity-50"
             >
-              {shuffling ? "Shuffling..." : "Shuffle"}
+              {shuffling ? "SYNCING..." : "SHUFFLE"}
             </button>
 
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-300 hover:bg-slate-700 cursor-pointer"
+              className="border border-white/20 bg-white/5 px-3 py-1.5 text-[11px] uppercase tracking-wider text-neutral-300 hover:border-white/50 hover:bg-white/10 hover:text-white cursor-pointer"
             >
-              Close
+              CLOSE
             </button>
           </div>
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto p-3.5 sm:p-6">
+        <div className="ak-scroll flex-1 overflow-y-auto p-3.5 sm:p-6">
           {error && (
-            <div className="mb-4 rounded-xl border border-rose-500/40 bg-rose-950/60 px-4 py-2.5 text-xs text-rose-200">
+            <div className="mb-4 border border-rose-500/50 border-l-4 border-l-rose-500 bg-rose-950/40 px-4 py-2.5 font-mono text-xs text-rose-200">
               {error}
             </div>
           )}
 
           {loading && characters.length === 0 ? (
-            <div className="py-12 text-center text-sm text-slate-400">
-              Loading characters...
+            <div className="py-12 text-center font-mono text-xs tracking-widest text-neutral-400 uppercase">
+              PRTS // FETCHING OPERATOR ROSTER...
             </div>
           ) : characters.length === 0 ? (
-            <div className="py-12 text-center text-sm text-slate-400">
-              No characters found. Add characters in Settings → Characters & Locations.
+            <div className="py-12 text-center font-mono text-xs text-neutral-400">
+              NO OPERATORS REGISTERED. ADD OPERATORS IN SYSTEM TERMINAL → OPERATORS &amp; LOCATIONS.
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
               {characters.map((ch) => {
                 const isHere =
                   ch.currentLocationId !== null &&
@@ -177,14 +183,14 @@ export function CharacterTrackerModal({
                 return (
                   <div
                     key={ch.characterId}
-                    className={`flex gap-4 rounded-xl border p-4 transition ${
+                    className={`relative flex gap-3.5 border p-3.5 transition ${
                       isHere
-                        ? "border-sky-500/50 bg-sky-950/20"
-                        : "border-slate-800 bg-slate-950/60"
+                        ? "border-cyan-400/55 border-l-2 border-l-cyan-400 bg-cyan-950/15"
+                        : "border-white/12 bg-[#151921]"
                     }`}
                   >
                     {/* 2-layer Sprite Portrait Thumbnail */}
-                    <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl border border-slate-700/70 bg-gradient-to-b from-slate-800/80 to-slate-950">
+                    <div className="relative h-24 w-24 shrink-0 overflow-hidden border border-white/15 bg-gradient-to-b from-neutral-800/70 to-black">
                       <SpriteRenderer
                         characterId={ch.characterId}
                         availableBases={ch.availableBases}
@@ -197,91 +203,91 @@ export function CharacterTrackerModal({
                       />
                     </div>
 
-                    {/* Character Info */}
+                    {/* Operator Info */}
                     <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
                       <div>
                         <div className="flex items-center justify-between gap-2">
-                          <h3 className="truncate text-sm font-semibold text-white">
+                          <h3 className="truncate text-sm font-bold tracking-wide text-white uppercase">
                             {ch.name}
                           </h3>
-                          <span className="shrink-0 rounded-full border border-violet-400/35 bg-violet-950/60 px-2 py-0.5 text-[11px] font-medium text-violet-200 capitalize">
+                          <span className="shrink-0 border border-white/15 bg-white/5 px-2 py-0.5 font-mono text-[10px] tracking-wider text-neutral-200 uppercase">
                             {ch.mood}
                           </span>
                         </div>
 
                         {ch.shortDescription && (
-                          <p className="mt-0.5 line-clamp-1 text-[11px] text-slate-400">
+                          <p className="mt-0.5 line-clamp-1 text-[11px] text-neutral-400">
                             {ch.shortDescription}
                           </p>
                         )}
 
-                        {/* Location Row */}
-                        <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
+                        {/* Sector Row */}
+                        <div className="mt-2 flex flex-wrap items-center gap-1.5 font-mono text-[11px]">
                           {ch.currentLocationName ? (
                             <span
-                              className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-medium ${
+                              className={`inline-flex items-center gap-1 border px-2 py-0.5 uppercase tracking-wide ${
                                 isHere
-                                  ? "border-sky-400/50 bg-sky-500/20 text-sky-200"
-                                  : "border-emerald-500/35 bg-emerald-950/50 text-emerald-200"
+                                  ? "border-cyan-400/60 bg-cyan-500/15 text-cyan-200"
+                                  : "border-white/15 bg-black/40 text-neutral-200"
                               }`}
                             >
                               <span>{ch.currentLocationName}</span>
                               {isHere && (
-                                <span className="text-[10px] text-sky-300">
-                                  (Here)
+                                <span className="text-[10px] text-cyan-300">
+                                  [HERE]
                                 </span>
                               )}
                             </span>
                           ) : (
-                            <span className="inline-flex items-center rounded-md border border-slate-700 bg-slate-900 px-2 py-0.5 text-slate-400">
-                              Away / Off-schedule
+                            <span className="inline-flex items-center border border-white/10 bg-black/40 px-2 py-0.5 text-neutral-500 uppercase">
+                              OFF-DUTY / AWAY
                             </span>
                           )}
 
                           {ch.isRandomRoaming && (
-                            <span className="rounded-md border border-amber-400/35 bg-amber-950/40 px-1.5 py-0.5 text-[10px] font-medium text-amber-200">
-                              Random
+                            <span className="border border-amber-400/40 bg-amber-500/10 px-1.5 py-0.5 text-[10px] text-amber-300 uppercase">
+                              ROAM
                             </span>
                           )}
                         </div>
                       </div>
 
-                      {/* Stats: Affection & Energy */}
-                      <div className="space-y-1.5 text-[11px]">
+                      {/* Stats (will migrate Affection -> Trust % & Morale in Phase 5) */}
+                      <div className="space-y-1.5 font-mono text-[10px]">
                         <div className="flex items-center gap-2">
-                          <span className="w-16 text-rose-300 font-medium">
+                          <span className="w-16 text-cyan-300 tracking-wider uppercase">
                             Affection
                           </span>
-                          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-800">
+                          <div className="h-1 flex-1 overflow-hidden bg-white/10">
                             <div
-                              className="h-full rounded-full bg-gradient-to-r from-rose-500 to-pink-400"
+                              className="h-full bg-cyan-400"
                               style={{ width: `${affectionPct}%` }}
                             />
                           </div>
-                          <span className="w-8 text-right font-mono text-slate-300">
+                          <span className="w-8 text-right text-neutral-300">
                             {ch.affection}
                           </span>
                         </div>
 
                         <div className="flex items-center gap-2">
-                          <span className="w-16 text-amber-300 font-medium">
+                          <span className="w-16 text-amber-300 tracking-wider uppercase">
                             Energy
                           </span>
-                          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-800">
+                          <div className="h-1 flex-1 overflow-hidden bg-white/10">
                             <div
-                              className="h-full rounded-full bg-gradient-to-r from-amber-500 to-yellow-300"
+                              className="h-full bg-amber-400"
                               style={{ width: `${energyPct}%` }}
                             />
                           </div>
-                          <span className="w-8 text-right font-mono text-slate-300">
+                          <span className="w-8 text-right text-neutral-300">
                             {ch.energy}
                           </span>
                         </div>
                       </div>
 
-                      {/* Status Note + Go Here button */}
+                      {/* Status Note + Deploy/Go button */}
                       <div className="flex items-center justify-between gap-2 pt-0.5">
-                        <span className="truncate text-[11px] italic text-slate-400">
+                        <span className="truncate text-[11px] italic text-neutral-400">
                           {ch.statusNote || "—"}
                         </span>
 
@@ -292,9 +298,9 @@ export function CharacterTrackerModal({
                               onTravelTo(ch.currentLocationId!);
                               onClose();
                             }}
-                            className="shrink-0 rounded-lg border border-sky-400/45 bg-sky-600/25 px-2.5 py-1 text-[11px] font-semibold text-sky-200 hover:bg-sky-600/45 transition cursor-pointer"
+                            className="shrink-0 border border-cyan-400/50 bg-cyan-500/15 px-2.5 py-1 font-mono text-[10px] font-semibold tracking-wider text-cyan-200 uppercase hover:border-cyan-300 hover:bg-cyan-500/30 transition cursor-pointer"
                           >
-                            Go Here (+10m)
+                            MOVE (+10M)
                           </button>
                         )}
                       </div>
