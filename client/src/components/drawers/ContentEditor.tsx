@@ -30,10 +30,17 @@ function emptyCharacter(): CharacterConfig {
     shortDescription: "",
     attributes: {
       gender: "Female",
-      species: "Human",
-      age: "19",
+      race: "Feline",
+      species: "Feline",
+      faction: "Rhodes Island",
+      operatorClass: "Guard",
+      branch: "",
+      infectionStatus: "Non-Infected",
+      combatExperience: "",
+      placeOfBirth: "",
+      age: "",
       height: "160 cm",
-      weight: "50 kg",
+      weight: "",
       eyeColor: "",
       hairColor: "",
       hairStyle: "",
@@ -44,13 +51,13 @@ function emptyCharacter(): CharacterConfig {
       backstory: "",
     },
     spriteLabels: {
-      default: "Default Outfit",
+      default: "Default Uniform",
       alternate: "Alternate Outfit",
-      off: "No Clothes",
+      off: "Off-Duty",
     },
     spriteScale: 1,
     spriteOffsetY: 0,
-    defaultMood: { mood: "neutral", energy: 80, affection: 10, note: "" },
+    defaultMood: { mood: "neutral", energy: 80, trust: 10, note: "" },
     routine: [],
   };
 }
@@ -573,12 +580,93 @@ export function ContentEditor({
                   />
                 </div>
 
-                {/* Structured Attributes */}
+                {/* Arknights Operator File Fields */}
+                <div className="space-y-2.5 border border-cyan-400/25 bg-black/40 p-3.5">
+                  <div className="font-mono text-[10px] font-bold tracking-[0.2em] text-cyan-400 uppercase">
+                    RHODES ISLAND // OPERATOR FILE
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                    {(
+                      [
+                        ["faction", "Faction / Affiliation", "Rhodes Island"],
+                        ["operatorClass", "Operator Class", "Guard / Caster / Sniper"],
+                        ["branch", "Branch / Subclass", "Lord / Core / Marksman"],
+                        ["race", "Race", "Cautus / Feline / Sankta"],
+                        ["infectionStatus", "Infection Status", "Non-Infected / Infected"],
+                        ["combatExperience", "Combat Experience", "2 years"],
+                        ["placeOfBirth", "Place of Birth", "Lungmen / Laterano"],
+                      ] as const
+                    ).map(([field, label, ph]) => (
+                      <div key={field}>
+                        <label className="block text-slate-400 mb-1">{label}</label>
+                        <input
+                          type="text"
+                          value={charDraft.attributes[field] ?? ""}
+                          placeholder={ph}
+                          onChange={(e) =>
+                            setCharDraft({
+                              ...charDraft,
+                              attributes: {
+                                ...charDraft.attributes,
+                                [field]: e.target.value,
+                                ...(field === "race" ? { species: e.target.value } : {}),
+                              },
+                            })
+                          }
+                          className="w-full border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-white"
+                        />
+                      </div>
+                    ))}
+                    <div>
+                      <label className="block text-cyan-300 mb-1">
+                        Initial Trust % (0–200)
+                      </label>
+                      <input
+                        type="number"
+                        min={0}
+                        max={200}
+                        value={charDraft.defaultMood.trust}
+                        onChange={(e) =>
+                          setCharDraft({
+                            ...charDraft,
+                            defaultMood: {
+                              ...charDraft.defaultMood,
+                              trust: Math.max(0, Math.min(200, Number(e.target.value) || 0)),
+                            },
+                          })
+                        }
+                        className="w-full border border-slate-700 bg-slate-900 px-2.5 py-1.5 font-mono text-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-amber-300 mb-1">
+                        Initial Morale % (0–100)
+                      </label>
+                      <input
+                        type="number"
+                        min={0}
+                        max={100}
+                        value={charDraft.defaultMood.energy}
+                        onChange={(e) =>
+                          setCharDraft({
+                            ...charDraft,
+                            defaultMood: {
+                              ...charDraft.defaultMood,
+                              energy: Math.max(0, Math.min(100, Number(e.target.value) || 0)),
+                            },
+                          })
+                        }
+                        className="w-full border border-slate-700 bg-slate-900 px-2.5 py-1.5 font-mono text-white"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Physical & Profile Attributes */}
                 <div className="grid grid-cols-3 gap-2.5 rounded-xl border border-slate-800 bg-slate-950/60 p-3.5">
                   {(
                     [
                       ["gender", "Gender"],
-                      ["species", "Species / Race"],
                       ["age", "Age"],
                       ["height", "Height"],
                       ["weight", "Weight"],

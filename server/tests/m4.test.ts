@@ -12,6 +12,7 @@ import { createClock } from "../src/engine/clock.ts";
 import { buildPromptMessages } from "../src/engine/prompt.ts";
 import { OpenAICompatibleProvider } from "../src/providers/openai.ts";
 import { createApp } from "../src/app.ts";
+import { TestStubProvider } from "./testProvider.ts";
 
 function makeFixture() {
   const character: LoadedCharacter = {
@@ -34,7 +35,7 @@ function makeFixture() {
       backstory: "Works at the cafe.",
     },
     spriteLabels: { default: "Uniform", alternate: "Sweater", off: "No Clothes" },
-    defaultMood: { mood: "neutral", energy: 80, affection: 10, note: "" },
+    defaultMood: { mood: "neutral", energy: 80, trust: 10, note: "" },
     routine: [],
     availableBases: ["default", "alternate"],
     availableFaces: ["neutral", "happy", "blush", "surprise"],
@@ -44,7 +45,7 @@ function makeFixture() {
     characterId: "hana",
     mood: "happy",
     energy: 75,
-    affection: 22,
+    trust: 22,
     statusNote: "Feeling good",
     currentBase: "alternate",
     currentFace: "happy",
@@ -196,7 +197,7 @@ describe("Milestone 4: OpenAI-Compatible (OpenRouter) Provider", () => {
                       arguments: JSON.stringify({
                         beats: [{ face: "happy", dialogue: "Hello from OpenRouter!" }],
                         mood: "happy",
-                        affectionDelta: 1,
+                        trustDelta: 1,
                       }),
                     },
                   },
@@ -239,13 +240,14 @@ describe("Milestone 4: OpenAI-Compatible (OpenRouter) Provider", () => {
     expect(out.toolArgs).toEqual({
       beats: [{ face: "happy", dialogue: "Hello from OpenRouter!" }],
       mood: "happy",
-      affectionDelta: 1,
+      trustDelta: 1,
     });
   });
 });
 
 describe("Milestone 4: Config, Memory & Prompt Inspector API", () => {
   const app = createApp({
+    provider: new TestStubProvider(),
     worldStateOptions: {
       initialLocationId: "classroom",
       initialDay: 1,

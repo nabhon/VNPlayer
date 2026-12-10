@@ -37,9 +37,13 @@ const TEMPLATE_HINTS = [
   "{{availableLocations}}",
   "{{nearbyNpcs}}",
   "{{mood}}",
-  "{{affection}}",
+  "{{trust}}",
+  "{{faction}}",
+  "{{operatorClass}}",
+  "{{branch}}",
+  "{{race}}",
+  "{{infectionStatus}}",
   "{{gender}}",
-  "{{species}}",
   "{{baseLabels}}",
   "{{memorySummary}}",
   "{{recalledMemory}}",
@@ -48,7 +52,7 @@ const TEMPLATE_HINTS = [
 export function PresetEditor({ open, onClose }: PresetEditorProps) {
   const [tab, setTab] = useState<EditorTab>("connection");
   const [provider, setProvider] = useState<ProviderConfig>({
-    kind: "mock",
+    kind: "openrouter",
     baseUrl: "https://openrouter.ai/api/v1",
     model: "google/gemini-2.5-flash",
     apiKey: "",
@@ -394,12 +398,11 @@ export function PresetEditor({ open, onClose }: PresetEditorProps) {
                 <label className="block text-xs font-semibold uppercase text-slate-400 mb-1.5">
                   Provider Mode
                 </label>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-2 gap-2">
                   {(
                     [
-                      ["mock", "Mock AI (Offline)"],
                       ["openrouter", "OpenRouter"],
-                      ["custom", "Custom OpenAI"],
+                      ["custom", "Custom OpenAI-Compatible"],
                     ] as Array<[ProviderKind, string]>
                   ).map(([kind, label]) => (
                     <button
@@ -417,7 +420,7 @@ export function PresetEditor({ open, onClose }: PresetEditorProps) {
                       }
                       className={`rounded-lg border px-3 py-2 text-xs font-medium cursor-pointer ${
                         provider.kind === kind
-                          ? "border-indigo-400 bg-indigo-600/25 text-white"
+                          ? "border-cyan-400 bg-cyan-600/20 text-white"
                           : "border-slate-700 bg-slate-800/60 text-slate-300 hover:bg-slate-800"
                       }`}
                     >
@@ -427,8 +430,13 @@ export function PresetEditor({ open, onClose }: PresetEditorProps) {
                 </div>
               </div>
 
-              {provider.kind !== "mock" && (
-                <>
+              {provider.kind === "openrouter" && !provider.apiKey?.trim() && (
+                <div className="border border-amber-400/45 bg-amber-950/35 px-3.5 py-2 text-xs text-amber-200">
+                  Enter an OpenRouter API key (or set <code>OPENROUTER_API_KEY</code> in the environment) to enable AI responses.
+                </div>
+              )}
+
+              <>
                   <div>
                     <label className="block text-xs text-slate-400 mb-1">
                       API Base URL
@@ -483,7 +491,6 @@ export function PresetEditor({ open, onClose }: PresetEditorProps) {
                     </div>
                   </div>
                 </>
-              )}
 
               <div className="flex gap-2 pt-2">
                 <button

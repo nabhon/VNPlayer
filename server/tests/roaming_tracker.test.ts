@@ -15,7 +15,7 @@ async function seedRoamingWorld(dir: string) {
     name: string,
     routine: unknown[],
     mood = "cheerful",
-    affection = 25,
+    trust = 25,
     energy = 85,
     note = "Hanging out"
   ) => {
@@ -43,7 +43,7 @@ async function seedRoamingWorld(dir: string) {
           speechStyle: "Casual",
           backstory: "Test character",
         },
-        defaultMood: { mood, energy, affection, note },
+        defaultMood: { mood, energy, trust, note },
         routine,
       }),
       "utf-8"
@@ -143,7 +143,7 @@ describe("Location Randomizer & Character Tracker", () => {
       expect(hana.currentLocationName).toBe("Corner Cafe");
       expect(hana.isRandomRoaming).toBe(false);
       expect(hana.mood).toBe("happy");
-      expect(hana.affection).toBe(42);
+      expect(hana.trust).toBe(42);
       expect(hana.energy).toBe(90);
       expect(hana.statusNote).toBe("Brewing coffee");
 
@@ -152,7 +152,7 @@ describe("Location Randomizer & Character Tracker", () => {
       expect(wanderer.currentLocationName).not.toBeNull();
       expect(wanderer.isRandomRoaming).toBe(true);
       expect(wanderer.mood).toBe("curious");
-      expect(wanderer.affection).toBe(15);
+      expect(wanderer.trust).toBe(15);
     } finally {
       await rm(dir, { recursive: true, force: true });
     }

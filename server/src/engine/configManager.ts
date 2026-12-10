@@ -8,7 +8,6 @@ import type {
   WorldRoamingMode,
 } from "@vnplayer/shared";
 import { loadPersonas, loadPresets } from "../loaders/dataLoader.ts";
-import { MockLLMProvider } from "../providers/mock.ts";
 import { OpenAICompatibleProvider } from "../providers/openai.ts";
 import type { LLMProvider } from "../providers/types.ts";
 import type { DatabaseRepository } from "../db/repository.ts";
@@ -65,9 +64,17 @@ export class ConfigManager {
     const savedGroup = this.repo?.getSetting<GroupChatSettings>(GROUP_SETTING_KEY);
     const savedRoaming = this.repo?.getSetting<WorldRoamingMode>(ROAMING_MODE_SETTING_KEY);
 
+    const normalizedSavedProvider = savedProvider
+      ? {
+          ...savedProvider,
+          kind:
+            savedProvider.kind === "custom" ? ("custom" as const) : ("openrouter" as const),
+        }
+      : null;
+
     this.providerConfig = options.initialProviderConfig ??
-      savedProvider ?? {
-        kind: "mock",
+      normalizedSavedProvider ?? {
+        kind: "openrouter",
         baseUrl: "https://openrouter.ai/api/v1",
         model: "google/gemini-2.5-flash",
         apiKey: process.env.OPENROUTER_API_KEY ?? "",
@@ -220,9 +227,16 @@ export class ConfigManager {
   }
 
   setProviderConfig(next: Partial<ProviderConfig>): ProviderConfig {
+    const nextKind =
+      next.kind === "custom"
+        ? "custom"
+        : next.kind === "openrouter"
+          ? "openrouter"
+          : this.providerConfig.kind;
     this.providerConfig = {
       ...this.providerConfig,
       ...next,
+      kind: nextKind,
     };
     this.customProviderOverride = undefined;
     this.repo?.setSetting(PROVIDER_SETTING_KEY, this.providerConfig);
@@ -232,9 +246,6 @@ export class ConfigManager {
   getActiveProvider(): LLMProvider {
     if (this.customProviderOverride) {
       return this.customProviderOverride;
-    }
-    if (this.providerConfig.kind === "mock") {
-      return new MockLLMProvider();
     }
     return new OpenAICompatibleProvider({ config: this.providerConfig });
   }

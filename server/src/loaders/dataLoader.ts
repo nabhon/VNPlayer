@@ -70,7 +70,27 @@ function assertValidCharacter(raw: unknown, sourcePath: string): CharacterConfig
       `Invalid character JSON at ${sourcePath}: "routine" must be an array`
     );
   }
-  return raw as CharacterConfig;
+  // Normalize legacy affection -> trust and species -> race for seamless loading
+  const char = raw as CharacterConfig & {
+    defaultMood?: { trust?: number; affection?: number; mood?: string; energy?: number; note?: string };
+  };
+  const dm = char.defaultMood ?? { mood: "neutral", energy: 80, trust: 10, note: "" };
+  const resolvedTrust =
+    typeof dm.trust === "number"
+      ? dm.trust
+      : typeof dm.affection === "number"
+        ? dm.affection
+        : 10;
+  char.defaultMood = {
+    mood: dm.mood ?? "neutral",
+    energy: typeof dm.energy === "number" ? dm.energy : 80,
+    trust: resolvedTrust,
+    note: dm.note ?? "",
+  };
+  if (!char.attributes.race && char.attributes.species) {
+    char.attributes.race = char.attributes.species;
+  }
+  return char as CharacterConfig;
 }
 
 function assertValidLocation(raw: unknown, sourcePath: string): LocationConfig {

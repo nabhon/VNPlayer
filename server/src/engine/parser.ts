@@ -56,9 +56,13 @@ function parseStateTag(rawText: string): MoodUpdate | undefined {
   if (attrs.mood) update.mood = attrs.mood;
   if (attrs.note) update.note = attrs.note;
 
-  const aff = attrs.affection_delta ?? attrs.affectiondelta;
-  if (aff !== undefined && !Number.isNaN(Number(aff))) {
-    update.affectionDelta = Number(aff);
+  const trustRaw =
+    attrs.trust_delta ??
+    attrs.trustdelta ??
+    attrs.affection_delta ??
+    attrs.affectiondelta;
+  if (trustRaw !== undefined && !Number.isNaN(Number(trustRaw))) {
+    update.trustDelta = Number(trustRaw);
   }
   const energy = attrs.energy_delta ?? attrs.energydelta;
   if (energy !== undefined && !Number.isNaN(Number(energy))) {
@@ -250,6 +254,7 @@ export function parseToolTurn(
       dialogue?: string;
     }>;
     mood?: string;
+    trustDelta?: number;
     affectionDelta?: number;
     energyDelta?: number;
     note?: string;
@@ -284,8 +289,9 @@ export function parseToolTurn(
   if (typeof obj.mood === "string" && obj.mood.trim()) {
     moodUpdate.mood = obj.mood.trim();
   }
-  if (typeof obj.affectionDelta === "number" && !Number.isNaN(obj.affectionDelta)) {
-    moodUpdate.affectionDelta = obj.affectionDelta;
+  const rawTrustDelta = obj.trustDelta ?? obj.affectionDelta;
+  if (typeof rawTrustDelta === "number" && !Number.isNaN(rawTrustDelta)) {
+    moodUpdate.trustDelta = rawTrustDelta;
   }
   if (typeof obj.energyDelta === "number" && !Number.isNaN(obj.energyDelta)) {
     moodUpdate.energyDelta = obj.energyDelta;

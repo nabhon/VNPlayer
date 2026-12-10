@@ -6,6 +6,7 @@ import type { ChatTurnResult, MemoryEntry } from "@vnplayer/shared";
 import { openDatabase } from "../src/db/connection.ts";
 import { DatabaseRepository } from "../src/db/repository.ts";
 import { createApp } from "../src/app.ts";
+import { TestStubProvider } from "./testProvider.ts";
 
 describe("Milestone 8: SQLite FTS5 Memory Index", () => {
   test("indexes memory entries, recalls by keyword, and cleans up on delete", () => {
@@ -100,7 +101,7 @@ describe("Milestone 8: Auto-Summary & FTS5 Recall in Chat Turn", () => {
             speechStyle: "Casual",
             backstory: "Test",
           },
-          defaultMood: { mood: "neutral", energy: 80, affection: 10, note: "" },
+          defaultMood: { mood: "neutral", energy: 80, trust: 10, note: "" },
           routine: [
             {
               days: ["Mon", "Tue", "Wed", "Thu", "Fri"],
@@ -162,7 +163,7 @@ describe("Milestone 8: Auto-Summary & FTS5 Recall in Chat Turn", () => {
         "utf-8"
       );
 
-      const app = createApp({ dataRoot: tempData, dbPath: ":memory:" });
+      const app = createApp({ dataRoot: tempData, dbPath: ":memory:", provider: new TestStubProvider() });
 
       // Send 3 turns (6 messages > threshold 4) — turn 1 mentions "telescope"
       await app.request("/api/chat/turn", {

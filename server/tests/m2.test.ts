@@ -52,7 +52,7 @@ function makeTestCharacter(id: string, base: "default" | "alternate" = "default"
       speechStyle: "Casual",
       backstory: "Test",
     },
-    defaultMood: { mood: "neutral", energy: 80, affection: 10, note: "" },
+    defaultMood: { mood: "neutral", energy: 80, trust: 10, note: "" },
     routine: [
       {
         days: ["Mon", "Tue", "Wed", "Thu", "Fri"],

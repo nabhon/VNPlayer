@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS character_states (
   character_id        TEXT NOT NULL,
   mood                TEXT NOT NULL DEFAULT 'neutral',
   energy              INTEGER NOT NULL DEFAULT 80,
-  affection           INTEGER NOT NULL DEFAULT 10,
+  trust               INTEGER NOT NULL DEFAULT 10,
   status_note         TEXT NOT NULL DEFAULT '',
   current_base        TEXT,
   current_face        TEXT NOT NULL DEFAULT 'neutral',
@@ -99,12 +99,18 @@ export function openDatabase(dbPath: string): Database {
   db.exec("PRAGMA foreign_keys = ON;");
   db.exec(SCHEMA_SQL);
 
-  // Safe migration for existing databases missing last_interacted_minute
+  // Safe migrations for existing databases
   const cols = db
     .query<{ name: string }, []>("PRAGMA table_info(character_states)")
     .all();
   if (!cols.some((c) => c.name === "last_interacted_minute")) {
     db.exec("ALTER TABLE character_states ADD COLUMN last_interacted_minute INTEGER;");
+  }
+  if (!cols.some((c) => c.name === "trust")) {
+    db.exec("ALTER TABLE character_states ADD COLUMN trust INTEGER NOT NULL DEFAULT 10;");
+    if (cols.some((c) => c.name === "affection")) {
+      db.exec("UPDATE character_states SET trust = affection;");
+    }
   }
 
   // Safe migration for existing databases missing group_key / speaker_character_id on chat_messages

@@ -22,6 +22,11 @@ export interface CharacterDirectoryEntry {
   characterId: string;
   name: string;
   shortDescription: string;
+  faction?: string;
+  operatorClass?: string;
+  branch?: string;
+  race?: string;
+  infectionStatus?: string;
   currentLocationId: string | null;
   currentLocationName: string | null;
   isRandomRoaming: boolean;
@@ -31,7 +36,7 @@ export interface CharacterDirectoryEntry {
   availableFaces: FaceKey[];
   mood: string;
   energy: number;
-  affection: number;
+  trust: number;
   statusNote: string;
 }
 
@@ -54,7 +59,7 @@ export interface CharacterRuntimeState {
   characterId: string;
   mood: string;
   energy: number;
-  affection: number;
+  trust: number;
   statusNote: string;
   currentBase: BaseKey | null;
   currentFace: FaceKey;

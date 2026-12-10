@@ -39,7 +39,7 @@ export function buildDeliverVnTurnTool(
             },
           },
           mood: { type: "string" },
-          affectionDelta: { type: "number" },
+          trustDelta: { type: "number" },
           energyDelta: { type: "number" },
           note: { type: "string" },
           suggestMove: {
@@ -108,6 +108,16 @@ export class OpenAICompatibleProvider implements LLMProvider {
   }
 
   async generateTurn(ctx: ProviderTurnContext): Promise<ProviderTurnOutput> {
+    if (!this.config.baseUrl?.trim()) {
+      throw new Error(
+        "AI API Base URL is not configured. Open PRTS Terminal → AI & Prompt Config."
+      );
+    }
+    if (this.config.kind === "openrouter" && !this.getApiKey()) {
+      throw new Error(
+        "OpenRouter API key is missing. Open PRTS Terminal → AI & Prompt Config to enter your API key."
+      );
+    }
     const { preset, messages } = ctx;
     const payload: Record<string, unknown> = {
       model: this.config.model,

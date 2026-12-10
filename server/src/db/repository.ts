@@ -29,7 +29,7 @@ interface CharStateRow {
   character_id: string;
   mood: string;
   energy: number;
-  affection: number;
+  trust: number;
   status_note: string;
   current_base: string | null;
   current_face: string;
@@ -205,7 +205,7 @@ export class DatabaseRepository {
       characterId: row.character_id,
       mood: row.mood,
       energy: row.energy,
-      affection: row.affection,
+      trust: row.trust,
       statusNote: row.status_note,
       currentBase: (row.current_base as BaseKey | null) ?? null,
       currentFace: (row.current_face as FaceKey) || "neutral",
@@ -226,7 +226,7 @@ export class DatabaseRepository {
         characterId: row.character_id,
         mood: row.mood,
         energy: row.energy,
-        affection: row.affection,
+        trust: row.trust,
         statusNote: row.status_note,
         currentBase: (row.current_base as BaseKey | null) ?? null,
         currentFace: (row.current_face as FaceKey) || "neutral",
@@ -241,12 +241,12 @@ export class DatabaseRepository {
     this.db
       .query(
         `INSERT INTO character_states (
-          save_id, character_id, mood, energy, affection, status_note, current_base, current_face, last_interacted_day, last_interacted_minute, updated_at
+          save_id, character_id, mood, energy, trust, status_note, current_base, current_face, last_interacted_day, last_interacted_minute, updated_at
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
         ON CONFLICT(save_id, character_id) DO UPDATE SET
           mood = excluded.mood,
           energy = excluded.energy,
-          affection = excluded.affection,
+          trust = excluded.trust,
           status_note = excluded.status_note,
           current_base = excluded.current_base,
           current_face = excluded.current_face,
@@ -259,7 +259,7 @@ export class DatabaseRepository {
         state.characterId,
         state.mood,
         state.energy,
-        state.affection,
+        state.trust,
         state.statusNote,
         state.currentBase,
         state.currentFace,

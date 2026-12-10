@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import type { ChatTurnResult, LoadedCharacter, RoamSceneState } from "@vnplayer/shared";
 import { parseTagTurn, parseToolTurn } from "../src/engine/parser.ts";
 import { createApp } from "../src/app.ts";
+import { TestStubProvider } from "./testProvider.ts";
 
 function makeCharacter(): LoadedCharacter {
   return {
@@ -23,7 +24,7 @@ function makeCharacter(): LoadedCharacter {
       speechStyle: "Casual",
       backstory: "Test",
     },
-    defaultMood: { mood: "neutral", energy: 80, affection: 10, note: "" },
+    defaultMood: { mood: "neutral", energy: 80, trust: 10, note: "" },
     routine: [],
     availableBases: ["default", "alternate"],
     availableFaces: ["neutral", "happy", "blush", "surprise"],
@@ -38,7 +39,7 @@ describe("Milestone 3: Turn Parser", () => {
       <beat face="surprise">*She blinks.* "Wait, really?"</beat>
       <beat face="blush" base="alternate">*She changes into her sweater.* "How is this?"</beat>
       <beat face="happy">"Let's grab coffee!"</beat>
-      <state mood="happy" affection_delta="2" energy_delta="-5" note="Excited" />
+      <state mood="happy" trust_delta="2" energy_delta="-5" note="Excited" />
     `;
     const res = parseTagTurn(raw, char, "default", 3);
     expect(res.beats.length).toBe(3);
@@ -59,7 +60,7 @@ describe("Milestone 3: Turn Parser", () => {
     });
     expect(res.moodUpdate).toEqual({
       mood: "happy",
-      affectionDelta: 2,
+      trustDelta: 2,
       energyDelta: -5,
       note: "Excited",
     });
@@ -95,7 +96,7 @@ describe("Milestone 3: Turn Parser", () => {
           { face: "cry", dialogue: "Missing face falls back." },
         ],
         mood: "shy",
-        affectionDelta: 3,
+        trustDelta: 3,
       },
       char,
       "default",
@@ -104,12 +105,13 @@ describe("Milestone 3: Turn Parser", () => {
     expect(res.beats.length).toBe(2);
     expect(res.beats[0]!.face).toBe("blush");
     expect(res.beats[1]!.face).toBe("neutral");
-    expect(res.moodUpdate).toEqual({ mood: "shy", affectionDelta: 3 });
+    expect(res.moodUpdate).toEqual({ mood: "shy", trustDelta: 3 });
   });
 });
 
 describe("Milestone 3: Chat API & Mock AI Integration", () => {
   const app = createApp({
+    provider: new TestStubProvider(),
     worldStateOptions: {
       initialLocationId: "classroom",
       initialDay: 1,
@@ -131,7 +133,7 @@ describe("Milestone 3: Chat API & Mock AI Integration", () => {
     expect(result.beats.map((b) => b.face)).toEqual(["surprise", "blush", "happy"]);
     expect(result.clock.formattedTime).toBe("08:35");
     expect(result.characterState.mood).toBe("happy");
-    expect(result.characterState.affection).toBe(11);
+    expect(result.characterState.trust).toBe(11);
     expect(result.characterState.currentFace).toBe("happy");
 
     // Check history persisted

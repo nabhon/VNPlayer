@@ -44,7 +44,7 @@ export interface PresetConfig {
   blocks: PromptBlock[];
 }
 
-export type ProviderKind = "mock" | "openrouter" | "custom";
+export type ProviderKind = "openrouter" | "custom";
 
 export interface ProviderConfig {
   kind: ProviderKind;

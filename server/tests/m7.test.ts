@@ -9,6 +9,7 @@ import type {
 } from "@vnplayer/shared";
 import { makeGroupKey, pickNextGroupSpeaker } from "../src/engine/groupTurn.ts";
 import { createApp } from "../src/app.ts";
+import { TestStubProvider } from "./testProvider.ts";
 
 function makeChar(id: string, name: string): LoadedCharacter {
   return {
@@ -30,7 +31,7 @@ function makeChar(id: string, name: string): LoadedCharacter {
       speechStyle: "Casual",
       backstory: "Test",
     },
-    defaultMood: { mood: "neutral", energy: 80, affection: 10, note: "" },
+    defaultMood: { mood: "neutral", energy: 80, trust: 10, note: "" },
     routine: [
       {
         days: ["Mon", "Tue", "Wed", "Thu", "Fri"],
@@ -121,6 +122,7 @@ describe("Milestone 7: Group Chat API & NPC <-> NPC Exchanges", () => {
       );
 
       const app = createApp({
+        provider: new TestStubProvider(),
         dataRoot: tempData,
         dbPath: ":memory:",
         worldStateOptions: {

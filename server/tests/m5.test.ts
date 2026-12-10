@@ -11,6 +11,7 @@ import type {
 import { openDatabase } from "../src/db/connection.ts";
 import { DatabaseRepository } from "../src/db/repository.ts";
 import { createApp } from "../src/app.ts";
+import { TestStubProvider } from "./testProvider.ts";
 import { loadAllGameData } from "../src/loaders/dataLoader.ts";
 
 describe("Milestone 5: SQLite Persistence & Save Slots", () => {
@@ -21,7 +22,7 @@ describe("Milestone 5: SQLite Persistence & Save Slots", () => {
     try {
       // Session 1: Create save, advance time, chat, edit memory, configure provider
       const db1 = openDatabase(dbPath);
-      const app1 = createApp({ db: db1 });
+      const app1 = createApp({ db: db1, provider: new TestStubProvider() });
 
       const createSaveRes = await app1.request("/api/saves", {
         method: "POST",
@@ -73,7 +74,7 @@ describe("Milestone 5: SQLite Persistence & Save Slots", () => {
 
       // Session 2: Brand-new app instance pointing to the same SQLite file
       const db2 = openDatabase(dbPath);
-      const app2 = createApp({ db: db2 });
+      const app2 = createApp({ db: db2, provider: new TestStubProvider() });
 
       const sceneRes = await app2.request("/api/world/scene");
       const scene = (await sceneRes.json()) as RoamSceneState;
@@ -84,13 +85,13 @@ describe("Milestone 5: SQLite Persistence & Save Slots", () => {
       const histData = (await histRes.json()) as {
         history: Array<{ rawText: string }>;
         memory: CharacterMemory;
-        characterState: { mood: string; affection: number };
+        characterState: { mood: string; trust: number };
       };
       expect(histData.history.length).toBe(2);
       expect(histData.history[0]!.rawText).toBe("Morning Hana!");
       expect(histData.memory.summary).toBe("- Day 1: Met at Cafe.");
       expect(histData.characterState.mood).toBe("happy");
-      expect(histData.characterState.affection).toBe(11);
+      expect(histData.characterState.trust).toBe(11);
 
       const provRes = await app2.request("/api/provider");
       const provData = (await provRes.json()) as {
@@ -147,7 +148,7 @@ describe("Milestone 5: Content Editor API (Characters, Locations & WebP Uploads)
             speechStyle: "Polite",
             backstory: "Runs the library.",
           },
-          defaultMood: { mood: "neutral", energy: 80, affection: 10, note: "" },
+          defaultMood: { mood: "neutral", energy: 80, trust: 10, note: "" },
           routine: [
             {
               days: ["Mon"],

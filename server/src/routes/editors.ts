@@ -36,7 +36,7 @@ export function createEditorRoutes(dataRoot: string) {
       defaultMood: body.defaultMood ?? {
         mood: "neutral",
         energy: 80,
-        affection: 10,
+        trust: 10,
         note: "",
       },
       routine: Array.isArray(body.routine) ? body.routine : [],

@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { strToU8, zipSync } from "fflate";
 import { createApp } from "../src/app.ts";
+import { TestStubProvider } from "./testProvider.ts";
 import { loadAllGameData } from "../src/loaders/dataLoader.ts";
 import type { ChatTurnResult, LorebookConfig } from "@vnplayer/shared";
 import {
@@ -41,7 +42,7 @@ async function seedWorld(dir: string) {
         speechStyle: "Casual",
         backstory: "Cafe helper",
       },
-      defaultMood: { mood: "neutral", energy: 80, affection: 10, note: "" },
+      defaultMood: { mood: "neutral", energy: 80, trust: 10, note: "" },
       routine: [],
     }),
     "utf-8"
@@ -328,7 +329,7 @@ describe("Milestone 9: SillyTavern-Compatible Lorebooks", () => {
     const dstDir = await mkdtemp(join(tmpdir(), "vnplayer-m9-lore-dst-"));
     try {
       await seedWorld(srcDir);
-      const srcApp = createApp({ dataRoot: srcDir, dbPath: ":memory:" });
+      const srcApp = createApp({ dataRoot: srcDir, dbPath: ":memory:", provider: new TestStubProvider() });
       const dstApp = createApp({ dataRoot: dstDir, dbPath: ":memory:" });
 
       // Import ST lorebook via API

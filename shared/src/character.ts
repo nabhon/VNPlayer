@@ -5,7 +5,22 @@ export type Weekday = (typeof WEEKDAYS)[number];
 
 export interface CharacterAttributes {
   gender: string;
+  /** Arknights Operator Race (e.g. Cautus, Feline, Lupo, Sankta, Sarkaz). */
+  race?: string;
+  /** Legacy alias for race kept optional for backwards compatibility. */
   species: string;
+  /** Arknights Affiliation / Faction (e.g. Rhodes Island, Penguin Logistics). */
+  faction?: string;
+  /** Arknights Operator Class (e.g. Guard, Caster, Sniper, Medic, Vanguard, Defender, Supporter, Specialist). */
+  operatorClass?: string;
+  /** Arknights Subclass / Branch (e.g. Lord, Core, Marksman). */
+  branch?: string;
+  /** Oripathy Infection Status (e.g. Non-Infected, Infected — Stabilized, Classified). */
+  infectionStatus?: string;
+  /** Combat Experience (e.g. 2 years). */
+  combatExperience?: string;
+  /** Place of Birth (e.g. Rim Billiton, Laterano, Lungmen). */
+  placeOfBirth?: string;
   age: string;
   height: string;
   weight: string;
@@ -30,8 +45,20 @@ export interface RoutineBlock {
 export interface CharacterMoodDefault {
   mood: string;
   energy: number;
-  affection: number;
+  /** Arknights Operator Trust percentage (0..200). */
+  trust: number;
   note: string;
+}
+
+export const MAX_OPERATOR_TRUST = 200;
+
+export function getTrustTierLabel(trust: number): string {
+  if (trust >= 200) return "Unbreakable Bond";
+  if (trust >= 150) return "Sworn Ally";
+  if (trust >= 100) return "Confidant";
+  if (trust >= 50) return "Trusted";
+  if (trust >= 25) return "Acquainted";
+  return "Unfamiliar";
 }
 
 export interface CharacterConfig {

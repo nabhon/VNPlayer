@@ -671,7 +671,7 @@ export function VNStage({
 
   const activeState = charStates[activeSpeaker.characterId];
   const moodLabel = activeState?.mood ?? activeSpeaker.mood;
-  const affectionVal = activeState?.affection;
+  const trustVal = activeState?.trust;
   const positions = GROUP_POSITIONS[participants.length] ?? [50];
 
   const otherParticipants = participants.filter(
@@ -966,8 +966,8 @@ export function VNStage({
                 </div>
                 <div className="mt-0.5 flex flex-col items-end gap-0.5 font-mono text-[10px] text-neutral-500">
                   <span className="uppercase tracking-wider">{moodLabel}</span>
-                  {typeof affectionVal === "number" && (
-                    <span className="text-cyan-400/75">{affectionVal}</span>
+                  {typeof trustVal === "number" && (
+                    <span className="text-cyan-400/80">TRUST {trustVal}%</span>
                   )}
                 </div>
               </div>

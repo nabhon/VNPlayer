@@ -1,4 +1,5 @@
 import {
+  MAX_OPERATOR_TRUST,
   resolveBaseSprite,
   resolveFaceSprite,
   type BaseKey,
@@ -225,7 +226,7 @@ export class WorldStateManager {
           characterId: char.id,
           mood: char.defaultMood.mood,
           energy: char.defaultMood.energy,
-          affection: char.defaultMood.affection,
+          trust: char.defaultMood.trust,
           statusNote: char.defaultMood.note,
           currentBase: null,
           currentFace: "neutral",
@@ -349,10 +350,10 @@ export class WorldStateManager {
     if (turn.moodUpdate) {
       if (turn.moodUpdate.mood) state.mood = turn.moodUpdate.mood;
       if (turn.moodUpdate.note) state.statusNote = turn.moodUpdate.note;
-      if (typeof turn.moodUpdate.affectionDelta === "number") {
-        state.affection = Math.max(
+      if (typeof turn.moodUpdate.trustDelta === "number") {
+        state.trust = Math.max(
           0,
-          Math.min(100, state.affection + turn.moodUpdate.affectionDelta)
+          Math.min(MAX_OPERATOR_TRUST, state.trust + turn.moodUpdate.trustDelta)
         );
       }
       if (typeof turn.moodUpdate.energyDelta === "number") {
@@ -605,10 +606,10 @@ export class WorldStateManager {
     if (turn.moodUpdate) {
       if (turn.moodUpdate.mood) state.mood = turn.moodUpdate.mood;
       if (turn.moodUpdate.note) state.statusNote = turn.moodUpdate.note;
-      if (typeof turn.moodUpdate.affectionDelta === "number") {
-        state.affection = Math.max(
+      if (typeof turn.moodUpdate.trustDelta === "number") {
+        state.trust = Math.max(
           0,
-          Math.min(100, state.affection + turn.moodUpdate.affectionDelta)
+          Math.min(MAX_OPERATOR_TRUST, state.trust + turn.moodUpdate.trustDelta)
         );
       }
       if (typeof turn.moodUpdate.energyDelta === "number") {
@@ -841,6 +842,11 @@ export class WorldStateManager {
         characterId: char.id,
         name: char.name,
         shortDescription: char.shortDescription,
+        faction: char.attributes.faction,
+        operatorClass: char.attributes.operatorClass,
+        branch: char.attributes.branch,
+        race: char.attributes.race || char.attributes.species,
+        infectionStatus: char.attributes.infectionStatus,
         currentLocationId: placement.locationId,
         currentLocationName: placement.locationId
           ? (locationNameById.get(placement.locationId) ?? placement.locationId)
@@ -852,7 +858,7 @@ export class WorldStateManager {
         availableFaces: char.availableFaces,
         mood: state.mood,
         energy: state.energy,
-        affection: state.affection,
+        trust: state.trust,
         statusNote: state.statusNote,
       };
     });

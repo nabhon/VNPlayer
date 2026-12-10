@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
-import type {
-  CharacterDirectoryEntry,
-  WorldClock,
-  WorldRoamingMode,
+import {
+  getTrustTierLabel,
+  MAX_OPERATOR_TRUST,
+  type CharacterDirectoryEntry,
+  type WorldClock,
+  type WorldRoamingMode,
 } from "@vnplayer/shared";
 import { SpriteRenderer } from "../SpriteRenderer.tsx";
 
@@ -177,8 +179,12 @@ export function CharacterTrackerModal({
                 const isHere =
                   ch.currentLocationId !== null &&
                   ch.currentLocationId === currentLocationId;
-                const affectionPct = Math.max(0, Math.min(100, ch.affection));
-                const energyPct = Math.max(0, Math.min(100, ch.energy));
+                const trustPct = Math.max(
+                  0,
+                  Math.min(100, (ch.trust / MAX_OPERATOR_TRUST) * 100)
+                );
+                const trustTier = getTrustTierLabel(ch.trust);
+                const moralePct = Math.max(0, Math.min(100, ch.energy));
 
                 return (
                   <div
@@ -221,6 +227,39 @@ export function CharacterTrackerModal({
                           </p>
                         )}
 
+                        {/* Arknights Operator Classification Strip */}
+                        {(ch.faction || ch.operatorClass || ch.race || ch.infectionStatus) && (
+                          <div className="mt-1.5 flex flex-wrap items-center gap-1 font-mono text-[9px] uppercase tracking-wider">
+                            {ch.faction && (
+                              <span className="border border-white/15 bg-white/[0.04] px-1.5 py-0.5 text-neutral-300">
+                                {ch.faction}
+                              </span>
+                            )}
+                            {ch.operatorClass && (
+                              <span className="border border-cyan-400/35 bg-cyan-500/10 px-1.5 py-0.5 text-cyan-300">
+                                {ch.operatorClass}
+                                {ch.branch ? ` · ${ch.branch}` : ""}
+                              </span>
+                            )}
+                            {ch.race && (
+                              <span className="border border-white/10 bg-black/40 px-1.5 py-0.5 text-neutral-400">
+                                {ch.race}
+                              </span>
+                            )}
+                            {ch.infectionStatus && (
+                              <span
+                                className={`border px-1.5 py-0.5 ${
+                                  ch.infectionStatus.toLowerCase().includes("non")
+                                    ? "border-emerald-500/30 bg-emerald-950/30 text-emerald-300"
+                                    : "border-amber-500/40 bg-amber-950/35 text-amber-300"
+                                }`}
+                              >
+                                {ch.infectionStatus}
+                              </span>
+                            )}
+                          </div>
+                        )}
+
                         {/* Sector Row */}
                         <div className="mt-2 flex flex-wrap items-center gap-1.5 font-mono text-[11px]">
                           {ch.currentLocationName ? (
@@ -252,35 +291,38 @@ export function CharacterTrackerModal({
                         </div>
                       </div>
 
-                      {/* Stats (will migrate Affection -> Trust % & Morale in Phase 5) */}
+                      {/* Operator Trust % (0..200%) & RIIC Morale */}
                       <div className="space-y-1.5 font-mono text-[10px]">
                         <div className="flex items-center gap-2">
-                          <span className="w-16 text-cyan-300 tracking-wider uppercase">
-                            Affection
+                          <span
+                            className="w-16 text-cyan-300 tracking-wider uppercase"
+                            title={`Trust Tier: ${trustTier} (max ${MAX_OPERATOR_TRUST}%)`}
+                          >
+                            Trust
                           </span>
                           <div className="h-1 flex-1 overflow-hidden bg-white/10">
                             <div
                               className="h-full bg-cyan-400"
-                              style={{ width: `${affectionPct}%` }}
+                              style={{ width: `${trustPct}%` }}
                             />
                           </div>
-                          <span className="w-8 text-right text-neutral-300">
-                            {ch.affection}
+                          <span className="w-11 text-right text-cyan-200 font-semibold">
+                            {ch.trust}%
                           </span>
                         </div>
 
                         <div className="flex items-center gap-2">
                           <span className="w-16 text-amber-300 tracking-wider uppercase">
-                            Energy
+                            Morale
                           </span>
                           <div className="h-1 flex-1 overflow-hidden bg-white/10">
                             <div
                               className="h-full bg-amber-400"
-                              style={{ width: `${energyPct}%` }}
+                              style={{ width: `${moralePct}%` }}
                             />
                           </div>
-                          <span className="w-8 text-right text-neutral-300">
-                            {ch.energy}
+                          <span className="w-11 text-right text-neutral-300">
+                            {ch.energy}%
                           </span>
                         </div>
                       </div>

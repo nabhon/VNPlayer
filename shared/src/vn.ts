@@ -13,7 +13,7 @@ export interface VNBeat {
 export interface MoodUpdate {
   mood?: string;
   energyDelta?: number;
-  affectionDelta?: number;
+  trustDelta?: number;
   note?: string;
 }
 
