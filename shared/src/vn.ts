@@ -27,11 +27,13 @@ export interface VNTurnResponse {
   beats: VNBeat[];
   moodUpdate?: MoodUpdate;
   moveSuggestion?: LocationMoveSuggestion;
+  nextSpeaker?: string; // optional character ID or "user" for group auto-chaining
 }
 
 export interface ChatHistoryEntry {
   id: number;
   characterId: string;
+  speakerCharacterId?: string;
   role: "user" | "assistant";
   rawText: string;
   beats?: VNBeat[];
@@ -73,6 +75,31 @@ export interface OpenConversationResult {
   beats: VNBeat[];
   characterState: CharacterRuntimeState;
   clock: WorldClock;
+  debug?: TurnDebugInfo;
+}
+
+export interface GroupSpeakerTurn {
+  speakerCharacterId: string;
+  speakerName: string;
+  beats: VNBeat[];
+  moodUpdate?: MoodUpdate;
+  moveSuggestion?: LocationMoveSuggestion;
+  characterState: CharacterRuntimeState;
+  rawOutput: string;
+}
+
+export interface GroupTurnResult {
+  groupKey: string;
+  speakerCharacterId: string;
+  speakerName: string;
+  participantIds: string[];
+  beats: VNBeat[];
+  turns: GroupSpeakerTurn[];
+  moodUpdate?: MoodUpdate;
+  moveSuggestion?: LocationMoveSuggestion;
+  characterState: CharacterRuntimeState;
+  clock: WorldClock;
+  rawOutput: string;
   debug?: TurnDebugInfo;
 }
 

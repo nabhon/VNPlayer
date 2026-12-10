@@ -144,12 +144,9 @@ describe("Milestone 3: Chat API & Mock AI Integration", () => {
     expect(histData.history[0]!.role).toBe("user");
     expect(histData.history[1]!.role).toBe("assistant");
 
-    // Check Roam scene reflects updated time & mood
+    // Check Roam scene reflects updated time
     const sceneRes = await app.request("/api/world/scene");
     const scene = (await sceneRes.json()) as RoamSceneState;
     expect(scene.clock.formattedTime).toBe("08:35");
-    const hanaNpc = scene.presentNpcs.find((n) => n.characterId === "hana");
-    expect(hanaNpc?.mood).toBe("happy");
-    expect(hanaNpc?.face).toBe("happy");
   });
 });

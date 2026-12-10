@@ -29,6 +29,8 @@ export interface BuildPromptInput {
   clock: WorldClock;
   nearbyNpcs: readonly PresentNpc[];
   allCharacters?: readonly LoadedCharacter[];
+  groupParticipants?: readonly LoadedCharacter[];
+  groupStates?: ReadonlyMap<string, CharacterRuntimeState>;
   history: readonly ChatHistoryEntry[];
   memory: CharacterMemory;
   playerMessage: string;
@@ -68,12 +70,42 @@ function formatBaseLabels(character: LoadedCharacter): string {
   return entries.length > 0 ? entries.join(", ") : "default";
 }
 
-function formatHistoryEntry(entry: ChatHistoryEntry): ChatMessagePayload {
+function formatHistoryEntry(
+  entry: ChatHistoryEntry,
+  activeSpeakerId: string,
+  allCharacters?: readonly LoadedCharacter[],
+  isGroup = false
+): ChatMessagePayload {
   const stamp = `[Day ${entry.day} · ${entry.formattedTime} · ${entry.locationId}]`;
   if (entry.role === "user") {
     return {
       role: "user",
       content: `${stamp} ${entry.rawText}`,
+    };
+  }
+  if (isGroup) {
+    const speakerId = entry.speakerCharacterId ?? entry.characterId;
+    const speakerName =
+      allCharacters?.find((c) => c.id === speakerId)?.name ?? speakerId;
+    if (speakerId === activeSpeakerId) {
+      return {
+        role: "assistant",
+        content: entry.rawText,
+      };
+    }
+    // Another NPC spoke this line — present as user-side context so {{char}} responds to them
+    const spokenText = entry.beats?.length
+      ? entry.beats
+          .map((b) =>
+            [b.action ? `*${b.action}*` : "", b.dialogue ? `"${b.dialogue}"` : ""]
+              .filter(Boolean)
+              .join(" ")
+          )
+          .join(" ")
+      : entry.rawText;
+    return {
+      role: "user",
+      content: `${stamp} [${speakerName}]: ${spokenText}`,
     };
   }
   return {
@@ -106,7 +138,8 @@ function formatNearbyNpcs(
     .map((n) => {
       const full = allCharacters?.find((c) => c.id === n.characterId);
       const outfitLabel = full?.spriteLabels?.[n.base] ?? n.base;
-      return `${n.name} (mood: ${n.mood}, outfit: ${outfitLabel})`;
+      const desc = full?.shortDescription ? ` — ${full.shortDescription}` : "";
+      return `${n.name}${desc} (currently here in the same area; mood: ${n.mood}, wearing: ${outfitLabel})`;
     })
     .join("; ");
 }
@@ -131,6 +164,8 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
     clock,
     nearbyNpcs,
     allCharacters,
+    groupParticipants,
+    groupStates,
     history,
     memory,
     playerMessage,
@@ -186,16 +221,23 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
     content: `[Day ${clock.day} · ${clock.formattedTime} · ${location.id}] ${playerMessage}`,
   };
 
+  const isGroup = (groupParticipants?.length ?? 0) > 1;
+
   // Partition enabled blocks into pre-history and post-history
   const preHistory: ChatMessagePayload[] = [];
   const postHistory: ChatMessagePayload[] = [];
   let sawHistoryBlock = false;
+  let presetUsedNearbyVar = false;
 
   for (const block of preset.blocks) {
     if (!block.enabled) continue;
     if (block.role === "history") {
       sawHistoryBlock = true;
       continue;
+    }
+
+    if (/\{\{\s*nearbyNpcs\s*\}\}/.test(block.content)) {
+      presetUsedNearbyVar = true;
     }
 
     const rendered = resolveTemplate(block.content, vars).trim();
@@ -210,6 +252,37 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
     } else {
       postHistory.push(msg);
     }
+  }
+
+  // Always guarantee nearby NPC awareness even if a custom preset omitted {{nearbyNpcs}}
+  const otherNearby = nearbyNpcs.filter((n) => n.characterId !== character.id);
+  if (!presetUsedNearbyVar && otherNearby.length > 0 && !isGroup) {
+    preHistory.push({
+      role: "system",
+      content: `[People Nearby in ${location.name}] You can see the following character(s) present in this same location right now: ${vars.nearbyNpcs}. You are aware they are here and can naturally notice or mention them if relevant.`,
+    });
+  }
+
+  // Inject group conversation instructions when 2+ NPCs are active
+  if (isGroup && groupParticipants) {
+    const others = groupParticipants
+      .filter((p) => p.id !== character.id)
+      .map((p) => {
+        const st = groupStates?.get(p.id);
+        return `- ${p.name} (id: ${p.id}): ${p.shortDescription || p.attributes.personality} (mood: ${st?.mood ?? p.defaultMood.mood})`;
+      })
+      .join("\n");
+    preHistory.push({
+      role: "system",
+      content: [
+        `[Group Conversation Active]`,
+        `You are speaking ONLY as ${character.name}. Do NOT write dialogue for other characters.`,
+        `Other NPCs actively in this conversation with you and ${effectiveUserName}:`,
+        others,
+        `Feel free to respond directly to what other NPCs say (agree, tease, discuss, or argue) as well as ${effectiveUserName}.`,
+        `Always end with <next speaker="character_id" /> ONLY if another NPC would naturally jump in, react, or argue right now; otherwise end with <next speaker="user" /> to hand the floor back to ${effectiveUserName}.`,
+      ].join("\n"),
+    });
   }
 
   // Filter to unsummarized history (after lastSummarizedMsgId), capped by maxHistoryMessages
@@ -237,7 +310,12 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
 
   if (sawHistoryBlock && availableForHistory > 0) {
     for (let i = capped.length - 1; i >= 0; i--) {
-      const formatted = formatHistoryEntry(capped[i]!);
+      const formatted = formatHistoryEntry(
+        capped[i]!,
+        character.id,
+        allCharacters,
+        isGroup
+      );
       const cost = estimateMessageTokens(formatted);
       if (historyTokens + cost > availableForHistory) {
         trimmedHistoryCount += i + 1;

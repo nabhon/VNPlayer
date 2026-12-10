@@ -19,11 +19,18 @@ export function createWorldRoutes(
       targetLocationId?: string;
       travelMinutes?: number;
       companionCharacterId?: string;
+      companionCharacterIds?: string[];
     } | null;
 
     if (!body?.targetLocationId || typeof body.targetLocationId !== "string") {
       return c.json({ error: "Missing targetLocationId" }, 400);
     }
+
+    const companionIds = Array.isArray(body.companionCharacterIds)
+      ? body.companionCharacterIds.filter((id): id is string => typeof id === "string")
+      : typeof body.companionCharacterId === "string"
+        ? [body.companionCharacterId]
+        : undefined;
 
     const data = await loadAllGameData(dataRoot);
     try {
@@ -32,9 +39,7 @@ export function createWorldRoutes(
         data.characters,
         data.locations,
         typeof body.travelMinutes === "number" ? body.travelMinutes : 10,
-        typeof body.companionCharacterId === "string"
-          ? body.companionCharacterId
-          : undefined
+        companionIds
       );
       return c.json(scene);
     } catch (err) {

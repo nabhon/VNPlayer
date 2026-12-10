@@ -33,16 +33,18 @@ CREATE TABLE IF NOT EXISTS character_states (
 );
 
 CREATE TABLE IF NOT EXISTS chat_messages (
-  id                  INTEGER PRIMARY KEY AUTOINCREMENT,
-  save_id             TEXT NOT NULL,
-  character_id        TEXT NOT NULL,
-  role                TEXT NOT NULL CHECK (role IN ('user', 'assistant', 'system')),
-  raw_text            TEXT NOT NULL,
-  beats_json          TEXT,
-  location_id         TEXT NOT NULL,
-  day                 INTEGER NOT NULL,
-  minute_of_day       INTEGER NOT NULL,
-  created_at          TEXT NOT NULL DEFAULT (datetime('now')),
+  id                   INTEGER PRIMARY KEY AUTOINCREMENT,
+  save_id              TEXT NOT NULL,
+  character_id         TEXT NOT NULL,
+  group_key            TEXT,
+  speaker_character_id TEXT,
+  role                 TEXT NOT NULL CHECK (role IN ('user', 'assistant', 'system')),
+  raw_text             TEXT NOT NULL,
+  beats_json           TEXT,
+  location_id          TEXT NOT NULL,
+  day                  INTEGER NOT NULL,
+  minute_of_day        INTEGER NOT NULL,
+  created_at           TEXT NOT NULL DEFAULT (datetime('now')),
   FOREIGN KEY (save_id) REFERENCES saves(id) ON DELETE CASCADE
 );
 
@@ -82,6 +84,20 @@ export function openDatabase(dbPath: string): Database {
   if (!cols.some((c) => c.name === "last_interacted_minute")) {
     db.exec("ALTER TABLE character_states ADD COLUMN last_interacted_minute INTEGER;");
   }
+
+  // Safe migration for existing databases missing group_key / speaker_character_id on chat_messages
+  const msgCols = db
+    .query<{ name: string }, []>("PRAGMA table_info(chat_messages)")
+    .all();
+  if (!msgCols.some((c) => c.name === "group_key")) {
+    db.exec("ALTER TABLE chat_messages ADD COLUMN group_key TEXT;");
+  }
+  if (!msgCols.some((c) => c.name === "speaker_character_id")) {
+    db.exec("ALTER TABLE chat_messages ADD COLUMN speaker_character_id TEXT;");
+  }
+  db.exec(
+    "CREATE INDEX IF NOT EXISTS idx_chat_save_group ON chat_messages (save_id, group_key, id DESC);"
+  );
 
   return db;
 }

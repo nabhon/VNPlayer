@@ -33,7 +33,7 @@ export class WorldStateManager {
   private playerName = "Player";
   private clock: WorldClock;
   private currentLocationId: string | null;
-  private companionOverride: { characterId: string; locationId: string } | null = null;
+  private companionOverride: { characterIds: string[]; locationId: string } | null = null;
   private runtimeStates = new Map<string, CharacterRuntimeState>();
   private chatHistories = new Map<string, ChatHistoryEntry[]>();
   private characterMemories = new Map<string, CharacterMemory>();
@@ -275,6 +275,181 @@ export class WorldStateManager {
       return this.repo.getChatHistory(this.activeSaveId, characterId);
     }
     return [...(this.chatHistories.get(characterId) ?? [])];
+  }
+
+  getGroupChatHistory(groupKey: string): ChatHistoryEntry[] {
+    if (this.repo) {
+      return this.repo.getGroupChatHistory(this.activeSaveId, groupKey);
+    }
+    return [...(this.chatHistories.get(groupKey) ?? [])];
+  }
+
+  recordGroupTurn(
+    groupKey: string,
+    speaker: LoadedCharacter,
+    locationId: string,
+    playerMessage: string | null,
+    rawAssistantOutput: string,
+    turn: VNTurnResponse,
+    minutesPerTurn = 5
+  ): { characterState: CharacterRuntimeState; clock: WorldClock } {
+    const state = this.getCharacterState(speaker);
+    const userDay = this.clock.day;
+    const userMinute = this.clock.minuteOfDay;
+    const userFormatted = this.clock.formattedTime;
+
+    if (playerMessage !== null) {
+      if (this.repo) {
+        this.repo.appendChatMessage({
+          saveId: this.activeSaveId,
+          characterId: speaker.id,
+          groupKey,
+          role: "user",
+          rawText: playerMessage,
+          locationId,
+          day: userDay,
+          minuteOfDay: userMinute,
+        });
+      } else {
+        const list = this.chatHistories.get(groupKey) ?? [];
+        list.push({
+          id: this.nextMessageId++,
+          characterId: speaker.id,
+          role: "user",
+          rawText: playerMessage,
+          locationId,
+          day: userDay,
+          formattedTime: userFormatted,
+        });
+        this.chatHistories.set(groupKey, list);
+      }
+    }
+
+    this.clock = advanceClock(this.clock, minutesPerTurn);
+
+    for (const beat of turn.beats) {
+      state.currentFace = beat.face;
+      if (beat.base) {
+        state.currentBase = beat.base;
+      }
+    }
+
+    if (turn.moodUpdate) {
+      if (turn.moodUpdate.mood) state.mood = turn.moodUpdate.mood;
+      if (turn.moodUpdate.note) state.statusNote = turn.moodUpdate.note;
+      if (typeof turn.moodUpdate.affectionDelta === "number") {
+        state.affection = Math.max(
+          0,
+          Math.min(100, state.affection + turn.moodUpdate.affectionDelta)
+        );
+      }
+      if (typeof turn.moodUpdate.energyDelta === "number") {
+        state.energy = Math.max(
+          0,
+          Math.min(100, state.energy + turn.moodUpdate.energyDelta)
+        );
+      }
+    }
+    state.lastInteractedDay = this.clock.day;
+    state.lastInteractedMinute = this.clock.minuteOfDay;
+
+    if (this.repo) {
+      this.repo.appendChatMessage({
+        saveId: this.activeSaveId,
+        characterId: speaker.id,
+        groupKey,
+        speakerCharacterId: speaker.id,
+        role: "assistant",
+        rawText: rawAssistantOutput,
+        beats: turn.beats,
+        locationId,
+        day: this.clock.day,
+        minuteOfDay: this.clock.minuteOfDay,
+      });
+      this.repo.upsertCharacterState(this.activeSaveId, state);
+      this.persistWorldToDb();
+    } else {
+      const list = this.chatHistories.get(groupKey) ?? [];
+      list.push({
+        id: this.nextMessageId++,
+        characterId: speaker.id,
+        speakerCharacterId: speaker.id,
+        role: "assistant",
+        rawText: rawAssistantOutput,
+        beats: turn.beats,
+        locationId,
+        day: this.clock.day,
+        formattedTime: this.clock.formattedTime,
+      });
+      this.chatHistories.set(groupKey, list);
+    }
+
+    this.invalidateSceneCache();
+    return { characterState: { ...state }, clock: this.clock };
+  }
+
+  replaceLastGroupAssistantTurn(
+    groupKey: string,
+    speaker: LoadedCharacter,
+    locationId: string,
+    rawAssistantOutput: string,
+    turn: VNTurnResponse
+  ): { characterState: CharacterRuntimeState; clock: WorldClock } {
+    const state = this.getCharacterState(speaker);
+    const history = this.getGroupChatHistory(groupKey);
+    const last = history[history.length - 1];
+
+    if (last && last.role === "assistant") {
+      if (this.repo) {
+        this.repo.deleteMessageById(last.id);
+      } else {
+        const list = this.chatHistories.get(groupKey) ?? [];
+        list.pop();
+        this.chatHistories.set(groupKey, list);
+      }
+    }
+
+    for (const beat of turn.beats) {
+      state.currentFace = beat.face;
+      if (beat.base) {
+        state.currentBase = beat.base;
+      }
+    }
+    if (turn.moodUpdate?.mood) state.mood = turn.moodUpdate.mood;
+    if (turn.moodUpdate?.note) state.statusNote = turn.moodUpdate.note;
+
+    if (this.repo) {
+      this.repo.appendChatMessage({
+        saveId: this.activeSaveId,
+        characterId: speaker.id,
+        groupKey,
+        speakerCharacterId: speaker.id,
+        role: "assistant",
+        rawText: rawAssistantOutput,
+        beats: turn.beats,
+        locationId,
+        day: this.clock.day,
+        minuteOfDay: this.clock.minuteOfDay,
+      });
+      this.repo.upsertCharacterState(this.activeSaveId, state);
+    } else {
+      const list = this.chatHistories.get(groupKey) ?? [];
+      list.push({
+        id: this.nextMessageId++,
+        characterId: speaker.id,
+        speakerCharacterId: speaker.id,
+        role: "assistant",
+        rawText: rawAssistantOutput,
+        beats: turn.beats,
+        locationId,
+        day: this.clock.day,
+        formattedTime: this.clock.formattedTime,
+      });
+      this.chatHistories.set(groupKey, list);
+    }
+
+    this.invalidateSceneCache();
+    return { characterState: { ...state }, clock: this.clock };
   }
 
   getMemory(characterId: string): CharacterMemory {
@@ -561,7 +736,10 @@ export class WorldStateManager {
     this.ensureCharacterStates(characters);
     const location = this.resolveCurrentLocation(locations);
 
-    const sceneKey = `${this.activeSaveId}:${location.id}:${this.clock.day}:${this.clock.minuteOfDay}:${this.companionOverride?.characterId ?? ""}:${this.companionOverride?.locationId ?? ""}:${characters.map((c) => c.id).join(",")}`;
+    const compKey = this.companionOverride
+      ? `${this.companionOverride.locationId}:${this.companionOverride.characterIds.join(",")}`
+      : "";
+    const sceneKey = `${this.activeSaveId}:${location.id}:${this.clock.day}:${this.clock.minuteOfDay}:${compKey}:${characters.map((c) => c.id).join(",")}`;
     if (this.cachedSceneKey !== sceneKey) {
       const present = resolvePresentNpcs(
         characters,
@@ -571,32 +749,34 @@ export class WorldStateManager {
         this.rng
       );
 
-      // If an NPC moved here together with the player, ensure they appear in this scene
+      // If NPC(s) moved here together with the player, ensure they appear in this scene
       if (
         this.companionOverride &&
-        this.companionOverride.locationId === location.id &&
-        !present.some((p) => p.characterId === this.companionOverride!.characterId)
+        this.companionOverride.locationId === location.id
       ) {
-        const compChar = characters.find(
-          (c) => c.id === this.companionOverride!.characterId
-        );
         const usedSlotIds = new Set(present.map((p) => p.slot.id));
-        const freeSlot =
-          location.slots.find((s) => !usedSlotIds.has(s.id)) ?? location.slots[0];
-        if (compChar && freeSlot) {
-          const state = this.getCharacterState(compChar);
-          present.push({
-            characterId: compChar.id,
-            name: compChar.name,
-            base: this.getEffectiveBase(compChar),
-            face: state.currentFace,
-            availableBases: compChar.availableBases,
-            availableFaces: compChar.availableFaces,
-            spriteScale: compChar.spriteScale ?? 1,
-            spriteOffsetY: compChar.spriteOffsetY ?? 0,
-            mood: state.mood,
-            slot: freeSlot,
-          });
+        for (const compId of this.companionOverride.characterIds) {
+          if (present.some((p) => p.characterId === compId)) continue;
+          const compChar = characters.find((c) => c.id === compId);
+          const freeSlot =
+            location.slots.find((s) => !usedSlotIds.has(s.id)) ??
+            location.slots[0];
+          if (compChar && freeSlot) {
+            usedSlotIds.add(freeSlot.id);
+            const state = this.getCharacterState(compChar);
+            present.push({
+              characterId: compChar.id,
+              name: compChar.name,
+              base: this.getEffectiveBase(compChar),
+              face: state.currentFace,
+              availableBases: compChar.availableBases,
+              availableFaces: compChar.availableFaces,
+              spriteScale: compChar.spriteScale ?? 1,
+              spriteOffsetY: compChar.spriteOffsetY ?? 0,
+              mood: state.mood,
+              slot: freeSlot,
+            });
+          }
         }
       }
 
@@ -619,15 +799,16 @@ export class WorldStateManager {
     characters: readonly LoadedCharacter[],
     locations: readonly LoadedLocation[],
     travelMinutes = 10,
-    companionCharacterId?: string
+    companionCharacterIds?: string[]
   ): RoamSceneState {
     const target = locations.find((l) => l.id === targetLocationId);
     if (!target) {
       throw new Error(`Unknown location "${targetLocationId}"`);
     }
-    this.companionOverride = companionCharacterId
-      ? { characterId: companionCharacterId, locationId: target.id }
-      : null;
+    this.companionOverride =
+      companionCharacterIds && companionCharacterIds.length > 0
+        ? { characterIds: [...new Set(companionCharacterIds)], locationId: target.id }
+        : null;
     if (this.currentLocationId !== target.id) {
       this.currentLocationId = target.id;
       this.clock = advanceClock(this.clock, travelMinutes);

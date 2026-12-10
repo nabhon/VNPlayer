@@ -40,6 +40,8 @@ interface ChatMsgRow {
   id: number;
   save_id: string;
   character_id: string;
+  group_key: string | null;
+  speaker_character_id: string | null;
   role: "user" | "assistant";
   raw_text: string;
   beats_json: string | null;
@@ -225,6 +227,8 @@ export class DatabaseRepository {
   appendChatMessage(params: {
     saveId: string;
     characterId: string;
+    groupKey?: string;
+    speakerCharacterId?: string;
     role: "user" | "assistant";
     rawText: string;
     beats?: VNBeat[];
@@ -235,12 +239,15 @@ export class DatabaseRepository {
     const res = this.db
       .query(
         `INSERT INTO chat_messages (
-          save_id, character_id, role, raw_text, beats_json, location_id, day, minute_of_day
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+          save_id, character_id, group_key, speaker_character_id, role, raw_text, beats_json, location_id, day, minute_of_day
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
       )
       .run(
         params.saveId,
         params.characterId,
+        params.groupKey ?? params.characterId,
+        params.speakerCharacterId ??
+          (params.role === "assistant" ? params.characterId : null),
         params.role,
         params.rawText,
         params.beats ? JSON.stringify(params.beats) : null,
@@ -253,17 +260,45 @@ export class DatabaseRepository {
 
   getChatHistory(saveId: string, characterId: string): ChatHistoryEntry[] {
     const rows = this.db
-      .query<ChatMsgRow, [string, string]>(
-        `SELECT id, save_id, character_id, role, raw_text, beats_json, location_id, day, minute_of_day
+      .query<ChatMsgRow, [string, string, string]>(
+        `SELECT id, save_id, character_id, group_key, speaker_character_id, role, raw_text, beats_json, location_id, day, minute_of_day
          FROM chat_messages
-         WHERE save_id = ? AND character_id = ?
+         WHERE save_id = ? AND (group_key = ? OR (group_key IS NULL AND character_id = ?))
          ORDER BY id ASC`
       )
-      .all(saveId, characterId);
+      .all(saveId, characterId, characterId);
 
     return rows.map((row) => ({
       id: row.id,
       characterId: row.character_id,
+      ...(row.speaker_character_id
+        ? { speakerCharacterId: row.speaker_character_id }
+        : {}),
+      role: row.role,
+      rawText: row.raw_text,
+      ...(row.beats_json ? { beats: JSON.parse(row.beats_json) as VNBeat[] } : {}),
+      locationId: row.location_id,
+      day: row.day,
+      formattedTime: formatTime(row.minute_of_day),
+    }));
+  }
+
+  getGroupChatHistory(saveId: string, groupKey: string): ChatHistoryEntry[] {
+    const rows = this.db
+      .query<ChatMsgRow, [string, string]>(
+        `SELECT id, save_id, character_id, group_key, speaker_character_id, role, raw_text, beats_json, location_id, day, minute_of_day
+         FROM chat_messages
+         WHERE save_id = ? AND group_key = ?
+         ORDER BY id ASC`
+      )
+      .all(saveId, groupKey);
+
+    return rows.map((row) => ({
+      id: row.id,
+      characterId: row.character_id,
+      ...(row.speaker_character_id
+        ? { speakerCharacterId: row.speaker_character_id }
+        : {}),
       role: row.role,
       rawText: row.raw_text,
       ...(row.beats_json ? { beats: JSON.parse(row.beats_json) as VNBeat[] } : {}),

@@ -1,5 +1,10 @@
 import { Hono } from "hono";
-import type { PresetConfig, ProviderConfig, UserPersona } from "@vnplayer/shared";
+import type {
+  GroupChatSettings,
+  PresetConfig,
+  ProviderConfig,
+  UserPersona,
+} from "@vnplayer/shared";
 import { loadPresets } from "../loaders/dataLoader.ts";
 import type { ConfigManager } from "../engine/configManager.ts";
 
@@ -41,6 +46,20 @@ export function createConfigRoutes(
     }
     const persona = configManager.setUserPersona(body);
     return c.json({ persona });
+  });
+
+  // Group Chat Settings
+  routes.get("/group-settings", (c) => {
+    return c.json({ groupSettings: configManager.getGroupChatSettings() });
+  });
+
+  routes.put("/group-settings", async (c) => {
+    const body = (await c.req.json().catch(() => null)) as Partial<GroupChatSettings> | null;
+    if (!body || typeof body !== "object") {
+      return c.json({ error: "Invalid group settings payload" }, 400);
+    }
+    const groupSettings = configManager.setGroupChatSettings(body);
+    return c.json({ groupSettings });
   });
 
   // Presets CRUD

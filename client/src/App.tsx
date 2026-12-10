@@ -64,7 +64,7 @@ export function App() {
   }, []);
 
   const handleAcceptMoveInVN = useCallback(
-    async (targetLocationId: string, companionCharacterId: string) => {
+    async (targetLocationId: string, companionCharacterIds: string[]) => {
       setBusy(true);
       try {
         const res = await fetch("/api/world/move", {
@@ -72,7 +72,7 @@ export function App() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             targetLocationId,
-            companionCharacterId,
+            companionCharacterIds,
           }),
         });
         if (!res.ok) {
@@ -83,8 +83,9 @@ export function App() {
         }
         const nextScene = (await res.json()) as RoamSceneState;
         setScene(nextScene);
+        const primaryId = companionCharacterIds[0];
         const updatedNpc = nextScene.presentNpcs.find(
-          (n) => n.characterId === companionCharacterId
+          (n) => n.characterId === primaryId
         );
         if (updatedNpc) {
           setActiveNpc(updatedNpc);
@@ -126,6 +127,7 @@ export function App() {
         activeNpc ? (
           <VNStage
             npc={activeNpc}
+            presentNpcs={scene.presentNpcs}
             location={scene.location}
             onClockUpdate={handleClockUpdate}
             onAcceptMove={handleAcceptMoveInVN}

@@ -1,6 +1,11 @@
 import { mkdir, unlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import type { PresetConfig, ProviderConfig, UserPersona } from "@vnplayer/shared";
+import type {
+  GroupChatSettings,
+  PresetConfig,
+  ProviderConfig,
+  UserPersona,
+} from "@vnplayer/shared";
 import { loadPresets } from "../loaders/dataLoader.ts";
 import { MockLLMProvider } from "../providers/mock.ts";
 import { OpenAICompatibleProvider } from "../providers/openai.ts";
@@ -17,6 +22,12 @@ export interface ConfigManagerOptions {
 const PROVIDER_SETTING_KEY = "provider_config";
 const PRESET_SETTING_KEY = "active_preset_id";
 const PERSONA_SETTING_KEY = "user_persona";
+const GROUP_SETTING_KEY = "group_chat_settings";
+
+export const DEFAULT_GROUP_CHAT_SETTINGS: GroupChatSettings = {
+  mode: "natural",
+  maxFollowUps: 3,
+};
 
 export const DEFAULT_USER_PERSONA: UserPersona = {
   name: "Player",
@@ -32,6 +43,7 @@ export class ConfigManager {
   private repo?: DatabaseRepository;
   private providerConfig: ProviderConfig;
   private userPersona: UserPersona;
+  private groupChatSettings: GroupChatSettings;
   private activePresetId = "default_vn";
   private customProviderOverride?: LLMProvider;
 
@@ -43,6 +55,7 @@ export class ConfigManager {
     const savedProvider = this.repo?.getSetting<ProviderConfig>(PROVIDER_SETTING_KEY);
     const savedPresetId = this.repo?.getSetting<string>(PRESET_SETTING_KEY);
     const savedPersona = this.repo?.getSetting<UserPersona>(PERSONA_SETTING_KEY);
+    const savedGroup = this.repo?.getSetting<GroupChatSettings>(GROUP_SETTING_KEY);
 
     this.providerConfig = options.initialProviderConfig ??
       savedProvider ?? {
@@ -56,9 +69,29 @@ export class ConfigManager {
       ? { ...DEFAULT_USER_PERSONA, ...savedPersona }
       : { ...DEFAULT_USER_PERSONA };
 
+    this.groupChatSettings = savedGroup
+      ? { ...DEFAULT_GROUP_CHAT_SETTINGS, ...savedGroup }
+      : { ...DEFAULT_GROUP_CHAT_SETTINGS };
+
     if (savedPresetId) {
       this.activePresetId = savedPresetId;
     }
+  }
+
+  getGroupChatSettings(): GroupChatSettings {
+    return { ...this.groupChatSettings };
+  }
+
+  setGroupChatSettings(next: Partial<GroupChatSettings>): GroupChatSettings {
+    this.groupChatSettings = {
+      mode: next.mode ?? this.groupChatSettings.mode,
+      maxFollowUps:
+        typeof next.maxFollowUps === "number"
+          ? Math.max(0, Math.min(4, Math.floor(next.maxFollowUps)))
+          : this.groupChatSettings.maxFollowUps,
+    };
+    this.repo?.setSetting(GROUP_SETTING_KEY, this.groupChatSettings);
+    return this.getGroupChatSettings();
   }
 
   getUserPersona(): UserPersona {

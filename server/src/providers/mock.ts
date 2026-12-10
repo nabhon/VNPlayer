@@ -26,6 +26,16 @@ export class MockLLMProvider implements LLMProvider {
       };
     }
 
+    if (msg.startsWith("[NPC_EXCHANGE]")) {
+      return {
+        rawText: [
+          `<beat face="surprise">*${ctx.character.name} tilts her head, listening intently before jumping into the conversation.* "Hold on, wait a second — are you sure about that?"</beat>`,
+          `<beat face="happy">*She laughs lightly and glances between everyone in ${locName}.* "I actually see it a bit differently, though I guess we can let the player decide who's right!"</beat>`,
+          `<state mood="amused" affection_delta="1" note="Bantered during group chat at ${locName}." />`,
+        ].join("\n"),
+      };
+    }
+
     // Test keyword: move / go somewhere
     const otherLocs = (ctx.allLocations ?? []).filter(
       (l) => l.id !== ctx.location.id

@@ -1,4 +1,7 @@
 import { describe, expect, test } from "bun:test";
+import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import type {
   CharacterRuntimeState,
   LoadedCharacter,
@@ -138,56 +141,79 @@ describe("Milestone 2: Routine & Random Empty Slot Resolver", () => {
 });
 
 describe("Milestone 2: World API Routes", () => {
-  const app = createApp({
-    worldStateOptions: {
-      initialLocationId: "classroom",
-      initialDay: 1,
-      initialWeekdayIndex: 0,
-      initialMinuteOfDay: 8 * 60 + 30, // 08:30
-    },
-  });
+  test("GET /api/world/scene + wait + move + sleep updates timeline and NPC presence", async () => {
+    const tempData = await mkdtemp(join(tmpdir(), "vnplayer-m2-"));
+    try {
+      const hana = makeTestCharacter("hana", "alternate");
+      const charDir = join(tempData, "characters", "hana");
+      await mkdir(join(charDir, "sprites", "base"), { recursive: true });
+      await mkdir(join(charDir, "sprites", "face"), { recursive: true });
+      await writeFile(join(charDir, "character.json"), JSON.stringify(hana), "utf-8");
+      await writeFile(join(charDir, "sprites", "base", "default.webp"), new Uint8Array([1]));
+      await writeFile(join(charDir, "sprites", "base", "alternate.webp"), new Uint8Array([1]));
+      await writeFile(join(charDir, "sprites", "face", "neutral.webp"), new Uint8Array([1]));
 
-  test("GET /api/world/scene returns morning classroom with present NPCs", async () => {
-    const res = await app.request("/api/world/scene");
-    expect(res.status).toBe(200);
-    const scene = (await res.json()) as RoamSceneState;
-    expect(scene.clock.formattedTime).toBe("08:30");
-    expect(scene.location.id).toBe("classroom");
-    expect(scene.presentNpcs.some((n) => n.characterId === "hana")).toBe(true);
-  });
+      for (const loc of [
+        { ...makeTestLocation(), id: "classroom", name: "Classroom 2-B", background: "classroom.webp" },
+        makeTestLocation(),
+      ]) {
+        const lDir = join(tempData, "locations", loc.id);
+        await mkdir(lDir, { recursive: true });
+        await writeFile(join(lDir, "location.json"), JSON.stringify(loc), "utf-8");
+      }
 
-  test("POST /api/world/wait + /move + /sleep updates timeline and NPC presence", async () => {
-    // Wait 4 hours: 08:30 -> 12:30 (hana leaves classroom for cafe)
-    const waitRes = await app.request("/api/world/wait", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ minutes: 240 }),
-    });
-    expect(waitRes.status).toBe(200);
-    const afterWait = (await waitRes.json()) as RoamSceneState;
-    expect(afterWait.clock.formattedTime).toBe("12:30");
-    expect(afterWait.presentNpcs.some((n) => n.characterId === "hana")).toBe(false);
+      const app = createApp({
+        dataRoot: tempData,
+        dbPath: ":memory:",
+        worldStateOptions: {
+          initialLocationId: "classroom",
+          initialDay: 1,
+          initialWeekdayIndex: 0,
+          initialMinuteOfDay: 8 * 60 + 30, // 08:30
+        },
+      });
 
-    // Move to cafe (+10m -> 12:40): hana is now here in base "1"
-    const moveRes = await app.request("/api/world/move", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ targetLocationId: "cafe" }),
-    });
-    expect(moveRes.status).toBe(200);
-    const afterMove = (await moveRes.json()) as RoamSceneState;
-    expect(afterMove.location.id).toBe("cafe");
-    expect(afterMove.clock.formattedTime).toBe("12:40");
-    const hanaInCafe = afterMove.presentNpcs.find((n) => n.characterId === "hana");
-    expect(hanaInCafe).toBeDefined();
-    expect(hanaInCafe!.base).toBe("alternate");
+      const res = await app.request("/api/world/scene");
+      expect(res.status).toBe(200);
+      const scene = (await res.json()) as RoamSceneState;
+      expect(scene.clock.formattedTime).toBe("08:30");
+      expect(scene.location.id).toBe("classroom");
+      expect(scene.presentNpcs.some((n) => n.characterId === "hana")).toBe(true);
 
-    // Sleep -> Day 2 Tue 08:00
-    const sleepRes = await app.request("/api/world/sleep", { method: "POST" });
-    expect(sleepRes.status).toBe(200);
-    const afterSleep = (await sleepRes.json()) as RoamSceneState;
-    expect(afterSleep.clock.day).toBe(2);
-    expect(afterSleep.clock.weekday).toBe("Tue");
-    expect(afterSleep.clock.formattedTime).toBe("08:00");
+      // Wait 4 hours: 08:30 -> 12:30 (hana leaves classroom for cafe)
+      const waitRes = await app.request("/api/world/wait", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ minutes: 240 }),
+      });
+      expect(waitRes.status).toBe(200);
+      const afterWait = (await waitRes.json()) as RoamSceneState;
+      expect(afterWait.clock.formattedTime).toBe("12:30");
+      expect(afterWait.presentNpcs.some((n) => n.characterId === "hana")).toBe(false);
+
+      // Move to cafe (+10m -> 12:40): hana is now here in base "alternate"
+      const moveRes = await app.request("/api/world/move", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ targetLocationId: "cafe" }),
+      });
+      expect(moveRes.status).toBe(200);
+      const afterMove = (await moveRes.json()) as RoamSceneState;
+      expect(afterMove.location.id).toBe("cafe");
+      expect(afterMove.clock.formattedTime).toBe("12:40");
+      const hanaInCafe = afterMove.presentNpcs.find((n) => n.characterId === "hana");
+      expect(hanaInCafe).toBeDefined();
+      expect(hanaInCafe!.base).toBe("alternate");
+
+      // Sleep -> Day 2 Tue 08:00
+      const sleepRes = await app.request("/api/world/sleep", { method: "POST" });
+      expect(sleepRes.status).toBe(200);
+      const afterSleep = (await sleepRes.json()) as RoamSceneState;
+      expect(afterSleep.clock.day).toBe(2);
+      expect(afterSleep.clock.weekday).toBe("Tue");
+      expect(afterSleep.clock.formattedTime).toBe("08:00");
+    } finally {
+      await rm(tempData, { recursive: true, force: true });
+    }
   });
 });

@@ -6,6 +6,7 @@ import type {
   ChatHistoryEntry,
   ChatTurnResult,
   FaceKey,
+  GroupTurnResult,
   LoadedLocation,
   LocationMoveSuggestion,
   OpenConversationResult,
@@ -19,21 +20,50 @@ import { PromptInspector } from "./drawers/PromptInspector.tsx";
 
 export interface VNStageProps {
   npc: PresentNpc;
+  presentNpcs: readonly PresentNpc[];
   location: LoadedLocation;
   onClockUpdate: (clock: WorldClock) => void;
-  onAcceptMove: (targetLocationId: string, companionCharacterId: string) => Promise<void>;
+  onAcceptMove: (
+    targetLocationId: string,
+    companionCharacterIds: string[]
+  ) => Promise<void>;
   onLeave: () => void;
 }
 
+interface QueuedBeat {
+  speakerCharacterId: string;
+  beat: VNBeat;
+  characterState?: CharacterRuntimeState;
+  moveSuggestion?: LocationMoveSuggestion;
+}
+
+const GROUP_POSITIONS: Record<number, number[]> = {
+  1: [50],
+  2: [33, 67],
+  3: [22, 50, 78],
+};
+
 export function VNStage({
   npc,
+  presentNpcs,
   location,
   onClockUpdate,
   onAcceptMove,
   onLeave,
 }: VNStageProps) {
-  const [characterState, setCharacterState] =
-    useState<CharacterRuntimeState | null>(null);
+  // Active participants on stage (1 = solo, 2-3 = group conversation)
+  const [participants, setParticipants] = useState<PresentNpc[]>([npc]);
+  const [activeSpeakerId, setActiveSpeakerId] = useState<string>(npc.characterId);
+
+  const [charStates, setCharStates] = useState<
+    Record<string, CharacterRuntimeState>
+  >({});
+  const [spriteStates, setSpriteStates] = useState<
+    Record<string, { base: BaseKey; face: FaceKey }>
+  >({
+    [npc.characterId]: { base: npc.base, face: npc.face },
+  });
+
   const [history, setHistory] = useState<ChatHistoryEntry[]>([]);
   const [memory, setMemory] = useState<CharacterMemory>({
     characterId: npc.characterId,
@@ -48,15 +78,12 @@ export function VNStage({
   const [showInspector, setShowInspector] = useState(false);
   const [lastDebug, setLastDebug] = useState<TurnDebugInfo | null>(null);
 
-  const [currentBase, setCurrentBase] = useState<BaseKey>(npc.base);
-  const [currentFace, setCurrentFace] = useState<FaceKey>(npc.face);
-
-  // Beat playback queue
-  const [beats, setBeats] = useState<VNBeat[]>([]);
+  // Beat playback queue (supports multi-speaker chained turns)
+  const [beatQueue, setBeatQueue] = useState<QueuedBeat[]>([]);
   const [beatIndex, setBeatIndex] = useState(0);
   const [typedChars, setTypedChars] = useState(0);
 
-  // Input state
+  // Input & move state
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [moving, setMoving] = useState(false);
@@ -66,33 +93,83 @@ export function VNStage({
   const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
+  const isGroup = participants.length > 1;
+  const activeSpeaker =
+    participants.find((p) => p.characterId === activeSpeakerId) ??
+    participants[0]!;
+  const participantIdsKey = participants
+    .map((p) => p.characterId)
+    .sort()
+    .join(",");
+
+  // Nearby NPCs in the same location who aren't in the chat yet (cap group at 3)
+  const invitableNpcs =
+    participants.length < 3
+      ? presentNpcs.filter(
+          (n) => !participants.some((p) => p.characterId === n.characterId)
+        )
+      : [];
+
   const refreshHistory = useCallback(async () => {
     try {
-      const res = await fetch(
-        `/api/chat/history/${encodeURIComponent(npc.characterId)}`
-      );
-      if (!res.ok) return;
-      const data = (await res.json()) as {
-        characterState: CharacterRuntimeState;
-        history: ChatHistoryEntry[];
-        memory?: CharacterMemory;
-      };
-      setCharacterState(data.characterState);
-      setHistory(data.history);
-      if (data.memory) {
-        setMemory(data.memory);
-        setMemoryDraft(data.memory.summary);
+      if (participants.length > 1) {
+        const idsParam = participants.map((p) => p.characterId).join(",");
+        const res = await fetch(
+          `/api/chat/group/history?participants=${encodeURIComponent(idsParam)}`
+        );
+        if (!res.ok) return;
+        const data = (await res.json()) as {
+          history: ChatHistoryEntry[];
+          characterStates: Record<string, CharacterRuntimeState>;
+        };
+        setHistory(data.history);
+        setCharStates((prev) => ({ ...prev, ...data.characterStates }));
+        setSpriteStates((prev) => {
+          const next = { ...prev };
+          for (const [id, st] of Object.entries(data.characterStates)) {
+            next[id] = {
+              base: st.currentBase ?? prev[id]?.base ?? "default",
+              face: st.currentFace ?? prev[id]?.face ?? "neutral",
+            };
+          }
+          return next;
+        });
+      } else {
+        const res = await fetch(
+          `/api/chat/history/${encodeURIComponent(activeSpeaker.characterId)}`
+        );
+        if (!res.ok) return;
+        const data = (await res.json()) as {
+          characterState: CharacterRuntimeState;
+          history: ChatHistoryEntry[];
+          memory?: CharacterMemory;
+        };
+        setCharStates((prev) => ({
+          ...prev,
+          [activeSpeaker.characterId]: data.characterState,
+        }));
+        setHistory(data.history);
+        if (data.memory) {
+          setMemory(data.memory);
+          setMemoryDraft(data.memory.summary);
+        }
+        setSpriteStates((prev) => ({
+          ...prev,
+          [activeSpeaker.characterId]: {
+            base:
+              data.characterState.currentBase ??
+              prev[activeSpeaker.characterId]?.base ??
+              activeSpeaker.base,
+            face: data.characterState.currentFace,
+          },
+        }));
       }
-      if (data.characterState.currentBase) {
-        setCurrentBase(data.characterState.currentBase);
-      }
-      setCurrentFace(data.characterState.currentFace);
     } catch {
       // Non-fatal
     }
-  }, [npc.characterId]);
+  }, [participants, activeSpeaker.characterId, activeSpeaker.base]);
 
-  // On entering VNStage: load history + trigger time-gap aware opening or resume
+  // Initial solo opening / resume when first entering VNStage
   useEffect(() => {
     let cancelled = false;
     async function initConversation() {
@@ -108,27 +185,43 @@ export function VNStage({
         const data = (await openRes.json()) as OpenConversationResult;
         if (cancelled) return;
 
-        setCharacterState(data.characterState);
-        if (data.characterState.currentBase) {
-          setCurrentBase(data.characterState.currentBase);
-        }
+        setCharStates((prev) => ({
+          ...prev,
+          [npc.characterId]: data.characterState,
+        }));
+        setSpriteStates((prev) => ({
+          ...prev,
+          [npc.characterId]: {
+            base: data.characterState.currentBase ?? npc.base,
+            face: data.characterState.currentFace,
+          },
+        }));
         onClockUpdate(data.clock);
         if (data.debug) setLastDebug(data.debug);
 
         if (data.beats.length > 0) {
-          setBeats(data.beats);
+          const queued: QueuedBeat[] = data.beats.map((b) => ({
+            speakerCharacterId: npc.characterId,
+            beat: b,
+            characterState: data.characterState,
+          }));
+          setBeatQueue(queued);
           if (data.mode === "resume") {
-            // Resume directly showing the final beat already revealed
-            const lastIdx = data.beats.length - 1;
-            const lastBeat = data.beats[lastIdx]!;
+            const lastIdx = queued.length - 1;
+            const lastBeat = queued[lastIdx]!.beat;
             const fullLen = [lastBeat.action, lastBeat.dialogue]
               .filter(Boolean)
               .join("\n").length;
             setBeatIndex(lastIdx);
-            setCurrentFace(lastBeat.face);
+            setSpriteStates((prev) => ({
+              ...prev,
+              [npc.characterId]: {
+                base: prev[npc.characterId]?.base ?? npc.base,
+                face: lastBeat.face,
+              },
+            }));
             setTypedChars(fullLen);
           } else {
-            // Play fresh opening from Beat 1 with typewriter
             setBeatIndex(0);
             setTypedChars(0);
             await refreshHistory();
@@ -146,24 +239,49 @@ export function VNStage({
     return () => {
       cancelled = true;
     };
-  }, [npc.characterId, onClockUpdate, refreshHistory]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [npc.characterId]);
 
-  const activeBeat = beats[beatIndex] ?? null;
+  // Reload history whenever group roster changes
+  useEffect(() => {
+    refreshHistory();
+  }, [participantIdsKey, refreshHistory]);
+
+  const activeQueued = beatQueue[beatIndex] ?? null;
+  const activeBeat = activeQueued?.beat ?? null;
   const fullBeatText = activeBeat
     ? [activeBeat.action, activeBeat.dialogue].filter(Boolean).join("\n")
     : "";
   const isTyping = activeBeat !== null && typedChars < fullBeatText.length;
-  const hasMoreBeats = activeBeat !== null && beatIndex < beats.length - 1;
+  const hasMoreBeats = activeBeat !== null && beatIndex < beatQueue.length - 1;
   const inputLocked = sending || isTyping || hasMoreBeats;
 
-  // Apply sprite updates when activeBeat changes
+  // Apply active queued beat's speaker spotlight, face/base, and mood state
   useEffect(() => {
-    if (!activeBeat) return;
-    setCurrentFace(activeBeat.face);
-    if (activeBeat.base) {
-      setCurrentBase(activeBeat.base);
+    if (!activeQueued) return;
+    const spId = activeQueued.speakerCharacterId;
+    setActiveSpeakerId(spId);
+    if (activeQueued.characterState) {
+      setCharStates((prev) => ({
+        ...prev,
+        [spId]: activeQueued.characterState!,
+      }));
     }
-  }, [activeBeat]);
+    setSpriteStates((prev) => {
+      const pInfo = participants.find((p) => p.characterId === spId);
+      const current = prev[spId] ?? {
+        base: pInfo?.base ?? "default",
+        face: pInfo?.face ?? "neutral",
+      };
+      return {
+        ...prev,
+        [spId]: {
+          base: activeQueued.beat.base ?? current.base,
+          face: activeQueued.beat.face,
+        },
+      };
+    });
+  }, [activeQueued, participants]);
 
   // Typewriter timer
   useEffect(() => {
@@ -174,7 +292,6 @@ export function VNStage({
     return () => window.clearTimeout(timer);
   }, [activeBeat, isTyping, typedChars, fullBeatText.length]);
 
-  // Auto-focus input once beats finish
   useEffect(() => {
     if (!inputLocked && !showLog && !showMemory && !showInspector) {
       inputRef.current?.focus();
@@ -193,7 +310,6 @@ export function VNStage({
     }
   }, [activeBeat, isTyping, fullBeatText.length, hasMoreBeats]);
 
-  // Keyboard shortcut: Space / Enter advances beats when input isn't focused
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
       if (showLog || showMemory || showInspector) return;
@@ -209,6 +325,65 @@ export function VNStage({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [showLog, showMemory, showInspector, isTyping, hasMoreBeats, handleAdvanceBeat]);
 
+  function handleAddParticipant(nearby: PresentNpc) {
+    if (participants.length >= 3) return;
+    if (participants.some((p) => p.characterId === nearby.characterId)) return;
+    setParticipants((prev) => [...prev, nearby]);
+    setSpriteStates((prev) => ({
+      ...prev,
+      [nearby.characterId]: { base: nearby.base, face: nearby.face },
+    }));
+  }
+
+  function handleRemoveParticipant(characterId: string) {
+    if (participants.length <= 1) return;
+    const remaining = participants.filter((p) => p.characterId !== characterId);
+    setParticipants(remaining);
+    if (activeSpeakerId === characterId && remaining[0]) {
+      setActiveSpeakerId(remaining[0].characterId);
+    }
+  }
+
+  function enqueueGroupResult(result: GroupTurnResult) {
+    const turns =
+      result.turns && result.turns.length > 0
+        ? result.turns
+        : [
+            {
+              speakerCharacterId: result.speakerCharacterId,
+              speakerName: result.speakerName,
+              beats: result.beats,
+              characterState: result.characterState,
+              moveSuggestion: result.moveSuggestion,
+              rawOutput: result.rawOutput,
+            },
+          ];
+
+    const queued: QueuedBeat[] = [];
+    let latestMove: LocationMoveSuggestion | null = null;
+    for (const t of turns) {
+      if (t.moveSuggestion) latestMove = t.moveSuggestion;
+      for (const b of t.beats) {
+        queued.push({
+          speakerCharacterId: t.speakerCharacterId,
+          beat: b,
+          characterState: t.characterState,
+          moveSuggestion: t.moveSuggestion,
+        });
+      }
+    }
+
+    if (queued[0]) {
+      setActiveSpeakerId(queued[0].speakerCharacterId);
+    }
+    if (result.debug) setLastDebug(result.debug);
+    setPendingMove(latestMove);
+    onClockUpdate(result.clock);
+    setBeatQueue(queued);
+    setBeatIndex(0);
+    setTypedChars(0);
+  }
+
   async function handleSend(e: React.FormEvent) {
     e.preventDefault();
     const trimmed = input.trim();
@@ -220,34 +395,93 @@ export function VNStage({
     setInput("");
 
     try {
-      const res = await fetch("/api/chat/turn", {
+      if (isGroup) {
+        const res = await fetch("/api/chat/group/turn", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            participantIds: participants.map((p) => p.characterId),
+            message: trimmed,
+            lastSpeakerId: activeSpeakerId,
+          }),
+        });
+        if (!res.ok) {
+          const errBody = (await res.json().catch(() => null)) as {
+            error?: string;
+          } | null;
+          throw new Error(errBody?.error ?? `Group turn failed (${res.status})`);
+        }
+        const result = (await res.json()) as GroupTurnResult;
+        enqueueGroupResult(result);
+        await refreshHistory();
+      } else {
+        const res = await fetch("/api/chat/turn", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            characterId: activeSpeaker.characterId,
+            message: trimmed,
+          }),
+        });
+        if (!res.ok) {
+          const errBody = (await res.json().catch(() => null)) as {
+            error?: string;
+          } | null;
+          throw new Error(errBody?.error ?? `Turn failed (${res.status})`);
+        }
+        const result = (await res.json()) as ChatTurnResult;
+        setCharStates((prev) => ({
+          ...prev,
+          [activeSpeaker.characterId]: result.characterState,
+        }));
+        if (result.debug) setLastDebug(result.debug);
+        setPendingMove(result.moveSuggestion ?? null);
+        onClockUpdate(result.clock);
+        setBeatQueue(
+          result.beats.map((b) => ({
+            speakerCharacterId: activeSpeaker.characterId,
+            beat: b,
+            characterState: result.characterState,
+          }))
+        );
+        setBeatIndex(0);
+        setTypedChars(0);
+        await refreshHistory();
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to send message");
+      setInput(trimmed);
+    } finally {
+      setSending(false);
+    }
+  }
+
+  async function handleNpcExchange(targetSpeakerId?: string) {
+    if (!isGroup || inputLocked) return;
+    setSending(true);
+    setError(null);
+    setPendingMove(null);
+    try {
+      const res = await fetch("/api/chat/group/continue", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          characterId: npc.characterId,
-          message: trimmed,
+          participantIds: participants.map((p) => p.characterId),
+          lastSpeakerId: activeSpeakerId,
+          ...(targetSpeakerId ? { targetSpeakerId } : {}),
         }),
       });
       if (!res.ok) {
         const errBody = (await res.json().catch(() => null)) as {
           error?: string;
         } | null;
-        throw new Error(errBody?.error ?? `Turn failed (${res.status})`);
+        throw new Error(errBody?.error ?? `Continue failed (${res.status})`);
       }
-
-      const result = (await res.json()) as ChatTurnResult;
-      setCharacterState(result.characterState);
-      if (result.debug) setLastDebug(result.debug);
-      setPendingMove(result.moveSuggestion ?? null);
-      onClockUpdate(result.clock);
-
-      setBeats(result.beats);
-      setBeatIndex(0);
-      setTypedChars(0);
+      const result = (await res.json()) as GroupTurnResult;
+      enqueueGroupResult(result);
       await refreshHistory();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to send message");
-      setInput(trimmed);
+      setError(err instanceof Error ? err.message : "NPC exchange failed");
     } finally {
       setSending(false);
     }
@@ -259,27 +493,45 @@ export function VNStage({
     setError(null);
     setPendingMove(null);
     try {
-      const res = await fetch("/api/chat/regenerate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ characterId: npc.characterId }),
-      });
-      if (!res.ok) {
-        const errBody = (await res.json().catch(() => null)) as {
-          error?: string;
-        } | null;
-        throw new Error(errBody?.error ?? `Regenerate failed (${res.status})`);
+      if (isGroup) {
+        const res = await fetch("/api/chat/group/regenerate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            participantIds: participants.map((p) => p.characterId),
+            speakerCharacterId: activeSpeakerId,
+          }),
+        });
+        if (!res.ok) throw new Error(`Regenerate failed (${res.status})`);
+        const result = (await res.json()) as GroupTurnResult;
+        enqueueGroupResult(result);
+        await refreshHistory();
+      } else {
+        const res = await fetch("/api/chat/regenerate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ characterId: activeSpeaker.characterId }),
+        });
+        if (!res.ok) throw new Error(`Regenerate failed (${res.status})`);
+        const result = (await res.json()) as ChatTurnResult;
+        setCharStates((prev) => ({
+          ...prev,
+          [activeSpeaker.characterId]: result.characterState,
+        }));
+        if (result.debug) setLastDebug(result.debug);
+        setPendingMove(result.moveSuggestion ?? null);
+        onClockUpdate(result.clock);
+        setBeatQueue(
+          result.beats.map((b) => ({
+            speakerCharacterId: activeSpeaker.characterId,
+            beat: b,
+            characterState: result.characterState,
+          }))
+        );
+        setBeatIndex(0);
+        setTypedChars(0);
+        await refreshHistory();
       }
-      const result = (await res.json()) as ChatTurnResult;
-      setCharacterState(result.characterState);
-      if (result.debug) setLastDebug(result.debug);
-      setPendingMove(result.moveSuggestion ?? null);
-      onClockUpdate(result.clock);
-
-      setBeats(result.beats);
-      setBeatIndex(0);
-      setTypedChars(0);
-      await refreshHistory();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Regenerate failed");
     } finally {
@@ -288,9 +540,9 @@ export function VNStage({
   }
 
   async function handleDeleteLast() {
-    if (sending || history.length === 0) return;
+    if (sending || history.length === 0 || isGroup) return;
     const res = await fetch(
-      `/api/chat/last/${encodeURIComponent(npc.characterId)}`,
+      `/api/chat/last/${encodeURIComponent(activeSpeaker.characterId)}`,
       { method: "DELETE" }
     );
     if (res.ok) {
@@ -303,7 +555,7 @@ export function VNStage({
     setMemoryNotice(null);
     try {
       const res = await fetch(
-        `/api/chat/memory/${encodeURIComponent(npc.characterId)}`,
+        `/api/chat/memory/${encodeURIComponent(activeSpeaker.characterId)}`,
         {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
@@ -326,7 +578,7 @@ export function VNStage({
     setMemoryNotice(null);
     try {
       const res = await fetch(
-        `/api/chat/summarize/${encodeURIComponent(npc.characterId)}`,
+        `/api/chat/summarize/${encodeURIComponent(activeSpeaker.characterId)}`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -366,8 +618,14 @@ export function VNStage({
     ? activeBeat.dialogue.slice(0, Math.max(0, typedChars - dialogueOffset))
     : "";
 
-  const moodLabel = characterState?.mood ?? npc.mood;
-  const affectionVal = characterState?.affection;
+  const activeState = charStates[activeSpeaker.characterId];
+  const moodLabel = activeState?.mood ?? activeSpeaker.mood;
+  const affectionVal = activeState?.affection;
+  const positions = GROUP_POSITIONS[participants.length] ?? [50];
+
+  const otherParticipants = participants.filter(
+    (p) => p.characterId !== activeSpeakerId
+  );
 
   return (
     <div className="relative h-screen w-screen flex flex-col overflow-hidden bg-slate-950">
@@ -379,24 +637,95 @@ export function VNStage({
       />
       <div className="absolute inset-0 bg-gradient-to-t from-[#03071a]/85 via-transparent to-[#03071a]/30" />
 
-      {/* Close-Up Half-Body / 2/3 Centered Character Sprite (1:1 1024x1024 Frame) */}
-      <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center overflow-hidden">
-        <div
-          style={{
-            transform: `translateY(calc(16% + ${npc.spriteOffsetY || 0}%)) scale(${npc.spriteScale || 1})`,
-            transformOrigin: "center center",
-          }}
-        >
-          <SpriteRenderer
-            characterId={npc.characterId}
-            availableBases={npc.availableBases}
-            availableFaces={npc.availableFaces}
-            base={currentBase}
-            face={currentFace}
-            alt={npc.name}
-            className="h-[112vh] w-[112vh] max-w-none drop-shadow-[0_18px_36px_rgba(0,0,0,0.7)]"
-          />
+      {/* Top-Center Group Roster / Nearby Invite Bar (only when 2+ NPCs are here or in group) */}
+      {(invitableNpcs.length > 0 || isGroup) && (
+        <div className="fixed top-4 left-1/2 z-40 -translate-x-1/2 flex flex-wrap items-center gap-1.5 rounded-full border border-slate-400/40 bg-[#050a24]/85 px-3 py-1.5 text-[11px] shadow-xl backdrop-blur-md">
+          {participants.map((p) => {
+            const isSpeaking = p.characterId === activeSpeakerId;
+            return (
+              <span
+                key={p.characterId}
+                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-medium ${
+                  isSpeaking
+                    ? "bg-sky-600 text-white"
+                    : "bg-slate-800 text-slate-200"
+                }`}
+              >
+                {p.name}
+                {participants.length > 1 && (
+                  <button
+                    type="button"
+                    disabled={sending}
+                    onClick={() => handleRemoveParticipant(p.characterId)}
+                    title={`Remove ${p.name} from chat`}
+                    className="ml-0.5 opacity-70 hover:opacity-100 cursor-pointer"
+                  >
+                    ✕
+                  </button>
+                )}
+              </span>
+            );
+          })}
+
+          {invitableNpcs.map((nearby) => (
+            <button
+              key={nearby.characterId}
+              type="button"
+              disabled={sending}
+              onClick={() => handleAddParticipant(nearby)}
+              className="rounded-full border border-emerald-400/40 bg-emerald-950/70 px-2.5 py-0.5 font-medium text-emerald-200 hover:bg-emerald-900/80 transition cursor-pointer"
+            >
+              + Add {nearby.name}
+            </button>
+          ))}
         </div>
+      )}
+
+      {/* Close-Up Half-Body / 2/3 Multi-Sprite Stage (1-3 NPCs side-by-side with Speaker Spotlight) */}
+      <div className="pointer-events-none absolute inset-0 z-20 overflow-hidden">
+        {participants.map((p, idx) => {
+          const leftPct = positions[idx] ?? 50;
+          const isSpeaking = p.characterId === activeSpeakerId;
+          const sp = spriteStates[p.characterId] ?? {
+            base: p.base,
+            face: p.face,
+          };
+          const sizeClass =
+            participants.length === 1
+              ? "h-[112vh] w-[112vh]"
+              : participants.length === 2
+                ? "h-[104vh] w-[104vh]"
+                : "h-[94vh] w-[94vh]";
+          const focusScale = isGroup ? (isSpeaking ? 1.03 : 0.94) : 1;
+
+          return (
+            <div
+              key={p.characterId}
+              style={{
+                left: `${leftPct}%`,
+                top: "50%",
+                zIndex: isSpeaking ? 25 : 15 + idx,
+                transform: `translate(-50%, calc(-34% + ${p.spriteOffsetY || 0}%)) scale(${(p.spriteScale || 1) * focusScale})`,
+                transformOrigin: "center center",
+              }}
+              className={`absolute transition-all duration-300 ${
+                isGroup && !isSpeaking
+                  ? "brightness-[0.68] saturate-75"
+                  : "brightness-100"
+              }`}
+            >
+              <SpriteRenderer
+                characterId={p.characterId}
+                availableBases={p.availableBases}
+                availableFaces={p.availableFaces}
+                base={sp.base}
+                face={sp.face}
+                alt={p.name}
+                className={`${sizeClass} max-w-none drop-shadow-[0_18px_36px_rgba(0,0,0,0.7)]`}
+              />
+            </div>
+          );
+        })}
       </div>
 
       {/* Spacer pushes Dialogue Box cleanly to bottom */}
@@ -410,11 +739,12 @@ export function VNStage({
           </div>
         )}
 
-        {/* AI Location Move Suggestion Prompt (shown once beats finish) */}
+        {/* AI Location Move Suggestion Prompt */}
         {pendingMove && !isTyping && !hasMoreBeats && !sending && (
           <div className="mx-auto max-w-xl rounded-2xl border-2 border-sky-400/80 bg-[#050a24]/95 px-5 py-4 shadow-[0_12px_36px_rgba(0,0,0,0.8)] backdrop-blur-md">
             <div className="text-sm font-semibold text-white">
-              <span className="text-sky-300">{npc.name}</span> wants to move to{" "}
+              <span className="text-sky-300">{activeSpeaker.name}</span> wants
+              to move to{" "}
               <span className="text-amber-300">{pendingMove.locationName}</span>
             </div>
             {pendingMove.reason && (
@@ -429,7 +759,10 @@ export function VNStage({
                 onClick={async () => {
                   setMoving(true);
                   try {
-                    await onAcceptMove(pendingMove.locationId, npc.characterId);
+                    await onAcceptMove(
+                      pendingMove.locationId,
+                      participants.map((p) => p.characterId)
+                    );
                     setPendingMove(null);
                   } finally {
                     setMoving(false);
@@ -439,7 +772,7 @@ export function VNStage({
               >
                 {moving
                   ? "Moving..."
-                  : `Yes — Move to ${pendingMove.locationName} (+10m)`}
+                  : `Yes — Move Together to ${pendingMove.locationName} (+10m)`}
               </button>
               <button
                 type="button"
@@ -453,12 +786,28 @@ export function VNStage({
           </div>
         )}
 
-        {/* Dialogue Box Wrapper (with overlapping top-left Character Nameplate) */}
+        {/* NPC <-> NPC Exchange Controls (Group Mode) */}
+        {isGroup && !isTyping && !hasMoreBeats && !sending && (
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            {otherParticipants.map((other) => (
+              <button
+                key={other.characterId}
+                type="button"
+                onClick={() => handleNpcExchange(other.characterId)}
+                className="rounded-full border border-sky-400/50 bg-[#050a24]/90 px-3.5 py-1 text-xs font-medium text-sky-200 shadow-lg hover:border-sky-300 hover:bg-sky-950/80 transition cursor-pointer"
+              >
+                💬 Let {other.name} Reply
+              </button>
+            ))}
+          </div>
+        )}
+
+        {/* Dialogue Box Wrapper */}
         <div className="relative pt-4">
           {/* Overlapping Top-Left Character Nameplate */}
           <div className="absolute top-0 left-6 z-40 flex items-center gap-2 rounded-xl border-2 border-slate-400/75 bg-[#050a24] px-4 py-1 shadow-lg">
             <span className="text-sm font-semibold tracking-wide text-white">
-              {npc.name}
+              {activeSpeaker.name}
             </span>
             <span className="rounded-full bg-sky-500/20 px-2 py-0.5 text-[10px] font-medium text-sky-200 capitalize">
               {moodLabel}
@@ -468,7 +817,7 @@ export function VNStage({
             )}
           </div>
 
-          {/* Subtle Utility Pills (top-right edge of dialogue box) */}
+          {/* Subtle Utility Pills */}
           <div className="absolute top-0.5 right-6 z-40 flex items-center gap-1.5 text-[11px]">
             <button
               type="button"
@@ -522,12 +871,11 @@ export function VNStage({
                 : "border-slate-400/70"
             }`}
           >
-            {/* Right-side Advance Arrow (matching mockup) */}
             {(isTyping || hasMoreBeats) && (
               <div className="absolute top-4 right-5 flex items-center gap-2">
-                {beats.length > 1 && (
+                {beatQueue.length > 1 && (
                   <span className="font-mono text-[11px] text-slate-400">
-                    {beatIndex + 1}/{beats.length}
+                    {beatIndex + 1}/{beatQueue.length}
                   </span>
                 )}
                 <span className="text-xl font-bold text-white animate-pulse">
@@ -536,11 +884,10 @@ export function VNStage({
               </div>
             )}
 
-            {/* Dialogue Text */}
             <div className="min-h-[84px] pr-12 space-y-1.5 text-[15px] leading-relaxed">
               {sending ? (
                 <p className="italic text-slate-400 animate-pulse">
-                  {npc.name} is thinking...
+                  {activeSpeaker.name} is thinking...
                 </p>
               ) : activeBeat ? (
                 <>
@@ -553,14 +900,14 @@ export function VNStage({
                 </>
               ) : (
                 <p className="italic text-slate-400">
-                  *{npc.name} looks toward you, waiting to hear what you say.*
+                  *{activeSpeaker.name} looks toward you, waiting to hear what you say.*
                 </p>
               )}
             </div>
           </div>
         </div>
 
-        {/* Separate Floating Input Bar directly underneath */}
+        {/* Floating Input Box directly underneath */}
         <form onSubmit={handleSend} className="flex gap-2">
           <input
             ref={inputRef}
@@ -573,7 +920,9 @@ export function VNStage({
                 ? hasMoreBeats
                   ? "Click the dialogue box or press Space to continue..."
                   : "Waiting..."
-                : `Say something to ${npc.name}...`
+                : isGroup
+                  ? `Say something to ${participants.map((p) => p.name).join(" & ")}...`
+                  : `Say something to ${activeSpeaker.name}...`
             }
             className="flex-1 rounded-xl border-2 border-slate-400/70 bg-[#050a24]/92 px-5 py-3 text-sm text-white placeholder-slate-400 shadow-xl backdrop-blur-md focus:border-sky-400 focus:outline-none disabled:opacity-60"
           />
@@ -593,10 +942,10 @@ export function VNStage({
           <div className="flex max-h-[80vh] w-full max-w-2xl flex-col rounded-2xl border border-slate-700 bg-slate-900 shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-800 px-5 py-3.5">
               <h2 className="text-sm font-semibold text-white">
-                Conversation Log — {npc.name}
+                Conversation Log — {participants.map((p) => p.name).join(" & ")}
               </h2>
               <div className="flex items-center gap-2">
-                {history.length > 0 && (
+                {!isGroup && history.length > 0 && (
                   <button
                     onClick={handleDeleteLast}
                     className="rounded-lg bg-rose-950/70 px-3 py-1 text-xs text-rose-200 hover:bg-rose-900 cursor-pointer"
@@ -618,45 +967,52 @@ export function VNStage({
                   No messages yet.
                 </p>
               ) : (
-                history.map((entry) => (
-                  <div
-                    key={entry.id}
-                    className={`rounded-xl p-3.5 ${
-                      entry.role === "user"
-                        ? "bg-sky-950/60 border border-sky-500/25 ml-8"
-                        : "bg-slate-800/70 border border-slate-700/60 mr-8"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between text-[11px] text-slate-400 mb-1">
-                      <span className="font-semibold text-slate-200">
-                        {entry.role === "user" ? "You" : npc.name}
-                      </span>
-                      <span>
-                        Day {entry.day} · {entry.formattedTime}
-                      </span>
-                    </div>
-                    {entry.role === "user" ? (
-                      <p className="text-slate-100">{entry.rawText}</p>
-                    ) : entry.beats && entry.beats.length > 0 ? (
-                      <div className="space-y-1.5">
-                        {entry.beats.map((b, i) => (
-                          <div key={i} className="space-y-0.5">
-                            {b.action && (
-                              <p className="italic text-sky-300/90 text-xs">
-                                *{b.action}*
-                              </p>
-                            )}
-                            {b.dialogue && (
-                              <p className="text-slate-100">“{b.dialogue}”</p>
-                            )}
-                          </div>
-                        ))}
+                history.map((entry) => {
+                  const spId = entry.speakerCharacterId ?? entry.characterId;
+                  const spName =
+                    participants.find((p) => p.characterId === spId)?.name ??
+                    presentNpcs.find((p) => p.characterId === spId)?.name ??
+                    spId;
+                  return (
+                    <div
+                      key={entry.id}
+                      className={`rounded-xl p-3.5 ${
+                        entry.role === "user"
+                          ? "bg-sky-950/60 border border-sky-500/25 ml-8"
+                          : "bg-slate-800/70 border border-slate-700/60 mr-8"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between text-[11px] text-slate-400 mb-1">
+                        <span className="font-semibold text-slate-200">
+                          {entry.role === "user" ? "You" : spName}
+                        </span>
+                        <span>
+                          Day {entry.day} · {entry.formattedTime}
+                        </span>
                       </div>
-                    ) : (
-                      <p className="text-slate-200">{entry.rawText}</p>
-                    )}
-                  </div>
-                ))
+                      {entry.role === "user" ? (
+                        <p className="text-slate-100">{entry.rawText}</p>
+                      ) : entry.beats && entry.beats.length > 0 ? (
+                        <div className="space-y-1.5">
+                          {entry.beats.map((b, i) => (
+                            <div key={i} className="space-y-0.5">
+                              {b.action && (
+                                <p className="italic text-sky-300/90 text-xs">
+                                  *{b.action}*
+                                </p>
+                              )}
+                              {b.dialogue && (
+                                <p className="text-slate-100">“{b.dialogue}”</p>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="text-slate-200">{entry.rawText}</p>
+                      )}
+                    </div>
+                  );
+                })
               )}
             </div>
           </div>
@@ -670,7 +1026,7 @@ export function VNStage({
             <div className="flex items-center justify-between border-b border-slate-800 px-5 py-3.5">
               <div>
                 <h2 className="text-sm font-semibold text-white">
-                  Timeline Memory — {npc.name}
+                  Timeline Memory — {activeSpeaker.name}
                 </h2>
                 <p className="text-[11px] text-slate-400">
                   Injected into the {"{{memorySummary}}"} block so older events stay consistent.

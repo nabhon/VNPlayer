@@ -14,6 +14,13 @@ export interface WorldClock {
   period: TimePeriod;
 }
 
+export type GroupChatMode = "natural" | "manual" | "lively";
+
+export interface GroupChatSettings {
+  mode: GroupChatMode;
+  maxFollowUps: number;
+}
+
 export interface UserPersona {
   name: string;
   gender: string;

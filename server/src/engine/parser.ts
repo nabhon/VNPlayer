@@ -109,6 +109,14 @@ function parseMoveTag(
   );
 }
 
+function parseNextSpeakerTag(rawText: string): string | undefined {
+  const match = /<next\b([^>]*)\/?>/i.exec(rawText);
+  if (!match) return undefined;
+  const attrs = parseAttributes(match[1] ?? "");
+  const speaker = attrs.speaker ?? attrs.character ?? attrs.id;
+  return speaker ? speaker.trim().toLowerCase() : undefined;
+}
+
 function fallbackPlainTextToBeats(
   rawText: string,
   character: LoadedCharacter,
@@ -118,6 +126,7 @@ function fallbackPlainTextToBeats(
   const cleaned = rawText
     .replace(/<state\b[^>]*\/?>/gi, "")
     .replace(/<(?:move|suggest_move)\b[^>]*\/?>/gi, "")
+    .replace(/<next\b[^>]*\/?>/gi, "")
     .replace(/<\/?beat\b[^>]*>/gi, "")
     .trim();
 
@@ -167,6 +176,7 @@ export function parseTagTurn(
   const safeMax = Math.max(1, Math.min(3, Math.floor(maxBeats)));
   const moodUpdate = parseStateTag(rawText);
   const moveSuggestion = parseMoveTag(rawText, allLocations, currentLocationId);
+  const nextSpeaker = parseNextSpeakerTag(rawText);
 
   const beatRegex = /<beat\b([^>]*)>([\s\S]*?)<\/beat>/gi;
   const beats: VNBeat[] = [];
@@ -196,6 +206,7 @@ export function parseTagTurn(
       beats: fallbackPlainTextToBeats(rawText, character, fallbackFace, safeMax),
       ...(moodUpdate ? { moodUpdate } : {}),
       ...(moveSuggestion ? { moveSuggestion } : {}),
+      ...(nextSpeaker ? { nextSpeaker } : {}),
     };
   }
 
@@ -203,6 +214,7 @@ export function parseTagTurn(
     beats,
     ...(moodUpdate ? { moodUpdate } : {}),
     ...(moveSuggestion ? { moveSuggestion } : {}),
+    ...(nextSpeaker ? { nextSpeaker } : {}),
   };
 }
 
@@ -245,6 +257,7 @@ export function parseToolTurn(
       locationId?: string;
       reason?: string;
     };
+    nextSpeaker?: string;
   };
 
   const rawBeats = Array.isArray(obj.beats) ? obj.beats.slice(0, safeMax) : [];
@@ -288,6 +301,11 @@ export function parseToolTurn(
     currentLocationId
   );
 
+  const nextSpeaker =
+    typeof obj.nextSpeaker === "string" && obj.nextSpeaker.trim()
+      ? obj.nextSpeaker.trim().toLowerCase()
+      : undefined;
+
   return {
     beats:
       beats.length > 0
@@ -300,5 +318,6 @@ export function parseToolTurn(
           ],
     ...(Object.keys(moodUpdate).length > 0 ? { moodUpdate } : {}),
     ...(moveSuggestion ? { moveSuggestion } : {}),
+    ...(nextSpeaker ? { nextSpeaker } : {}),
   };
 }

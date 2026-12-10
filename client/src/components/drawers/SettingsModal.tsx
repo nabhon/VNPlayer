@@ -1,3 +1,5 @@
+import { useEffect, useState } from "react";
+import type { GroupChatMode, GroupChatSettings } from "@vnplayer/shared";
 import { PersonaEditor } from "./PersonaEditor.tsx";
 
 export interface SettingsModalProps {
@@ -8,6 +10,28 @@ export interface SettingsModalProps {
   onOpenSaves: () => void;
 }
 
+const GROUP_MODE_OPTIONS: Array<{
+  mode: GroupChatMode;
+  label: string;
+  desc: string;
+}> = [
+  {
+    mode: "natural",
+    label: "Natural (Recommended)",
+    desc: "AI decides when another NPC jumps in or hands the floor back to you.",
+  },
+  {
+    mode: "lively",
+    label: "Lively",
+    desc: "At least 1 other NPC chimes in, then AI decides whether to continue.",
+  },
+  {
+    mode: "manual",
+    label: "Manual",
+    desc: "Always 1 reply; click 'Let NPC Reply' whenever you want banter.",
+  },
+];
+
 export function SettingsModal({
   open,
   onClose,
@@ -15,7 +39,41 @@ export function SettingsModal({
   onOpenEditors,
   onOpenSaves,
 }: SettingsModalProps) {
+  const [groupSettings, setGroupSettings] = useState<GroupChatSettings>({
+    mode: "natural",
+    maxFollowUps: 3,
+  });
+  const [groupSaved, setGroupSaved] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    setGroupSaved(false);
+    async function load() {
+      const res = await fetch("/api/group-settings");
+      if (!res.ok) return;
+      const data = (await res.json()) as { groupSettings: GroupChatSettings };
+      setGroupSettings(data.groupSettings);
+    }
+    load();
+  }, [open]);
+
   if (!open) return null;
+
+  async function updateGroupSettings(patch: Partial<GroupChatSettings>) {
+    const next = { ...groupSettings, ...patch };
+    setGroupSettings(next);
+    setGroupSaved(false);
+    const res = await fetch("/api/group-settings", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(next),
+    });
+    if (res.ok) {
+      const data = (await res.json()) as { groupSettings: GroupChatSettings };
+      setGroupSettings(data.groupSettings);
+      setGroupSaved(true);
+    }
+  }
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
@@ -25,7 +83,7 @@ export function SettingsModal({
           <div>
             <h2 className="text-base font-semibold text-white">Settings</h2>
             <p className="text-xs text-slate-400">
-              Manage your persona, AI providers & prompt presets, characters, locations, and saves.
+              Manage your persona, group conversation pacing, AI presets, characters, locations, and saves.
             </p>
           </div>
           <button
@@ -87,6 +145,69 @@ export function SettingsModal({
                 Switch playthroughs, create new timelines, or delete SQLite saves.
               </span>
             </button>
+          </div>
+
+          <hr className="border-slate-800" />
+
+          {/* Group Conversation Pacing */}
+          <div className="space-y-3 text-xs">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-sm font-semibold text-white">
+                  Group Conversation Pacing
+                </h3>
+                <p className="text-slate-400">
+                  Controls how NPCs take turns talking to each other in group chats.
+                </p>
+              </div>
+              {groupSaved && (
+                <span className="text-emerald-300 font-medium">Saved</span>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              {GROUP_MODE_OPTIONS.map((opt) => (
+                <button
+                  key={opt.mode}
+                  type="button"
+                  onClick={() => updateGroupSettings({ mode: opt.mode })}
+                  className={`flex flex-col items-start rounded-xl border p-3 text-left transition cursor-pointer ${
+                    groupSettings.mode === opt.mode
+                      ? "border-sky-400 bg-sky-950/40 text-white"
+                      : "border-slate-800 bg-slate-950/60 text-slate-300 hover:border-slate-700"
+                  }`}
+                >
+                  <span className="font-semibold">{opt.label}</span>
+                  <span className="mt-1 text-[11px] text-slate-400 leading-snug">
+                    {opt.desc}
+                  </span>
+                </button>
+              ))}
+            </div>
+
+            {groupSettings.mode !== "manual" && (
+              <div className="flex items-center gap-3 pt-1">
+                <span className="text-slate-300">
+                  Max NPC follow-ups per turn:
+                </span>
+                <input
+                  type="range"
+                  min={1}
+                  max={4}
+                  step={1}
+                  value={groupSettings.maxFollowUps}
+                  onChange={(e) =>
+                    updateGroupSettings({
+                      maxFollowUps: Number(e.target.value),
+                    })
+                  }
+                  className="w-36 accent-sky-500"
+                />
+                <span className="font-mono font-semibold text-sky-300">
+                  {groupSettings.maxFollowUps}
+                </span>
+              </div>
+            )}
           </div>
 
           <hr className="border-slate-800" />

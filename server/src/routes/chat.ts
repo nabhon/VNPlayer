@@ -1,8 +1,15 @@
 import { Hono } from "hono";
-import type { ChatTurnResult, OpenConversationResult } from "@vnplayer/shared";
+import type {
+  CharacterRuntimeState,
+  ChatTurnResult,
+  GroupSpeakerTurn,
+  GroupTurnResult,
+  OpenConversationResult,
+} from "@vnplayer/shared";
 import { loadAllGameData } from "../loaders/dataLoader.ts";
 import { parseTagTurn, parseToolTurn } from "../engine/parser.ts";
 import { getElapsedMinutes } from "../engine/clock.ts";
+import { makeGroupKey, pickNextGroupSpeaker } from "../engine/groupTurn.ts";
 import {
   buildPromptMessages,
   buildSummarizeMessages,
@@ -533,6 +540,587 @@ export function createChatRoutes(
     const deletedCount = worldState.deleteLastExchange(characterId);
     const history = worldState.getChatHistory(characterId);
     return c.json({ deletedCount, history });
+  });
+
+  // ---- Group Conversations (Multi-NPC & NPC <-> NPC Exchanges) ----
+
+  chat.get("/group/history", async (c) => {
+    const rawIds = (c.req.query("participants") ?? "")
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (rawIds.length === 0) {
+      return c.json({ error: "Missing participants query parameter" }, 400);
+    }
+
+    const data = await loadAllGameData(dataRoot);
+    const participants = rawIds
+      .map((id) => data.characters.find((ch) => ch.id === id))
+      .filter((ch): ch is NonNullable<typeof ch> => Boolean(ch));
+    if (participants.length === 0) {
+      return c.json({ error: "No valid participants found" }, 404);
+    }
+
+    const groupKey = makeGroupKey(participants.map((p) => p.id));
+    const history = worldState.getGroupChatHistory(groupKey);
+    const characterStates: Record<string, CharacterRuntimeState> = {};
+    for (const p of participants) {
+      const st = worldState.getCharacterState(p);
+      characterStates[p.id] = {
+        ...st,
+        currentBase: worldState.getEffectiveBase(p),
+      };
+    }
+
+    return c.json({ groupKey, history, characterStates });
+  });
+
+  chat.post("/group/turn", async (c) => {
+    const body = (await c.req.json().catch(() => null)) as {
+      participantIds?: string[];
+      message?: string;
+      targetSpeakerId?: string;
+      lastSpeakerId?: string;
+      autoChain?: number;
+    } | null;
+
+    if (!Array.isArray(body?.participantIds) || body.participantIds.length < 2) {
+      return c.json({ error: "Group turn requires at least 2 participantIds" }, 400);
+    }
+    if (!body?.message || typeof body.message !== "string" || !body.message.trim()) {
+      return c.json({ error: "Message cannot be empty" }, 400);
+    }
+
+    const data = await loadAllGameData(dataRoot);
+    const participants = body.participantIds
+      .map((id) => data.characters.find((ch) => ch.id === id))
+      .filter((ch): ch is NonNullable<typeof ch> => Boolean(ch));
+    if (participants.length < 2) {
+      return c.json({ error: "At least 2 valid characters are required" }, 404);
+    }
+
+    const groupKey = makeGroupKey(participants.map((p) => p.id));
+    const preset = await configManager.getActivePreset();
+    const provider = configManager.getActiveProvider();
+    const scene = worldState.getScene(data.characters, data.locations);
+    const maxBeats = preset.maxBeats || 3;
+    const groupSettings = configManager.getGroupChatSettings();
+    const hasExplicitChain = typeof body.autoChain === "number";
+    const maxFollowUps = hasExplicitChain
+      ? Math.max(0, Math.min(4, Math.floor(body.autoChain!)))
+      : groupSettings.mode === "manual"
+        ? 0
+        : groupSettings.maxFollowUps;
+
+    async function runSpeakerStep(
+      speaker: (typeof participants)[number],
+      promptText: string,
+      playerMessageToStore: string | null,
+      minutesToAdvance: number
+    ) {
+      const speakerState = worldState.getCharacterState(speaker);
+      const effectiveBase = worldState.getEffectiveBase(speaker);
+      const history = worldState.getGroupChatHistory(groupKey);
+      const memory = worldState.getMemory(speaker.id);
+
+      const groupStates = new Map<string, CharacterRuntimeState>();
+      for (const p of participants) {
+        groupStates.set(p.id, worldState.getCharacterState(p));
+      }
+
+      const builtPrompt = buildPromptMessages({
+        preset,
+        character: speaker,
+        characterState: { ...speakerState, currentBase: effectiveBase },
+        location: scene.location,
+        allLocations: data.locations,
+        clock: worldState.getClock(),
+        nearbyNpcs: scene.presentNpcs,
+        allCharacters: data.characters,
+        groupParticipants: participants,
+        groupStates,
+        history,
+        memory,
+        playerMessage: promptText,
+        playerName: worldState.getPlayerName(),
+        userPersona: configManager.getUserPersona(),
+      });
+
+      const providerOutput = await provider.generateTurn({
+        character: speaker,
+        characterState: { ...speakerState, currentBase: effectiveBase },
+        location: scene.location,
+        allLocations: data.locations,
+        clock: worldState.getClock(),
+        playerMessage: promptText,
+        history,
+        preset,
+        messages: builtPrompt.messages,
+      });
+
+      const parsed = providerOutput.toolArgs
+        ? parseToolTurn(
+            providerOutput.toolArgs,
+            speaker,
+            effectiveBase,
+            maxBeats,
+            speakerState.currentFace,
+            data.locations,
+            scene.location.id
+          )
+        : parseTagTurn(
+            providerOutput.rawText,
+            speaker,
+            effectiveBase,
+            maxBeats,
+            speakerState.currentFace,
+            data.locations,
+            scene.location.id
+          );
+
+      const { characterState: updatedState, clock } = worldState.recordGroupTurn(
+        groupKey,
+        speaker,
+        scene.location.id,
+        playerMessageToStore,
+        providerOutput.rawText,
+        parsed,
+        minutesToAdvance
+      );
+
+      const turnItem: GroupSpeakerTurn = {
+        speakerCharacterId: speaker.id,
+        speakerName: speaker.name,
+        beats: parsed.beats,
+        ...(parsed.moodUpdate ? { moodUpdate: parsed.moodUpdate } : {}),
+        ...(parsed.moveSuggestion ? { moveSuggestion: parsed.moveSuggestion } : {}),
+        characterState: {
+          ...updatedState,
+          currentBase: worldState.getEffectiveBase(speaker),
+        },
+        rawOutput: providerOutput.rawText,
+      };
+
+      return {
+        turnItem,
+        parsed,
+        clock,
+        debug: {
+          messages: builtPrompt.messages,
+          rawOutput: providerOutput.rawText,
+          estimatedTokens: builtPrompt.estimatedTokens,
+          trimmedHistoryCount: builtPrompt.trimmedHistoryCount,
+          providerKind: provider.kind,
+          model: provider.model,
+        },
+      };
+    }
+
+    // Step 1: First NPC responds to the player
+    const firstSpeaker = pickNextGroupSpeaker(
+      participants,
+      body.lastSpeakerId,
+      body.message.trim(),
+      body.targetSpeakerId
+    );
+    const first = await runSpeakerStep(
+      firstSpeaker,
+      body.message.trim(),
+      body.message.trim(),
+      5
+    );
+
+    const turns: GroupSpeakerTurn[] = [first.turnItem];
+    let latestClock = first.clock;
+    let latestDebug = first.debug;
+    let prevSpeaker = firstSpeaker;
+    let prevParsed = first.parsed;
+
+    // Step 2: Natural / Lively / Explicit NPC <-> NPC follow-ups
+    for (let step = 0; step < maxFollowUps; step++) {
+      if (prevParsed.nextSpeaker === "user" || prevParsed.nextSpeaker === "player") {
+        break;
+      }
+
+      const otherCandidates = participants.filter(
+        (p) => p.id !== prevSpeaker.id
+      );
+      if (otherCandidates.length === 0) break;
+
+      const prevDialogueText = prevParsed.beats
+        .map((b) => b.dialogue ?? "")
+        .join(" ");
+
+      const explicitNextChar = prevParsed.nextSpeaker
+        ? otherCandidates.find(
+            (p) =>
+              p.id.toLowerCase() === prevParsed.nextSpeaker ||
+              p.name.toLowerCase() === prevParsed.nextSpeaker
+          )
+        : undefined;
+
+      // Check if previous NPC directly addressed another NPC by name/first name
+      const mentionedChar = !explicitNextChar
+        ? otherCandidates.find((p) => {
+            const first = p.name.trim().split(/\s+/)[0]?.toLowerCase() ?? "";
+            const lowerDlg = prevDialogueText.toLowerCase();
+            return (
+              lowerDlg.includes(p.name.toLowerCase()) ||
+              (first.length >= 2 &&
+                new RegExp(`\\b${first.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(
+                  lowerDlg
+                ))
+            );
+          })
+        : undefined;
+
+      // In "natural" mode (without explicit autoChain), stop unless AI passed the mic or named another NPC
+      const forceStep =
+        hasExplicitChain || (groupSettings.mode === "lively" && step === 0);
+      if (!forceStep && !explicitNextChar && !mentionedChar) {
+        break;
+      }
+
+      const nextSpeaker =
+        explicitNextChar ??
+        mentionedChar ??
+        pickNextGroupSpeaker(otherCandidates, prevSpeaker.id, prevDialogueText);
+
+      const isFinalStep = step === maxFollowUps - 1;
+      const exchangePrompt = `[NPC_EXCHANGE] Respond naturally as ${nextSpeaker.name} directly to what ${prevSpeaker.name} just said (discuss, agree, tease, or argue with them, and feel free to involve ${worldState.getPlayerName()}).${isFinalStep ? ` Wrap up your thought and end with <next speaker="user" /> so ${worldState.getPlayerName()} can jump back in.` : ""}`;
+
+      const followUp = await runSpeakerStep(nextSpeaker, exchangePrompt, null, 1);
+      turns.push(followUp.turnItem);
+      latestClock = followUp.clock;
+      latestDebug = followUp.debug;
+      prevSpeaker = nextSpeaker;
+      prevParsed = followUp.parsed;
+    }
+
+    const lastTurn = turns[turns.length - 1]!;
+    const result: GroupTurnResult = {
+      groupKey,
+      speakerCharacterId: first.turnItem.speakerCharacterId,
+      speakerName: first.turnItem.speakerName,
+      participantIds: participants.map((p) => p.id),
+      beats: first.turnItem.beats,
+      turns,
+      ...(lastTurn.moodUpdate ? { moodUpdate: lastTurn.moodUpdate } : {}),
+      ...(lastTurn.moveSuggestion ? { moveSuggestion: lastTurn.moveSuggestion } : {}),
+      characterState: first.turnItem.characterState,
+      clock: latestClock,
+      rawOutput: lastTurn.rawOutput,
+      debug: latestDebug,
+    };
+
+    return c.json(result);
+  });
+
+  // NPC <-> NPC exchange in group chat (discuss, banter, or argue without player input)
+  chat.post("/group/continue", async (c) => {
+    const body = (await c.req.json().catch(() => null)) as {
+      participantIds?: string[];
+      lastSpeakerId?: string;
+      targetSpeakerId?: string;
+    } | null;
+
+    if (!Array.isArray(body?.participantIds) || body.participantIds.length < 2) {
+      return c.json({ error: "Group continue requires at least 2 participantIds" }, 400);
+    }
+
+    const data = await loadAllGameData(dataRoot);
+    const participants = body.participantIds
+      .map((id) => data.characters.find((ch) => ch.id === id))
+      .filter((ch): ch is NonNullable<typeof ch> => Boolean(ch));
+    if (participants.length < 2) {
+      return c.json({ error: "At least 2 valid characters are required" }, 404);
+    }
+
+    const groupKey = makeGroupKey(participants.map((p) => p.id));
+    const history = worldState.getGroupChatHistory(groupKey);
+    const lastAssistant = [...history]
+      .reverse()
+      .find((e) => e.role === "assistant");
+    const lastSpeakerId =
+      body.lastSpeakerId ??
+      lastAssistant?.speakerCharacterId ??
+      lastAssistant?.characterId ??
+      null;
+
+    const speaker = pickNextGroupSpeaker(
+      participants,
+      lastSpeakerId,
+      undefined,
+      body.targetSpeakerId
+    );
+    const lastSpeakerName =
+      participants.find((p) => p.id === lastSpeakerId)?.name ?? "the other person";
+
+    const preset = await configManager.getActivePreset();
+    const provider = configManager.getActiveProvider();
+    const scene = worldState.getScene(data.characters, data.locations);
+    const speakerState = worldState.getCharacterState(speaker);
+    const effectiveBase = worldState.getEffectiveBase(speaker);
+    const memory = worldState.getMemory(speaker.id);
+
+    const groupStates = new Map<string, CharacterRuntimeState>();
+    for (const p of participants) {
+      groupStates.set(p.id, worldState.getCharacterState(p));
+    }
+
+    const exchangePrompt = `[NPC_EXCHANGE] Respond naturally as ${speaker.name} directly to what ${lastSpeakerName} just said (discuss, tease, agree, or disagree with them, and optionally include ${worldState.getPlayerName()}). Do not write dialogue for other characters.`;
+
+    const builtPrompt = buildPromptMessages({
+      preset,
+      character: speaker,
+      characterState: { ...speakerState, currentBase: effectiveBase },
+      location: scene.location,
+      allLocations: data.locations,
+      clock: scene.clock,
+      nearbyNpcs: scene.presentNpcs,
+      allCharacters: data.characters,
+      groupParticipants: participants,
+      groupStates,
+      history,
+      memory,
+      playerMessage: exchangePrompt,
+      playerName: worldState.getPlayerName(),
+      userPersona: configManager.getUserPersona(),
+    });
+
+    const providerOutput = await provider.generateTurn({
+      character: speaker,
+      characterState: { ...speakerState, currentBase: effectiveBase },
+      location: scene.location,
+      allLocations: data.locations,
+      clock: scene.clock,
+      playerMessage: exchangePrompt,
+      history,
+      preset,
+      messages: builtPrompt.messages,
+    });
+
+    const maxBeats = preset.maxBeats || 3;
+    const parsed = providerOutput.toolArgs
+      ? parseToolTurn(
+          providerOutput.toolArgs,
+          speaker,
+          effectiveBase,
+          maxBeats,
+          speakerState.currentFace,
+          data.locations,
+          scene.location.id
+        )
+      : parseTagTurn(
+          providerOutput.rawText,
+          speaker,
+          effectiveBase,
+          maxBeats,
+          speakerState.currentFace,
+          data.locations,
+          scene.location.id
+        );
+
+    const { characterState: updatedState, clock } = worldState.recordGroupTurn(
+      groupKey,
+      speaker,
+      scene.location.id,
+      null, // no user message appended
+      providerOutput.rawText,
+      parsed,
+      2
+    );
+
+    const singleTurn: GroupSpeakerTurn = {
+      speakerCharacterId: speaker.id,
+      speakerName: speaker.name,
+      beats: parsed.beats,
+      ...(parsed.moodUpdate ? { moodUpdate: parsed.moodUpdate } : {}),
+      ...(parsed.moveSuggestion ? { moveSuggestion: parsed.moveSuggestion } : {}),
+      characterState: {
+        ...updatedState,
+        currentBase: worldState.getEffectiveBase(speaker),
+      },
+      rawOutput: providerOutput.rawText,
+    };
+
+    const result: GroupTurnResult = {
+      groupKey,
+      speakerCharacterId: speaker.id,
+      speakerName: speaker.name,
+      participantIds: participants.map((p) => p.id),
+      beats: parsed.beats,
+      turns: [singleTurn],
+      ...(parsed.moodUpdate ? { moodUpdate: parsed.moodUpdate } : {}),
+      ...(parsed.moveSuggestion ? { moveSuggestion: parsed.moveSuggestion } : {}),
+      characterState: singleTurn.characterState,
+      clock,
+      rawOutput: providerOutput.rawText,
+      debug: {
+        messages: builtPrompt.messages,
+        rawOutput: providerOutput.rawText,
+        estimatedTokens: builtPrompt.estimatedTokens,
+        trimmedHistoryCount: builtPrompt.trimmedHistoryCount,
+        providerKind: provider.kind,
+        model: provider.model,
+      },
+    };
+
+    return c.json(result);
+  });
+
+  chat.post("/group/regenerate", async (c) => {
+    const body = (await c.req.json().catch(() => null)) as {
+      participantIds?: string[];
+      speakerCharacterId?: string;
+    } | null;
+
+    if (!Array.isArray(body?.participantIds) || body.participantIds.length < 2) {
+      return c.json({ error: "Group regenerate requires at least 2 participantIds" }, 400);
+    }
+
+    const data = await loadAllGameData(dataRoot);
+    const participants = body.participantIds
+      .map((id) => data.characters.find((ch) => ch.id === id))
+      .filter((ch): ch is NonNullable<typeof ch> => Boolean(ch));
+    if (participants.length < 2) {
+      return c.json({ error: "At least 2 valid characters are required" }, 404);
+    }
+
+    const groupKey = makeGroupKey(participants.map((p) => p.id));
+    const history = worldState.getGroupChatHistory(groupKey);
+    if (history.length === 0) {
+      return c.json({ error: "No previous group turn to regenerate" }, 400);
+    }
+
+    const last = history[history.length - 1]!;
+    const speakerId =
+      body.speakerCharacterId ??
+      last.speakerCharacterId ??
+      last.characterId;
+    const speaker =
+      participants.find((p) => p.id === speakerId) ?? participants[0]!;
+
+    const trimmedHistory =
+      last.role === "assistant" ? history.slice(0, -1) : history;
+    const lastEntry = trimmedHistory[trimmedHistory.length - 1];
+    const promptText =
+      lastEntry?.role === "user"
+        ? lastEntry.rawText
+        : `[NPC_EXCHANGE] Respond naturally as ${speaker.name} to the ongoing group conversation.`;
+    const historyBefore =
+      lastEntry?.role === "user"
+        ? trimmedHistory.slice(0, -1)
+        : trimmedHistory;
+
+    const preset = await configManager.getActivePreset();
+    const provider = configManager.getActiveProvider();
+    const scene = worldState.getScene(data.characters, data.locations);
+    const speakerState = worldState.getCharacterState(speaker);
+    const effectiveBase = worldState.getEffectiveBase(speaker);
+    const memory = worldState.getMemory(speaker.id);
+
+    const groupStates = new Map<string, CharacterRuntimeState>();
+    for (const p of participants) {
+      groupStates.set(p.id, worldState.getCharacterState(p));
+    }
+
+    const builtPrompt = buildPromptMessages({
+      preset,
+      character: speaker,
+      characterState: { ...speakerState, currentBase: effectiveBase },
+      location: scene.location,
+      allLocations: data.locations,
+      clock: scene.clock,
+      nearbyNpcs: scene.presentNpcs,
+      allCharacters: data.characters,
+      groupParticipants: participants,
+      groupStates,
+      history: historyBefore,
+      memory,
+      playerMessage: promptText,
+      playerName: worldState.getPlayerName(),
+      userPersona: configManager.getUserPersona(),
+    });
+
+    const providerOutput = await provider.generateTurn({
+      character: speaker,
+      characterState: { ...speakerState, currentBase: effectiveBase },
+      location: scene.location,
+      allLocations: data.locations,
+      clock: scene.clock,
+      playerMessage: promptText,
+      history: historyBefore,
+      preset,
+      messages: builtPrompt.messages,
+    });
+
+    const maxBeats = preset.maxBeats || 3;
+    const parsed = providerOutput.toolArgs
+      ? parseToolTurn(
+          providerOutput.toolArgs,
+          speaker,
+          effectiveBase,
+          maxBeats,
+          speakerState.currentFace,
+          data.locations,
+          scene.location.id
+        )
+      : parseTagTurn(
+          providerOutput.rawText,
+          speaker,
+          effectiveBase,
+          maxBeats,
+          speakerState.currentFace,
+          data.locations,
+          scene.location.id
+        );
+
+    const { characterState: updatedState, clock } =
+      worldState.replaceLastGroupAssistantTurn(
+        groupKey,
+        speaker,
+        scene.location.id,
+        providerOutput.rawText,
+        parsed
+      );
+
+    const regenTurn: GroupSpeakerTurn = {
+      speakerCharacterId: speaker.id,
+      speakerName: speaker.name,
+      beats: parsed.beats,
+      ...(parsed.moodUpdate ? { moodUpdate: parsed.moodUpdate } : {}),
+      ...(parsed.moveSuggestion ? { moveSuggestion: parsed.moveSuggestion } : {}),
+      characterState: {
+        ...updatedState,
+        currentBase: worldState.getEffectiveBase(speaker),
+      },
+      rawOutput: providerOutput.rawText,
+    };
+
+    const result: GroupTurnResult = {
+      groupKey,
+      speakerCharacterId: speaker.id,
+      speakerName: speaker.name,
+      participantIds: participants.map((p) => p.id),
+      beats: parsed.beats,
+      turns: [regenTurn],
+      ...(parsed.moodUpdate ? { moodUpdate: parsed.moodUpdate } : {}),
+      ...(parsed.moveSuggestion ? { moveSuggestion: parsed.moveSuggestion } : {}),
+      characterState: regenTurn.characterState,
+      clock,
+      rawOutput: providerOutput.rawText,
+      debug: {
+        messages: builtPrompt.messages,
+        rawOutput: providerOutput.rawText,
+        estimatedTokens: builtPrompt.estimatedTokens,
+        trimmedHistoryCount: builtPrompt.trimmedHistoryCount,
+        providerKind: provider.kind,
+        model: provider.model,
+      },
+    };
+
+    return c.json(result);
   });
 
   return chat;
