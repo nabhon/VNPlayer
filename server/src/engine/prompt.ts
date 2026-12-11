@@ -375,13 +375,17 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
     }
   }
 
+  // Dynamic per-turn context (placed AFTER chat_history, right before currentPlayerMsg)
+  // Keeping all per-turn mutating values after chat_history preserves LLM prefix cache hits
+  // across the entire static system prompt, character card, memory summary, and chat history.
+  const dynamicParts: string[] = [];
+
   // Always guarantee nearby NPC awareness even if a custom preset omitted {{nearbyNpcs}}
   const otherNearby = nearbyNpcs.filter((n) => n.characterId !== character.id);
   if (!isRemoteCall && !presetUsedNearbyVar && otherNearby.length > 0 && !isGroup) {
-    preHistory.push({
-      role: "system",
-      content: `[People Nearby in ${location.name}] You can see the following character(s) present in this same location right now: ${vars.nearbyNpcs}. You are aware they are here and can naturally notice or mention them if relevant.`,
-    });
+    dynamicParts.push(
+      `[People Nearby in ${location.name}] You can see the following character(s) present in this same location right now: ${vars.nearbyNpcs}. You are aware they are here and can naturally notice or mention them if relevant.`
+    );
   }
 
   const ownPrivateRoom = allLocations?.find(
@@ -390,10 +394,9 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
 
   // Private room invite awareness (face-to-face when not already in own room)
   if (!isRemoteCall && ownPrivateRoom && location.id !== ownPrivateRoom.id) {
-    preHistory.push({
-      role: "system",
-      content: `[Private Quarters] You have your own private room: ${ownPrivateRoom.name} (location id: ${ownPrivateRoom.id}). ${effectiveUserName} cannot enter it from the UI on their own — they can only go there if you choose to invite them via ${preset.controlMode === "tools" ? `suggestMove: { locationId: "${ownPrivateRoom.id}", reason: "..." }` : `<move location="${ownPrivateRoom.id}" reason="..." />`}. You do NOT have to invite or agree if ${effectiveUserName} asks and your Trust (${characterState.trust}%) or mood does not warrant it.`,
-    });
+    dynamicParts.push(
+      `[Private Quarters] You have your own private room: ${ownPrivateRoom.name} (location id: ${ownPrivateRoom.id}). ${effectiveUserName} cannot enter it from the UI on their own — they can only go there if you choose to invite them via ${preset.controlMode === "tools" ? `suggestMove: { locationId: "${ownPrivateRoom.id}", reason: "..." }` : `<move location="${ownPrivateRoom.id}" reason="..." />`}. You do NOT have to invite or agree if ${effectiveUserName} asks and your Trust (${characterState.trust}%) or mood does not warrant it.`
+    );
   }
 
   // Long-distance mobile PRTS comms call rules
@@ -428,26 +431,19 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
         `MISSED CALLS TONIGHT: Before you picked up, ${effectiveUserName} already tried calling you ${priorMissedCallsTonight} time(s) tonight without an answer. React naturally based on your Trust (${characterState.trust}%) and personality — if you aren't close, you may sound noticeably annoyed, groggy, or terse about being rung repeatedly late at night.`
       );
     }
-    preHistory.push({
-      role: "system",
-      content: callLines.join("\n"),
-    });
+    dynamicParts.push(callLines.join("\n"));
   }
 
   // Optional VN stage direction (proximity & kinetic/camera FX)
-  preHistory.push({
-    role: "system",
-    content: isRemoteCall
+  dynamicParts.push(
+    isRemoteCall
       ? `[Stage Kinetics] You may optionally add fx="hop|nod|tremble|recoil" on a <beat> (or fx in deliver_vn_turn) ONLY when your physical reaction on your end of the call clearly warrants it. Use sparingly; omit when calm.`
-      : `[Stage Kinetics] You may optionally add pos="normal|close|very_close" (persistent proximity — e.g. stepping closer / leaning in, or returning to normal) and/or fx="shake|shake_hard|hop|nod|tremble|lunge|recoil" (one-shot motion/screen shake — e.g. shake for desk slam/grab, shake_hard for jumping on ${effectiveUserName}/heavy impact, lunge for surging forward, recoil for flinching) on a <beat>${preset.controlMode === "tools" ? " (or pos/fx in deliver_vn_turn)" : ""}. Use sparingly and only when the physical action genuinely calls for it.`,
-  });
+      : `[Stage Kinetics] You may optionally add pos="normal|close|very_close" (persistent proximity — e.g. stepping closer / leaning in, or returning to normal) and/or fx="shake|shake_hard|hop|nod|tremble|lunge|recoil" (one-shot motion/screen shake — e.g. shake for desk slam/grab, shake_hard for jumping on ${effectiveUserName}/heavy impact, lunge for surging forward, recoil for flinching) on a <beat>${preset.controlMode === "tools" ? " (or pos/fx in deliver_vn_turn)" : ""}. Use sparingly and only when the physical action genuinely calls for it.`
+  );
 
-  // Auto-inject recalled FTS5 memories right before chat_history if matches exist
+  // Auto-inject recalled FTS5 memories right after chat_history if matches exist
   if (!presetUsedRecallVar && vars.recalledMemory) {
-    preHistory.push({
-      role: "system",
-      content: vars.recalledMemory,
-    });
+    dynamicParts.push(vars.recalledMemory);
   }
 
   // Inject group conversation instructions when 2+ NPCs are active
@@ -459,18 +455,22 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
         return `- ${p.name} (id: ${p.id}): ${p.shortDescription || p.attributes.personality} (mood: ${st?.mood ?? p.defaultMood.mood})`;
       })
       .join("\n");
-    preHistory.push({
-      role: "system",
-      content: [
+    dynamicParts.push(
+      [
         `[Group Conversation Active]`,
         `You are speaking ONLY as ${character.name}. Do NOT write dialogue for other characters.`,
         `Other NPCs actively in this conversation with you and ${effectiveUserName}:`,
         others,
         `Feel free to respond directly to what other NPCs say (agree, tease, discuss, or argue) as well as ${effectiveUserName}.`,
         `Always end with <next speaker="character_id" /> ONLY if another NPC would naturally jump in, react, or argue right now; otherwise end with <next speaker="user" /> to hand the floor back to ${effectiveUserName}.`,
-      ].join("\n"),
-    });
+      ].join("\n")
+    );
   }
+
+  const dynamicTurnContext: ChatMessagePayload[] =
+    dynamicParts.length > 0
+      ? [{ role: "system", content: dynamicParts.join("\n\n") }]
+      : [];
 
   // Filter to unsummarized history (after lastSummarizedMsgId), capped by maxHistoryMessages
   const unsummarized = history.filter(
@@ -480,7 +480,12 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
   let trimmedHistoryCount = Math.max(0, unsummarized.length - capped.length);
 
   // Calculate fixed token overhead
-  const fixedMessages = [...preHistory, currentPlayerMsg, ...postHistory];
+  const fixedMessages = [
+    ...preHistory,
+    ...dynamicTurnContext,
+    currentPlayerMsg,
+    ...postHistory,
+  ];
   const fixedTokens = fixedMessages.reduce(
     (sum, m) => sum + estimateMessageTokens(m),
     0
@@ -533,6 +538,7 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
   const messages: ChatMessagePayload[] = [
     ...preHistory,
     ...historyWithDepthLore,
+    ...dynamicTurnContext,
     currentPlayerMsg,
     ...postHistory,
   ];

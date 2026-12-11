@@ -160,6 +160,79 @@ export class OpenAICompatibleProvider implements LLMProvider {
     return `${base}/chat/completions`;
   }
 
+  /**
+   * Adds explicit OpenRouter `cache_control: { type: "ephemeral" }` breakpoints for
+   * Anthropic Claude and Google Gemini models, caching both the static system prefix
+   * and the append-only conversation history prior to the current turn's dynamic tail.
+   */
+  private applyPromptCaching(
+    messages: readonly ChatMessagePayload[]
+  ): Array<
+    | ChatMessagePayload
+    | {
+        role: ChatMessagePayload["role"];
+        content: Array<{
+          type: "text";
+          text: string;
+          cache_control?: { type: "ephemeral" };
+        }>;
+      }
+  > {
+    const needsExplicitCacheControl =
+      this.config.kind === "openrouter" &&
+      /^(anthropic|google)\//i.test(this.config.model.trim());
+
+    if (!needsExplicitCacheControl || messages.length === 0) {
+      return [...messages];
+    }
+
+    // Breakpoint 1: last leading system message (static system prompt + character card + memory)
+    let lastLeadingSystemIdx = -1;
+    for (let i = 0; i < messages.length; i++) {
+      if (messages[i]!.role === "system") {
+        lastLeadingSystemIdx = i;
+      } else {
+        break;
+      }
+    }
+
+    // Breakpoint 2: last history turn before the current user message
+    let currentUserIdx = -1;
+    for (let i = messages.length - 1; i >= 0; i--) {
+      if (messages[i]!.role === "user") {
+        currentUserIdx = i;
+        break;
+      }
+    }
+    let lastHistoryIdx = -1;
+    if (currentUserIdx > 0) {
+      for (let i = currentUserIdx - 1; i > lastLeadingSystemIdx; i--) {
+        if (messages[i]!.role === "assistant" || messages[i]!.role === "user") {
+          lastHistoryIdx = i;
+          break;
+        }
+      }
+    }
+
+    const breakpointIndices = new Set<number>();
+    if (lastLeadingSystemIdx >= 0) breakpointIndices.add(lastLeadingSystemIdx);
+    if (lastHistoryIdx >= 0) breakpointIndices.add(lastHistoryIdx);
+
+    return messages.map((msg, idx) => {
+      if (!breakpointIndices.has(idx)) return msg;
+      return {
+        role: msg.role,
+        content: [
+          {
+            type: "text" as const,
+            text: msg.content,
+            cache_control: { type: "ephemeral" as const },
+          },
+        ],
+      };
+    });
+  }
+
   async generateTurn(ctx: ProviderTurnContext): Promise<ProviderTurnOutput> {
     if (!this.config.baseUrl?.trim()) {
       throw new Error(
@@ -172,9 +245,10 @@ export class OpenAICompatibleProvider implements LLMProvider {
       );
     }
     const { preset, messages } = ctx;
+    const formattedMessages = this.applyPromptCaching(messages);
     const payload: Record<string, unknown> = {
       model: this.config.model,
-      messages,
+      messages: formattedMessages,
       temperature: preset.sampler.temperature,
       top_p: preset.sampler.top_p,
       frequency_penalty: preset.sampler.frequency_penalty,
