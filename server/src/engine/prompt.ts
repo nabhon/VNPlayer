@@ -434,6 +434,14 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
     });
   }
 
+  // Optional VN stage direction (proximity & kinetic/camera FX)
+  preHistory.push({
+    role: "system",
+    content: isRemoteCall
+      ? `[Stage Kinetics] You may optionally add fx="hop|nod|tremble|recoil" on a <beat> (or fx in deliver_vn_turn) ONLY when your physical reaction on your end of the call clearly warrants it. Use sparingly; omit when calm.`
+      : `[Stage Kinetics] You may optionally add pos="normal|close|very_close" (persistent proximity — e.g. stepping closer / leaning in, or returning to normal) and/or fx="shake|shake_hard|hop|nod|tremble|lunge|recoil" (one-shot motion/screen shake — e.g. shake for desk slam/grab, shake_hard for jumping on ${effectiveUserName}/heavy impact, lunge for surging forward, recoil for flinching) on a <beat>${preset.controlMode === "tools" ? " (or pos/fx in deliver_vn_turn)" : ""}. Use sparingly and only when the physical action genuinely calls for it.`,
+  });
+
   // Auto-inject recalled FTS5 memories right before chat_history if matches exist
   if (!presetUsedRecallVar && vars.recalledMemory) {
     preHistory.push({

@@ -187,3 +187,100 @@
     linear-gradient(to bottom, transparent 0%, black 14%, black 86%, transparent 100%);
   mask-composite: intersect;
 }
+
+/* VN Stage Kinetics — Camera Shake & Sprite Motion FX */
+@keyframes ak-fx-shake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  15% { transform: translate3d(-8px, 4px, 0); }
+  30% { transform: translate3d(7px, -5px, 0); }
+  45% { transform: translate3d(-6px, -3px, 0); }
+  60% { transform: translate3d(5px, 4px, 0); }
+  75% { transform: translate3d(-3px, -2px, 0); }
+}
+
+@keyframes ak-fx-shake-hard {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  12% { transform: translate3d(-18px, 10px, 0); }
+  25% { transform: translate3d(16px, -12px, 0); }
+  38% { transform: translate3d(-14px, -8px, 0); }
+  52% { transform: translate3d(12px, 10px, 0); }
+  66% { transform: translate3d(-8px, -5px, 0); }
+  82% { transform: translate3d(5px, 3px, 0); }
+}
+
+@keyframes ak-fx-hop {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  30% { transform: translate3d(0, -28px, 0); }
+  60% { transform: translate3d(0, 4px, 0); }
+  80% { transform: translate3d(0, -10px, 0); }
+}
+
+@keyframes ak-fx-nod {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  35% { transform: translate3d(0, 20px, 0); }
+  65% { transform: translate3d(0, -3px, 0); }
+}
+
+@keyframes ak-fx-tremble {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  15% { transform: translate3d(-5px, 0, 0); }
+  30% { transform: translate3d(5px, 1px, 0); }
+  45% { transform: translate3d(-4px, -1px, 0); }
+  60% { transform: translate3d(4px, 0, 0); }
+  75% { transform: translate3d(-3px, 1px, 0); }
+  90% { transform: translate3d(2px, 0, 0); }
+}
+
+@keyframes ak-fx-lunge {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  30% { transform: translate3d(0, 14px, 0) scale(1.09); }
+  70% { transform: translate3d(0, -4px, 0) scale(0.99); }
+  100% { transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes ak-fx-recoil {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  25% { transform: translate3d(0, -14px, 0) scale(0.93); }
+  70% { transform: translate3d(0, 3px, 0) scale(1.01); }
+  100% { transform: translate3d(0, 0, 0) scale(1); }
+}
+
+.ak-fx-shake {
+  animation: ak-fx-shake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.ak-fx-shake-hard {
+  animation: ak-fx-shake-hard 0.52s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.ak-fx-hop {
+  animation: ak-fx-hop 0.46s ease-out both;
+}
+
+.ak-fx-nod {
+  animation: ak-fx-nod 0.38s ease-in-out both;
+}
+
+.ak-fx-tremble {
+  animation: ak-fx-tremble 0.44s linear both;
+}
+
+.ak-fx-lunge {
+  animation: ak-fx-lunge 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ak-fx-recoil {
+  animation: ak-fx-recoil 0.4s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ak-fx-shake,
+  .ak-fx-shake-hard,
+  .ak-fx-hop,
+  .ak-fx-nod,
+  .ak-fx-tremble,
+  .ak-fx-lunge,
+  .ak-fx-recoil {
+    animation: none;
+  }
+}

@@ -3,9 +3,36 @@ import type { AnchorSlot, LoadedLocation } from "./location.ts";
 import type { CharacterRuntimeState, WorldClock } from "./world.ts";
 import type { ChatMessagePayload } from "./preset.ts";
 
+export type SpritePosition = "normal" | "close" | "very_close";
+export const SPRITE_POSITIONS: readonly SpritePosition[] = [
+  "normal",
+  "close",
+  "very_close",
+];
+
+export type BeatEffect =
+  | "shake"
+  | "shake_hard"
+  | "hop"
+  | "nod"
+  | "tremble"
+  | "lunge"
+  | "recoil";
+export const BEAT_EFFECTS: readonly BeatEffect[] = [
+  "shake",
+  "shake_hard",
+  "hop",
+  "nod",
+  "tremble",
+  "lunge",
+  "recoil",
+];
+
 export interface VNBeat {
   face: FaceKey;
   base?: BaseKey;
+  pos?: SpritePosition;
+  fx?: BeatEffect;
   action?: string;
   dialogue?: string;
 }

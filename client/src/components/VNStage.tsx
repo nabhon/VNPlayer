@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type {
   BaseKey,
+  BeatEffect,
   CharacterMemory,
   CharacterRuntimeState,
   ChatHistoryEntry,
@@ -13,6 +14,7 @@ import type {
   MemoryEntry,
   OpenConversationResult,
   PresentNpc,
+  SpritePosition,
   TurnDebugInfo,
   VNBeat,
   WorldClock,
@@ -49,6 +51,23 @@ const GROUP_POSITIONS: Record<number, number[]> = {
   3: [22, 50, 78],
 };
 
+const SPRITE_POS_TRANSFORM: Record<
+  SpritePosition,
+  { scale: number; offsetY: number }
+> = {
+  normal: { scale: 1.0, offsetY: 0 },
+  close: { scale: 1.15, offsetY: 6 },
+  very_close: { scale: 1.3, offsetY: 12 },
+};
+
+const SPRITE_FX_CLASS: Partial<Record<BeatEffect, string>> = {
+  hop: "ak-fx-hop",
+  nod: "ak-fx-nod",
+  tremble: "ak-fx-tremble",
+  lunge: "ak-fx-lunge",
+  recoil: "ak-fx-recoil",
+};
+
 export function VNStage({
   npc,
   presentNpcs,
@@ -69,10 +88,17 @@ export function VNStage({
     Record<string, CharacterRuntimeState>
   >({});
   const [spriteStates, setSpriteStates] = useState<
-    Record<string, { base: BaseKey; face: FaceKey }>
+    Record<string, { base: BaseKey; face: FaceKey; pos?: SpritePosition }>
   >({
-    [npc.characterId]: { base: npc.base, face: npc.face },
+    [npc.characterId]: { base: npc.base, face: npc.face, pos: "normal" },
   });
+  const [stageShake, setStageShake] = useState<"shake" | "shake_hard" | null>(
+    null
+  );
+  const [spriteFx, setSpriteFx] = useState<{
+    characterId: string;
+    fx: BeatEffect;
+  } | null>(null);
 
   const [history, setHistory] = useState<ChatHistoryEntry[]>([]);
   const [memory, setMemory] = useState<CharacterMemory>({
@@ -155,6 +181,7 @@ export function VNStage({
             next[id] = {
               base: st.currentBase ?? prev[id]?.base ?? "default",
               face: st.currentFace ?? prev[id]?.face ?? "neutral",
+              pos: prev[id]?.pos ?? "normal",
             };
           }
           return next;
@@ -231,6 +258,7 @@ export function VNStage({
             [npc.characterId]: {
               base: prev[npc.characterId]?.base ?? npc.base,
               face: lastBeat.face,
+              pos: !isRemoteCall && lastBeat.pos ? lastBeat.pos : (prev[npc.characterId]?.pos ?? "normal"),
             },
           }));
           setTypedChars(fullLen);
@@ -312,16 +340,43 @@ export function VNStage({
       const current = prev[spId] ?? {
         base: pInfo?.base ?? "default",
         face: pInfo?.face ?? "neutral",
+        pos: "normal" as SpritePosition,
       };
       return {
         ...prev,
         [spId]: {
           base: activeQueued.beat.base ?? current.base,
           face: activeQueued.beat.face,
+          pos: isRemoteCall
+            ? "normal"
+            : (activeQueued.beat.pos ?? current.pos),
         },
       };
     });
-  }, [activeQueued, participants]);
+
+    const fx = activeQueued.beat.fx;
+    if (!fx) return;
+
+    let rafId = 0;
+    let clearTimer = 0;
+    if (fx === "shake" || fx === "shake_hard") {
+      setStageShake(null);
+      rafId = window.requestAnimationFrame(() => {
+        setStageShake(fx);
+        clearTimer = window.setTimeout(() => setStageShake(null), 580);
+      });
+    } else if (SPRITE_FX_CLASS[fx]) {
+      setSpriteFx(null);
+      rafId = window.requestAnimationFrame(() => {
+        setSpriteFx({ characterId: spId, fx });
+        clearTimer = window.setTimeout(() => setSpriteFx(null), 560);
+      });
+    }
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      if (clearTimer) window.clearTimeout(clearTimer);
+    };
+  }, [activeQueued, participants, isRemoteCall]);
 
   // Typewriter timer
   useEffect(() => {
@@ -788,7 +843,13 @@ export function VNStage({
       <img
         src={location.backgroundUrl}
         alt={location.name}
-        className="absolute inset-0 h-full w-full object-cover scale-105 blur-[1.5px] brightness-75"
+        className={`absolute inset-0 h-full w-full object-cover scale-105 blur-[1.5px] brightness-75 ${
+          stageShake === "shake_hard"
+            ? "ak-fx-shake-hard"
+            : stageShake === "shake"
+              ? "ak-fx-shake"
+              : ""
+        }`}
       />
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/45 via-transparent to-black/60" />
 
@@ -970,14 +1031,31 @@ export function VNStage({
       )}
 
       {/* Close-Up Half-Body / 2/3 Multi-Sprite Stage (1-3 NPCs side-by-side with Speaker Spotlight) */}
-      <div className="pointer-events-none absolute inset-0 z-20 overflow-hidden">
+      <div
+        className={`pointer-events-none absolute inset-0 z-20 overflow-hidden ${
+          stageShake === "shake_hard"
+            ? "ak-fx-shake-hard"
+            : stageShake === "shake"
+              ? "ak-fx-shake"
+              : ""
+        }`}
+      >
         {participants.map((p, idx) => {
           const leftPct = positions[idx] ?? 50;
           const isSpeaking = p.characterId === activeSpeakerId;
           const sp = spriteStates[p.characterId] ?? {
             base: p.base,
             face: p.face,
+            pos: "normal" as SpritePosition,
           };
+          const posMod = isRemoteCall
+            ? SPRITE_POS_TRANSFORM.normal
+            : (SPRITE_POS_TRANSFORM[sp.pos ?? "normal"] ??
+              SPRITE_POS_TRANSFORM.normal);
+          const activeMotionClass =
+            spriteFx && spriteFx.characterId === p.characterId
+              ? (SPRITE_FX_CLASS[spriteFx.fx] ?? "")
+              : "";
           const sizeClass =
             participants.length === 1
               ? "h-[min(100dvh,128vw)] w-[min(100dvh,128vw)] sm:h-[112dvh] sm:w-[112dvh]"
@@ -993,10 +1071,10 @@ export function VNStage({
                 left: `${leftPct}%`,
                 top: "50%",
                 zIndex: isSpeaking ? 25 : 15 + idx,
-                transform: `translate(-50%, calc(-34% + ${p.spriteOffsetY || 0}%)) scale(${(p.spriteScale || 1) * focusScale})`,
+                transform: `translate(-50%, calc(-34% + ${(p.spriteOffsetY || 0) + posMod.offsetY}%)) scale(${(p.spriteScale || 1) * focusScale * posMod.scale})`,
                 transformOrigin: "center center",
               }}
-              className={`absolute transition-all duration-500 ${
+              className={`absolute transition-all duration-500 ease-out ${
                 isRemoteCall
                   ? "ak-hologram-sprite"
                   : isGroup && !isSpeaking
@@ -1004,21 +1082,23 @@ export function VNStage({
                     : "brightness-100"
               }`}
             >
-              <SpriteRenderer
-                characterId={p.characterId}
-                availableBases={p.availableBases}
-                availableFaces={p.availableFaces}
-                base={sp.base}
-                face={sp.face}
-                alt={p.name}
-                className={`${sizeClass} max-w-none drop-shadow-[0_18px_36px_rgba(0,0,0,0.75)]`}
-              />
-              {isRemoteCall && (
-                <div
-                  aria-hidden="true"
-                  className="ak-hologram-scanlines pointer-events-none absolute inset-0 z-30"
+              <div className={activeMotionClass}>
+                <SpriteRenderer
+                  characterId={p.characterId}
+                  availableBases={p.availableBases}
+                  availableFaces={p.availableFaces}
+                  base={sp.base}
+                  face={sp.face}
+                  alt={p.name}
+                  className={`${sizeClass} max-w-none drop-shadow-[0_18px_36px_rgba(0,0,0,0.75)]`}
                 />
-              )}
+                {isRemoteCall && (
+                  <div
+                    aria-hidden="true"
+                    className="ak-hologram-scanlines pointer-events-none absolute inset-0 z-30"
+                  />
+                )}
+              </div>
             </div>
           );
         })}

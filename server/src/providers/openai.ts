@@ -1,6 +1,8 @@
 import {
   BASE_KEYS,
+  BEAT_EFFECTS,
   FACE_KEYS,
+  SPRITE_POSITIONS,
   type ChatMessagePayload,
   type ProviderConfig,
 } from "@vnplayer/shared";
@@ -83,6 +85,17 @@ export function buildDeliverVnTurnTool(
               properties: {
                 face: { type: "string", enum: [...FACE_KEYS] },
                 base: { type: "string", enum: [...BASE_KEYS] },
+                ...(isRemoteCall
+                  ? {
+                      fx: {
+                        type: "string",
+                        enum: ["hop", "nod", "tremble", "recoil"],
+                      },
+                    }
+                  : {
+                      pos: { type: "string", enum: [...SPRITE_POSITIONS] },
+                      fx: { type: "string", enum: [...BEAT_EFFECTS] },
+                    }),
                 action: { type: "string" },
                 dialogue: { type: "string" },
               },

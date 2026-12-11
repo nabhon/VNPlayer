@@ -1,15 +1,74 @@
 import {
+  BEAT_EFFECTS,
+  SPRITE_POSITIONS,
   resolveBaseSprite,
   resolveFaceSprite,
   type BaseKey,
+  type BeatEffect,
   type ComeOverSuggestion,
   type LoadedCharacter,
   type LoadedLocation,
   type LocationMoveSuggestion,
   type MoodUpdate,
+  type SpritePosition,
   type VNBeat,
   type VNTurnResponse,
 } from "@vnplayer/shared";
+
+const REMOTE_CALL_ALLOWED_FX = new Set<BeatEffect>([
+  "hop",
+  "nod",
+  "tremble",
+  "recoil",
+]);
+
+function normalizeSpritePosition(
+  raw: string | undefined,
+  isRemoteCall: boolean
+): SpritePosition | undefined {
+  if (isRemoteCall || !raw) return undefined;
+  const cleaned = raw.trim().toLowerCase().replace(/[\s-]+/g, "_");
+  if ((SPRITE_POSITIONS as readonly string[]).includes(cleaned)) {
+    return cleaned as SpritePosition;
+  }
+  if (cleaned === "closer" || cleaned === "near" || cleaned === "lean_in") {
+    return "close";
+  }
+  if (cleaned === "veryclose" || cleaned === "intimate" || cleaned === "closeup") {
+    return "very_close";
+  }
+  if (cleaned === "default" || cleaned === "reset" || cleaned === "medium") {
+    return "normal";
+  }
+  return undefined;
+}
+
+function normalizeBeatEffect(
+  raw: string | undefined,
+  isRemoteCall: boolean
+): BeatEffect | undefined {
+  if (!raw) return undefined;
+  const cleaned = raw.trim().toLowerCase().replace(/[\s-]+/g, "_");
+  let resolved: BeatEffect | undefined;
+  if ((BEAT_EFFECTS as readonly string[]).includes(cleaned)) {
+    resolved = cleaned as BeatEffect;
+  } else if (cleaned === "jump" || cleaned === "bounce") {
+    resolved = "hop";
+  } else if (cleaned === "shiver" || cleaned === "shake_sprite") {
+    resolved = "tremble";
+  } else if (cleaned === "flinch" || cleaned === "step_back") {
+    resolved = "recoil";
+  } else if (cleaned === "slam") {
+    resolved = "shake";
+  } else if (cleaned === "impact" || cleaned === "hard_shake" || cleaned === "tackle") {
+    resolved = "shake_hard";
+  }
+  if (!resolved) return undefined;
+  if (isRemoteCall && !REMOTE_CALL_ALLOWED_FX.has(resolved)) {
+    return undefined;
+  }
+  return resolved;
+}
 
 function parseAttributes(attrText: string): Record<string, string> {
   const attrs: Record<string, string> = {};
@@ -257,11 +316,21 @@ export function parseTagTurn(
     const resolvedBase = attrs.base
       ? resolveBaseSprite(character.availableBases, attrs.base)
       : undefined;
+    const pos = normalizeSpritePosition(
+      attrs.pos ?? attrs.distance ?? attrs.zoom,
+      isRemoteCall
+    );
+    const fx = normalizeBeatEffect(
+      attrs.fx ?? attrs.effect ?? attrs.motion,
+      isRemoteCall
+    );
 
     const parts = splitActionAndDialogue(body);
     beats.push({
       face,
       ...(resolvedBase && resolvedBase !== currentBase ? { base: resolvedBase } : {}),
+      ...(pos ? { pos } : {}),
+      ...(fx ? { fx } : {}),
       ...parts,
       ...(!parts.action && !parts.dialogue ? { dialogue: body } : {}),
     });
@@ -316,6 +385,8 @@ export function parseToolTurn(
     beats?: Array<{
       face?: string;
       base?: string;
+      pos?: string;
+      fx?: string;
       action?: string;
       dialogue?: string;
     }>;
@@ -342,6 +413,8 @@ export function parseToolTurn(
       const resolvedBase = b?.base
         ? resolveBaseSprite(character.availableBases, b.base)
         : undefined;
+      const pos = normalizeSpritePosition(b?.pos, isRemoteCall);
+      const fx = normalizeBeatEffect(b?.fx, isRemoteCall);
       const action = typeof b?.action === "string" ? b.action.trim() : undefined;
       const dialogue =
         typeof b?.dialogue === "string" ? b.dialogue.trim() : undefined;
@@ -349,6 +422,8 @@ export function parseToolTurn(
       return {
         face,
         ...(resolvedBase && resolvedBase !== currentBase ? { base: resolvedBase } : {}),
+        ...(pos ? { pos } : {}),
+        ...(fx ? { fx } : {}),
         ...(action ? { action } : {}),
         ...(dialogue ? { dialogue } : {}),
       };
