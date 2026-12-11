@@ -35,10 +35,13 @@ export interface CharacterDirectoryEntry {
   face: FaceKey;
   availableBases: BaseKey[];
   availableFaces: FaceKey[];
+  spriteScale: number;
+  spriteOffsetY: number;
   mood: string;
   energy: number;
   trust: number;
   statusNote: string;
+  missedCallsTonight?: number;
 }
 
 export interface GroupChatSettings {

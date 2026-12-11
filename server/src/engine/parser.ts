@@ -2,6 +2,7 @@ import {
   resolveBaseSprite,
   resolveFaceSprite,
   type BaseKey,
+  type ComeOverSuggestion,
   type LoadedCharacter,
   type LoadedLocation,
   type LocationMoveSuggestion,
@@ -117,6 +118,25 @@ function parseMoveTag(
   );
 }
 
+function parseComeOverTag(
+  rawText: string,
+  characterId: string,
+  allLocations?: readonly LoadedLocation[],
+  currentLocationId?: string
+): ComeOverSuggestion | undefined {
+  const match = /<(?:come_over|comeover|summon_accept)\b([^>]*)\/?>/i.exec(rawText);
+  if (!match || !currentLocationId) return undefined;
+  const attrs = parseAttributes(match[1] ?? "");
+  const currentLoc = allLocations?.find((l) => l.id === currentLocationId);
+  const reason = (attrs.reason ?? attrs.note ?? "").trim();
+  return {
+    characterId,
+    targetLocationId: currentLocationId,
+    targetLocationName: currentLoc?.name ?? currentLocationId,
+    ...(reason ? { reason } : {}),
+  };
+}
+
 function parseNextSpeakerTag(rawText: string): string | undefined {
   const match = /<next\b([^>]*)\/?>/i.exec(rawText);
   if (!match) return undefined;
@@ -134,6 +154,7 @@ function fallbackPlainTextToBeats(
   const cleaned = rawText
     .replace(/<state\b[^>]*\/?>/gi, "")
     .replace(/<(?:move|suggest_move)\b[^>]*\/?>/gi, "")
+    .replace(/<(?:come_over|comeover|summon_accept)\b[^>]*\/?>/gi, "")
     .replace(/<next\b[^>]*\/?>/gi, "")
     .replace(/<\/?beat\b[^>]*>/gi, "")
     .trim();
@@ -179,11 +200,17 @@ export function parseTagTurn(
   maxBeats = 3,
   fallbackFace = "neutral",
   allLocations?: readonly LoadedLocation[],
-  currentLocationId?: string
+  currentLocationId?: string,
+  isRemoteCall = false
 ): VNTurnResponse {
   const safeMax = Math.max(1, Math.min(3, Math.floor(maxBeats)));
   const moodUpdate = parseStateTag(rawText);
-  const moveSuggestion = parseMoveTag(rawText, allLocations, currentLocationId);
+  const moveSuggestion = isRemoteCall
+    ? undefined
+    : parseMoveTag(rawText, allLocations, currentLocationId);
+  const comeOverSuggestion = isRemoteCall
+    ? parseComeOverTag(rawText, character.id, allLocations, currentLocationId)
+    : undefined;
   const nextSpeaker = parseNextSpeakerTag(rawText);
 
   const beatRegex = /<beat\b([^>]*)>([\s\S]*?)<\/beat>/gi;
@@ -214,6 +241,7 @@ export function parseTagTurn(
       beats: fallbackPlainTextToBeats(rawText, character, fallbackFace, safeMax),
       ...(moodUpdate ? { moodUpdate } : {}),
       ...(moveSuggestion ? { moveSuggestion } : {}),
+      ...(comeOverSuggestion ? { comeOverSuggestion } : {}),
       ...(nextSpeaker ? { nextSpeaker } : {}),
     };
   }
@@ -222,6 +250,7 @@ export function parseTagTurn(
     beats,
     ...(moodUpdate ? { moodUpdate } : {}),
     ...(moveSuggestion ? { moveSuggestion } : {}),
+    ...(comeOverSuggestion ? { comeOverSuggestion } : {}),
     ...(nextSpeaker ? { nextSpeaker } : {}),
   };
 }
@@ -236,7 +265,8 @@ export function parseToolTurn(
   maxBeats = 3,
   fallbackFace = "neutral",
   allLocations?: readonly LoadedLocation[],
-  currentLocationId?: string
+  currentLocationId?: string,
+  isRemoteCall = false
 ): VNTurnResponse {
   const safeMax = Math.max(1, Math.min(3, Math.floor(maxBeats)));
   if (!toolArgs || typeof toolArgs !== "object") {
@@ -265,6 +295,9 @@ export function parseToolTurn(
     note?: string;
     suggestMove?: {
       locationId?: string;
+      reason?: string;
+    };
+    agreeToComeOver?: {
       reason?: string;
     };
     nextSpeaker?: string;
@@ -306,12 +339,29 @@ export function parseToolTurn(
     moodUpdate.note = obj.note.trim();
   }
 
-  const moveSuggestion = resolveLocationSuggestion(
-    obj.suggestMove?.locationId,
-    obj.suggestMove?.reason,
-    allLocations,
-    currentLocationId
-  );
+  const moveSuggestion = isRemoteCall
+    ? undefined
+    : resolveLocationSuggestion(
+        obj.suggestMove?.locationId,
+        obj.suggestMove?.reason,
+        allLocations,
+        currentLocationId
+      );
+
+  let comeOverSuggestion: ComeOverSuggestion | undefined;
+  if (isRemoteCall && obj.agreeToComeOver && currentLocationId) {
+    const currentLoc = allLocations?.find((l) => l.id === currentLocationId);
+    const reason =
+      typeof obj.agreeToComeOver.reason === "string"
+        ? obj.agreeToComeOver.reason.trim()
+        : "";
+    comeOverSuggestion = {
+      characterId: character.id,
+      targetLocationId: currentLocationId,
+      targetLocationName: currentLoc?.name ?? currentLocationId,
+      ...(reason ? { reason } : {}),
+    };
+  }
 
   const nextSpeaker =
     typeof obj.nextSpeaker === "string" && obj.nextSpeaker.trim()
@@ -330,6 +380,7 @@ export function parseToolTurn(
           ],
     ...(Object.keys(moodUpdate).length > 0 ? { moodUpdate } : {}),
     ...(moveSuggestion ? { moveSuggestion } : {}),
+    ...(comeOverSuggestion ? { comeOverSuggestion } : {}),
     ...(nextSpeaker ? { nextSpeaker } : {}),
   };
 }

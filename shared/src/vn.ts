@@ -23,10 +23,18 @@ export interface LocationMoveSuggestion {
   reason?: string;
 }
 
+export interface ComeOverSuggestion {
+  characterId: string;
+  targetLocationId: string;
+  targetLocationName: string;
+  reason?: string;
+}
+
 export interface VNTurnResponse {
   beats: VNBeat[];
   moodUpdate?: MoodUpdate;
   moveSuggestion?: LocationMoveSuggestion;
+  comeOverSuggestion?: ComeOverSuggestion;
   nextSpeaker?: string; // optional character ID or "user" for group auto-chaining
 }
 
@@ -72,6 +80,7 @@ export interface ChatTurnResult {
   beats: VNBeat[];
   moodUpdate?: MoodUpdate;
   moveSuggestion?: LocationMoveSuggestion;
+  comeOverSuggestion?: ComeOverSuggestion;
   characterState: CharacterRuntimeState;
   clock: WorldClock;
   rawOutput: string;
@@ -79,7 +88,11 @@ export interface ChatTurnResult {
 }
 
 export interface OpenConversationResult {
-  mode: "opening" | "resume";
+  mode: "opening" | "resume" | "missed" | "arrival";
+  answered?: boolean;
+  missedCallsTonight?: number;
+  priorMissedCallsTonight?: number;
+  pickupChance?: number;
   elapsedMinutes: number | null;
   characterId: string;
   beats: VNBeat[];

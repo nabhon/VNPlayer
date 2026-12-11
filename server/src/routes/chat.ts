@@ -166,6 +166,7 @@ export function createChatRoutes(
     const body = (await c.req.json().catch(() => null)) as {
       characterId?: string;
       message?: string;
+      isRemoteCall?: boolean;
     } | null;
 
     if (!body?.characterId || typeof body.characterId !== "string") {
@@ -175,6 +176,7 @@ export function createChatRoutes(
       return c.json({ error: "Message cannot be empty" }, 400);
     }
 
+    const isRemoteCall = Boolean(body.isRemoteCall);
     const data = await loadAllGameData(dataRoot);
     const character = data.characters.find((ch) => ch.id === body.characterId);
     if (!character) {
@@ -188,6 +190,13 @@ export function createChatRoutes(
     const effectiveBase = worldState.getEffectiveBase(character);
     const history = worldState.getChatHistory(character.id);
     let memory = worldState.getMemory(character.id);
+    const charLocInfo = isRemoteCall
+      ? worldState.getCharacterCurrentLocation(
+          character,
+          data.locations,
+          configManager.getRoamingMode()
+        )
+      : null;
 
     // Auto-Summarize when unsummarized history reaches threshold
     const ctxSettings = {
@@ -237,6 +246,9 @@ export function createChatRoutes(
       playerMessage: body.message.trim(),
       playerName: worldState.getPlayerName(),
       userPersona: configManager.getUserPersona(),
+      isRemoteCall,
+      characterLocationName: charLocInfo?.locationName,
+      isCharacterResting: charLocInfo?.isResting,
     });
 
     const providerOutput = await provider.generateTurn({
@@ -249,6 +261,7 @@ export function createChatRoutes(
       history,
       preset,
       messages: builtPrompt.messages,
+      isRemoteCall,
     });
 
     const maxBeats = preset.maxBeats || 3;
@@ -260,7 +273,8 @@ export function createChatRoutes(
           maxBeats,
           characterState.currentFace,
           data.locations,
-          scene.location.id
+          scene.location.id,
+          isRemoteCall
         )
       : parseTagTurn(
           providerOutput.rawText,
@@ -269,12 +283,13 @@ export function createChatRoutes(
           maxBeats,
           characterState.currentFace,
           data.locations,
-          scene.location.id
+          scene.location.id,
+          isRemoteCall
         );
 
     const { characterState: updatedState, clock } = worldState.recordChatTurn(
       character,
-      scene.location.id,
+      isRemoteCall ? "comms_call" : scene.location.id,
       body.message.trim(),
       providerOutput.rawText,
       parsed,
@@ -286,6 +301,9 @@ export function createChatRoutes(
       beats: parsed.beats,
       ...(parsed.moodUpdate ? { moodUpdate: parsed.moodUpdate } : {}),
       ...(parsed.moveSuggestion ? { moveSuggestion: parsed.moveSuggestion } : {}),
+      ...(parsed.comeOverSuggestion
+        ? { comeOverSuggestion: parsed.comeOverSuggestion }
+        : {}),
       characterState: {
         ...updatedState,
         currentBase: worldState.getEffectiveBase(character),
@@ -305,17 +323,19 @@ export function createChatRoutes(
     return c.json(result);
   });
 
-  // Time-gap aware opening vs resume when entering VN Interact Mode
+  // Time-gap aware opening vs resume when entering VN Interact Mode (or remote PRTS call)
   chat.post("/open", async (c) => {
     const body = (await c.req.json().catch(() => null)) as {
       characterId?: string;
       gapThresholdMinutes?: number;
+      isRemoteCall?: boolean;
     } | null;
 
     if (!body?.characterId || typeof body.characterId !== "string") {
       return c.json({ error: "Missing characterId" }, 400);
     }
 
+    const isRemoteCall = Boolean(body.isRemoteCall);
     const data = await loadAllGameData(dataRoot);
     const character = data.characters.find((ch) => ch.id === body.characterId);
     if (!character) {
@@ -327,7 +347,7 @@ export function createChatRoutes(
         ? Math.max(1, body.gapThresholdMinutes)
         : 90;
 
-    const scene = worldState.getScene(data.characters, data.locations);
+    let scene = worldState.getScene(data.characters, data.locations);
     const characterState = worldState.getCharacterState(character);
     const effectiveBase = worldState.getEffectiveBase(character);
     const history = worldState.getChatHistory(character.id);
@@ -338,12 +358,39 @@ export function createChatRoutes(
       scene.clock
     );
 
+    // Night call pickup roll & missed-call tracking for remote calls
+    let priorMissedCallsTonight = 0;
+    let pickupChance: number | undefined;
+    if (isRemoteCall) {
+      const attempt = worldState.attemptRemoteCall(character);
+      pickupChance = attempt.pickupChance;
+      if (!attempt.answered) {
+        const missedRes: OpenConversationResult = {
+          mode: "missed",
+          answered: false,
+          missedCallsTonight: attempt.missedCallsTonight,
+          priorMissedCallsTonight: attempt.priorMissedCallsTonight,
+          pickupChance: attempt.pickupChance,
+          elapsedMinutes,
+          characterId: character.id,
+          beats: [],
+          characterState: { ...characterState, currentBase: effectiveBase },
+          clock: attempt.clock,
+        };
+        return c.json(missedRes);
+      }
+      priorMissedCallsTonight = attempt.priorMissedCallsTonight;
+      scene = worldState.getScene(data.characters, data.locations);
+    }
+
     const lastAssistant = [...history]
       .reverse()
       .find((entry) => entry.role === "assistant" && entry.beats && entry.beats.length > 0);
 
-    // Recent conversation: resume seamlessly from the last beat
+    // Recent face-to-face conversation: resume seamlessly from the last beat.
+    // Remote calls ALWAYS generate a fresh AI greeting when answered.
     if (
+      !isRemoteCall &&
       elapsedMinutes !== null &&
       elapsedMinutes < threshold &&
       lastAssistant?.beats
@@ -359,16 +406,41 @@ export function createChatRoutes(
       return c.json(res);
     }
 
-    // First meeting OR >= threshold minutes passed: generate fresh opening greeting
+    // First meeting, >= threshold minutes passed, OR remote call answered: generate fresh opening greeting
     const preset = await configManager.getActivePreset();
     const provider = configManager.getActiveProvider();
     const memory = worldState.getMemory(character.id);
     const gapText =
       elapsedMinutes === null
         ? "This is the first time you are talking today."
-        : `About ${Math.round(elapsedMinutes / 60 * 10) / 10} hours (${elapsedMinutes} minutes) have passed since you last spoke.`;
+        : `About ${Math.round((elapsedMinutes / 60) * 10) / 10} hours (${elapsedMinutes} minutes) have passed since you last spoke.`;
 
-    const openingPrompt = `[SCENE_OPENING] The player just walked up to talk to you at ${scene.location.name} (${scene.clock.formattedTime}, ${scene.clock.period}). ${gapText} Greet them naturally in character in 1-2 short beats.`;
+    const charLocInfo = isRemoteCall
+      ? worldState.getCharacterCurrentLocation(
+          character,
+          data.locations,
+          configManager.getRoamingMode()
+        )
+      : null;
+
+    let openingPrompt: string;
+    if (isRemoteCall) {
+      const charLocLabel = charLocInfo?.locationName || "another sector / off-duty";
+      const nightNote =
+        scene.clock.period === "night"
+          ? ` It is late at night (${scene.clock.formattedTime}).`
+          : "";
+      const restNote = charLocInfo?.isResting
+        ? " You were currently resting/off-shift."
+        : "";
+      const missedNote =
+        priorMissedCallsTonight > 0
+          ? ` Before you finally picked up, the player already called you ${priorMissedCallsTonight} time(s) tonight without an answer — react naturally to the repeated late-night rings based on your Trust (${characterState.trust}%) and personality (you can be noticeably annoyed, groggy, or terse if you aren't close).`
+          : "";
+      openingPrompt = `[COMMS_OPENING] The player just called you over the Rhodes Island PRTS long-distance comms link from ${scene.location.name} while you are at ${charLocLabel} (${scene.clock.formattedTime}, ${scene.clock.period}).${nightNote}${restNote}${missedNote} ${gapText} Answer the call naturally in character in 1-2 short beats. Remember this is a remote call, not face-to-face.`;
+    } else {
+      openingPrompt = `[SCENE_OPENING] The player just walked up to talk to you at ${scene.location.name} (${scene.clock.formattedTime}, ${scene.clock.period}). ${gapText} Greet them naturally in character in 1-2 short beats.`;
+    }
 
     const builtPrompt = buildPromptMessages({
       preset,
@@ -384,6 +456,10 @@ export function createChatRoutes(
       playerMessage: openingPrompt,
       playerName: worldState.getPlayerName(),
       userPersona: configManager.getUserPersona(),
+      isRemoteCall,
+      characterLocationName: charLocInfo?.locationName,
+      isCharacterResting: charLocInfo?.isResting,
+      priorMissedCallsTonight,
     });
 
     const providerOutput = await provider.generateTurn({
@@ -396,6 +472,7 @@ export function createChatRoutes(
       history,
       preset,
       messages: builtPrompt.messages,
+      isRemoteCall,
     });
 
     const maxBeats = Math.min(2, preset.maxBeats || 3);
@@ -407,7 +484,8 @@ export function createChatRoutes(
           maxBeats,
           characterState.currentFace,
           data.locations,
-          scene.location.id
+          scene.location.id,
+          isRemoteCall
         )
       : parseTagTurn(
           providerOutput.rawText,
@@ -416,7 +494,125 @@ export function createChatRoutes(
           maxBeats,
           characterState.currentFace,
           data.locations,
-          scene.location.id
+          scene.location.id,
+          isRemoteCall
+        );
+
+    const { characterState: updatedState, clock } = worldState.recordOpeningTurn(
+      character,
+      isRemoteCall ? "comms_call" : scene.location.id,
+      providerOutput.rawText,
+      parsed
+    );
+
+    const result: OpenConversationResult = {
+      mode: "opening",
+      ...(isRemoteCall
+        ? {
+            answered: true,
+            missedCallsTonight: 0,
+            priorMissedCallsTonight,
+            pickupChance,
+          }
+        : {}),
+      elapsedMinutes,
+      characterId: character.id,
+      beats: parsed.beats,
+      characterState: {
+        ...updatedState,
+        currentBase: worldState.getEffectiveBase(character),
+      },
+      clock,
+      debug: {
+        messages: builtPrompt.messages,
+        rawOutput: providerOutput.rawText,
+        estimatedTokens: builtPrompt.estimatedTokens,
+        trimmedHistoryCount: builtPrompt.trimmedHistoryCount,
+        providerKind: provider.kind,
+        model: provider.model,
+      },
+    };
+
+    return c.json(result);
+  });
+
+  // Generate an in-person arrival greeting after a character agreed to come over from a remote call
+  chat.post("/arrive", async (c) => {
+    const body = (await c.req.json().catch(() => null)) as {
+      characterId?: string;
+    } | null;
+
+    if (!body?.characterId || typeof body.characterId !== "string") {
+      return c.json({ error: "Missing characterId" }, 400);
+    }
+
+    const data = await loadAllGameData(dataRoot);
+    const character = data.characters.find((ch) => ch.id === body.characterId);
+    if (!character) {
+      return c.json({ error: `Unknown character "${body.characterId}"` }, 404);
+    }
+
+    const preset = await configManager.getActivePreset();
+    const provider = configManager.getActiveProvider();
+    const scene = worldState.getScene(data.characters, data.locations);
+    const characterState = worldState.getCharacterState(character);
+    const effectiveBase = worldState.getEffectiveBase(character);
+    const history = worldState.getChatHistory(character.id);
+    const memory = worldState.getMemory(character.id);
+
+    const arrivalPrompt = `[CHARACTER_ARRIVED] After ending the remote comms call, you walked over and have now just arrived in person at ${scene.location.name} (${scene.clock.formattedTime}, ${scene.clock.period}) to meet ${worldState.getPlayerName()}. You are now face-to-face. Greet them naturally in character in 1-2 short beats.`;
+
+    const builtPrompt = buildPromptMessages({
+      preset,
+      character,
+      characterState: { ...characterState, currentBase: effectiveBase },
+      location: scene.location,
+      allLocations: data.locations,
+      clock: scene.clock,
+      nearbyNpcs: scene.presentNpcs,
+      allCharacters: data.characters,
+      history,
+      memory,
+      playerMessage: arrivalPrompt,
+      playerName: worldState.getPlayerName(),
+      userPersona: configManager.getUserPersona(),
+      isRemoteCall: false,
+    });
+
+    const providerOutput = await provider.generateTurn({
+      character,
+      characterState: { ...characterState, currentBase: effectiveBase },
+      location: scene.location,
+      allLocations: data.locations,
+      clock: scene.clock,
+      playerMessage: arrivalPrompt,
+      history,
+      preset,
+      messages: builtPrompt.messages,
+      isRemoteCall: false,
+    });
+
+    const maxBeats = Math.min(2, preset.maxBeats || 3);
+    const parsed = providerOutput.toolArgs
+      ? parseToolTurn(
+          providerOutput.toolArgs,
+          character,
+          effectiveBase,
+          maxBeats,
+          characterState.currentFace,
+          data.locations,
+          scene.location.id,
+          false
+        )
+      : parseTagTurn(
+          providerOutput.rawText,
+          character,
+          effectiveBase,
+          maxBeats,
+          characterState.currentFace,
+          data.locations,
+          scene.location.id,
+          false
         );
 
     const { characterState: updatedState, clock } = worldState.recordOpeningTurn(
@@ -427,8 +623,8 @@ export function createChatRoutes(
     );
 
     const result: OpenConversationResult = {
-      mode: "opening",
-      elapsedMinutes,
+      mode: "arrival",
+      elapsedMinutes: 0,
       characterId: character.id,
       beats: parsed.beats,
       characterState: {
@@ -453,12 +649,14 @@ export function createChatRoutes(
   chat.post("/regenerate", async (c) => {
     const body = (await c.req.json().catch(() => null)) as {
       characterId?: string;
+      isRemoteCall?: boolean;
     } | null;
 
     if (!body?.characterId || typeof body.characterId !== "string") {
       return c.json({ error: "Missing characterId" }, 400);
     }
 
+    const isRemoteCall = Boolean(body.isRemoteCall);
     const data = await loadAllGameData(dataRoot);
     const character = data.characters.find((ch) => ch.id === body.characterId);
     if (!character) {
@@ -479,7 +677,9 @@ export function createChatRoutes(
 
     const promptText = lastUser
       ? lastUser.rawText
-      : `[SCENE_OPENING] Greet the player naturally in character.`;
+      : isRemoteCall
+        ? `[COMMS_OPENING] Answer the remote comms call naturally in character.`
+        : `[SCENE_OPENING] Greet the player naturally in character.`;
     const historyBeforePrompt = lastUser
       ? trimmedHistory.filter((e) => e.id < lastUser.id)
       : trimmedHistory;
@@ -490,6 +690,13 @@ export function createChatRoutes(
     const characterState = worldState.getCharacterState(character);
     const effectiveBase = worldState.getEffectiveBase(character);
     const memory = worldState.getMemory(character.id);
+    const charLocInfo = isRemoteCall
+      ? worldState.getCharacterCurrentLocation(
+          character,
+          data.locations,
+          configManager.getRoamingMode()
+        )
+      : null;
 
     const builtPrompt = buildPromptMessages({
       preset,
@@ -505,6 +712,9 @@ export function createChatRoutes(
       playerMessage: promptText,
       playerName: worldState.getPlayerName(),
       userPersona: configManager.getUserPersona(),
+      isRemoteCall,
+      characterLocationName: charLocInfo?.locationName,
+      isCharacterResting: charLocInfo?.isResting,
     });
 
     const providerOutput = await provider.generateTurn({
@@ -517,6 +727,7 @@ export function createChatRoutes(
       history: historyBeforePrompt,
       preset,
       messages: builtPrompt.messages,
+      isRemoteCall,
     });
 
     const maxBeats = preset.maxBeats || 3;
@@ -528,7 +739,8 @@ export function createChatRoutes(
           maxBeats,
           characterState.currentFace,
           data.locations,
-          scene.location.id
+          scene.location.id,
+          isRemoteCall
         )
       : parseTagTurn(
           providerOutput.rawText,
@@ -537,13 +749,14 @@ export function createChatRoutes(
           maxBeats,
           characterState.currentFace,
           data.locations,
-          scene.location.id
+          scene.location.id,
+          isRemoteCall
         );
 
     const { characterState: updatedState, clock } =
       worldState.replaceLastAssistantTurn(
         character,
-        scene.location.id,
+        isRemoteCall ? "comms_call" : scene.location.id,
         providerOutput.rawText,
         parsed
       );
@@ -553,6 +766,9 @@ export function createChatRoutes(
       beats: parsed.beats,
       ...(parsed.moodUpdate ? { moodUpdate: parsed.moodUpdate } : {}),
       ...(parsed.moveSuggestion ? { moveSuggestion: parsed.moveSuggestion } : {}),
+      ...(parsed.comeOverSuggestion
+        ? { comeOverSuggestion: parsed.comeOverSuggestion }
+        : {}),
       characterState: {
         ...updatedState,
         currentBase: worldState.getEffectiveBase(character),

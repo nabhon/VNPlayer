@@ -126,3 +126,48 @@
 .ak-scroll::-webkit-scrollbar-thumb:hover {
   background: rgba(34, 211, 238, 0.5);
 }
+
+/* PRTS Long-Distance Hologram Comms Effect */
+@keyframes ak-holo-flicker {
+  0%,
+  100% {
+    opacity: 0.78;
+  }
+  47% {
+    opacity: 0.78;
+  }
+  49% {
+    opacity: 0.66;
+  }
+  51% {
+    opacity: 0.82;
+  }
+  83% {
+    opacity: 0.77;
+  }
+  85% {
+    opacity: 0.7;
+  }
+  86% {
+    opacity: 0.79;
+  }
+}
+
+.ak-hologram-sprite {
+  filter: grayscale(100%) sepia(100%) hue-rotate(165deg) saturate(260%)
+    brightness(1.08) contrast(1.05)
+    drop-shadow(0 0 18px rgba(34, 211, 238, 0.45));
+  opacity: 0.78;
+  animation: ak-holo-flicker 5s infinite;
+}
+
+.ak-hologram-scanlines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(34, 211, 238, 0.14) 0px,
+    rgba(34, 211, 238, 0.14) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+  mix-blend-mode: screen;
+}

@@ -13,7 +13,9 @@ export interface CharacterTrackerModalProps {
   open: boolean;
   currentLocationId: string | null;
   onClose: () => void;
-  onTravelTo: (locationId: string) => void;
+  onCallCharacter: (
+    ch: CharacterDirectoryEntry
+  ) => Promise<{ answered: boolean; missedCallsTonight?: number; message?: string }>;
   onSceneChanged: () => void;
 }
 
@@ -28,7 +30,7 @@ export function CharacterTrackerModal({
   open,
   currentLocationId,
   onClose,
-  onTravelTo,
+  onCallCharacter,
   onSceneChanged,
 }: CharacterTrackerModalProps) {
   const [characters, setCharacters] = useState<CharacterDirectoryEntry[]>([]);
@@ -37,6 +39,8 @@ export function CharacterTrackerModal({
   const [clock, setClock] = useState<WorldClock | null>(null);
   const [loading, setLoading] = useState(false);
   const [shuffling, setShuffling] = useState(false);
+  const [callingId, setCallingId] = useState<string | null>(null);
+  const [callNotice, setCallNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const loadDirectory = useCallback(async () => {
@@ -59,6 +63,7 @@ export function CharacterTrackerModal({
 
   useEffect(() => {
     if (!open) return;
+    setCallNotice(null);
     loadDirectory();
   }, [open, loadDirectory]);
 
@@ -122,6 +127,28 @@ export function CharacterTrackerModal({
       setError(err instanceof Error ? err.message : "Rest update failed");
     } finally {
       setShuffling(false);
+    }
+  }
+
+  async function handleCall(ch: CharacterDirectoryEntry) {
+    setCallingId(ch.characterId);
+    setError(null);
+    setCallNotice(null);
+    try {
+      const outcome = await onCallCharacter(ch);
+      if (outcome.answered) {
+        onClose();
+      } else {
+        setCallNotice(
+          outcome.message ??
+            `NO ANSWER // ${ch.name} did not pick up (${outcome.missedCallsTonight ?? 1} missed tonight).`
+        );
+        await loadDirectory();
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Comms call failed");
+    } finally {
+      setCallingId(null);
     }
   }
 
@@ -191,6 +218,12 @@ export function CharacterTrackerModal({
           {error && (
             <div className="mb-4 border border-rose-500/50 border-l-4 border-l-rose-500 bg-rose-950/40 px-4 py-2.5 font-mono text-xs text-rose-200">
               {error}
+            </div>
+          )}
+
+          {callNotice && (
+            <div className="mb-4 border border-amber-400/55 border-l-4 border-l-amber-400 bg-amber-950/35 px-4 py-2.5 font-mono text-xs text-amber-200">
+              PRTS COMMS // {callNotice}
             </div>
           )}
 
@@ -349,6 +382,15 @@ export function CharacterTrackerModal({
                               ROAM
                             </span>
                           )}
+
+                          {(ch.missedCallsTonight ?? 0) > 0 && (
+                            <span
+                              title="Missed late-night comms calls tonight (resets at morning)"
+                              className="border border-rose-400/45 bg-rose-500/15 px-1.5 py-0.5 text-[10px] text-rose-200 uppercase"
+                            >
+                              MISSED ×{ch.missedCallsTonight}
+                            </span>
+                          )}
                         </div>
                       </div>
 
@@ -424,16 +466,15 @@ export function CharacterTrackerModal({
                             {ch.isResting ? "END REST" : "REST"}
                           </button>
 
-                          {ch.currentLocationId && !isHere && (
+                          {!isHere && (
                             <button
                               type="button"
-                              onClick={() => {
-                                onTravelTo(ch.currentLocationId!);
-                                onClose();
-                              }}
-                              className="border border-cyan-400/50 bg-cyan-500/15 px-2.5 py-1 font-mono text-[10px] font-semibold tracking-wider text-cyan-200 uppercase hover:border-cyan-300 hover:bg-cyan-500/30 transition cursor-pointer"
+                              disabled={shuffling || callingId !== null}
+                              onClick={() => handleCall(ch)}
+                              title={`Open long-distance PRTS comms call with ${ch.name}`}
+                              className="inline-flex items-center gap-1 border border-cyan-400/55 bg-cyan-500/15 px-2.5 py-1 font-mono text-[10px] font-semibold tracking-wider text-cyan-200 uppercase hover:border-cyan-300 hover:bg-cyan-500/30 transition cursor-pointer disabled:opacity-45"
                             >
-                              MOVE (+10M)
+                              {callingId === ch.characterId ? "CALLING..." : "CALL"}
                             </button>
                           )}
                         </div>

@@ -114,6 +114,30 @@ export function createWorldRoutes(
     return c.json(scene);
   });
 
+  world.post("/summon", async (c) => {
+    const body = (await c.req.json().catch(() => null)) as {
+      characterId?: string;
+      travelMinutes?: number;
+    } | null;
+    if (!body?.characterId || typeof body.characterId !== "string") {
+      return c.json({ error: "Missing characterId" }, 400);
+    }
+    const data = await loadAllGameData(dataRoot);
+    try {
+      const scene = worldState.summonCharacterToCurrentLocation(
+        body.characterId,
+        data.characters,
+        data.locations,
+        typeof body.travelMinutes === "number" ? body.travelMinutes : 10
+      );
+      return c.json(scene);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Failed to summon operator";
+      const status = msg.startsWith("Unknown operator") ? 404 : 400;
+      return c.json({ error: msg }, status);
+    }
+  });
+
   world.post("/rest-assign", async (c) => {
     const body = (await c.req.json().catch(() => null)) as {
       characterId?: string;

@@ -13,13 +13,41 @@ export interface OpenAIProviderOptions {
 
 export function buildDeliverVnTurnTool(
   maxBeats = 3,
-  availableLocationIds: readonly string[] = []
+  availableLocationIds: readonly string[] = [],
+  isRemoteCall = false
 ) {
+  const movementProp = isRemoteCall
+    ? {
+        agreeToComeOver: {
+          type: "object",
+          description:
+            "Optional: ONLY include if the player asked you to come over to their location AND you genuinely agree in-character to head over. Omit if you refuse or hesitate.",
+          properties: {
+            reason: { type: "string" },
+          },
+        },
+      }
+    : {
+        suggestMove: {
+          type: "object",
+          description:
+            "Optional: call when suggesting to move to another location together or agreeing to the player's request to go somewhere.",
+          properties: {
+            locationId:
+              availableLocationIds.length > 0
+                ? { type: "string", enum: [...availableLocationIds] }
+                : { type: "string" },
+            reason: { type: "string" },
+          },
+          required: ["locationId"],
+        },
+      };
+
   return {
     type: "function",
     function: {
       name: "deliver_vn_turn",
-      description: `Deliver 1 to ${maxBeats} sequential Visual Novel beats with character face/outfit changes, optional mood update, and optional location move suggestion.`,
+      description: `Deliver 1 to ${maxBeats} sequential Visual Novel beats with character face/outfit changes, optional mood update, and optional ${isRemoteCall ? "agreement to come over" : "location move suggestion"}.`,
       parameters: {
         type: "object",
         properties: {
@@ -43,19 +71,7 @@ export function buildDeliverVnTurnTool(
           moraleDelta: { type: "number" },
           energyDelta: { type: "number" },
           note: { type: "string" },
-          suggestMove: {
-            type: "object",
-            description:
-              "Optional: call when suggesting to move to another location together or agreeing to the player's request to go somewhere.",
-            properties: {
-              locationId:
-                availableLocationIds.length > 0
-                  ? { type: "string", enum: [...availableLocationIds] }
-                  : { type: "string" },
-              reason: { type: "string" },
-            },
-            required: ["locationId"],
-          },
+          ...movementProp,
         },
         required: ["beats"],
       },
@@ -139,7 +155,11 @@ export class OpenAICompatibleProvider implements LLMProvider {
         .filter((l) => l.id !== ctx.location.id)
         .map((l) => l.id);
       payload.tools = [
-        buildDeliverVnTurnTool(preset.maxBeats || 3, otherLocIds),
+        buildDeliverVnTurnTool(
+          preset.maxBeats || 3,
+          otherLocIds,
+          Boolean(ctx.isRemoteCall)
+        ),
       ];
       payload.tool_choice = {
         type: "function",

@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
-import type { PresentNpc, RoamSceneState, WorldClock } from "@vnplayer/shared";
+import type {
+  CharacterDirectoryEntry,
+  OpenConversationResult,
+  PresentNpc,
+  RoamSceneState,
+  WorldClock,
+} from "@vnplayer/shared";
 import { FloatingHud } from "./components/FloatingHud.tsx";
 import { RoamView } from "./components/RoamView.tsx";
 import { VNStage } from "./components/VNStage.tsx";
@@ -14,6 +20,11 @@ import { CharacterTrackerModal } from "./components/drawers/CharacterTrackerModa
 export function App() {
   const [scene, setScene] = useState<RoamSceneState | null>(null);
   const [activeNpc, setActiveNpc] = useState<PresentNpc | null>(null);
+  const [activeCall, setActiveCall] = useState<{
+    isRemoteCall: boolean;
+    remoteLocationName: string | null;
+    initialOpenResult: OpenConversationResult | null;
+  } | null>(null);
 
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [trackerOpen, setTrackerOpen] = useState(false);
@@ -57,6 +68,7 @@ export function App() {
       const nextScene = (await res.json()) as RoamSceneState;
       setScene(nextScene);
       setActiveNpc(null);
+      setActiveCall(null);
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Action failed");
@@ -106,8 +118,109 @@ export function App() {
     []
   );
 
+  const handleCallCharacter = useCallback(
+    async (
+      ch: CharacterDirectoryEntry
+    ): Promise<{ answered: boolean; missedCallsTonight?: number; message?: string }> => {
+      setBusy(true);
+      try {
+        const openRes = await fetch("/api/chat/open", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            characterId: ch.characterId,
+            isRemoteCall: true,
+          }),
+        });
+        if (!openRes.ok) {
+          const errBody = (await openRes.json().catch(() => null)) as {
+            error?: string;
+          } | null;
+          throw new Error(errBody?.error ?? `Call failed (${openRes.status})`);
+        }
+        const data = (await openRes.json()) as OpenConversationResult;
+        handleClockUpdate(data.clock);
+
+        if (data.mode === "missed" || data.answered === false) {
+          const missed = data.missedCallsTonight ?? 1;
+          return {
+            answered: false,
+            missedCallsTonight: missed,
+            message: `${ch.name} did not pick up (${missed} missed ${missed === 1 ? "call" : "calls"} tonight).`,
+          };
+        }
+
+        const remoteNpc: PresentNpc = {
+          characterId: ch.characterId,
+          name: ch.name,
+          base: data.characterState.currentBase ?? ch.base,
+          face: data.characterState.currentFace ?? ch.face,
+          availableBases: ch.availableBases,
+          availableFaces: ch.availableFaces,
+          spriteScale: ch.spriteScale ?? 1,
+          spriteOffsetY: ch.spriteOffsetY ?? 0,
+          mood: data.characterState.mood ?? ch.mood,
+          slot: {
+            id: "comms_holo",
+            xPercent: 50,
+            yPercent: 50,
+            scale: 1,
+            zIndex: 20,
+          },
+        };
+
+        setActiveNpc(remoteNpc);
+        setActiveCall({
+          isRemoteCall: true,
+          remoteLocationName: ch.currentLocationName,
+          initialOpenResult: data,
+        });
+        setError(null);
+        return { answered: true };
+      } finally {
+        setBusy(false);
+      }
+    },
+    [handleClockUpdate]
+  );
+
+  const handleAcceptComeOver = useCallback(async (characterId: string) => {
+    setBusy(true);
+    try {
+      const res = await fetch("/api/world/summon", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ characterId }),
+      });
+      if (!res.ok) {
+        const errBody = (await res.json().catch(() => null)) as {
+          error?: string;
+        } | null;
+        throw new Error(errBody?.error ?? `Summon failed (${res.status})`);
+      }
+      const nextScene = (await res.json()) as RoamSceneState;
+      setScene(nextScene);
+      const arrivedNpc = nextScene.presentNpcs.find(
+        (n) => n.characterId === characterId
+      );
+      if (arrivedNpc) {
+        setActiveNpc(arrivedNpc);
+      }
+      setActiveCall(null);
+      setError(null);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to bring operator over"
+      );
+      throw err;
+    } finally {
+      setBusy(false);
+    }
+  }, []);
+
   const handleLeaveVN = useCallback(() => {
     setActiveNpc(null);
+    setActiveCall(null);
     fetchScene();
   }, [fetchScene]);
 
@@ -139,8 +252,12 @@ export function App() {
             npc={activeNpc}
             presentNpcs={scene.presentNpcs}
             location={scene.location}
+            isRemoteCall={Boolean(activeCall?.isRemoteCall)}
+            remoteLocationName={activeCall?.remoteLocationName ?? null}
+            initialOpenResult={activeCall?.initialOpenResult ?? null}
             onClockUpdate={handleClockUpdate}
             onAcceptMove={handleAcceptMoveInVN}
+            onAcceptComeOver={handleAcceptComeOver}
             onLeave={handleLeaveVN}
           />
         ) : (
@@ -150,7 +267,10 @@ export function App() {
             onMove={(targetLocationId) =>
               postWorldAction("/api/world/move", { targetLocationId })
             }
-            onSelectNpc={(npc) => setActiveNpc(npc)}
+            onSelectNpc={(npc) => {
+              setActiveCall(null);
+              setActiveNpc(npc);
+            }}
           />
         )
       ) : (
@@ -179,9 +299,7 @@ export function App() {
         open={trackerOpen}
         currentLocationId={scene?.location.id ?? null}
         onClose={() => setTrackerOpen(false)}
-        onTravelTo={(targetLocationId) =>
-          postWorldAction("/api/world/move", { targetLocationId })
-        }
+        onCallCharacter={handleCallCharacter}
         onSceneChanged={fetchScene}
       />
 

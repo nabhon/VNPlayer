@@ -44,6 +44,10 @@ export interface BuildPromptInput {
   playerMessage: string;
   playerName?: string;
   userPersona?: UserPersona;
+  isRemoteCall?: boolean;
+  characterLocationName?: string | null;
+  isCharacterResting?: boolean;
+  priorMissedCallsTonight?: number;
 }
 
 export interface BuiltPrompt {
@@ -186,6 +190,10 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
     playerMessage,
     playerName = "Doctor",
     userPersona,
+    isRemoteCall = false,
+    characterLocationName,
+    isCharacterResting = false,
+    priorMissedCallsTonight = 0,
   } = input;
 
   const ctx: ContextSettings = {
@@ -263,7 +271,9 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
 
   const currentPlayerMsg: ChatMessagePayload = {
     role: "user",
-    content: `[Day ${clock.day} · ${clock.formattedTime} · ${location.id}] ${playerMessage}`,
+    content: isRemoteCall
+      ? `[Day ${clock.day} · ${clock.formattedTime} · COMMS CALL] ${playerMessage}`
+      : `[Day ${clock.day} · ${clock.formattedTime} · ${location.id}] ${playerMessage}`,
   };
 
   const isGroup = (groupParticipants?.length ?? 0) > 1;
@@ -351,10 +361,33 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
 
   // Always guarantee nearby NPC awareness even if a custom preset omitted {{nearbyNpcs}}
   const otherNearby = nearbyNpcs.filter((n) => n.characterId !== character.id);
-  if (!presetUsedNearbyVar && otherNearby.length > 0 && !isGroup) {
+  if (!isRemoteCall && !presetUsedNearbyVar && otherNearby.length > 0 && !isGroup) {
     preHistory.push({
       role: "system",
       content: `[People Nearby in ${location.name}] You can see the following character(s) present in this same location right now: ${vars.nearbyNpcs}. You are aware they are here and can naturally notice or mention them if relevant.`,
+    });
+  }
+
+  // Long-distance PRTS hologram/comms call rules
+  if (isRemoteCall) {
+    const charLocDesc = characterLocationName?.trim()
+      ? characterLocationName.trim()
+      : "another sector / off-duty";
+    const callLines: string[] = [
+      `[Long-Distance Comms Call Active]`,
+      `You are speaking with ${effectiveUserName} over a LONG-DISTANCE Rhodes Island PRTS hologram/comms call — NOT face-to-face.`,
+      `${effectiveUserName} is currently at ${location.name}. You (${character.name}) are at ${charLocDesc}${isCharacterResting ? " (currently resting/off-shift)" : ""}.`,
+      `PHYSICAL DISTANCE RULES: Do NOT describe any physical contact or in-person actions with ${effectiveUserName} (no touching, hugging, handing over items, standing right next to them, looking over their shoulder, pouring drinks, etc.). Any *action* beats must stay strictly on your own end of the comms feed (e.g., adjusting your comms terminal, leaning back, sighing into the mic, glancing at your screen).`,
+      `COMING OVER: Do NOT use <move /> during a call. If ${effectiveUserName} asks you to come over to ${location.name}, decide in-character whether you agree or refuse based on your mood, morale (${characterState.energy}%), trust (${characterState.trust}%), time of day (${clock.formattedTime}, ${clock.period}), and personality. You do NOT have to agree. ONLY if you genuinely agree to head over to ${location.name}, include ${preset.controlMode === "tools" ? 'agreeToComeOver: { reason: "..." } in deliver_vn_turn' : '<come_over reason="brief in-character note" /> at the very end of your response'}. If you refuse or hesitate, do NOT include it.`,
+    ];
+    if (priorMissedCallsTonight > 0) {
+      callLines.push(
+        `MISSED CALLS TONIGHT: Before you picked up, ${effectiveUserName} already tried calling you ${priorMissedCallsTonight} time(s) tonight without an answer. React naturally based on your Trust (${characterState.trust}%) and personality — if you aren't close, you may sound noticeably annoyed, groggy, or terse about being rung repeatedly late at night.`
+      );
+    }
+    preHistory.push({
+      role: "system",
+      content: callLines.join("\n"),
     });
   }
 

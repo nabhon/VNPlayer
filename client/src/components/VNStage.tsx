@@ -5,6 +5,7 @@ import type {
   CharacterRuntimeState,
   ChatHistoryEntry,
   ChatTurnResult,
+  ComeOverSuggestion,
   FaceKey,
   GroupTurnResult,
   LoadedLocation,
@@ -23,11 +24,15 @@ export interface VNStageProps {
   npc: PresentNpc;
   presentNpcs: readonly PresentNpc[];
   location: LoadedLocation;
+  isRemoteCall?: boolean;
+  remoteLocationName?: string | null;
+  initialOpenResult?: OpenConversationResult | null;
   onClockUpdate: (clock: WorldClock) => void;
   onAcceptMove: (
     targetLocationId: string,
     companionCharacterIds: string[]
   ) => Promise<void>;
+  onAcceptComeOver?: (characterId: string) => Promise<void>;
   onLeave: () => void;
 }
 
@@ -48,8 +53,12 @@ export function VNStage({
   npc,
   presentNpcs,
   location,
+  isRemoteCall = false,
+  remoteLocationName = null,
+  initialOpenResult = null,
   onClockUpdate,
   onAcceptMove,
+  onAcceptComeOver,
   onLeave,
 }: VNStageProps) {
   // Active participants on stage (1 = solo, 2-3 = group conversation)
@@ -95,10 +104,14 @@ export function VNStage({
   const [pendingMove, setPendingMove] = useState<LocationMoveSuggestion | null>(
     null
   );
+  const [pendingComeOver, setPendingComeOver] =
+    useState<ComeOverSuggestion | null>(null);
+  const [arriving, setArriving] = useState(false);
+  const [arrivalBanner, setArrivalBanner] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
-  const isGroup = participants.length > 1;
+  const isGroup = !isRemoteCall && participants.length > 1;
   const activeSpeaker =
     participants.find((p) => p.characterId === activeSpeakerId) ??
     participants[0]!;
@@ -107,13 +120,20 @@ export function VNStage({
     .sort()
     .join(",");
 
-  // Nearby NPCs in the same location who aren't in the chat yet (cap group at 3)
+  // Nearby NPCs in the same location who aren't in the chat yet (cap group at 3, disabled on remote calls)
   const invitableNpcs =
-    participants.length < 3
+    !isRemoteCall && participants.length < 3
       ? presentNpcs.filter(
           (n) => !participants.some((p) => p.characterId === n.characterId)
         )
       : [];
+
+  // Keep primary participant synced when a remote call transitions to a physical PresentNpc
+  useEffect(() => {
+    setParticipants((prev) =>
+      prev.map((p) => (p.characterId === npc.characterId ? npc : p))
+    );
+  }, [npc]);
 
   const refreshHistory = useCallback(async () => {
     try {
@@ -177,61 +197,76 @@ export function VNStage({
   // Initial solo opening / resume when first entering VNStage
   useEffect(() => {
     let cancelled = false;
+    async function applyOpenData(data: OpenConversationResult) {
+      setCharStates((prev) => ({
+        ...prev,
+        [npc.characterId]: data.characterState,
+      }));
+      setSpriteStates((prev) => ({
+        ...prev,
+        [npc.characterId]: {
+          base: data.characterState.currentBase ?? npc.base,
+          face: data.characterState.currentFace,
+        },
+      }));
+      onClockUpdate(data.clock);
+      if (data.debug) setLastDebug(data.debug);
+
+      if (data.beats.length > 0) {
+        const queued: QueuedBeat[] = data.beats.map((b) => ({
+          speakerCharacterId: npc.characterId,
+          beat: b,
+          characterState: data.characterState,
+        }));
+        setBeatQueue(queued);
+        if (data.mode === "resume") {
+          const lastIdx = queued.length - 1;
+          const lastBeat = queued[lastIdx]!.beat;
+          const fullLen = [lastBeat.action, lastBeat.dialogue]
+            .filter(Boolean)
+            .join("\n").length;
+          setBeatIndex(lastIdx);
+          setSpriteStates((prev) => ({
+            ...prev,
+            [npc.characterId]: {
+              base: prev[npc.characterId]?.base ?? npc.base,
+              face: lastBeat.face,
+            },
+          }));
+          setTypedChars(fullLen);
+        } else {
+          setBeatIndex(0);
+          setTypedChars(0);
+          await refreshHistory();
+        }
+      }
+    }
+
     async function initConversation() {
       setSending(true);
       try {
         await refreshHistory();
+        if (
+          initialOpenResult &&
+          initialOpenResult.characterId === npc.characterId
+        ) {
+          if (!cancelled) {
+            await applyOpenData(initialOpenResult);
+          }
+          return;
+        }
         const openRes = await fetch("/api/chat/open", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ characterId: npc.characterId }),
+          body: JSON.stringify({
+            characterId: npc.characterId,
+            ...(isRemoteCall ? { isRemoteCall: true } : {}),
+          }),
         });
         if (!openRes.ok || cancelled) return;
         const data = (await openRes.json()) as OpenConversationResult;
         if (cancelled) return;
-
-        setCharStates((prev) => ({
-          ...prev,
-          [npc.characterId]: data.characterState,
-        }));
-        setSpriteStates((prev) => ({
-          ...prev,
-          [npc.characterId]: {
-            base: data.characterState.currentBase ?? npc.base,
-            face: data.characterState.currentFace,
-          },
-        }));
-        onClockUpdate(data.clock);
-        if (data.debug) setLastDebug(data.debug);
-
-        if (data.beats.length > 0) {
-          const queued: QueuedBeat[] = data.beats.map((b) => ({
-            speakerCharacterId: npc.characterId,
-            beat: b,
-            characterState: data.characterState,
-          }));
-          setBeatQueue(queued);
-          if (data.mode === "resume") {
-            const lastIdx = queued.length - 1;
-            const lastBeat = queued[lastIdx]!.beat;
-            const fullLen = [lastBeat.action, lastBeat.dialogue]
-              .filter(Boolean)
-              .join("\n").length;
-            setBeatIndex(lastIdx);
-            setSpriteStates((prev) => ({
-              ...prev,
-              [npc.characterId]: {
-                base: prev[npc.characterId]?.base ?? npc.base,
-                face: lastBeat.face,
-              },
-            }));
-            setTypedChars(fullLen);
-          } else {
-            setBeatIndex(0);
-            setTypedChars(0);
-            await refreshHistory();
-          }
-        }
+        await applyOpenData(data);
       } catch (err) {
         if (!cancelled) {
           setError(err instanceof Error ? err.message : "Failed to open chat");
@@ -389,14 +424,15 @@ export function VNStage({
     setTypedChars(0);
   }
 
-  async function handleSend(e: React.FormEvent) {
-    e.preventDefault();
-    const trimmed = input.trim();
+  async function sendMessageText(rawMessage: string) {
+    const trimmed = rawMessage.trim();
     if (!trimmed || inputLocked) return;
 
     setSending(true);
     setError(null);
     setPendingMove(null);
+    setPendingComeOver(null);
+    setArrivalBanner(null);
     setInput("");
 
     try {
@@ -426,6 +462,7 @@ export function VNStage({
           body: JSON.stringify({
             characterId: activeSpeaker.characterId,
             message: trimmed,
+            ...(isRemoteCall ? { isRemoteCall: true } : {}),
           }),
         });
         if (!res.ok) {
@@ -441,6 +478,7 @@ export function VNStage({
         }));
         if (result.debug) setLastDebug(result.debug);
         setPendingMove(result.moveSuggestion ?? null);
+        setPendingComeOver(result.comeOverSuggestion ?? null);
         onClockUpdate(result.clock);
         setBeatQueue(
           result.beats.map((b) => ({
@@ -457,6 +495,67 @@ export function VNStage({
       setError(err instanceof Error ? err.message : "Failed to send message");
       setInput(trimmed);
     } finally {
+      setSending(false);
+    }
+  }
+
+  async function handleSend(e: React.FormEvent) {
+    e.preventDefault();
+    await sendMessageText(input);
+  }
+
+  async function handleConfirmComeOver() {
+    if (!pendingComeOver || !onAcceptComeOver || arriving) return;
+    const targetCharId = activeSpeaker.characterId;
+    const targetCharName = activeSpeaker.name;
+    setArriving(true);
+    setSending(true);
+    setError(null);
+    setPendingComeOver(null);
+    try {
+      await onAcceptComeOver(targetCharId);
+      setArrivalBanner(`${targetCharName} has arrived at ${location.name}.`);
+
+      // Generate an in-person arrival talk after the hologram transitions to physical presence
+      const arriveRes = await fetch("/api/chat/arrive", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ characterId: targetCharId }),
+      });
+      if (arriveRes.ok) {
+        const data = (await arriveRes.json()) as OpenConversationResult;
+        setCharStates((prev) => ({
+          ...prev,
+          [targetCharId]: data.characterState,
+        }));
+        setSpriteStates((prev) => ({
+          ...prev,
+          [targetCharId]: {
+            base: data.characterState.currentBase ?? prev[targetCharId]?.base ?? npc.base,
+            face: data.characterState.currentFace,
+          },
+        }));
+        if (data.debug) setLastDebug(data.debug);
+        onClockUpdate(data.clock);
+        if (data.beats.length > 0) {
+          setBeatQueue(
+            data.beats.map((b) => ({
+              speakerCharacterId: targetCharId,
+              beat: b,
+              characterState: data.characterState,
+            }))
+          );
+          setBeatIndex(0);
+          setTypedChars(0);
+        }
+        await refreshHistory();
+      }
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to bring operator over"
+      );
+    } finally {
+      setArriving(false);
       setSending(false);
     }
   }
@@ -497,6 +596,7 @@ export function VNStage({
     setSending(true);
     setError(null);
     setPendingMove(null);
+    setPendingComeOver(null);
     try {
       if (isGroup) {
         const res = await fetch("/api/chat/group/regenerate", {
@@ -515,7 +615,10 @@ export function VNStage({
         const res = await fetch("/api/chat/regenerate", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ characterId: activeSpeaker.characterId }),
+          body: JSON.stringify({
+            characterId: activeSpeaker.characterId,
+            ...(isRemoteCall ? { isRemoteCall: true } : {}),
+          }),
         });
         if (!res.ok) throw new Error(`Regenerate failed (${res.status})`);
         const result = (await res.json()) as ChatTurnResult;
@@ -525,6 +628,7 @@ export function VNStage({
         }));
         if (result.debug) setLastDebug(result.debug);
         setPendingMove(result.moveSuggestion ?? null);
+        setPendingComeOver(result.comeOverSuggestion ?? null);
         onClockUpdate(result.clock);
         setBeatQueue(
           result.beats.map((b) => ({
@@ -764,12 +868,12 @@ export function VNStage({
           </svg>
         </button>
 
-        {/* LEAVE Icon */}
+        {/* LEAVE / END CALL Icon */}
         <button
           type="button"
           onClick={onLeave}
-          title="Leave Conversation"
-          aria-label="Leave Conversation"
+          title={isRemoteCall ? "End Comms Call" : "Leave Conversation"}
+          aria-label={isRemoteCall ? "End Comms Call" : "Leave Conversation"}
           className="group relative flex h-9 w-9 items-center justify-center text-white/80 transition hover:text-rose-300 cursor-pointer"
         >
           <svg
@@ -787,6 +891,39 @@ export function VNStage({
           </svg>
         </button>
       </div>
+
+      {/* Top-Center PRTS Remote Comms Banner (when on a long-distance call) */}
+      {isRemoteCall && (
+        <div className="fixed top-[4.75rem] sm:top-4 left-1/2 z-40 -translate-x-1/2 max-w-[94vw] flex flex-wrap items-center justify-center gap-2 border border-cyan-400/50 bg-black/80 px-3.5 py-1.5 font-mono text-[11px] shadow-[0_0_24px_rgba(34,211,238,0.2)] backdrop-blur-md">
+          <span className="inline-flex items-center gap-1.5 text-cyan-300 uppercase tracking-wider font-semibold">
+            <span className="h-2 w-2 rounded-full bg-cyan-400 animate-pulse" />
+            PRTS // REMOTE COMMS
+          </span>
+          <span className="text-neutral-400 uppercase tracking-wider">
+            · {remoteLocationName || "OFF-DUTY / AWAY"}
+          </span>
+          {onAcceptComeOver && !inputLocked && !pendingComeOver && (
+            <button
+              type="button"
+              onClick={() =>
+                sendMessageText(
+                  `Could you come over to ${location.name} to meet me in person?`
+                )
+              }
+              className="border border-cyan-400/60 bg-cyan-500/15 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-cyan-200 hover:border-cyan-300 hover:bg-cyan-500/30 transition cursor-pointer"
+            >
+              ASK TO COME OVER
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Brief Arrival Notice after transitioning from call to physical presence */}
+      {!isRemoteCall && arrivalBanner && (
+        <div className="fixed top-[4.75rem] sm:top-4 left-1/2 z-40 -translate-x-1/2 border border-emerald-400/50 bg-black/80 px-4 py-1.5 font-mono text-[11px] uppercase tracking-wider text-emerald-200 shadow-xl backdrop-blur-md">
+          {arrivalBanner}
+        </div>
+      )}
 
       {/* Top-Center Group Roster / Nearby Invite Bar (only when 2+ NPCs are here or in group) */}
       {(invitableNpcs.length > 0 || isGroup) && (
@@ -859,10 +996,12 @@ export function VNStage({
                 transform: `translate(-50%, calc(-34% + ${p.spriteOffsetY || 0}%)) scale(${(p.spriteScale || 1) * focusScale})`,
                 transformOrigin: "center center",
               }}
-              className={`absolute transition-all duration-300 ${
-                isGroup && !isSpeaking
-                  ? "brightness-[0.6] saturate-75"
-                  : "brightness-100"
+              className={`absolute transition-all duration-500 ${
+                isRemoteCall
+                  ? "ak-hologram-sprite"
+                  : isGroup && !isSpeaking
+                    ? "brightness-[0.6] saturate-75"
+                    : "brightness-100"
               }`}
             >
               <SpriteRenderer
@@ -874,10 +1013,51 @@ export function VNStage({
                 alt={p.name}
                 className={`${sizeClass} max-w-none drop-shadow-[0_18px_36px_rgba(0,0,0,0.75)]`}
               />
+              {isRemoteCall && (
+                <div
+                  aria-hidden="true"
+                  className="ak-hologram-scanlines pointer-events-none absolute inset-0 z-30"
+                />
+              )}
             </div>
           );
         })}
       </div>
+
+      {/* Centered Arknights Choice-Bar Come-Over Confirmation Overlay (Remote Call) */}
+      {isRemoteCall &&
+        pendingComeOver &&
+        !isTyping &&
+        !hasMoreBeats &&
+        !sending && (
+          <div className="fixed inset-x-0 top-1/2 z-40 -translate-y-1/2 flex flex-col items-center gap-3 px-4 sm:px-8">
+            {pendingComeOver.reason && (
+              <div className="max-w-2xl bg-black/80 border-x border-cyan-400/50 px-4 py-1 text-center text-xs italic text-cyan-100 backdrop-blur-sm">
+                {activeSpeaker.name}: “{pendingComeOver.reason}”
+              </div>
+            )}
+
+            <button
+              type="button"
+              disabled={arriving}
+              onClick={handleConfirmComeOver}
+              className="ak-choice-bar w-full max-w-2xl px-6 py-3 sm:py-3.5 text-center text-sm sm:text-base font-normal tracking-wide text-cyan-100 transition hover:bg-cyan-950/80 hover:border-cyan-300 disabled:opacity-50 cursor-pointer"
+            >
+              {arriving
+                ? `Waiting for ${activeSpeaker.name} to arrive...`
+                : `Let ${activeSpeaker.name} come to ${location.name} (+10m)`}
+            </button>
+
+            <button
+              type="button"
+              disabled={arriving}
+              onClick={() => setPendingComeOver(null)}
+              className="ak-choice-bar w-full max-w-2xl px-6 py-3 sm:py-3.5 text-center text-sm sm:text-base font-normal tracking-wide text-neutral-300 transition hover:bg-neutral-800/90 hover:border-white hover:text-white disabled:opacity-50 cursor-pointer"
+            >
+              Keep talking on comms for now
+            </button>
+          </div>
+        )}
 
       {/* Centered Arknights Choice-Bar Move Suggestion Overlay */}
       {pendingMove && !isTyping && !hasMoreBeats && !sending && (
@@ -1031,9 +1211,11 @@ export function VNStage({
                         ? hasMoreBeats
                           ? "Click text or press Space to continue..."
                           : "Waiting..."
-                        : isGroup
-                          ? `Respond to ${participants.map((p) => p.name).join(" & ")}...`
-                          : `Respond to ${activeSpeaker.name}...`
+                        : isRemoteCall
+                          ? `Transmit to ${activeSpeaker.name} over PRTS comms...`
+                          : isGroup
+                            ? `Respond to ${participants.map((p) => p.name).join(" & ")}...`
+                            : `Respond to ${activeSpeaker.name}...`
                     }
                     className="flex-1 min-w-0 bg-white/[0.05] border border-white/15 px-3 sm:px-4 py-2 text-base sm:text-sm text-white placeholder-neutral-500 transition focus:border-cyan-400/80 focus:bg-white/[0.08] focus:outline-none disabled:opacity-50"
                   />

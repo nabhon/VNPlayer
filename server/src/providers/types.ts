@@ -18,6 +18,7 @@ export interface ProviderTurnContext {
   history: readonly ChatHistoryEntry[];
   preset: PresetConfig;
   messages: readonly ChatMessagePayload[];
+  isRemoteCall?: boolean;
 }
 
 export interface ProviderTurnOutput {

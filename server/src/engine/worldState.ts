@@ -44,6 +44,42 @@ export interface WorldStateOptions {
 
 const ACTIVE_SAVE_SETTING_KEY = "active_save_id";
 
+export function getNightCycleKey(clock: WorldClock): number | null {
+  if (clock.period !== "night") return null;
+  // 21:00..23:59 on Day N and 00:00..04:59 on Day N+1 belong to Night N
+  return clock.minuteOfDay < 300 ? clock.day - 1 : clock.day;
+}
+
+export function computeCallPickupChance(
+  clock: WorldClock,
+  state: CharacterRuntimeState,
+  missedCallsTonight = 0
+): number {
+  if (clock.period !== "night") return 1;
+  // Night spans 21:00 (1260) -> 04:59 (299) = 480 minutes
+  const minutesIntoNight =
+    clock.minuteOfDay >= 1260
+      ? clock.minuteOfDay - 1260
+      : 180 + clock.minuteOfDay;
+  const lateness = Math.max(0, Math.min(1, minutesIntoNight / 480));
+  // 0.85 at 21:00 -> 0.15 at 04:59
+  let chance = 0.85 - 0.7 * lateness;
+  if (state.restingLocationId) chance -= 0.15;
+  if (state.trust >= 100) chance += 0.1;
+  if (missedCallsTonight > 0) {
+    chance += Math.min(0.2, missedCallsTonight * 0.05);
+  }
+  return Math.max(0.1, Math.min(0.95, Math.round(chance * 1000) / 1000));
+}
+
+export interface RemoteCallAttemptResult {
+  answered: boolean;
+  pickupChance: number;
+  missedCallsTonight: number;
+  priorMissedCallsTonight: number;
+  clock: WorldClock;
+}
+
 export class WorldStateManager {
   private repo?: DatabaseRepository;
   private activeSaveId = "slot_default";
@@ -51,6 +87,8 @@ export class WorldStateManager {
   private clock: WorldClock;
   private currentLocationId: string | null;
   private companionOverride: { characterIds: string[]; locationId: string } | null = null;
+  private missedCallsNightKey: number | null = null;
+  private missedCallsByChar = new Map<string, number>();
   private runtimeStates = new Map<string, CharacterRuntimeState>();
   private chatHistories = new Map<string, ChatHistoryEntry[]>();
   private characterMemories = new Map<string, CharacterMemory>();
@@ -864,12 +902,134 @@ export class WorldStateManager {
         face: resolveFaceSprite(char.availableFaces, state.currentFace),
         availableBases: char.availableBases,
         availableFaces: char.availableFaces,
+        spriteScale: char.spriteScale ?? 1,
+        spriteOffsetY: char.spriteOffsetY ?? 0,
         mood: state.mood,
         energy: state.energy,
         trust: state.trust,
         statusNote: state.statusNote,
+        missedCallsTonight: this.getMissedCallsTonight(char.id),
       };
     });
+  }
+
+  private syncMissedCallsNight(): void {
+    const key = getNightCycleKey(this.clock);
+    if (key === null || key !== this.missedCallsNightKey) {
+      this.missedCallsNightKey = key;
+      this.missedCallsByChar.clear();
+    }
+  }
+
+  getMissedCallsTonight(characterId: string): number {
+    this.syncMissedCallsNight();
+    return this.missedCallsByChar.get(characterId) ?? 0;
+  }
+
+  attemptRemoteCall(character: LoadedCharacter): RemoteCallAttemptResult {
+    this.syncMissedCallsNight();
+    const state = this.getCharacterState(character);
+    const priorMissed = this.getMissedCallsTonight(character.id);
+    const pickupChance = computeCallPickupChance(this.clock, state, priorMissed);
+    const answered = pickupChance >= 1 || this.rng() < pickupChance;
+
+    if (!answered) {
+      const nextMissed = priorMissed + 1;
+      this.missedCallsByChar.set(character.id, nextMissed);
+      this.clock = advanceClock(this.clock, 2);
+      this.syncMissedCallsNight();
+      this.persistWorldToDb();
+      this.invalidateSceneCache();
+      return {
+        answered: false,
+        pickupChance,
+        missedCallsTonight: nextMissed,
+        priorMissedCallsTonight: priorMissed,
+        clock: this.clock,
+      };
+    }
+
+    this.missedCallsByChar.delete(character.id);
+    return {
+      answered: true,
+      pickupChance,
+      missedCallsTonight: 0,
+      priorMissedCallsTonight: priorMissed,
+      clock: this.clock,
+    };
+  }
+
+  getCharacterCurrentLocation(
+    character: LoadedCharacter,
+    locations: readonly LoadedLocation[],
+    roamingMode?: WorldRoamingMode
+  ): { locationId: string | null; locationName: string | null; isResting: boolean } {
+    const mode = this.resolveRoamingMode(roamingMode);
+    const state = this.getCharacterState(character);
+    const isCompanion =
+      this.companionOverride?.characterIds.includes(character.id) ?? false;
+    const placement = resolveCharacterPlacement(
+      character,
+      locations,
+      this.clock,
+      state,
+      {
+        roamingMode: mode,
+        shuffleSeed: this.shuffleSeed,
+        companionLocationId: isCompanion
+          ? this.companionOverride!.locationId
+          : null,
+      }
+    );
+    const loc = placement.locationId
+      ? locations.find((l) => l.id === placement.locationId)
+      : null;
+    return {
+      locationId: placement.locationId,
+      locationName: loc?.name ?? placement.locationId,
+      isResting: Boolean(state.restingLocationId),
+    };
+  }
+
+  summonCharacterToCurrentLocation(
+    characterId: string,
+    characters: readonly LoadedCharacter[],
+    locations: readonly LoadedLocation[],
+    travelMinutes = 10
+  ): RoamSceneState {
+    this.ensureCharacterStates(characters);
+    const char = characters.find((c) => c.id === characterId);
+    if (!char) {
+      throw new Error(`Unknown operator "${characterId}"`);
+    }
+    const current = this.resolveCurrentLocation(locations);
+    const existingIds =
+      this.companionOverride && this.companionOverride.locationId === current.id
+        ? this.companionOverride.characterIds
+        : [];
+    this.companionOverride = {
+      locationId: current.id,
+      characterIds: [...new Set([...existingIds, char.id])],
+    };
+
+    const state = this.getCharacterState(char);
+    if (state.restingLocationId) {
+      state.restingLocationId = null;
+      if (this.repo) {
+        this.repo.upsertCharacterState(this.activeSaveId, state);
+      }
+    }
+
+    const safeTravel = Math.max(0, Math.min(120, Math.floor(travelMinutes)));
+    if (safeTravel > 0) {
+      this.clock = advanceClock(this.clock, safeTravel);
+      this.applyPassiveRestRecovery(safeTravel, characters, locations);
+      this.syncMissedCallsNight();
+    }
+
+    this.persistWorldToDb();
+    this.invalidateSceneCache();
+    return this.getScene(characters, locations);
   }
 
   getScene(
@@ -1098,6 +1258,7 @@ export class WorldStateManager {
     const prevClock = this.clock;
     this.clock = skipToPeriod(this.clock, targetPeriod);
     this.companionOverride = null;
+    this.syncMissedCallsNight();
     if (this.clock.day > prevClock.day) {
       this.applyOvernightRestRecovery(characters, locations);
     } else {
@@ -1118,6 +1279,7 @@ export class WorldStateManager {
     const prevDay = this.clock.day;
     this.clock = advanceClock(this.clock, safeMinutes);
     this.companionOverride = null;
+    this.syncMissedCallsNight();
     if (this.clock.day > prevDay) {
       this.applyOvernightRestRecovery(characters, locations);
     } else {
@@ -1134,6 +1296,7 @@ export class WorldStateManager {
   ): RoamSceneState {
     this.clock = sleepUntilMorning(this.clock, 480);
     this.companionOverride = null;
+    this.syncMissedCallsNight();
     this.applyOvernightRestRecovery(characters, locations);
     this.persistWorldToDb();
     this.invalidateSceneCache();
