@@ -136,6 +136,7 @@ export function VNStage({
   const [arrivalBanner, setArrivalBanner] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const dialogueScrollRef = useRef<HTMLDivElement | null>(null);
 
   const isGroup = !isRemoteCall && participants.length > 1;
   const activeSpeaker =
@@ -387,9 +388,23 @@ export function VNStage({
     return () => window.clearTimeout(timer);
   }, [activeBeat, isTyping, typedChars, fullBeatText.length]);
 
+  // Keep scrolled to latest typed text on mobile when a beat exceeds max height
+  useEffect(() => {
+    const el = dialogueScrollRef.current;
+    if (!el) return;
+    el.scrollTop = el.scrollHeight;
+  }, [typedChars, beatIndex, sending]);
+
+  // Auto-focus input ONLY on desktop (fine pointer) so mobile virtual keyboard doesn't block reading
   useEffect(() => {
     if (!inputLocked && !showLog && !showMemory && !showInspector) {
-      inputRef.current?.focus();
+      const isDesktop =
+        typeof window !== "undefined" &&
+        window.matchMedia("(pointer: fine)").matches &&
+        window.innerWidth >= 768;
+      if (isDesktop) {
+        inputRef.current?.focus();
+      }
     }
   }, [inputLocked, showLog, showMemory, showInspector]);
 
@@ -1191,12 +1206,12 @@ export function VNStage({
         {/* Part 1: Smooth Transparent-to-Black Gradient Above the Character Name */}
         <div
           aria-hidden="true"
-          className="pointer-events-none h-24 sm:h-28 w-full bg-gradient-to-t from-black via-black/75 to-transparent"
+          className="pointer-events-none h-10 sm:h-24 w-full bg-gradient-to-t from-black/90 sm:from-black via-black/65 sm:via-black/75 to-transparent"
         />
 
         {/* Part 2: Pure Black Band Starting at Character Name Down to Bottom */}
-        <div className="w-full bg-black pt-2 sm:pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:pb-6 px-4 sm:px-8">
-          <div className="mx-auto w-full max-w-5xl space-y-3">
+        <div className="w-full bg-black/90 sm:bg-black pt-1.5 sm:pt-3 pb-[calc(0.65rem+env(safe-area-inset-bottom))] sm:pb-6 px-3.5 sm:px-8">
+          <div className="mx-auto w-full max-w-5xl space-y-2 sm:space-y-3">
             {error && (
               <div className="border border-rose-500/60 border-l-4 border-l-rose-500 bg-black/90 px-4 py-2 font-mono text-xs text-rose-200">
                 ALERT // {error}
@@ -1219,11 +1234,56 @@ export function VNStage({
               </div>
             )}
 
-            {/* Arknights Dialogue Row: Left Name | Center Text + Input | Right Regen */}
+            {/* Mobile Compact Speaker Header (full width for dialogue below) */}
+            <div className="flex sm:hidden items-center justify-between gap-2 select-none">
+              <div className="flex items-baseline gap-2 min-w-0">
+                <span className="truncate text-sm font-semibold tracking-wide text-neutral-300">
+                  {activeSpeaker.name}
+                </span>
+                <span className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-neutral-500">
+                  {moodLabel}
+                </span>
+                {typeof trustVal === "number" && (
+                  <span className="shrink-0 font-mono text-[10px] text-cyan-400/80">
+                    TRUST {trustVal}%
+                  </span>
+                )}
+              </div>
+              <div className="shrink-0 flex items-center gap-2">
+                {beatQueue.length > 1 && (isTyping || hasMoreBeats) && (
+                  <span className="font-mono text-[10px] text-neutral-500">
+                    {beatIndex + 1}/{beatQueue.length}
+                  </span>
+                )}
+                <button
+                  type="button"
+                  disabled={sending || history.length === 0}
+                  onClick={handleRegenerate}
+                  title="Regenerate last response"
+                  aria-label="Regenerate last response"
+                  className="flex h-7 w-7 items-center justify-center border border-white/15 bg-white/[0.04] text-neutral-300 transition hover:border-cyan-400/75 hover:bg-white/10 hover:text-white disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="square"
+                    strokeLinejoin="miter"
+                    className="h-3.5 w-3.5"
+                  >
+                    <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                    <polyline points="21 3 21 9 15 9" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            {/* Arknights Dialogue Row: Desktop = Left Name | Center Text + Input | Right Regen; Mobile = Full-Width Text + Input */}
             <div className="flex items-start gap-3 sm:gap-6">
-              {/* Left Column: Character Name (muted gray, right-aligned like Arknights) */}
-              <div className="w-20 sm:w-36 shrink-0 pt-0.5 text-right select-none">
-                <div className="truncate text-sm sm:text-lg font-medium tracking-wide text-neutral-400">
+              {/* Left Column: Character Name (desktop only) */}
+              <div className="hidden sm:block w-36 shrink-0 pt-0.5 text-right select-none">
+                <div className="truncate text-lg font-medium tracking-wide text-neutral-400">
                   {activeSpeaker.name}
                 </div>
                 <div className="mt-0.5 flex flex-col items-end gap-0.5 font-mono text-[10px] text-neutral-500">
@@ -1235,27 +1295,28 @@ export function VNStage({
               </div>
 
               {/* Main Column: Character Text + Integrated Input Directly Below */}
-              <div className="flex-1 min-w-0 space-y-3.5">
-                {/* Clickable Dialogue Text Area */}
+              <div className="flex-1 min-w-0 space-y-2 sm:space-y-3.5">
+                {/* Clickable Dialogue Text Area (capped & scrollable on mobile so sprite stays visible) */}
                 <div
+                  ref={dialogueScrollRef}
                   onClick={handleAdvanceBeat}
-                  className={`min-h-[76px] sm:min-h-[90px] space-y-1.5 leading-relaxed ${
+                  className={`min-h-[48px] max-h-[22dvh] sm:min-h-[90px] sm:max-h-none overflow-y-auto ak-scroll space-y-1 sm:space-y-1.5 leading-snug sm:leading-relaxed pr-1 sm:pr-0 ${
                     isTyping || hasMoreBeats ? "cursor-pointer" : ""
                   }`}
                 >
                   {sending ? (
-                    <p className="italic text-neutral-400 text-[14px] sm:text-[15px] animate-pulse">
+                    <p className="italic text-neutral-400 text-[13.5px] sm:text-[15px] animate-pulse">
                       {activeSpeaker.name} is thinking...
                     </p>
                   ) : activeBeat ? (
                     <>
                       {visibleAction && (
-                        <p className="italic text-neutral-400 text-[14px] sm:text-[15px] leading-relaxed">
+                        <p className="italic text-neutral-400 text-[13.5px] sm:text-[15px] leading-snug sm:leading-relaxed">
                           {visibleAction}
                         </p>
                       )}
                       {visibleDialogue && (
-                        <p className="text-white font-normal text-[15px] sm:text-[17px] leading-relaxed">
+                        <p className="text-white font-normal text-[14.5px] sm:text-[17px] leading-snug sm:leading-relaxed">
                           {visibleDialogue}
                           {(isTyping || hasMoreBeats) && (
                             <span className="ml-2 inline-block text-xs text-cyan-300 animate-pulse">
@@ -1271,7 +1332,7 @@ export function VNStage({
                       )}
                     </>
                   ) : (
-                    <p className="italic text-neutral-500 text-[14px] sm:text-[15px]">
+                    <p className="italic text-neutral-500 text-[13.5px] sm:text-[15px]">
                       {activeSpeaker.name} looks toward you, waiting to hear what you say.
                     </p>
                   )}
@@ -1280,7 +1341,7 @@ export function VNStage({
                 {/* Integrated Player Input Directly Below Character Text */}
                 <form
                   onSubmit={handleSend}
-                  className="flex items-center gap-2 border-t border-white/15 pt-3"
+                  className="flex items-center gap-2 border-t border-white/15 pt-2 sm:pt-3"
                 >
                   <input
                     ref={inputRef}
@@ -1291,7 +1352,7 @@ export function VNStage({
                     placeholder={
                       inputLocked
                         ? hasMoreBeats
-                          ? "Click text or press Space to continue..."
+                          ? "Tap text to continue..."
                           : "Waiting..."
                         : isRemoteCall
                           ? `Transmit to ${activeSpeaker.name} over PRTS comms...`
@@ -1299,20 +1360,20 @@ export function VNStage({
                             ? `Respond to ${participants.map((p) => p.name).join(" & ")}...`
                             : `Respond to ${activeSpeaker.name}...`
                     }
-                    className="flex-1 min-w-0 bg-white/[0.05] border border-white/15 px-3 sm:px-4 py-2 text-base sm:text-sm text-white placeholder-neutral-500 transition focus:border-cyan-400/80 focus:bg-white/[0.08] focus:outline-none disabled:opacity-50"
+                    className="flex-1 min-w-0 bg-white/[0.05] border border-white/15 px-3 sm:px-4 py-1.5 sm:py-2 text-base sm:text-sm text-white placeholder-neutral-500 transition focus:border-cyan-400/80 focus:bg-white/[0.08] focus:outline-none disabled:opacity-50"
                   />
                   <button
                     type="submit"
                     disabled={inputLocked || !input.trim()}
-                    className="shrink-0 border border-white/25 bg-white/10 px-4 sm:px-5 py-2 font-mono text-xs font-semibold tracking-widest text-white uppercase transition hover:border-cyan-400 hover:bg-cyan-500/20 hover:text-cyan-200 disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
+                    className="shrink-0 border border-white/25 bg-white/10 px-3.5 sm:px-5 py-1.5 sm:py-2 font-mono text-xs font-semibold tracking-widest text-white uppercase transition hover:border-cyan-400 hover:bg-cyan-500/20 hover:text-cyan-200 disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
                   >
                     SEND
                   </button>
                 </form>
               </div>
 
-              {/* Right Column: Regen Button & Beat Counter */}
-              <div className="shrink-0 flex flex-col items-center gap-2 pt-0.5">
+              {/* Right Column: Regen Button & Beat Counter (desktop only) */}
+              <div className="hidden sm:flex shrink-0 flex-col items-center gap-2 pt-0.5">
                 <button
                   type="button"
                   disabled={sending || history.length === 0}
