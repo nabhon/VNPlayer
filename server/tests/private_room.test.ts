@@ -1,0 +1,381 @@
+import { describe, expect, test } from "bun:test";
+import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import type {
+  CharacterDirectoryEntry,
+  ChatTurnResult,
+  LoadedCharacter,
+  LoadedLocation,
+  RoamSceneState,
+} from "@vnplayer/shared";
+import { createApp } from "../src/app.ts";
+import { loadAllGameData } from "../src/loaders/dataLoader.ts";
+import { parseTagTurn } from "../src/engine/parser.ts";
+import type {
+  LLMProvider,
+  ProviderTurnContext,
+  ProviderTurnOutput,
+} from "../src/providers/types.ts";
+
+class PrivateRoomTestProvider implements LLMProvider {
+  readonly kind = "test-private-room";
+  readonly model = "test-v1";
+  lastCtx: ProviderTurnContext | null = null;
+
+  async generateTurn(ctx: ProviderTurnContext): Promise<ProviderTurnOutput> {
+    this.lastCtx = ctx;
+    const msg = ctx.playerMessage.toLowerCase();
+    if (msg.includes("visit hana")) {
+      return {
+        rawText: [
+          `<beat face="happy">*${ctx.character.name} smiles.* "Come on, let's head to my room."</beat>`,
+          `<move location="room_hana" reason="Inviting Doctor to Hana's Room." />`,
+        ].join("\n"),
+      };
+    }
+    return {
+      rawText: `<beat face="neutral">"Hello, Doctor."</beat>`,
+    };
+  }
+
+  async summarize() {
+    return "- Summary";
+  }
+
+  async testConnection() {
+    return { ok: true, message: "ok" };
+  }
+}
+
+async function seedPrivateRoomWorld(dir: string) {
+  const makeChar = async (
+    id: string,
+    name: string,
+    routine: unknown[],
+    extra: Record<string, unknown> = {}
+  ) => {
+    const charDir = join(dir, "characters", id);
+    await mkdir(join(charDir, "sprites", "base"), { recursive: true });
+    await mkdir(join(charDir, "sprites", "face"), { recursive: true });
+    await writeFile(
+      join(charDir, "character.json"),
+      JSON.stringify({
+        id,
+        name,
+        shortDescription: `${name} operator`,
+        attributes: {
+          gender: "Female",
+          species: "Human",
+          age: "20",
+          height: "165 cm",
+          weight: "52 kg",
+          eyeColor: "Amber",
+          hairColor: "Brown",
+          hairStyle: "Long",
+          likes: ["Tea"],
+          dislikes: [],
+          personality: "Calm",
+          speechStyle: "Polite",
+          backstory: "Test",
+        },
+        defaultMood: { mood: "calm", energy: 60, trust: 80, note: "" },
+        routine,
+        ...extra,
+      }),
+      "utf-8"
+    );
+    await writeFile(
+      join(charDir, "sprites", "base", "default.webp"),
+      new Uint8Array([1, 2, 3])
+    );
+    await writeFile(
+      join(charDir, "sprites", "face", "neutral.webp"),
+      new Uint8Array([4, 5, 6])
+    );
+    await writeFile(
+      join(charDir, "sprites", "face", "happy.webp"),
+      new Uint8Array([7, 8, 9])
+    );
+  };
+
+  // Hana: daytime routine 08:00-18:00 at office, NO preferredRestTime -> uses default 22:00-06:00
+  await makeChar("hana", "Hana Sato", [
+    {
+      days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+      from: "08:00",
+      to: "18:00",
+      locationId: "office",
+      base: "default",
+    },
+  ]);
+
+  // Amiya: custom preferredRestTime 13:00-15:00, AND a routine at 14:00-14:30 (routine should win!)
+  await makeChar(
+    "amiya",
+    "Amiya",
+    [
+      {
+        days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+        from: "14:00",
+        to: "14:30",
+        locationId: "lounge",
+        base: "default",
+      },
+    ],
+    {
+      preferredRestTime: { from: "13:00", to: "15:00" },
+    }
+  );
+
+  for (const loc of [
+    { id: "office", name: "Command Office", isRestLocation: false },
+    { id: "lounge", name: "Common Lounge", isRestLocation: true },
+  ]) {
+    const locDir = join(dir, "locations", loc.id);
+    await mkdir(locDir, { recursive: true });
+    await writeFile(
+      join(locDir, "location.json"),
+      JSON.stringify({
+        id: loc.id,
+        name: loc.name,
+        description: `${loc.name} description`,
+        background: `${loc.id}.webp`,
+        isRestLocation: loc.isRestLocation,
+        slots: [{ id: "s1", xPercent: 50, yPercent: 64, scale: 1, zIndex: 1 }],
+      }),
+      "utf-8"
+    );
+    await writeFile(join(locDir, `${loc.id}.webp`), new Uint8Array([9, 9, 9]));
+  }
+
+  await mkdir(join(dir, "presets"), { recursive: true });
+  await writeFile(
+    join(dir, "presets", "arknights.json"),
+    JSON.stringify({
+      id: "arknights",
+      name: "Arknights Default",
+      controlMode: "tags",
+      maxBeats: 3,
+      sampler: {
+        temperature: 0.7,
+        top_p: 0.9,
+        min_p: 0,
+        frequency_penalty: 0,
+        presence_penalty: 0,
+        max_tokens: 512,
+      },
+      blocks: [
+        {
+          id: "system",
+          name: "System",
+          role: "system",
+          enabled: true,
+          content: "Locations: {{availableLocations}}",
+        },
+        {
+          id: "history",
+          name: "History",
+          role: "history",
+          enabled: true,
+          content: "",
+        },
+      ],
+    }),
+    "utf-8"
+  );
+}
+
+describe("Auto-Populated Private Rooms & Preferred Rest Time", () => {
+  test("auto-populates room_<id> per character with background fallback and hides from public locations", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "vnplayer-priv-bg-"));
+    try {
+      await seedPrivateRoomWorld(dir);
+
+      // 1. No default room image yet -> falls back to rest location (lounge)
+      const data1 = await loadAllGameData(dir);
+      const hanaRoom1 = data1.locations.find((l) => l.id === "room_hana");
+      expect(hanaRoom1).toBeDefined();
+      expect(hanaRoom1?.name).toBe("Hana Sato's Room");
+      expect(hanaRoom1?.isPrivateRoom).toBe(true);
+      expect(hanaRoom1?.ownerCharacterId).toBe("hana");
+      expect(hanaRoom1?.backgroundUrl).toBe("/assets/locations/lounge/lounge.webp");
+
+      // 2. Add global default room image -> used by characters without custom room image
+      await mkdir(join(dir, "defaults"), { recursive: true });
+      await writeFile(
+        join(dir, "defaults", "private_room.webp"),
+        new Uint8Array([5, 5, 5])
+      );
+      const data2 = await loadAllGameData(dir);
+      expect(data2.locations.find((l) => l.id === "room_hana")?.backgroundUrl).toBe(
+        "/assets/defaults/private_room.webp"
+      );
+      expect(data2.locations.find((l) => l.id === "room_amiya")?.backgroundUrl).toBe(
+        "/assets/defaults/private_room.webp"
+      );
+
+      // 3. Add custom room image for Hana only -> Hana uses custom, Amiya keeps global default
+      await writeFile(
+        join(dir, "characters", "hana", "room.webp"),
+        new Uint8Array([6, 6, 6])
+      );
+      const data3 = await loadAllGameData(dir);
+      expect(data3.locations.find((l) => l.id === "room_hana")?.backgroundUrl).toBe(
+        "/assets/characters/hana/room.webp"
+      );
+      expect(data3.locations.find((l) => l.id === "room_amiya")?.backgroundUrl).toBe(
+        "/assets/defaults/private_room.webp"
+      );
+
+      // 4. Public APIs exclude private rooms
+      const app = createApp({ dataRoot: dir });
+      const locRes = await app.request("/api/locations");
+      const locData = (await locRes.json()) as { locations: LoadedLocation[] };
+      expect(locData.locations.some((l) => l.isPrivateRoom)).toBe(false);
+
+      const sceneRes = await app.request("/api/world/scene");
+      const scene = (await sceneRes.json()) as RoamSceneState;
+      expect(scene.allLocations.some((l) => l.isPrivateRoom)).toBe(false);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  test("default rest time & preferredRestTime send character to own room when no routine is active, but routine takes priority", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "vnplayer-priv-rest-"));
+    try {
+      await seedPrivateRoomWorld(dir);
+
+      // At 23:00 (default rest time 22:00-06:00, no routine for Hana) -> Hana is in room_hana
+      const appNight = createApp({
+        dataRoot: dir,
+        worldStateOptions: {
+          initialLocationId: "office",
+          initialDay: 1,
+          initialMinuteOfDay: 23 * 60, // 23:00
+        },
+      });
+      const nightChars = (await (
+        await appNight.request("/api/world/characters")
+      ).json()) as { characters: CharacterDirectoryEntry[] };
+      const hanaNight = nightChars.characters.find((c) => c.characterId === "hana");
+      expect(hanaNight?.currentLocationId).toBe("room_hana");
+      expect(hanaNight?.currentLocationName).toBe("Hana Sato's Room");
+      expect(hanaNight?.isInPrivateRoom).toBe(true);
+
+      // At 13:30 (Amiya's preferredRestTime 13:00-15:00, no routine at 13:30) -> Amiya is in room_amiya
+      const appMidday = createApp({
+        dataRoot: dir,
+        worldStateOptions: {
+          initialLocationId: "office",
+          initialDay: 1,
+          initialMinuteOfDay: 13 * 60 + 30, // 13:30
+        },
+      });
+      const middayChars = (await (
+        await appMidday.request("/api/world/characters")
+      ).json()) as { characters: CharacterDirectoryEntry[] };
+      const amiyaRest = middayChars.characters.find((c) => c.characterId === "amiya");
+      expect(amiyaRest?.currentLocationId).toBe("room_amiya");
+
+      // Advance +45m to 14:15 (Amiya has a routine at lounge 14:00-14:30) -> routine overrides preferredRestTime!
+      await appMidday.request("/api/world/wait", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ minutes: 45 }),
+      });
+      const routineChars = (await (
+        await appMidday.request("/api/world/characters")
+      ).json()) as { characters: CharacterDirectoryEntry[] };
+      const amiyaRoutine = routineChars.characters.find(
+        (c) => c.characterId === "amiya"
+      );
+      expect(amiyaRoutine?.currentLocationId).toBe("lounge");
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  test("private room is inaccessible from UI/API until owner AI emits <move>, and other characters cannot invite to it", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "vnplayer-priv-access-"));
+    try {
+      await seedPrivateRoomWorld(dir);
+      const provider = new PrivateRoomTestProvider();
+      const app = createApp({
+        dataRoot: dir,
+        worldStateOptions: {
+          initialLocationId: "office",
+          initialDay: 1,
+          initialMinuteOfDay: 10 * 60, // 10:00 morning
+        },
+        provider,
+      });
+
+      // 1. Direct move to room_hana without AI invite is rejected
+      const blockedRes = await app.request("/api/world/move", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ targetLocationId: "room_hana" }),
+      });
+      expect(blockedRes.status).toBe(400);
+
+      // 2. Another character (amiya) emitting <move location="room_hana" /> is rejected by parser
+      const data = await loadAllGameData(dir);
+      const amiya = data.characters.find((c) => c.id === "amiya")!;
+      const forged = parseTagTurn(
+        `<beat face="neutral">"Go to Hana's room."</beat><move location="room_hana" />`,
+        amiya,
+        "default",
+        3,
+        "neutral",
+        data.locations,
+        "office",
+        false
+      );
+      expect(forged.moveSuggestion).toBeUndefined();
+
+      // 3. Owner (hana) sees room_hana (and NOT room_amiya) in prompt and emits <move location="room_hana" />
+      const turnRes = await app.request("/api/chat/turn", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          characterId: "hana",
+          message: "Can I visit Hana's room?",
+        }),
+      });
+      const turn = (await turnRes.json()) as ChatTurnResult;
+      const promptText = turn.debug!.messages.map((m) => m.content).join("\n");
+      expect(promptText).toContain("room_hana");
+      expect(promptText).not.toContain("room_amiya");
+      expect(turn.moveSuggestion?.locationId).toBe("room_hana");
+
+      // 4. Now POST /api/world/move with companion hana succeeds and enters Hana Sato's Room!
+      const moveRes = await app.request("/api/world/move", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          targetLocationId: "room_hana",
+          companionCharacterIds: ["hana"],
+        }),
+      });
+      expect(moveRes.status).toBe(200);
+      const roomScene = (await moveRes.json()) as RoamSceneState;
+      expect(roomScene.location.id).toBe("room_hana");
+      expect(roomScene.location.isPrivateRoom).toBe(true);
+      expect(roomScene.presentNpcs.some((n) => n.characterId === "hana")).toBe(true);
+
+      // 5. Leaving Hana's Room back to a public sector works normally
+      const leaveRes = await app.request("/api/world/move", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ targetLocationId: "office" }),
+      });
+      expect(leaveRes.status).toBe(200);
+      const officeScene = (await leaveRes.json()) as RoamSceneState;
+      expect(officeScene.location.id).toBe("office");
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+});

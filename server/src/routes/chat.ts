@@ -1,10 +1,11 @@
 import { Hono } from "hono";
-import type {
-  CharacterRuntimeState,
-  ChatTurnResult,
-  GroupSpeakerTurn,
-  GroupTurnResult,
-  OpenConversationResult,
+import {
+  getPrivateRoomId,
+  type CharacterRuntimeState,
+  type ChatTurnResult,
+  type GroupSpeakerTurn,
+  type GroupTurnResult,
+  type OpenConversationResult,
 } from "@vnplayer/shared";
 import { loadAllGameData } from "../loaders/dataLoader.ts";
 import { parseTagTurn, parseToolTurn } from "../engine/parser.ts";
@@ -286,6 +287,10 @@ export function createChatRoutes(
           scene.location.id,
           isRemoteCall
         );
+
+    if (parsed.moveSuggestion?.locationId === getPrivateRoomId(character.id)) {
+      worldState.grantPrivateRoomInvite(character.id, parsed.moveSuggestion.locationId);
+    }
 
     const { characterState: updatedState, clock } = worldState.recordChatTurn(
       character,
@@ -753,6 +758,10 @@ export function createChatRoutes(
           isRemoteCall
         );
 
+    if (parsed.moveSuggestion?.locationId === getPrivateRoomId(character.id)) {
+      worldState.grantPrivateRoomInvite(character.id, parsed.moveSuggestion.locationId);
+    }
+
     const { characterState: updatedState, clock } =
       worldState.replaceLastAssistantTurn(
         character,
@@ -974,6 +983,10 @@ export function createChatRoutes(
         parsed,
         minutesToAdvance
       );
+
+      if (parsed.moveSuggestion?.locationId === getPrivateRoomId(speaker.id)) {
+        worldState.grantPrivateRoomInvite(speaker.id, parsed.moveSuggestion.locationId);
+      }
 
       const turnItem: GroupSpeakerTurn = {
         speakerCharacterId: speaker.id,
@@ -1218,6 +1231,10 @@ export function createChatRoutes(
       2
     );
 
+    if (parsed.moveSuggestion?.locationId === getPrivateRoomId(speaker.id)) {
+      worldState.grantPrivateRoomInvite(speaker.id, parsed.moveSuggestion.locationId);
+    }
+
     const singleTurn: GroupSpeakerTurn = {
       speakerCharacterId: speaker.id,
       speakerName: speaker.name,
@@ -1371,6 +1388,10 @@ export function createChatRoutes(
         providerOutput.rawText,
         parsed
       );
+
+    if (parsed.moveSuggestion?.locationId === getPrivateRoomId(speaker.id)) {
+      worldState.grantPrivateRoomInvite(speaker.id, parsed.moveSuggestion.locationId);
+    }
 
     const regenTurn: GroupSpeakerTurn = {
       speakerCharacterId: speaker.id,

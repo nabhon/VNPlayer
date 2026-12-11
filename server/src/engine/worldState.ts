@@ -1,5 +1,6 @@
 import {
   checkLocationAccess,
+  getPrivateRoomId,
   MAX_OPERATOR_TRUST,
   resolveBaseSprite,
   resolveFaceSprite,
@@ -87,6 +88,7 @@ export class WorldStateManager {
   private clock: WorldClock;
   private currentLocationId: string | null;
   private companionOverride: { characterIds: string[]; locationId: string } | null = null;
+  private privateRoomInvite: { locationId: string; ownerCharacterId: string } | null = null;
   private missedCallsNightKey: number | null = null;
   private missedCallsByChar = new Map<string, number>();
   private runtimeStates = new Map<string, CharacterRuntimeState>();
@@ -297,7 +299,9 @@ export class WorldStateManager {
       if (match) return match;
     }
     const preferred =
-      locations.find((l) => l.id === "classroom") ?? locations[0]!;
+      locations.find((l) => l.id === "classroom") ??
+      locations.find((l) => !l.isPrivateRoom) ??
+      locations[0]!;
     this.currentLocationId = preferred.id;
     this.persistWorldToDb();
     return preferred;
@@ -852,6 +856,7 @@ export class WorldStateManager {
   ): RoamSceneState {
     this.shuffleSeed += 1;
     this.companionOverride = null;
+    this.privateRoomInvite = null;
     this.invalidateSceneCache();
     return this.getScene(characters, locations, roamingMode);
   }
@@ -897,7 +902,10 @@ export class WorldStateManager {
           ? (locationNameById.get(placement.locationId) ?? placement.locationId)
           : null,
         isRandomRoaming: placement.isRandom,
-        isResting: Boolean(state.restingLocationId),
+        isResting:
+          Boolean(state.restingLocationId) ||
+          placement.locationId === getPrivateRoomId(char.id),
+        isInPrivateRoom: placement.locationId === getPrivateRoomId(char.id),
         base: placement.base,
         face: resolveFaceSprite(char.availableFaces, state.currentFace),
         availableBases: char.availableBases,
@@ -1032,6 +1040,10 @@ export class WorldStateManager {
     return this.getScene(characters, locations);
   }
 
+  grantPrivateRoomInvite(ownerCharacterId: string, locationId: string): void {
+    this.privateRoomInvite = { ownerCharacterId, locationId };
+  }
+
   getScene(
     characters: readonly LoadedCharacter[],
     locations: readonly LoadedLocation[],
@@ -1097,7 +1109,7 @@ export class WorldStateManager {
     return {
       clock: this.clock,
       location,
-      allLocations: [...locations],
+      allLocations: locations.filter((l) => !l.isPrivateRoom),
       presentNpcs: this.cachedPresentNpcs,
     };
   }
@@ -1116,12 +1128,30 @@ export class WorldStateManager {
     const current = this.currentLocationId
       ? locations.find((l) => l.id === this.currentLocationId)
       : null;
-    if (current && current.id !== target.id) {
-      const access = checkLocationAccess(current, target, this.clock.minuteOfDay);
+    if (!current || current.id !== target.id) {
+      const hasValidPrivateInvite =
+        Boolean(target.isPrivateRoom) &&
+        Boolean(target.ownerCharacterId) &&
+        this.privateRoomInvite?.locationId === target.id &&
+        this.privateRoomInvite?.ownerCharacterId === target.ownerCharacterId &&
+        Boolean(companionCharacterIds?.includes(target.ownerCharacterId!));
+
+      const access = checkLocationAccess(
+        current,
+        target,
+        this.clock.minuteOfDay,
+        hasValidPrivateInvite
+          ? {
+              viaAiInvite: true,
+              invitingCharacterIds: companionCharacterIds,
+            }
+          : undefined
+      );
       if (!access.allowed) {
         throw new Error(access.reason || `Cannot move to ${target.name}`);
       }
     }
+    this.privateRoomInvite = null;
     this.companionOverride =
       companionCharacterIds && companionCharacterIds.length > 0
         ? { characterIds: [...new Set(companionCharacterIds)], locationId: target.id }
@@ -1232,9 +1262,11 @@ export class WorldStateManager {
     if (locationId === null) {
       state.restingLocationId = null;
     } else {
+      const ownRoomId = getPrivateRoomId(char.id);
       const target = locationId
         ? locations.find((l) => l.id === locationId)
-        : locations.find((l) => l.isRestLocation);
+        : (locations.find((l) => l.id === ownRoomId) ??
+          locations.find((l) => l.isRestLocation));
       if (!target) {
         throw new Error(
           "No Rest / Dormitory sector is configured yet. Enable 'Rest / Dormitory Sector' on a location in Operators & Locations."
@@ -1258,6 +1290,7 @@ export class WorldStateManager {
     const prevClock = this.clock;
     this.clock = skipToPeriod(this.clock, targetPeriod);
     this.companionOverride = null;
+    this.privateRoomInvite = null;
     this.syncMissedCallsNight();
     if (this.clock.day > prevClock.day) {
       this.applyOvernightRestRecovery(characters, locations);
@@ -1279,6 +1312,7 @@ export class WorldStateManager {
     const prevDay = this.clock.day;
     this.clock = advanceClock(this.clock, safeMinutes);
     this.companionOverride = null;
+    this.privateRoomInvite = null;
     this.syncMissedCallsNight();
     if (this.clock.day > prevDay) {
       this.applyOvernightRestRecovery(characters, locations);
@@ -1296,6 +1330,7 @@ export class WorldStateManager {
   ): RoamSceneState {
     this.clock = sleepUntilMorning(this.clock, 480);
     this.companionOverride = null;
+    this.privateRoomInvite = null;
     this.syncMissedCallsNight();
     this.applyOvernightRestRecovery(characters, locations);
     this.persistWorldToDb();

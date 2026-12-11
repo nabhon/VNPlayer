@@ -108,6 +108,7 @@ export function App() {
         if (updatedNpc) {
           setActiveNpc(updatedNpc);
         }
+        setActiveCall(null);
         setError(null);
       } catch (err) {
         setError(err instanceof Error ? err.message : "Failed to move");

@@ -68,6 +68,16 @@ export function getMoraleStatusLabel(morale: number): string {
   return "Exhausted";
 }
 
+export interface PreferredRestTime {
+  from: string; // "HH:MM" (supports overnight windows like "22:00" -> "06:00")
+  to: string;   // "HH:MM"
+}
+
+export const DEFAULT_PREFERRED_REST_TIME: PreferredRestTime = {
+  from: "22:00",
+  to: "06:00",
+};
+
 export interface CharacterConfig {
   id: string;
   name: string;
@@ -78,9 +88,17 @@ export interface CharacterConfig {
   spriteOffsetY?: number;
   defaultMood: CharacterMoodDefault;
   routine: RoutineBlock[];
+  /** Optional preferred rest window; falls back to DEFAULT_PREFERRED_REST_TIME (22:00-06:00) when unset. */
+  preferredRestTime?: PreferredRestTime;
+  /** Optional custom private room background filename stored in data/characters/<id>/ (e.g. "room.webp"). */
+  roomBackground?: string;
 }
 
 export interface LoadedCharacter extends CharacterConfig {
   availableBases: BaseKey[];
   availableFaces: FaceKey[];
+  /** Resolved URL of the character's private room background (character-specific or default). */
+  roomBackgroundUrl?: string;
+  /** True when the character has their own custom room background uploaded. */
+  hasCustomRoomBackground?: boolean;
 }

@@ -1,4 +1,6 @@
 import {
+  DEFAULT_PREFERRED_REST_TIME,
+  getPrivateRoomId,
   resolveBaseSprite,
   resolveFaceSprite,
   type AnchorSlot,
@@ -72,6 +74,9 @@ export function resolveCharacterPlacement(
 ): ResolvedCharacterPlacement {
   const mode = options.roamingMode ?? "routine";
   const shuffleSeed = options.shuffleSeed ?? 0;
+  const publicLocations = allLocations.filter((l) => !l.isPrivateRoom);
+  const ownPrivateRoomId = getPrivateRoomId(character.id);
+  const hasOwnPrivateRoom = allLocations.some((l) => l.id === ownPrivateRoomId);
 
   if (options.companionLocationId) {
     return {
@@ -99,11 +104,11 @@ export function resolveCharacterPlacement(
     };
   }
 
-  // In full random mode, scatter every character across available locations
+  // In full random mode, scatter every character across PUBLIC locations only
   if (mode === "random") {
     const picked = pickSeededLocation(
       character.id,
-      allLocations,
+      publicLocations,
       clock,
       shuffleSeed
     );
@@ -118,13 +123,13 @@ export function resolveCharacterPlacement(
     };
   }
 
-  // Routine mode: check schedule first
+  // Routine mode: active schedule block ALWAYS takes priority over preferred rest time
   const activeRoutine = findActiveRoutine(character, clock);
   if (activeRoutine) {
     if (activeRoutine.locationId.toLowerCase() === "random") {
       const picked = pickSeededLocation(
         character.id,
-        allLocations,
+        publicLocations,
         clock,
         shuffleSeed
       );
@@ -138,21 +143,46 @@ export function resolveCharacterPlacement(
       };
     }
 
+    const routineLoc = allLocations.find((l) => l.id === activeRoutine.locationId);
+    if (!routineLoc?.isPrivateRoom || routineLoc.ownerCharacterId === character.id) {
+      return {
+        locationId: activeRoutine.locationId,
+        base: resolveBaseSprite(
+          character.availableBases,
+          runtimeState?.currentBase ?? activeRoutine.base ?? "default"
+        ),
+        isRandom: false,
+      };
+    }
+  }
+
+  // No active routine block: check preferred rest time (or default 22:00-06:00) -> own private room
+  const effectiveRestTime =
+    character.preferredRestTime &&
+    character.preferredRestTime.from &&
+    character.preferredRestTime.to
+      ? character.preferredRestTime
+      : DEFAULT_PREFERRED_REST_TIME;
+
+  if (
+    hasOwnPrivateRoom &&
+    isTimeInRange(clock.minuteOfDay, effectiveRestTime.from, effectiveRestTime.to)
+  ) {
     return {
-      locationId: activeRoutine.locationId,
+      locationId: ownPrivateRoomId,
       base: resolveBaseSprite(
         character.availableBases,
-        runtimeState?.currentBase ?? activeRoutine.base ?? "default"
+        runtimeState?.currentBase ?? "default"
       ),
       isRandom: false,
     };
   }
 
-  // If a character has NO routine defined at all (empty routine array), let them roam randomly!
+  // Outside rest time with NO routine defined at all -> roam across PUBLIC locations
   if (character.routine.length === 0) {
     const picked = pickSeededLocation(
       character.id,
-      allLocations,
+      publicLocations,
       clock,
       shuffleSeed
     );
@@ -209,6 +239,11 @@ export function resolvePresentNpcs(
 
   for (const char of characters) {
     if (availableSlots.length === 0) break;
+
+    // Other characters can never spawn inside someone else's private room
+    if (location.isPrivateRoom && location.ownerCharacterId !== char.id) {
+      continue;
+    }
 
     const runtime = runtimeStates.get(char.id);
     const placement = resolveCharacterPlacement(

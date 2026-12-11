@@ -28,7 +28,19 @@ export interface LocationConfig {
   restrictedReason?: string;
   /** Marks quarters/office rooms suitable for resting. */
   isRestLocation?: boolean;
+  /** Marks auto-populated per-character private rooms (invite-only, hidden from UI nav). */
+  isPrivateRoom?: boolean;
+  /** Character ID who owns this private room. */
+  ownerCharacterId?: string;
   slots: AnchorSlot[];
+}
+
+export const DEFAULT_PRIVATE_ROOM_SLOTS: AnchorSlot[] = [
+  { id: "room_center", xPercent: 50, yPercent: 64, scale: 1.0, zIndex: 1 },
+];
+
+export function getPrivateRoomId(characterId: string): string {
+  return `room_${characterId}`;
 }
 
 export interface LoadedLocation extends LocationConfig {
@@ -59,20 +71,43 @@ function isMinuteWithinHours(minuteOfDay: number, hours: LocationAccessHours): b
   return minuteOfDay >= start || minuteOfDay < end;
 }
 
+export interface LocationAccessOptions {
+  viaAiInvite?: boolean;
+  invitingCharacterIds?: readonly string[];
+}
+
 /**
- * Evaluates strict navigation rules (adjacency graph & access hours) between two locations.
+ * Evaluates strict navigation rules (adjacency graph, access hours & private room invites) between two locations.
  */
 export function checkLocationAccess(
   fromLocation: LocationConfig | null | undefined,
   targetLocation: LocationConfig,
-  minuteOfDay: number
+  minuteOfDay: number,
+  options?: LocationAccessOptions
 ): LocationAccessResult {
   if (fromLocation && fromLocation.id === targetLocation.id) {
     return { allowed: true };
   }
 
+  if (targetLocation.isPrivateRoom) {
+    const ownerId = targetLocation.ownerCharacterId;
+    const invitedByOwner =
+      Boolean(options?.viaAiInvite) &&
+      Boolean(ownerId) &&
+      Boolean(options?.invitingCharacterIds?.includes(ownerId!));
+    if (!invitedByOwner) {
+      return {
+        allowed: false,
+        reason: "Private quarters — invitation required",
+      };
+    }
+    return { allowed: true };
+  }
+
   if (
-    fromLocation?.connectedLocationIds &&
+    fromLocation &&
+    !fromLocation.isPrivateRoom &&
+    fromLocation.connectedLocationIds &&
     fromLocation.connectedLocationIds.length > 0 &&
     !fromLocation.connectedLocationIds.includes(targetLocation.id)
   ) {

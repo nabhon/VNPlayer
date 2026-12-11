@@ -31,6 +31,7 @@ export interface CharacterDirectoryEntry {
   currentLocationName: string | null;
   isRandomRoaming: boolean;
   isResting?: boolean;
+  isInPrivateRoom?: boolean;
   base: BaseKey;
   face: FaceKey;
   availableBases: BaseKey[];

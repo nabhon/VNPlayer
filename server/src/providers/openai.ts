@@ -14,7 +14,8 @@ export interface OpenAIProviderOptions {
 export function buildDeliverVnTurnTool(
   maxBeats = 3,
   availableLocationIds: readonly string[] = [],
-  isRemoteCall = false
+  isRemoteCall = false,
+  ownPrivateRoomId?: string
 ) {
   const movementProp = isRemoteCall
     ? {
@@ -26,12 +27,26 @@ export function buildDeliverVnTurnTool(
             reason: { type: "string" },
           },
         },
+        ...(ownPrivateRoomId
+          ? {
+              suggestMove: {
+                type: "object",
+                description:
+                  "Optional: ONLY include if you choose to invite the player to visit your own private room.",
+                properties: {
+                  locationId: { type: "string", enum: [ownPrivateRoomId] },
+                  reason: { type: "string" },
+                },
+                required: ["locationId"],
+              },
+            }
+          : {}),
       }
     : {
         suggestMove: {
           type: "object",
           description:
-            "Optional: call when suggesting to move to another location together or agreeing to the player's request to go somewhere.",
+            "Optional: call when suggesting to move to another location together, inviting the player to your private room, or agreeing to the player's request to go somewhere.",
           properties: {
             locationId:
               availableLocationIds.length > 0
@@ -152,13 +167,24 @@ export class OpenAICompatibleProvider implements LLMProvider {
 
     if (preset.controlMode === "tools") {
       const otherLocIds = (ctx.allLocations ?? [])
-        .filter((l) => l.id !== ctx.location.id)
+        .filter(
+          (l) =>
+            l.id !== ctx.location.id &&
+            (!l.isPrivateRoom || l.ownerCharacterId === ctx.character.id)
+        )
         .map((l) => l.id);
+      const ownPrivateRoom = (ctx.allLocations ?? []).find(
+        (l) =>
+          l.isPrivateRoom &&
+          l.ownerCharacterId === ctx.character.id &&
+          l.id !== ctx.location.id
+      );
       payload.tools = [
         buildDeliverVnTurnTool(
           preset.maxBeats || 3,
           otherLocIds,
-          Boolean(ctx.isRemoteCall)
+          Boolean(ctx.isRemoteCall),
+          ownPrivateRoom?.id
         ),
       ];
       payload.tool_choice = {

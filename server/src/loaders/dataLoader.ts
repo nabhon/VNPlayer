@@ -1,9 +1,11 @@
 import { readdir, readFile, stat } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import {
+  DEFAULT_PRIVATE_ROOM_SLOTS,
+  getLocationBackgroundUrl,
+  getPrivateRoomId,
   isBaseKey,
   isFaceKey,
-  getLocationBackgroundUrl,
   type BaseKey,
   type FaceKey,
   type CharacterConfig,
@@ -15,12 +17,21 @@ import {
   type UserPersona,
 } from "@vnplayer/shared";
 
+const ROOM_BG_CANDIDATES = ["room.webp", "room.png", "room.jpg", "room.jpeg"] as const;
+const DEFAULT_ROOM_BG_CANDIDATES = [
+  "private_room.webp",
+  "private_room.png",
+  "private_room.jpg",
+  "private_room.jpeg",
+] as const;
+
 export interface LoadedGameData {
   characters: LoadedCharacter[];
   locations: LoadedLocation[];
   presets: PresetConfig[];
   lorebooks: LorebookConfig[];
   personas: UserPersona[];
+  defaultRoomBackgroundUrl: string | null;
 }
 
 async function pathExists(p: string): Promise<boolean> {
@@ -142,10 +153,33 @@ export async function loadCharacters(dataRoot: string): Promise<LoadedCharacter[
       isFaceKey
     );
 
+    let customRoomFile: string | null = null;
+    if (config.roomBackground?.trim()) {
+      const candidate = config.roomBackground.trim();
+      if (await pathExists(join(charDir, candidate))) {
+        customRoomFile = candidate;
+      }
+    }
+    if (!customRoomFile) {
+      for (const file of ROOM_BG_CANDIDATES) {
+        if (await pathExists(join(charDir, file))) {
+          customRoomFile = file;
+          break;
+        }
+      }
+    }
+
     results.push({
       ...config,
       availableBases,
       availableFaces,
+      ...(customRoomFile
+        ? {
+            roomBackground: customRoomFile,
+            hasCustomRoomBackground: true,
+            roomBackgroundUrl: `/assets/characters/${encodeURIComponent(config.id)}/${encodeURIComponent(customRoomFile)}`,
+          }
+        : { hasCustomRoomBackground: false }),
     });
   }
 
@@ -242,14 +276,67 @@ export async function loadPersonas(dataRoot: string): Promise<UserPersona[]> {
   return results.sort((a, b) => a.id.localeCompare(b.id));
 }
 
+export async function findDefaultRoomBackgroundUrl(
+  dataRoot: string
+): Promise<string | null> {
+  const defaultsDir = join(dataRoot, "defaults");
+  if (!(await pathExists(defaultsDir))) return null;
+  for (const file of DEFAULT_ROOM_BG_CANDIDATES) {
+    if (await pathExists(join(defaultsDir, file))) {
+      return `/assets/defaults/${encodeURIComponent(file)}`;
+    }
+  }
+  return null;
+}
+
 export async function loadAllGameData(dataRoot: string): Promise<LoadedGameData> {
   const absRoot = resolve(dataRoot);
-  const [characters, locations, presets, lorebooks, personas] = await Promise.all([
-    loadCharacters(absRoot),
-    loadLocations(absRoot),
-    loadPresets(absRoot),
-    loadLorebooks(absRoot),
-    loadPersonas(absRoot),
-  ]);
-  return { characters, locations, presets, lorebooks, personas };
+  const [characters, publicLocations, presets, lorebooks, personas, defaultRoomBackgroundUrl] =
+    await Promise.all([
+      loadCharacters(absRoot),
+      loadLocations(absRoot),
+      loadPresets(absRoot),
+      loadLorebooks(absRoot),
+      loadPersonas(absRoot),
+      findDefaultRoomBackgroundUrl(absRoot),
+    ]);
+
+  const fallbackBgUrl =
+    defaultRoomBackgroundUrl ??
+    publicLocations.find((l) => l.isRestLocation)?.backgroundUrl ??
+    publicLocations[0]?.backgroundUrl ??
+    "";
+
+  const existingLocIds = new Set(publicLocations.map((l) => l.id));
+  const privateRooms: LoadedLocation[] = [];
+
+  for (const char of characters) {
+    const roomId = getPrivateRoomId(char.id);
+    const resolvedBgUrl = char.roomBackgroundUrl || fallbackBgUrl;
+    char.roomBackgroundUrl = resolvedBgUrl;
+
+    if (existingLocIds.has(roomId)) continue;
+    privateRooms.push({
+      id: roomId,
+      name: `${char.name}'s Room`,
+      description: `The private quarters of ${char.name}. Quiet, personal, and off-limits without an invitation.`,
+      background: char.roomBackground ?? "private_room.webp",
+      backgroundUrl: resolvedBgUrl,
+      sector: "Private Quarters",
+      travelMinutes: 10,
+      isRestLocation: true,
+      isPrivateRoom: true,
+      ownerCharacterId: char.id,
+      slots: DEFAULT_PRIVATE_ROOM_SLOTS.map((s) => ({ ...s })),
+    });
+  }
+
+  return {
+    characters,
+    locations: [...publicLocations, ...privateRooms],
+    presets,
+    lorebooks,
+    personas,
+    defaultRoomBackgroundUrl,
+  };
 }

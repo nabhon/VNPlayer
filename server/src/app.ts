@@ -78,7 +78,10 @@ export function createApp(options: AppOptions = {}) {
 
   app.get("/api/locations", async (c) => {
     const data = await loadAllGameData(dataRoot);
-    return c.json({ locations: data.locations });
+    return c.json({
+      locations: data.locations.filter((l) => !l.isPrivateRoom),
+      defaultRoomBackgroundUrl: data.defaultRoomBackgroundUrl,
+    });
   });
 
   // Serve static .webp assets from data/ safely (preventing path traversal)
@@ -96,8 +99,13 @@ export function createApp(options: AppOptions = {}) {
     }
 
     const headers = new Headers();
-    if (fullPath.toLowerCase().endsWith(".webp")) {
+    const lower = fullPath.toLowerCase();
+    if (lower.endsWith(".webp")) {
       headers.set("Content-Type", "image/webp");
+    } else if (lower.endsWith(".png")) {
+      headers.set("Content-Type", "image/png");
+    } else if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) {
+      headers.set("Content-Type", "image/jpeg");
     }
     headers.set("Cache-Control", "no-cache");
 

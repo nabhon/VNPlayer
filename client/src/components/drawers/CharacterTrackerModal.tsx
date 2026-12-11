@@ -371,6 +371,12 @@ export function CharacterTrackerModal({
                             </span>
                           )}
 
+                          {ch.isInPrivateRoom && (
+                            <span className="border border-indigo-400/50 bg-indigo-500/15 px-1.5 py-0.5 text-[10px] text-indigo-200 uppercase">
+                              PRIVATE
+                            </span>
+                          )}
+
                           {ch.isResting && (
                             <span className="border border-emerald-400/50 bg-emerald-500/15 px-1.5 py-0.5 text-[10px] text-emerald-300 uppercase">
                               RESTING (+5%/H)

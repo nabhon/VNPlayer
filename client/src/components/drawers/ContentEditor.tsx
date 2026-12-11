@@ -84,6 +84,7 @@ export function ContentEditor({
   const [tab, setTab] = useState<EditorTab>("characters");
   const [characters, setCharacters] = useState<LoadedCharacter[]>([]);
   const [locations, setLocations] = useState<LoadedLocation[]>([]);
+  const [defaultRoomBgUrl, setDefaultRoomBgUrl] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(
     null
   );
@@ -196,8 +197,14 @@ export function ContentEditor({
       }
     }
     if (lRes.ok) {
-      const lData = (await lRes.json()) as { locations: LoadedLocation[] };
+      const lData = (await lRes.json()) as {
+        locations: LoadedLocation[];
+        defaultRoomBackgroundUrl?: string | null;
+      };
       setLocations(lData.locations);
+      if ("defaultRoomBackgroundUrl" in lData) {
+        setDefaultRoomBgUrl(lData.defaultRoomBackgroundUrl ?? null);
+      }
       const targetLoc =
         lData.locations.find((l) => l.id === (selectLocId ?? locDraft.id)) ??
         lData.locations[0];
@@ -247,6 +254,96 @@ export function ContentEditor({
       setNotice({
         ok: false,
         text: err instanceof Error ? err.message : "Save failed",
+      });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleUploadCharRoomBg(file: File) {
+    if (isNewChar || !charDraft.id) {
+      setNotice({
+        ok: false,
+        text: "Save the operator first before uploading a private room background.",
+      });
+      return;
+    }
+    setBusy(true);
+    setNotice(null);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch(
+        `/api/characters/${encodeURIComponent(charDraft.id)}/room-background`,
+        { method: "POST", body: fd }
+      );
+      if (!res.ok) throw new Error("Room background upload failed");
+      setCacheBust((n) => n + 1);
+      await refreshAll(charDraft.id);
+      onDataChanged();
+      setNotice({
+        ok: true,
+        text: `Uploaded private room background for "${charDraft.name}".`,
+      });
+    } catch (err) {
+      setNotice({
+        ok: false,
+        text: err instanceof Error ? err.message : "Upload failed",
+      });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleResetCharRoomBg() {
+    if (isNewChar || !charDraft.id) return;
+    setBusy(true);
+    setNotice(null);
+    try {
+      const res = await fetch(
+        `/api/characters/${encodeURIComponent(charDraft.id)}/room-background`,
+        { method: "DELETE" }
+      );
+      if (!res.ok) throw new Error("Failed to reset room background");
+      setCacheBust((n) => n + 1);
+      await refreshAll(charDraft.id);
+      onDataChanged();
+      setNotice({
+        ok: true,
+        text: `Reset "${charDraft.name}'s Room" back to the default room background.`,
+      });
+    } catch (err) {
+      setNotice({
+        ok: false,
+        text: err instanceof Error ? err.message : "Reset failed",
+      });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleUploadDefaultRoomBg(file: File) {
+    setBusy(true);
+    setNotice(null);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch("/api/defaults/room-background", {
+        method: "POST",
+        body: fd,
+      });
+      if (!res.ok) throw new Error("Default room background upload failed");
+      setCacheBust((n) => n + 1);
+      await refreshAll();
+      onDataChanged();
+      setNotice({
+        ok: true,
+        text: "Updated global Default Private Room background.",
+      });
+    } catch (err) {
+      setNotice({
+        ok: false,
+        text: err instanceof Error ? err.message : "Upload failed",
       });
     } finally {
       setBusy(false);
@@ -876,6 +973,144 @@ export function ContentEditor({
                       </div>
                     </div>
                   ))}
+                </div>
+
+                {/* Private Room & Preferred Rest Time */}
+                <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3.5 space-y-3">
+                  <div>
+                    <h3 className="font-semibold uppercase tracking-wider text-slate-400">
+                      Private Room &amp; Preferred Rest Time
+                    </h3>
+                    <p className="mt-0.5 text-[11px] text-slate-500">
+                      Auto-populated as &ldquo;{charDraft.name || "Operator"}&apos;s Room&rdquo; (invite-only via AI). When no routine block is active during rest hours, the operator rests in their own room.
+                    </p>
+                  </div>
+
+                  {/* Preferred Rest Time */}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-slate-400">Preferred Rest:</span>
+                    <input
+                      type="text"
+                      placeholder="22:00"
+                      value={charDraft.preferredRestTime?.from ?? ""}
+                      onChange={(e) => {
+                        const from = e.target.value;
+                        const to = charDraft.preferredRestTime?.to ?? "";
+                        setCharDraft({
+                          ...charDraft,
+                          preferredRestTime:
+                            from || to ? { from, to } : undefined,
+                        });
+                      }}
+                      className="w-20 rounded border border-slate-700 bg-slate-900 px-2 py-1 font-mono text-white"
+                    />
+                    <span className="text-slate-500">to</span>
+                    <input
+                      type="text"
+                      placeholder="06:00"
+                      value={charDraft.preferredRestTime?.to ?? ""}
+                      onChange={(e) => {
+                        const to = e.target.value;
+                        const from = charDraft.preferredRestTime?.from ?? "";
+                        setCharDraft({
+                          ...charDraft,
+                          preferredRestTime:
+                            from || to ? { from, to } : undefined,
+                        });
+                      }}
+                      className="w-20 rounded border border-slate-700 bg-slate-900 px-2 py-1 font-mono text-white"
+                    />
+                    <span className="text-[10px] text-slate-500">
+                      (blank = default 22:00–06:00)
+                    </span>
+                  </div>
+
+                  {/* Room Background Preview & Uploaders */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                    <div className="rounded-lg border border-slate-800 bg-slate-900/70 p-2.5 space-y-2">
+                      <div className="flex items-center justify-between text-[11px]">
+                        <span className="font-medium text-slate-300">
+                          Operator Room BG
+                        </span>
+                        <span className="font-mono text-[10px] text-slate-500">
+                          {activeLoadedChar?.hasCustomRoomBackground
+                            ? "CUSTOM"
+                            : "DEFAULT"}
+                        </span>
+                      </div>
+                      {activeLoadedChar?.roomBackgroundUrl ? (
+                        <img
+                          src={`${activeLoadedChar.roomBackgroundUrl}?v=${cacheBust}`}
+                          alt="Private Room Preview"
+                          className="h-20 w-full rounded object-cover border border-slate-800"
+                        />
+                      ) : (
+                        <div className="flex h-20 w-full items-center justify-center rounded border border-dashed border-slate-700 text-[10px] text-slate-500">
+                          No room image set
+                        </div>
+                      )}
+                      <div className="flex items-center gap-1.5">
+                        <label className="flex-1 cursor-pointer rounded bg-slate-800 px-2 py-1 text-center text-[11px] text-cyan-300 hover:bg-slate-700">
+                          Upload Room BG
+                          <input
+                            type="file"
+                            accept="image/webp,image/png,image/jpeg"
+                            className="hidden"
+                            onChange={(e) => {
+                              const f = e.target.files?.[0];
+                              if (f) handleUploadCharRoomBg(f);
+                              e.target.value = "";
+                            }}
+                          />
+                        </label>
+                        {activeLoadedChar?.hasCustomRoomBackground && (
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={handleResetCharRoomBg}
+                            className="rounded bg-slate-800 px-2 py-1 text-[11px] text-slate-300 hover:bg-slate-700 cursor-pointer"
+                          >
+                            Reset
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="rounded-lg border border-slate-800 bg-slate-900/70 p-2.5 space-y-2">
+                      <div className="flex items-center justify-between text-[11px]">
+                        <span className="font-medium text-slate-300">
+                          Global Default Room BG
+                        </span>
+                        <span className="font-mono text-[10px] text-slate-500">
+                          FALLBACK
+                        </span>
+                      </div>
+                      {defaultRoomBgUrl ? (
+                        <img
+                          src={`${defaultRoomBgUrl}?v=${cacheBust}`}
+                          alt="Default Room Preview"
+                          className="h-20 w-full rounded object-cover border border-slate-800"
+                        />
+                      ) : (
+                        <div className="flex h-20 w-full items-center justify-center rounded border border-dashed border-slate-700 text-[10px] text-slate-500">
+                          Uses rest/first sector
+                        </div>
+                      )}
+                      <label className="block cursor-pointer rounded bg-slate-800 px-2 py-1 text-center text-[11px] text-indigo-300 hover:bg-slate-700">
+                        Upload Default Room BG
+                        <input
+                          type="file"
+                          accept="image/webp,image/png,image/jpeg"
+                          className="hidden"
+                          onChange={(e) => {
+                            const f = e.target.files?.[0];
+                            if (f) handleUploadDefaultRoomBg(f);
+                            e.target.value = "";
+                          }}
+                        />
+                      </label>
+                    </div>
+                  </div>
                 </div>
               </div>
 

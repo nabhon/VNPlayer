@@ -150,10 +150,14 @@ export function RoamView({
       {navOpen && (
         <div className="fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom))] sm:bottom-24 right-4 sm:right-6 z-40 max-h-[68dvh] overflow-y-auto ak-scroll flex flex-col items-end gap-3 py-1 pr-0.5">
           <div className="font-mono text-[10px] tracking-[0.22em] text-cyan-300 uppercase bg-black/80 border border-white/15 px-3 py-1 backdrop-blur-md">
-            SECTOR NAVIGATION // SELECT DESTINATION
+            {scene.location.isPrivateRoom
+              ? `PRIVATE QUARTERS (${scene.location.name}) // LEAVE TO SECTOR`
+              : "SECTOR NAVIGATION // SELECT DESTINATION"}
           </div>
 
-          {scene.allLocations.map((loc) => {
+          {scene.allLocations
+            .filter((loc) => !loc.isPrivateRoom)
+            .map((loc) => {
             const isCurrent = loc.id === scene.location.id;
             const access = checkLocationAccess(
               scene.location,

@@ -40,6 +40,17 @@ export function createEditorRoutes(dataRoot: string) {
         note: "",
       },
       routine: Array.isArray(body.routine) ? body.routine : [],
+      ...(body.preferredRestTime?.from?.trim() && body.preferredRestTime?.to?.trim()
+        ? {
+            preferredRestTime: {
+              from: body.preferredRestTime.from.trim(),
+              to: body.preferredRestTime.to.trim(),
+            },
+          }
+        : {}),
+      ...(body.roomBackground?.trim()
+        ? { roomBackground: body.roomBackground.trim() }
+        : {}),
     };
 
     const charDir = join(dataRoot, "characters", safeId);
@@ -124,6 +135,71 @@ export function createEditorRoutes(dataRoot: string) {
     const all = await loadCharacters(dataRoot);
     const character = all.find((ch) => ch.id === safeId);
     return c.json({ ok: true, character });
+  });
+
+  // Upload or reset per-character private room background
+  routes.post("/characters/:id/room-background", async (c) => {
+    const safeId = sanitizeId(c.req.param("id"));
+    if (!safeId) return c.json({ error: "Invalid character id" }, 400);
+
+    const form = await c.req.formData().catch(() => null);
+    const file = form?.get("file");
+    if (!file || !(file instanceof File)) {
+      return c.json({ error: 'Missing multipart "file" field' }, 400);
+    }
+
+    const charDir = join(dataRoot, "characters", safeId);
+    await mkdir(charDir, { recursive: true });
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    await writeFile(join(charDir, "room.webp"), bytes);
+
+    const all = await loadCharacters(dataRoot);
+    const character = all.find((ch) => ch.id === safeId);
+    return c.json({ ok: true, character });
+  });
+
+  routes.delete("/characters/:id/room-background", async (c) => {
+    const safeId = sanitizeId(c.req.param("id"));
+    if (!safeId) return c.json({ error: "Invalid character id" }, 400);
+
+    const charDir = join(dataRoot, "characters", safeId);
+    for (const file of ["room.webp", "room.png", "room.jpg", "room.jpeg"]) {
+      await rm(join(charDir, file), { force: true });
+    }
+    const all = await loadCharacters(dataRoot);
+    const character = all.find((ch) => ch.id === safeId);
+    return c.json({ ok: true, character });
+  });
+
+  // Upload or reset global default private room background
+  routes.post("/defaults/room-background", async (c) => {
+    const form = await c.req.formData().catch(() => null);
+    const file = form?.get("file");
+    if (!file || !(file instanceof File)) {
+      return c.json({ error: 'Missing multipart "file" field' }, 400);
+    }
+
+    const defaultsDir = join(dataRoot, "defaults");
+    await mkdir(defaultsDir, { recursive: true });
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    await writeFile(join(defaultsDir, "private_room.webp"), bytes);
+    return c.json({
+      ok: true,
+      defaultRoomBackgroundUrl: "/assets/defaults/private_room.webp",
+    });
+  });
+
+  routes.delete("/defaults/room-background", async (c) => {
+    const defaultsDir = join(dataRoot, "defaults");
+    for (const file of [
+      "private_room.webp",
+      "private_room.png",
+      "private_room.jpg",
+      "private_room.jpeg",
+    ]) {
+      await rm(join(defaultsDir, file), { force: true });
+    }
+    return c.json({ ok: true, defaultRoomBackgroundUrl: null });
   });
 
   // ---- Locations CRUD & Background Upload ----

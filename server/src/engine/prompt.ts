@@ -1,6 +1,7 @@
 import {
   checkLocationAccess,
   getMoraleStatusLabel,
+  getPrivateRoomId,
   type CharacterMemory,
   type CharacterRuntimeState,
   ChatHistoryEntry,
@@ -159,16 +160,26 @@ function formatNearbyNpcs(
 function formatAvailableLocations(
   allLocations: readonly LoadedLocation[] | undefined,
   currentLocation: LoadedLocation,
-  minuteOfDay: number
+  minuteOfDay: number,
+  speakerCharacterId: string
 ): string {
   if (!allLocations || allLocations.length === 0) return "None";
-  const reachable = allLocations.filter(
-    (l) =>
-      l.id !== currentLocation.id &&
-      checkLocationAccess(currentLocation, l, minuteOfDay).allowed
-  );
+  const ownRoomId = getPrivateRoomId(speakerCharacterId);
+  const reachable = allLocations.filter((l) => {
+    if (l.id === currentLocation.id) return false;
+    if (l.isPrivateRoom) {
+      return l.id === ownRoomId && l.ownerCharacterId === speakerCharacterId;
+    }
+    return checkLocationAccess(currentLocation, l, minuteOfDay).allowed;
+  });
   if (reachable.length === 0) return "None";
-  return reachable.map((l) => `${l.id} (${l.name})`).join(", ");
+  return reachable
+    .map((l) =>
+      l.isPrivateRoom
+        ? `${l.id} (${l.name} — your private room, invite-only)`
+        : `${l.id} (${l.name})`
+    )
+    .join(", ");
 }
 
 export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
@@ -216,7 +227,8 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
     availableLocations: formatAvailableLocations(
       allLocations,
       location,
-      clock.minuteOfDay
+      clock.minuteOfDay,
+      character.id
     ),
     nearbyNpcs: formatNearbyNpcs(nearbyNpcs, character.id, allCharacters),
     gender: character.attributes.gender,
@@ -368,6 +380,18 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
     });
   }
 
+  const ownPrivateRoom = allLocations?.find(
+    (l) => l.isPrivateRoom && l.ownerCharacterId === character.id
+  );
+
+  // Private room invite awareness (face-to-face when not already in own room)
+  if (!isRemoteCall && ownPrivateRoom && location.id !== ownPrivateRoom.id) {
+    preHistory.push({
+      role: "system",
+      content: `[Private Quarters] You have your own private room: ${ownPrivateRoom.name} (location id: ${ownPrivateRoom.id}). ${effectiveUserName} cannot enter it from the UI on their own — they can only go there if you choose to invite them via ${preset.controlMode === "tools" ? `suggestMove: { locationId: "${ownPrivateRoom.id}", reason: "..." }` : `<move location="${ownPrivateRoom.id}" reason="..." />`}. You do NOT have to invite or agree if ${effectiveUserName} asks and your Trust (${characterState.trust}%) or mood does not warrant it.`,
+    });
+  }
+
   // Long-distance PRTS hologram/comms call rules
   if (isRemoteCall) {
     const charLocDesc = characterLocationName?.trim()
@@ -378,8 +402,13 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
       `You are speaking with ${effectiveUserName} over a LONG-DISTANCE Rhodes Island PRTS hologram/comms call — NOT face-to-face.`,
       `${effectiveUserName} is currently at ${location.name}. You (${character.name}) are at ${charLocDesc}${isCharacterResting ? " (currently resting/off-shift)" : ""}.`,
       `PHYSICAL DISTANCE RULES: Do NOT describe any physical contact or in-person actions with ${effectiveUserName} (no touching, hugging, handing over items, standing right next to them, looking over their shoulder, pouring drinks, etc.). Any *action* beats must stay strictly on your own end of the comms feed (e.g., adjusting your comms terminal, leaning back, sighing into the mic, glancing at your screen).`,
-      `COMING OVER: Do NOT use <move /> during a call. If ${effectiveUserName} asks you to come over to ${location.name}, decide in-character whether you agree or refuse based on your mood, morale (${characterState.energy}%), trust (${characterState.trust}%), time of day (${clock.formattedTime}, ${clock.period}), and personality. You do NOT have to agree. ONLY if you genuinely agree to head over to ${location.name}, include ${preset.controlMode === "tools" ? 'agreeToComeOver: { reason: "..." } in deliver_vn_turn' : '<come_over reason="brief in-character note" /> at the very end of your response'}. If you refuse or hesitate, do NOT include it.`,
+      `COMING OVER: Do NOT use <move /> for public sectors during a call. If ${effectiveUserName} asks you to come over to ${location.name}, decide in-character whether you agree or refuse based on your mood, morale (${characterState.energy}%), trust (${characterState.trust}%), time of day (${clock.formattedTime}, ${clock.period}), and personality. You do NOT have to agree. ONLY if you genuinely agree to head over to ${location.name}, include ${preset.controlMode === "tools" ? 'agreeToComeOver: { reason: "..." } in deliver_vn_turn' : '<come_over reason="brief in-character note" /> at the very end of your response'}. If you refuse or hesitate, do NOT include it.`,
     ];
+    if (ownPrivateRoom) {
+      callLines.push(
+        `PRIVATE ROOM INVITE: Your private room is ${ownPrivateRoom.name} (id: ${ownPrivateRoom.id}). If ${effectiveUserName} asks to visit your room (or you choose to invite them over to your room), you may emit ${preset.controlMode === "tools" ? `suggestMove: { locationId: "${ownPrivateRoom.id}", reason: "..." }` : `<move location="${ownPrivateRoom.id}" reason="..." />`}.`
+      );
+    }
     if (priorMissedCallsTonight > 0) {
       callLines.push(
         `MISSED CALLS TONIGHT: Before you picked up, ${effectiveUserName} already tried calling you ${priorMissedCallsTonight} time(s) tonight without an answer. React naturally based on your Trust (${characterState.trust}%) and personality — if you aren't close, you may sound noticeably annoyed, groggy, or terse about being rung repeatedly late at night.`
