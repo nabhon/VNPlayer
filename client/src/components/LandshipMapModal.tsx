@@ -8,8 +8,10 @@ import {
 } from "react";
 import {
   checkLocationAccess,
+  findLocationRoute,
   type CharacterDirectoryEntry,
   type LoadedLocation,
+  type LocationRouteResult,
   type RoamSceneState,
 } from "@vnplayer/shared";
 
@@ -62,30 +64,6 @@ function buildAdjacencyMap(
     }
   }
   return adj;
-}
-
-function findShortestPath(
-  adj: Map<string, Set<string>>,
-  startId: string,
-  goalId: string
-): string[] | null {
-  if (startId === goalId) return [startId];
-  const visited = new Set<string>([startId]);
-  const queue: string[][] = [[startId]];
-  while (queue.length > 0) {
-    const path = queue.shift()!;
-    const current = path[path.length - 1]!;
-    const neighbors = adj.get(current);
-    if (!neighbors) continue;
-    for (const next of neighbors) {
-      if (next === goalId) return [...path, next];
-      if (!visited.has(next)) {
-        visited.add(next);
-        queue.push([...path, next]);
-      }
-    }
-  }
-  return null;
 }
 
 function organizeDeckRows(
@@ -251,6 +229,22 @@ export function LandshipMapModal({
     return map;
   }, [publicLocations, scene.location, scene.clock.minuteOfDay]);
 
+  const routeById = useMemo(() => {
+    const map = new Map<string, LocationRouteResult | null>();
+    for (const loc of publicLocations) {
+      map.set(
+        loc.id,
+        findLocationRoute(
+          scene.location,
+          loc,
+          publicLocations,
+          scene.clock.minuteOfDay
+        )
+      );
+    }
+    return map;
+  }, [publicLocations, scene.location, scene.clock.minuteOfDay]);
+
   const activeScale = fitMode ? fitScale : 1;
 
   // Fetch operator directory when modal opens so nodes show live operator presence
@@ -369,12 +363,12 @@ export function LandshipMapModal({
     return () => window.clearTimeout(timer);
   }, [open, fitMode, scene.location.id]);
 
-  // Shortest path from current location to hovered/tapped location
-  const shortestPath = useMemo(() => {
+  // Shortest route from current location to hovered/tapped location
+  const inspectedRoute = useMemo(() => {
     if (!inspectedId || scene.location.isPrivateRoom) return null;
-    if (inspectedId === scene.location.id) return [scene.location.id];
-    return findShortestPath(adjacency, scene.location.id, inspectedId);
-  }, [adjacency, inspectedId, scene.location.id, scene.location.isPrivateRoom]);
+    return routeById.get(inspectedId) ?? null;
+  }, [inspectedId, routeById, scene.location.isPrivateRoom]);
+  const shortestPath = inspectedRoute?.path ?? null;
 
   const pathEdgeKeys = useMemo(() => {
     const keys = new Set<string>();
@@ -428,11 +422,11 @@ export function LandshipMapModal({
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <span className="h-2 w-2 rounded-full bg-emerald-400" />
-                Direct Route
+                Direct
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <span className="h-2 w-2 rounded-full bg-amber-400/80" />
-                Path Hint
+                Multi-Hop
               </span>
             </div>
 
@@ -602,14 +596,18 @@ export function LandshipMapModal({
                     {row.locations.map((loc) => {
                       const isCurrent = loc.id === scene.location.id;
                       const access = accessById.get(loc.id) ?? { allowed: false };
-                      const isReachable = !isCurrent && access.allowed;
+                      const route = routeById.get(loc.id) ?? null;
+                      const isDirect = !isCurrent && access.allowed;
+                      const isMultiHop = !isCurrent && !isDirect && Boolean(route);
+                      const canTravel = isDirect || isMultiHop;
                       const isInspected = inspectedId === loc.id;
                       const isOnPath = Boolean(shortestPath?.includes(loc.id));
                       const opsHere = operatorsByLoc[loc.id] ?? [];
                       const travelMins =
-                        typeof loc.travelMinutes === "number"
+                        route?.totalMinutes ??
+                        (typeof loc.travelMinutes === "number"
                           ? loc.travelMinutes
-                          : 10;
+                          : 10);
 
                       return (
                         <button
@@ -622,7 +620,7 @@ export function LandshipMapModal({
                           onMouseEnter={() => setInspectedId(loc.id)}
                           onFocus={() => setInspectedId(loc.id)}
                           onClick={() => {
-                            if (isReachable) {
+                            if (canTravel) {
                               onClose();
                               onMove(loc.id);
                             } else {
@@ -632,11 +630,13 @@ export function LandshipMapModal({
                           className={`group relative flex w-full max-w-[178px] flex-col overflow-hidden border text-left transition duration-200 ${
                             isCurrent
                               ? "border-cyan-400 bg-cyan-950/65 shadow-[0_0_22px_rgba(34,211,238,0.35)] cursor-default"
-                              : isReachable
+                              : isDirect
                                 ? "border-emerald-400/60 bg-[#0d141f]/95 hover:border-cyan-300 hover:bg-[#111c2b] hover:shadow-[0_0_18px_rgba(34,211,238,0.28)] cursor-pointer"
-                                : isOnPath || isInspected
-                                  ? "border-amber-400/75 bg-[#16130c]/90 cursor-pointer"
-                                  : "border-white/15 bg-black/75 opacity-75 hover:opacity-100 hover:border-white/35 cursor-pointer"
+                                : isMultiHop
+                                  ? isOnPath || isInspected
+                                    ? "border-amber-400/85 bg-[#19150b]/95 shadow-[0_0_16px_rgba(251,191,36,0.22)] cursor-pointer"
+                                    : "border-white/20 bg-black/80 hover:border-amber-400/75 hover:bg-[#14120c]/95 cursor-pointer"
+                                  : "border-white/10 bg-black/65 opacity-55 cursor-default"
                           }`}
                         >
                           {/* Room Thumbnail */}
@@ -648,9 +648,11 @@ export function LandshipMapModal({
                               className={`h-full w-full object-cover transition duration-300 ${
                                 isCurrent
                                   ? "brightness-100"
-                                  : isReachable
+                                  : isDirect
                                     ? "brightness-90 group-hover:scale-105 group-hover:brightness-105"
-                                    : "grayscale-[45%] brightness-70 group-hover:grayscale-0"
+                                    : isMultiHop
+                                      ? "brightness-75 group-hover:scale-105 group-hover:brightness-95"
+                                      : "grayscale brightness-50"
                               }`}
                             />
                             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
@@ -661,13 +663,17 @@ export function LandshipMapModal({
                                 <span className="bg-cyan-400 px-1.5 py-0.5 font-mono text-[9px] font-bold tracking-wider text-black uppercase">
                                   HERE
                                 </span>
-                              ) : isReachable ? (
+                              ) : isDirect ? (
                                 <span className="bg-emerald-500/90 px-1.5 py-0.5 font-mono text-[9px] font-bold tracking-wider text-black uppercase">
                                   +{travelMins}M
                                 </span>
+                              ) : isMultiHop ? (
+                                <span className="bg-amber-400/90 px-1.5 py-0.5 font-mono text-[9px] font-bold tracking-wider text-black uppercase">
+                                  +{travelMins}M
+                                </span>
                               ) : (
-                                <span className="bg-black/75 border border-white/15 px-1.5 py-0.5 font-mono text-[8px] tracking-wider text-neutral-300 uppercase">
-                                  ROUTE
+                                <span className="bg-black/80 border border-white/15 px-1.5 py-0.5 font-mono text-[8px] tracking-wider text-neutral-400 uppercase">
+                                  LOCKED
                                 </span>
                               )}
                             </div>
@@ -689,9 +695,11 @@ export function LandshipMapModal({
                               className={`text-[11px] sm:text-xs font-semibold leading-tight line-clamp-2 ${
                                 isCurrent
                                   ? "text-cyan-200"
-                                  : isReachable
+                                  : isDirect
                                     ? "text-white group-hover:text-cyan-200"
-                                    : "text-neutral-300"
+                                    : isMultiHop
+                                      ? "text-neutral-200 group-hover:text-amber-200"
+                                      : "text-neutral-500"
                               }`}
                             >
                               {loc.name}
@@ -729,35 +737,28 @@ export function LandshipMapModal({
               <div className="mt-0.5 font-mono text-[10px] tracking-wider text-neutral-400 truncate">
                 {inspectedLocation.id === scene.location.id ? (
                   <span className="text-cyan-300">YOU ARE CURRENTLY IN THIS SECTOR</span>
-                ) : accessById.get(inspectedLocation.id)?.allowed ? (
-                  <span className="text-emerald-300">
-                    DIRECT ROUTE AVAILABLE — CLICK TO TRAVEL (+
-                    {typeof inspectedLocation.travelMinutes === "number"
-                      ? inspectedLocation.travelMinutes
-                      : 10}
-                    M)
-                  </span>
-                ) : shortestPath && shortestPath.length > 1 ? (
-                  <span className="text-amber-300">
-                    ROUTE:{" "}
-                    {shortestPath
+                ) : inspectedRoute && inspectedRoute.path.length > 1 ? (
+                  <span className={accessById.get(inspectedLocation.id)?.allowed ? "text-emerald-300" : "text-amber-300"}>
+                    ROUTE (+{inspectedRoute.totalMinutes}M):{" "}
+                    {inspectedRoute.path
                       .map((id) => locationById.get(id)?.name ?? id)
                       .join(" → ")}
                   </span>
                 ) : (
-                  <span>{accessById.get(inspectedLocation.id)?.reason ?? "NOT DIRECTLY CONNECTED"}</span>
+                  <span>{accessById.get(inspectedLocation.id)?.reason ?? "UNREACHABLE"}</span>
                 )}
               </div>
             </div>
           ) : (
             <div className="font-mono text-[10px] tracking-wider text-neutral-400 uppercase">
-              TAP OR CLICK ANY GREEN-BORDERED SECTOR TO TRAVEL DIRECTLY · SELECT DISTANT SECTORS TO VIEW ROUTE
+              CLICK ANY CONNECTED SECTOR TO TRAVEL — TIME COST SCALES AUTOMATICALLY ALONG THE ROUTE
             </div>
           )}
 
           {inspectedLocation &&
             inspectedLocation.id !== scene.location.id &&
-            accessById.get(inspectedLocation.id)?.allowed && (
+            (accessById.get(inspectedLocation.id)?.allowed ||
+              Boolean(routeById.get(inspectedLocation.id))) && (
               <button
                 type="button"
                 disabled={busy}
@@ -767,7 +768,7 @@ export function LandshipMapModal({
                 }}
                 className="shrink-0 border border-cyan-400 bg-cyan-950/80 px-3.5 py-1.5 font-mono text-[10px] font-semibold tracking-widest text-cyan-100 uppercase hover:bg-cyan-900 cursor-pointer disabled:opacity-50"
               >
-                TRAVEL NOW
+                TRAVEL (+{routeById.get(inspectedLocation.id)?.totalMinutes ?? inspectedLocation.travelMinutes ?? 10}M)
               </button>
             )}
         </div>

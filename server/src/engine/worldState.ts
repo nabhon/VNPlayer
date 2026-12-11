@@ -1,5 +1,6 @@
 import {
   checkLocationAccess,
+  findLocationRoute,
   getPrivateRoomId,
   MAX_OPERATOR_TRUST,
   resolveBaseSprite,
@@ -1134,6 +1135,7 @@ export class WorldStateManager {
     const current = this.currentLocationId
       ? locations.find((l) => l.id === this.currentLocationId)
       : null;
+    let computedRouteMinutes: number | undefined;
     if (!current || current.id !== target.id) {
       const hasValidPrivateInvite =
         Boolean(target.isPrivateRoom) &&
@@ -1161,7 +1163,16 @@ export class WorldStateManager {
             : undefined
       );
       if (!access.allowed) {
-        throw new Error(access.reason || `Cannot move to ${target.name}`);
+        // Allow multi-hop travel along connected public sectors and sum total path travel time
+        const multiHopRoute =
+          current && !target.isPrivateRoom
+            ? findLocationRoute(current, target, locations, this.clock.minuteOfDay)
+            : null;
+        if (multiHopRoute) {
+          computedRouteMinutes = multiHopRoute.totalMinutes;
+        } else {
+          throw new Error(access.reason || `Cannot move to ${target.name}`);
+        }
       }
     }
     this.privateRoomInvite = null;
@@ -1174,9 +1185,11 @@ export class WorldStateManager {
       const effectiveTravel =
         typeof travelMinutes === "number"
           ? travelMinutes
-          : typeof target.travelMinutes === "number"
-            ? target.travelMinutes
-            : 10;
+          : typeof computedRouteMinutes === "number"
+            ? computedRouteMinutes
+            : typeof target.travelMinutes === "number"
+              ? target.travelMinutes
+              : 10;
       this.currentLocationId = target.id;
       this.clock = advanceClock(this.clock, effectiveTravel);
       this.applyPassiveRestRecovery(effectiveTravel, characters, locations);

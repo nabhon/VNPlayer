@@ -135,6 +135,103 @@ export function checkLocationAccess(
   return { allowed: true };
 }
 
+export interface LocationRouteResult {
+  /** Ordered location IDs from start (inclusive) to target (inclusive). */
+  path: string[];
+  /** Cumulative travel minutes along all hops after the starting location. */
+  totalMinutes: number;
+}
+
+/**
+ * Finds the shortest-time multi-hop route between two locations respecting
+ * adjacency (connectedLocationIds), accessHours, and private-room boundaries.
+ */
+export function findLocationRoute(
+  fromLocation: LocationConfig | null | undefined,
+  targetLocation: LocationConfig,
+  allLocations: readonly LocationConfig[],
+  minuteOfDay: number
+): LocationRouteResult | null {
+  if (!fromLocation || fromLocation.id === targetLocation.id) {
+    return { path: [targetLocation.id], totalMinutes: 0 };
+  }
+
+  // Private rooms can never be entered via multi-hop navigation
+  if (targetLocation.isPrivateRoom) {
+    return null;
+  }
+
+  // Direct access check first (also handles exiting a private room to any open public sector)
+  if (checkLocationAccess(fromLocation, targetLocation, minuteOfDay).allowed) {
+    const mins =
+      typeof targetLocation.travelMinutes === "number"
+        ? targetLocation.travelMinutes
+        : 10;
+    return { path: [fromLocation.id, targetLocation.id], totalMinutes: mins };
+  }
+
+  // Dijkstra over public locations using each hop's travelMinutes
+  const byId = new Map<string, LocationConfig>();
+  for (const loc of allLocations) {
+    byId.set(loc.id, loc);
+  }
+  byId.set(fromLocation.id, fromLocation);
+  byId.set(targetLocation.id, targetLocation);
+
+  const dist = new Map<string, number>([[fromLocation.id, 0]]);
+  const prev = new Map<string, string>();
+  const visited = new Set<string>();
+  const queue: string[] = [fromLocation.id];
+
+  while (queue.length > 0) {
+    queue.sort((a, b) => (dist.get(a) ?? Infinity) - (dist.get(b) ?? Infinity));
+    const curId = queue.shift()!;
+    if (visited.has(curId)) continue;
+    visited.add(curId);
+
+    if (curId === targetLocation.id) break;
+
+    const curLoc = byId.get(curId);
+    if (!curLoc) continue;
+    const curDist = dist.get(curId) ?? 0;
+
+    // Candidate neighbors: explicit connectedLocationIds when present, otherwise all public locations
+    const candidates: LocationConfig[] =
+      curLoc.connectedLocationIds && curLoc.connectedLocationIds.length > 0
+        ? curLoc.connectedLocationIds
+            .map((id) => byId.get(id))
+            .filter((l): l is LocationConfig => Boolean(l && !l.isPrivateRoom))
+        : allLocations.filter((l) => !l.isPrivateRoom && l.id !== curId);
+
+    for (const nextLoc of candidates) {
+      if (visited.has(nextLoc.id)) continue;
+      if (!checkLocationAccess(curLoc, nextLoc, minuteOfDay).allowed) continue;
+
+      const stepMins =
+        typeof nextLoc.travelMinutes === "number" ? nextLoc.travelMinutes : 10;
+      const alt = curDist + stepMins;
+      if (alt < (dist.get(nextLoc.id) ?? Infinity)) {
+        dist.set(nextLoc.id, alt);
+        prev.set(nextLoc.id, curId);
+        queue.push(nextLoc.id);
+      }
+    }
+  }
+
+  const totalMinutes = dist.get(targetLocation.id);
+  if (totalMinutes === undefined) return null;
+
+  const path: string[] = [];
+  let cursor: string | undefined = targetLocation.id;
+  while (cursor) {
+    path.unshift(cursor);
+    if (cursor === fromLocation.id) break;
+    cursor = prev.get(cursor);
+  }
+  if (path[0] !== fromLocation.id) return null;
+  return { path, totalMinutes };
+}
+
 export function getLocationBackgroundUrl(
   locationId: string,
   backgroundFilename: string
