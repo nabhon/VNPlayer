@@ -159,6 +159,14 @@
     drop-shadow(0 0 18px rgba(34, 211, 238, 0.45));
   opacity: 0.78;
   animation: ak-holo-flicker 5s infinite;
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, black 10%, black 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, black 10%, black 100%);
+  mask-composite: intersect;
 }
 
 .ak-hologram-scanlines {
@@ -170,4 +178,12 @@
     transparent 4px
   );
   mix-blend-mode: screen;
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0%, black 18%, black 82%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, black 14%, black 86%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent 0%, black 18%, black 82%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, black 14%, black 86%, transparent 100%);
+  mask-composite: intersect;
 }

@@ -83,7 +83,8 @@ function resolveLocationSuggestion(
   allLocations?: readonly LoadedLocation[],
   currentLocationId?: string,
   speakerCharacterId?: string,
-  onlyOwnPrivateRoom = false
+  isRemoteCall = false,
+  speakerLocationId?: string | null
 ): LocationMoveSuggestion | undefined {
   if (!rawLocation?.trim() || !allLocations || allLocations.length === 0) {
     return undefined;
@@ -100,12 +101,17 @@ function resolveLocationSuggestion(
   if (match.isPrivateRoom && match.ownerCharacterId !== speakerCharacterId) {
     return undefined;
   }
-  // During a remote call, <move> is only permitted for inviting the player to the speaker's own private room
-  if (
-    onlyOwnPrivateRoom &&
-    !(match.isPrivateRoom && match.ownerCharacterId === speakerCharacterId)
-  ) {
-    return undefined;
+  // During a remote call, <move> is only permitted for:
+  // 1. Inviting the player to the speaker's own private room, OR
+  // 2. Letting the player come meet the speaker at the speaker's current location.
+  if (isRemoteCall) {
+    const isOwnPrivateRoom =
+      Boolean(match.isPrivateRoom) && match.ownerCharacterId === speakerCharacterId;
+    const isSpeakerCurrentLocation =
+      Boolean(speakerLocationId) && match.id === speakerLocationId;
+    if (!isOwnPrivateRoom && !isSpeakerCurrentLocation) {
+      return undefined;
+    }
   }
   return {
     locationId: match.id,
@@ -119,7 +125,8 @@ function parseMoveTag(
   allLocations?: readonly LoadedLocation[],
   currentLocationId?: string,
   speakerCharacterId?: string,
-  onlyOwnPrivateRoom = false
+  isRemoteCall = false,
+  speakerLocationId?: string | null
 ): LocationMoveSuggestion | undefined {
   const match = /<(?:move|suggest_move)\b([^>]*)\/?>/i.exec(rawText);
   if (!match) return undefined;
@@ -131,7 +138,8 @@ function parseMoveTag(
     allLocations,
     currentLocationId,
     speakerCharacterId,
-    onlyOwnPrivateRoom
+    isRemoteCall,
+    speakerLocationId
   );
 }
 
@@ -218,7 +226,8 @@ export function parseTagTurn(
   fallbackFace = "neutral",
   allLocations?: readonly LoadedLocation[],
   currentLocationId?: string,
-  isRemoteCall = false
+  isRemoteCall = false,
+  speakerLocationId?: string | null
 ): VNTurnResponse {
   const safeMax = Math.max(1, Math.min(3, Math.floor(maxBeats)));
   const moodUpdate = parseStateTag(rawText);
@@ -227,7 +236,8 @@ export function parseTagTurn(
     allLocations,
     currentLocationId,
     character.id,
-    isRemoteCall
+    isRemoteCall,
+    speakerLocationId
   );
   const comeOverSuggestion = isRemoteCall
     ? parseComeOverTag(rawText, character.id, allLocations, currentLocationId)
@@ -287,7 +297,8 @@ export function parseToolTurn(
   fallbackFace = "neutral",
   allLocations?: readonly LoadedLocation[],
   currentLocationId?: string,
-  isRemoteCall = false
+  isRemoteCall = false,
+  speakerLocationId?: string | null
 ): VNTurnResponse {
   const safeMax = Math.max(1, Math.min(3, Math.floor(maxBeats)));
   if (!toolArgs || typeof toolArgs !== "object") {
@@ -366,7 +377,8 @@ export function parseToolTurn(
     allLocations,
     currentLocationId,
     character.id,
-    isRemoteCall
+    isRemoteCall,
+    speakerLocationId
   );
 
   let comeOverSuggestion: ComeOverSuggestion | undefined;

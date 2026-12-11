@@ -15,26 +15,34 @@ export function buildDeliverVnTurnTool(
   maxBeats = 3,
   availableLocationIds: readonly string[] = [],
   isRemoteCall = false,
-  ownPrivateRoomId?: string
+  ownPrivateRoomId?: string,
+  speakerLocationId?: string | null
 ) {
+  const remoteInviteIds = [
+    ...new Set(
+      [speakerLocationId, ownPrivateRoomId].filter(
+        (id): id is string => Boolean(id)
+      )
+    ),
+  ];
   const movementProp = isRemoteCall
     ? {
         agreeToComeOver: {
           type: "object",
           description:
-            "Optional: ONLY include if the player asked you to come over to their location AND you genuinely agree in-character to head over. Omit if you refuse or hesitate.",
+            "Optional: ONLY include if the player asked YOU to come over to their location AND you genuinely agree in-character to head over. Never use this when the player offered to come meet you instead.",
           properties: {
             reason: { type: "string" },
           },
         },
-        ...(ownPrivateRoomId
+        ...(remoteInviteIds.length > 0
           ? {
               suggestMove: {
                 type: "object",
                 description:
-                  "Optional: ONLY include if you choose to invite the player to visit your own private room.",
+                  "Optional: ONLY include if the player asks to come meet you at your current location (or you invite them to your current location or your own private room) AND you agree.",
                 properties: {
-                  locationId: { type: "string", enum: [ownPrivateRoomId] },
+                  locationId: { type: "string", enum: remoteInviteIds },
                   reason: { type: "string" },
                 },
                 required: ["locationId"],
@@ -184,7 +192,10 @@ export class OpenAICompatibleProvider implements LLMProvider {
           preset.maxBeats || 3,
           otherLocIds,
           Boolean(ctx.isRemoteCall),
-          ownPrivateRoom?.id
+          ownPrivateRoom?.id,
+          ctx.characterLocationId && ctx.characterLocationId !== ctx.location.id
+            ? ctx.characterLocationId
+            : null
         ),
       ];
       payload.tool_choice = {

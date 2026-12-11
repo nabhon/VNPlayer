@@ -74,6 +74,8 @@ function isMinuteWithinHours(minuteOfDay: number, hours: LocationAccessHours): b
 export interface LocationAccessOptions {
   viaAiInvite?: boolean;
   invitingCharacterIds?: readonly string[];
+  /** Allows direct travel to a public sector without strict 1-hop adjacency (e.g., AI-approved remote meetup). */
+  bypassAdjacency?: boolean;
 }
 
 /**
@@ -105,6 +107,7 @@ export function checkLocationAccess(
   }
 
   if (
+    !options?.bypassAdjacency &&
     fromLocation &&
     !fromLocation.isPrivateRoom &&
     fromLocation.connectedLocationIds &&

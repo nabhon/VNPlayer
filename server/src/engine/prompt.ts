@@ -46,6 +46,7 @@ export interface BuildPromptInput {
   playerName?: string;
   userPersona?: UserPersona;
   isRemoteCall?: boolean;
+  characterLocationId?: string | null;
   characterLocationName?: string | null;
   isCharacterResting?: boolean;
   priorMissedCallsTonight?: number;
@@ -202,6 +203,7 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
     playerName = "Doctor",
     userPersona,
     isRemoteCall = false,
+    characterLocationId,
     characterLocationName,
     isCharacterResting = false,
     priorMissedCallsTonight = 0,
@@ -230,7 +232,9 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
       clock.minuteOfDay,
       character.id
     ),
-    nearbyNpcs: formatNearbyNpcs(nearbyNpcs, character.id, allCharacters),
+    nearbyNpcs: isRemoteCall
+      ? "None (remote comms call)"
+      : formatNearbyNpcs(nearbyNpcs, character.id, allCharacters),
     gender: character.attributes.gender,
     race: character.attributes.race || character.attributes.species || "Unknown",
     species: character.attributes.race || character.attributes.species || "Unknown",
@@ -392,21 +396,31 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
     });
   }
 
-  // Long-distance PRTS hologram/comms call rules
+  // Long-distance mobile PRTS comms call rules
   if (isRemoteCall) {
     const charLocDesc = characterLocationName?.trim()
       ? characterLocationName.trim()
       : "another sector / off-duty";
+    const charLocId = characterLocationId?.trim() || null;
+    const isInOwnPrivateRoom = Boolean(
+      ownPrivateRoom && charLocId === ownPrivateRoom.id
+    );
     const callLines: string[] = [
       `[Long-Distance Comms Call Active]`,
-      `You are speaking with ${effectiveUserName} over a LONG-DISTANCE Rhodes Island PRTS hologram/comms call — NOT face-to-face.`,
-      `${effectiveUserName} is currently at ${location.name}. You (${character.name}) are at ${charLocDesc}${isCharacterResting ? " (currently resting/off-shift)" : ""}.`,
-      `PHYSICAL DISTANCE RULES: Do NOT describe any physical contact or in-person actions with ${effectiveUserName} (no touching, hugging, handing over items, standing right next to them, looking over their shoulder, pouring drinks, etc.). Any *action* beats must stay strictly on your own end of the comms feed (e.g., adjusting your comms terminal, leaning back, sighing into the mic, glancing at your screen).`,
-      `COMING OVER: Do NOT use <move /> for public sectors during a call. If ${effectiveUserName} asks you to come over to ${location.name}, decide in-character whether you agree or refuse based on your mood, morale (${characterState.energy}%), trust (${characterState.trust}%), time of day (${clock.formattedTime}, ${clock.period}), and personality. You do NOT have to agree. ONLY if you genuinely agree to head over to ${location.name}, include ${preset.controlMode === "tools" ? 'agreeToComeOver: { reason: "..." } in deliver_vn_turn' : '<come_over reason="brief in-character note" /> at the very end of your response'}. If you refuse or hesitate, do NOT include it.`,
+      `You are speaking with ${effectiveUserName} over a LONG-DISTANCE mobile PRTS comms / phone call (handheld comms device / earpiece) — NOT face-to-face and NOT a physical hologram projector.`,
+      `${effectiveUserName} is currently at ${location.name}. You (${character.name}) are at ${charLocDesc}${charLocId ? ` (location id: ${charLocId})` : ""}${isCharacterResting ? " (currently resting/off-shift)" : ""}.`,
+      `PHYSICAL DISTANCE RULES: Do NOT describe any physical contact or in-person actions with ${effectiveUserName} (no touching, hugging, handing over items, standing right next to them, looking over their shoulder, pouring drinks, etc.), and do NOT describe hologram projectors or floating projections. Any *action* beats must stay strictly on your own end of the phone/comms call (e.g., holding your comms device, tapping your earpiece, leaning back, sighing into the mic, glancing at your phone screen).`,
+      `MEETING UP — DIRECTION MATTERS (DO NOT CONFUSE THESE TWO):`,
+      `1) YOU GOING TO ${effectiveUserName.toUpperCase()} (<come_over>): ONLY if ${effectiveUserName} asks YOU to come over to ${location.name} (and you genuinely agree in-character based on mood, morale ${characterState.energy}%, trust ${characterState.trust}%, time ${clock.formattedTime} ${clock.period}, and personality), emit ${preset.controlMode === "tools" ? 'agreeToComeOver: { reason: "..." } in deliver_vn_turn' : '<come_over reason="brief in-character note" /> at the very end of your response'}. NEVER emit this if ${effectiveUserName} offered to come meet YOU instead.`,
     ];
+    if (charLocId && !isInOwnPrivateRoom) {
+      callLines.push(
+        `2) ${effectiveUserName.toUpperCase()} COMING TO MEET YOU (<move>): If ${effectiveUserName} asks to come meet YOU at ${charLocDesc} (or you invite them to come over to where you are right now) and you agree, emit ${preset.controlMode === "tools" ? `suggestMove: { locationId: "${charLocId}", reason: "..." }` : `<move location="${charLocId}" reason="brief in-character note" />`}. Do NOT use <move /> for unrelated sectors where you aren't located.`
+      );
+    }
     if (ownPrivateRoom) {
       callLines.push(
-        `PRIVATE ROOM INVITE: Your private room is ${ownPrivateRoom.name} (id: ${ownPrivateRoom.id}). If ${effectiveUserName} asks to visit your room (or you choose to invite them over to your room), you may emit ${preset.controlMode === "tools" ? `suggestMove: { locationId: "${ownPrivateRoom.id}", reason: "..." }` : `<move location="${ownPrivateRoom.id}" reason="..." />`}.`
+        `${charLocId && !isInOwnPrivateRoom ? "3)" : "2)"} PRIVATE ROOM INVITE (<move>): Your private room is ${ownPrivateRoom.name} (id: ${ownPrivateRoom.id}). If ${effectiveUserName} asks to visit your room (or you choose to invite them over to your room) and you agree, emit ${preset.controlMode === "tools" ? `suggestMove: { locationId: "${ownPrivateRoom.id}", reason: "..." }` : `<move location="${ownPrivateRoom.id}" reason="brief in-character note" />`}. You do NOT have to agree if your Trust (${characterState.trust}%) or mood does not warrant it.`
       );
     }
     if (priorMissedCallsTonight > 0) {

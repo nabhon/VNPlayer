@@ -1087,7 +1087,9 @@ export function VNStage({
           >
             {moving
               ? "Relocating..."
-              : `Go to ${pendingMove.locationName} with ${activeSpeaker.name} (+10m)`}
+              : isRemoteCall
+                ? `Head over to ${pendingMove.locationName} to meet ${activeSpeaker.name} (+10m)`
+                : `Go to ${pendingMove.locationName} with ${activeSpeaker.name} (+10m)`}
           </button>
 
           <button
@@ -1096,7 +1098,7 @@ export function VNStage({
             onClick={() => setPendingMove(null)}
             className="ak-choice-bar w-full max-w-2xl px-6 py-3 sm:py-3.5 text-center text-sm sm:text-base font-normal tracking-wide text-neutral-300 transition hover:bg-neutral-800/90 hover:border-white hover:text-white disabled:opacity-50 cursor-pointer"
           >
-            Stay here for now
+            {isRemoteCall ? "Keep talking on comms for now" : "Stay here for now"}
           </button>
         </div>
       )}

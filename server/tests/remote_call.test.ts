@@ -353,15 +353,18 @@ describe("Remote Call, Night Pickup Rolls, & Come-Over Feature", () => {
         memory: { characterId: "hana", summary: "", lastSummarizedMsgId: 0 },
         playerMessage: "Can you come over?",
         isRemoteCall: true,
+        characterLocationId: "dorm",
         characterLocationName: "Dormitory",
         priorMissedCallsTonight: 2,
       });
 
       const joined = built.messages.map((m) => m.content).join("\n");
       expect(joined).toContain("[Long-Distance Comms Call Active]");
-      expect(joined).toContain("NOT face-to-face");
+      expect(joined).toContain("mobile PRTS comms / phone call");
+      expect(joined).toContain("NOT face-to-face and NOT a physical hologram projector");
       expect(joined).toContain("Dormitory");
       expect(joined).toContain("<come_over");
+      expect(joined).toContain('<move location="dorm"');
       expect(joined).toContain("calling you 2 time(s) tonight");
       expect(joined).not.toContain("[People Nearby in Command Office]");
     } finally {
@@ -514,6 +517,106 @@ describe("Remote Call, Night Pickup Rolls, & Come-Over Feature", () => {
       expect(arriveData.mode).toBe("arrival");
       expect(arriveData.beats[0]?.dialogue).toContain("in person");
       expect(provider.lastCtx?.isRemoteCall).toBe(false);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  test("remote call allows <move> to operator's current public sector so player can go meet them", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "vnplayer-call-meetup-"));
+    try {
+      await seedWorld(dir);
+      // Make dorm non-adjacent to office to verify remote meetup bypasses 1-hop adjacency
+      await writeFile(
+        join(dir, "locations", "office", "location.json"),
+        JSON.stringify({
+          id: "office",
+          name: "Command Office",
+          description: "Command Office.",
+          background: "bg.webp",
+          connectedLocationIds: ["hallway"],
+          slots: [{ id: "s1", xPercent: 50, yPercent: 50, scale: 1, zIndex: 1 }],
+        }),
+        "utf-8"
+      );
+
+      const provider: LLMProvider = {
+        kind: "test",
+        model: "test",
+        async generateTurn() {
+          return {
+            rawText:
+              '<beat face="happy">"Sure, come on down to the Dormitory. I am here now."</beat><move location="dorm" reason="Meet me at the Dormitory" /><state mood="happy" trust_delta="1" morale_delta="0" note="Waiting at Dormitory" />',
+          };
+        },
+        async summarize() {
+          return "summary";
+        },
+        async testConnection() {
+          return { ok: true, message: "ok" };
+        },
+      };
+
+      const app = createApp({
+        dataRoot: dir,
+        worldStateOptions: {
+          initialLocationId: "office",
+          initialDay: 1,
+          initialMinuteOfDay: 600, // 10:00
+        },
+        provider,
+      });
+
+      // Player asks to go meet Hana at her current public sector (dorm)
+      const turnRes = await app.request("/api/chat/turn", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          characterId: "hana",
+          message: "Can I come over to the Dormitory to meet you?",
+          isRemoteCall: true,
+        }),
+      });
+      const turnData = (await turnRes.json()) as ChatTurnResult;
+      expect(turnData.comeOverSuggestion).toBeUndefined();
+      expect(turnData.moveSuggestion?.locationId).toBe("dorm");
+
+      // Player accepts -> POST /api/world/move relocates player to dorm even though non-adjacent
+      const moveRes = await app.request("/api/world/move", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          targetLocationId: "dorm",
+          companionCharacterIds: ["hana"],
+        }),
+      });
+      expect(moveRes.status).toBe(200);
+      const nextScene = (await moveRes.json()) as RoamSceneState;
+      expect(nextScene.location.id).toBe("dorm");
+      expect(nextScene.presentNpcs.some((n) => n.characterId === "hana")).toBe(true);
+
+      // Unrelated public sector should still be rejected during a remote call
+      const unrelated = parseTagTurn(
+        '<beat face="neutral">"Let us meet somewhere else."</beat><move location="office" reason="unrelated" />',
+        {
+          id: "hana",
+          name: "Hana",
+          availableBases: ["default"],
+          availableFaces: ["neutral"],
+        } as unknown as LoadedCharacter,
+        "default",
+        3,
+        "neutral",
+        [
+          { id: "office", name: "Command Office", isPrivateRoom: false } as LoadedLocation,
+          { id: "dorm", name: "Dormitory", isPrivateRoom: false } as LoadedLocation,
+          { id: "cafe", name: "Cafeteria", isPrivateRoom: false } as LoadedLocation,
+        ],
+        "cafe",
+        true,
+        "dorm"
+      );
+      expect(unrelated.moveSuggestion).toBeUndefined();
     } finally {
       await rm(dir, { recursive: true, force: true });
     }

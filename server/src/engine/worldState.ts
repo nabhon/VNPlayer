@@ -89,6 +89,7 @@ export class WorldStateManager {
   private currentLocationId: string | null;
   private companionOverride: { characterIds: string[]; locationId: string } | null = null;
   private privateRoomInvite: { locationId: string; ownerCharacterId: string } | null = null;
+  private remoteMeetupInvite: { locationId: string; characterId: string } | null = null;
   private missedCallsNightKey: number | null = null;
   private missedCallsByChar = new Map<string, number>();
   private runtimeStates = new Map<string, CharacterRuntimeState>();
@@ -857,6 +858,7 @@ export class WorldStateManager {
     this.shuffleSeed += 1;
     this.companionOverride = null;
     this.privateRoomInvite = null;
+    this.remoteMeetupInvite = null;
     this.invalidateSceneCache();
     return this.getScene(characters, locations, roamingMode);
   }
@@ -1044,6 +1046,10 @@ export class WorldStateManager {
     this.privateRoomInvite = { ownerCharacterId, locationId };
   }
 
+  grantRemoteMeetupInvite(characterId: string, locationId: string): void {
+    this.remoteMeetupInvite = { characterId, locationId };
+  }
+
   getScene(
     characters: readonly LoadedCharacter[],
     locations: readonly LoadedLocation[],
@@ -1136,6 +1142,11 @@ export class WorldStateManager {
         this.privateRoomInvite?.ownerCharacterId === target.ownerCharacterId &&
         Boolean(companionCharacterIds?.includes(target.ownerCharacterId!));
 
+      const hasValidRemoteMeetup =
+        !target.isPrivateRoom &&
+        this.remoteMeetupInvite?.locationId === target.id &&
+        Boolean(companionCharacterIds?.includes(this.remoteMeetupInvite.characterId));
+
       const access = checkLocationAccess(
         current,
         target,
@@ -1145,13 +1156,16 @@ export class WorldStateManager {
               viaAiInvite: true,
               invitingCharacterIds: companionCharacterIds,
             }
-          : undefined
+          : hasValidRemoteMeetup
+            ? { bypassAdjacency: true }
+            : undefined
       );
       if (!access.allowed) {
         throw new Error(access.reason || `Cannot move to ${target.name}`);
       }
     }
     this.privateRoomInvite = null;
+    this.remoteMeetupInvite = null;
     this.companionOverride =
       companionCharacterIds && companionCharacterIds.length > 0
         ? { characterIds: [...new Set(companionCharacterIds)], locationId: target.id }
@@ -1291,6 +1305,7 @@ export class WorldStateManager {
     this.clock = skipToPeriod(this.clock, targetPeriod);
     this.companionOverride = null;
     this.privateRoomInvite = null;
+    this.remoteMeetupInvite = null;
     this.syncMissedCallsNight();
     if (this.clock.day > prevClock.day) {
       this.applyOvernightRestRecovery(characters, locations);
@@ -1313,6 +1328,7 @@ export class WorldStateManager {
     this.clock = advanceClock(this.clock, safeMinutes);
     this.companionOverride = null;
     this.privateRoomInvite = null;
+    this.remoteMeetupInvite = null;
     this.syncMissedCallsNight();
     if (this.clock.day > prevDay) {
       this.applyOvernightRestRecovery(characters, locations);
@@ -1331,6 +1347,7 @@ export class WorldStateManager {
     this.clock = sleepUntilMorning(this.clock, 480);
     this.companionOverride = null;
     this.privateRoomInvite = null;
+    this.remoteMeetupInvite = null;
     this.syncMissedCallsNight();
     this.applyOvernightRestRecovery(characters, locations);
     this.persistWorldToDb();

@@ -19,6 +19,7 @@ export interface ProviderTurnContext {
   preset: PresetConfig;
   messages: readonly ChatMessagePayload[];
   isRemoteCall?: boolean;
+  characterLocationId?: string | null;
 }
 
 export interface ProviderTurnOutput {

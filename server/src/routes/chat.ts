@@ -248,6 +248,7 @@ export function createChatRoutes(
       playerName: worldState.getPlayerName(),
       userPersona: configManager.getUserPersona(),
       isRemoteCall,
+      characterLocationId: charLocInfo?.locationId,
       characterLocationName: charLocInfo?.locationName,
       isCharacterResting: charLocInfo?.isResting,
     });
@@ -263,6 +264,7 @@ export function createChatRoutes(
       preset,
       messages: builtPrompt.messages,
       isRemoteCall,
+      characterLocationId: charLocInfo?.locationId,
     });
 
     const maxBeats = preset.maxBeats || 3;
@@ -275,7 +277,8 @@ export function createChatRoutes(
           characterState.currentFace,
           data.locations,
           scene.location.id,
-          isRemoteCall
+          isRemoteCall,
+          charLocInfo?.locationId
         )
       : parseTagTurn(
           providerOutput.rawText,
@@ -285,11 +288,14 @@ export function createChatRoutes(
           characterState.currentFace,
           data.locations,
           scene.location.id,
-          isRemoteCall
+          isRemoteCall,
+          charLocInfo?.locationId
         );
 
     if (parsed.moveSuggestion?.locationId === getPrivateRoomId(character.id)) {
       worldState.grantPrivateRoomInvite(character.id, parsed.moveSuggestion.locationId);
+    } else if (isRemoteCall && parsed.moveSuggestion) {
+      worldState.grantRemoteMeetupInvite(character.id, parsed.moveSuggestion.locationId);
     }
 
     const { characterState: updatedState, clock } = worldState.recordChatTurn(
@@ -462,6 +468,7 @@ export function createChatRoutes(
       playerName: worldState.getPlayerName(),
       userPersona: configManager.getUserPersona(),
       isRemoteCall,
+      characterLocationId: charLocInfo?.locationId,
       characterLocationName: charLocInfo?.locationName,
       isCharacterResting: charLocInfo?.isResting,
       priorMissedCallsTonight,
@@ -478,6 +485,7 @@ export function createChatRoutes(
       preset,
       messages: builtPrompt.messages,
       isRemoteCall,
+      characterLocationId: charLocInfo?.locationId,
     });
 
     const maxBeats = Math.min(2, preset.maxBeats || 3);
@@ -490,7 +498,8 @@ export function createChatRoutes(
           characterState.currentFace,
           data.locations,
           scene.location.id,
-          isRemoteCall
+          isRemoteCall,
+          charLocInfo?.locationId
         )
       : parseTagTurn(
           providerOutput.rawText,
@@ -500,7 +509,8 @@ export function createChatRoutes(
           characterState.currentFace,
           data.locations,
           scene.location.id,
-          isRemoteCall
+          isRemoteCall,
+          charLocInfo?.locationId
         );
 
     const { characterState: updatedState, clock } = worldState.recordOpeningTurn(
@@ -718,6 +728,7 @@ export function createChatRoutes(
       playerName: worldState.getPlayerName(),
       userPersona: configManager.getUserPersona(),
       isRemoteCall,
+      characterLocationId: charLocInfo?.locationId,
       characterLocationName: charLocInfo?.locationName,
       isCharacterResting: charLocInfo?.isResting,
     });
@@ -733,6 +744,7 @@ export function createChatRoutes(
       preset,
       messages: builtPrompt.messages,
       isRemoteCall,
+      characterLocationId: charLocInfo?.locationId,
     });
 
     const maxBeats = preset.maxBeats || 3;
@@ -745,7 +757,8 @@ export function createChatRoutes(
           characterState.currentFace,
           data.locations,
           scene.location.id,
-          isRemoteCall
+          isRemoteCall,
+          charLocInfo?.locationId
         )
       : parseTagTurn(
           providerOutput.rawText,
@@ -755,11 +768,14 @@ export function createChatRoutes(
           characterState.currentFace,
           data.locations,
           scene.location.id,
-          isRemoteCall
+          isRemoteCall,
+          charLocInfo?.locationId
         );
 
     if (parsed.moveSuggestion?.locationId === getPrivateRoomId(character.id)) {
       worldState.grantPrivateRoomInvite(character.id, parsed.moveSuggestion.locationId);
+    } else if (isRemoteCall && parsed.moveSuggestion) {
+      worldState.grantRemoteMeetupInvite(character.id, parsed.moveSuggestion.locationId);
     }
 
     const { characterState: updatedState, clock } =
