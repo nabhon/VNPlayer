@@ -418,6 +418,7 @@ export function createChatRoutes(
       elapsedMinutes < threshold &&
       lastAssistant?.beats
     ) {
+      worldState.pinCharacterAtLocation(character.id, scene.location.id);
       const res: OpenConversationResult = {
         mode: "resume",
         elapsedMinutes,

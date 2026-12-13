@@ -160,8 +160,44 @@ export class WorldStateManager {
     this.relationships = this.repo
       ? this.repo.getRelationshipsForSave(save.id)
       : new Map();
+    const savedCompanion = this.repo?.getSetting<{
+      characterIds: string[];
+      locationId: string;
+    } | null>(`companion_override:${save.id}`);
+    this.companionOverride =
+      savedCompanion &&
+      Array.isArray(savedCompanion.characterIds) &&
+      typeof savedCompanion.locationId === "string"
+        ? savedCompanion
+        : null;
     this.chatHistories.clear();
     this.characterMemories.clear();
+    this.invalidateSceneCache();
+  }
+
+  private persistCompanionOverride(): void {
+    this.repo?.setSetting(
+      `companion_override:${this.activeSaveId}`,
+      this.companionOverride
+    );
+  }
+
+  /**
+   * Keeps an operator present at the given face-to-face location until the next
+   * explicit time pass (wait / sleep / skipToPeriod), location move, or shuffle.
+   */
+  pinCharacterAtLocation(characterId: string, locationId: string): void {
+    if (!locationId || locationId === "comms_call") return;
+    const existingIds =
+      this.companionOverride && this.companionOverride.locationId === locationId
+        ? this.companionOverride.characterIds
+        : [];
+    if (existingIds.includes(characterId)) return;
+    this.companionOverride = {
+      locationId,
+      characterIds: [...existingIds, characterId],
+    };
+    this.persistCompanionOverride();
     this.invalidateSceneCache();
   }
 
@@ -511,6 +547,7 @@ export class WorldStateManager {
     }
     state.lastInteractedDay = this.clock.day;
     state.lastInteractedMinute = this.clock.minuteOfDay;
+    this.pinCharacterAtLocation(speaker.id, locationId);
 
     if (this.repo) {
       this.repo.appendChatMessage({
@@ -767,6 +804,7 @@ export class WorldStateManager {
     }
     state.lastInteractedDay = this.clock.day;
     state.lastInteractedMinute = this.clock.minuteOfDay;
+    this.pinCharacterAtLocation(character.id, locationId);
 
     if (this.repo) {
       this.repo.appendChatMessage({
@@ -822,6 +860,7 @@ export class WorldStateManager {
     if (turn.moodUpdate?.note) state.statusNote = turn.moodUpdate.note;
     state.lastInteractedDay = this.clock.day;
     state.lastInteractedMinute = this.clock.minuteOfDay;
+    this.pinCharacterAtLocation(character.id, locationId);
 
     if (this.repo) {
       this.repo.appendChatMessage({
@@ -851,6 +890,7 @@ export class WorldStateManager {
       this.chatHistories.set(character.id, history);
     }
 
+    this.pinCharacterAtLocation(character.id, locationId);
     this.invalidateSceneCache();
     return { characterState: { ...state }, clock: this.clock };
   }
@@ -953,6 +993,7 @@ export class WorldStateManager {
   ): RoamSceneState {
     this.shuffleSeed += 1;
     this.companionOverride = null;
+    this.persistCompanionOverride();
     this.privateRoomInvite = null;
     this.remoteMeetupInvite = null;
     this.invalidateSceneCache();
@@ -1118,6 +1159,7 @@ export class WorldStateManager {
       locationId: current.id,
       characterIds: [...new Set([...existingIds, char.id])],
     };
+    this.persistCompanionOverride();
 
     const state = this.getCharacterState(char);
     if (state.restingLocationId) {
@@ -1278,6 +1320,7 @@ export class WorldStateManager {
       companionCharacterIds && companionCharacterIds.length > 0
         ? { characterIds: [...new Set(companionCharacterIds)], locationId: target.id }
         : null;
+    this.persistCompanionOverride();
     if (this.currentLocationId !== target.id) {
       const effectiveTravel =
         typeof travelMinutes === "number"
@@ -1414,6 +1457,7 @@ export class WorldStateManager {
     const prevClock = this.clock;
     this.clock = skipToPeriod(this.clock, targetPeriod);
     this.companionOverride = null;
+    this.persistCompanionOverride();
     this.privateRoomInvite = null;
     this.remoteMeetupInvite = null;
     this.syncMissedCallsNight();
@@ -1437,6 +1481,7 @@ export class WorldStateManager {
     const prevDay = this.clock.day;
     this.clock = advanceClock(this.clock, safeMinutes);
     this.companionOverride = null;
+    this.persistCompanionOverride();
     this.privateRoomInvite = null;
     this.remoteMeetupInvite = null;
     this.syncMissedCallsNight();
@@ -1456,6 +1501,7 @@ export class WorldStateManager {
   ): RoamSceneState {
     this.clock = sleepUntilMorning(this.clock, 480);
     this.companionOverride = null;
+    this.persistCompanionOverride();
     this.privateRoomInvite = null;
     this.remoteMeetupInvite = null;
     this.syncMissedCallsNight();

@@ -378,4 +378,53 @@ describe("Auto-Populated Private Rooms & Preferred Rest Time", () => {
       await rm(dir, { recursive: true, force: true });
     }
   });
+
+  test("operator stays in room after leaving conversation or refreshing even past rest/routine time until time passes", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "vnplayer-pin-npc-"));
+    try {
+      await seedPrivateRoomWorld(dir);
+      const provider = new PrivateRoomTestProvider();
+
+      // Start at 21:55 (5 minutes before default 22:00 rest time)
+      const app = createApp({
+        dataRoot: dir,
+        dbPath: ":memory:",
+        provider,
+        worldStateOptions: {
+          initialLocationId: "office",
+          initialDay: 1,
+          initialMinuteOfDay: 21 * 60 + 55, // 21:55
+        },
+      });
+
+      // Chat turn advances clock +5m to 22:00 (Hana's default rest window)
+      const turnRes = await app.request("/api/chat/turn", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ characterId: "hana", message: "Stay a moment." }),
+      });
+      expect(turnRes.status).toBe(200);
+
+      // Leaving conversation / refreshing scene at 22:00: Hana MUST still be in office!
+      const sceneAfterLeave = (await (
+        await app.request("/api/world/scene")
+      ).json()) as RoamSceneState;
+      expect(sceneAfterLeave.clock.minuteOfDay).toBe(22 * 60);
+      expect(sceneAfterLeave.presentNpcs.some((n) => n.characterId === "hana")).toBe(
+        true
+      );
+
+      // Once explicit time passes (wait +30m), pin clears and Hana returns to her private room
+      const afterWait = (await (
+        await app.request("/api/world/wait", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ minutes: 30 }),
+        })
+      ).json()) as RoamSceneState;
+      expect(afterWait.presentNpcs.some((n) => n.characterId === "hana")).toBe(false);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
 });
