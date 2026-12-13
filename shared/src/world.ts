@@ -27,6 +27,19 @@ export interface ActiveScenario {
   startedMinuteOfDay: number;
 }
 
+export interface IncomingCallEvent {
+  id: string;
+  characterId: string;
+  characterName: string;
+  base: BaseKey;
+  face: FaceKey;
+  availableBases: BaseKey[];
+  availableFaces: FaceKey[];
+  callerLocationName: string | null;
+  day: number;
+  minuteOfDay: number;
+}
+
 export type GroupChatMode = "natural" | "manual" | "lively";
 
 export interface CharacterDirectoryEntry {

@@ -161,6 +161,22 @@ export function createConfigRoutes(
     return c.json({ responseLanguage });
   });
 
+  // Do Not Disturb toggle for Incoming PRTS Calls
+  routes.get("/dnd", (c) => {
+    return c.json({ dndEnabled: configManager.getDndEnabled() });
+  });
+
+  routes.put("/dnd", async (c) => {
+    const body = (await c.req.json().catch(() => null)) as {
+      dndEnabled?: boolean;
+    } | null;
+    if (typeof body?.dndEnabled !== "boolean") {
+      return c.json({ error: "dndEnabled must be a boolean" }, 400);
+    }
+    const dndEnabled = configManager.setDndEnabled(body.dndEnabled);
+    return c.json({ dndEnabled });
+  });
+
   // Single Arknights Preset (locked — no multi-preset creation/switching/deletion)
   routes.get("/presets", async (c) => {
     const active = await configManager.getActivePreset();

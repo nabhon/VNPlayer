@@ -150,6 +150,23 @@ export function createWorldRoutes(
     return c.json(scene);
   });
 
+  world.post("/incoming/decline", async (c) => {
+    worldState.clearIncomingCall();
+    const data = await loadAllGameData(dataRoot);
+    return c.json(worldState.getScene(data.characters, data.locations));
+  });
+
+  world.post("/incoming/answer", async (c) => {
+    const pending = worldState.getIncomingCall();
+    if (!pending) {
+      return c.json({ error: "No incoming call pending" }, 404);
+    }
+    worldState.clearIncomingCall();
+    const data = await loadAllGameData(dataRoot);
+    const scene = worldState.getScene(data.characters, data.locations);
+    return c.json({ incomingCall: pending, scene });
+  });
+
   world.post("/skip-period", async (c) => {
     const body = (await c.req.json().catch(() => null)) as {
       period?: TimePeriod;

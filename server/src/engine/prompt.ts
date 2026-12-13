@@ -419,6 +419,13 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
     );
   }
 
+  // Public-sector tone grounding (prevents lingering private/intimate tone bleed into everyday public decks)
+  if (!isRemoteCall && !location.isPrivateRoom) {
+    dynamicParts.push(
+      `[Scene Setting] You are in a public/shared Rhodes Island sector (${location.name}). Keep your demeanor grounded in your normal personality and appropriate to the setting; do not carry over prior private/intimate tone into ordinary conversation unless ${effectiveUserName} steers it there.`
+    );
+  }
+
   // Always guarantee nearby NPC awareness even if a custom preset omitted {{nearbyNpcs}}
   const otherNearby = nearbyNpcs.filter((n) => n.characterId !== character.id);
   if (!isRemoteCall && !presetUsedNearbyVar && otherNearby.length > 0 && !isGroup) {
@@ -635,7 +642,7 @@ export function buildSummarizeMessages(
     {
       role: "system",
       content:
-        "You summarize Rhodes Island (Arknights) comms logs into a concise, factual timeline memory for an Operator. Preserve what happened, which sector, when (Day/Time), who was involved, promises or orders given by Doctor, and Trust shifts. Keep it under 200 words in plain bullet points.",
+        "You summarize Rhodes Island (Arknights) comms logs into a concise, factual timeline memory for an Operator. Preserve what happened, which sector, when (Day/Time), who was involved, promises or orders given by Doctor, and Trust shifts. Summarize any private or intimate moments briefly in one neutral factual phrase rather than explicit detail so everyday scenes stay balanced. Keep it under 200 words in plain bullet points.",
     },
     {
       role: "user",

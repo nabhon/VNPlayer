@@ -45,6 +45,7 @@ export function createApp(options: AppOptions = {}) {
     ...options.worldStateOptions,
     repo,
     getRoamingMode: () => configManager.getRoamingMode(),
+    getDndEnabled: () => configManager.getDndEnabled(),
   });
   const app = new Hono();
 

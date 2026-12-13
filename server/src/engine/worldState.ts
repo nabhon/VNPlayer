@@ -12,6 +12,7 @@ import {
   type CharacterRelationshipState,
   type CharacterRuntimeState,
   type ChatHistoryEntry,
+  type IncomingCallEvent,
   type LoadedCharacter,
   type LoadedLocation,
   type MemoryEntry,
@@ -46,6 +47,7 @@ export interface WorldStateOptions {
   initialMinuteOfDay?: number;
   rng?: () => number;
   getRoamingMode?: () => WorldRoamingMode;
+  getDndEnabled?: () => boolean;
 }
 
 const ACTIVE_SAVE_SETTING_KEY = "active_save_id";
@@ -94,6 +96,11 @@ export class WorldStateManager {
   private currentLocationId: string | null;
   private companionOverride: { characterIds: string[]; locationId: string } | null = null;
   private activeScenario: ActiveScenario | null = null;
+  private incomingCall: IncomingCallEvent | null = null;
+  private lastIncomingAbsMinute: number | null = null;
+  private incomingCallsDay: number | null = null;
+  private incomingCallsTodayCount = 0;
+  private lastIncomingDayByChar = new Map<string, number>();
   private privateRoomInvite: { locationId: string; ownerCharacterId: string } | null = null;
   private remoteMeetupInvite: { locationId: string; characterId: string } | null = null;
   private missedCallsNightKey: number | null = null;
@@ -105,6 +112,7 @@ export class WorldStateManager {
   private nextMessageId = 1;
   private rng: () => number;
   private getRoamingModeFn?: () => WorldRoamingMode;
+  private getDndEnabledFn?: () => boolean;
   private shuffleSeed = 0;
 
   private cachedSceneKey: string | null = null;
@@ -114,6 +122,7 @@ export class WorldStateManager {
     this.repo = options.repo;
     this.rng = options.rng ?? Math.random;
     this.getRoamingModeFn = options.getRoamingMode;
+    this.getDndEnabledFn = options.getDndEnabled;
     this.clock = createClock(
       options.initialDay ?? 1,
       options.initialWeekdayIndex ?? 0,
@@ -199,6 +208,114 @@ export class WorldStateManager {
       `active_scenario:${this.activeSaveId}`,
       this.activeScenario
     );
+  }
+
+  getIncomingCall(): IncomingCallEvent | null {
+    return this.incomingCall;
+  }
+
+  clearIncomingCall(): void {
+    this.incomingCall = null;
+  }
+
+  /**
+   * Spam-proof global incoming PRTS call roll (scales cleanly to 100+ operators):
+   * - Blocked when DND is ON, Scenario Mode is active, or an incoming call is already pending.
+   * - Global cooldown: >= 180 in-game minutes (3h) between calls, max 2 calls/day.
+   * - Quiet hours (23:00-07:00): only high-Trust (>= 75%) operators may call.
+   * - Weighted toward familiar/higher-Trust operators; 0 LLM tokens until answered.
+   */
+  private maybeTriggerIncomingCall(
+    characters: readonly LoadedCharacter[],
+    locations: readonly LoadedLocation[]
+  ): void {
+    if (this.getDndEnabledFn?.()) return;
+    if (this.activeScenario || this.incomingCall) return;
+    if (characters.length === 0) return;
+
+    if (this.incomingCallsDay !== this.clock.day) {
+      this.incomingCallsDay = this.clock.day;
+      this.incomingCallsTodayCount = 0;
+    }
+    if (this.incomingCallsTodayCount >= 2) return;
+
+    const absMin = (this.clock.day - 1) * 1440 + this.clock.minuteOfDay;
+    if (
+      this.lastIncomingAbsMinute !== null &&
+      absMin - this.lastIncomingAbsMinute < 180
+    ) {
+      return;
+    }
+
+    // Single global roll (~30% chance when off cooldown)
+    if (this.rng() >= 0.3) return;
+
+    const scene = this.getScene(characters, locations);
+    const presentIds = new Set(scene.presentNpcs.map((n) => n.characterId));
+    const isQuietHours =
+      this.clock.minuteOfDay >= 23 * 60 || this.clock.minuteOfDay < 7 * 60;
+
+    const weighted: Array<{
+      char: LoadedCharacter;
+      state: CharacterRuntimeState;
+      locName: string | null;
+      weight: number;
+    }> = [];
+
+    for (const char of characters) {
+      if (presentIds.has(char.id)) continue;
+      const state = this.getCharacterState(char);
+      const lastCallDay = this.lastIncomingDayByChar.get(char.id);
+      if (lastCallDay !== undefined && this.clock.day - lastCallDay < 2) {
+        continue;
+      }
+
+      const locInfo = this.getCharacterCurrentLocation(char, locations);
+      if (locInfo.isResting) continue;
+      if (isQuietHours && state.trust < 75) continue;
+
+      const interactedRecently =
+        state.lastInteractedDay !== null &&
+        this.clock.day - state.lastInteractedDay <= 3;
+
+      let weight = 0.5;
+      if (state.trust >= 50) {
+        weight = 6;
+      } else if (state.trust >= 25 || interactedRecently) {
+        weight = 4;
+      }
+
+      weighted.push({ char, state, locName: locInfo.locationName, weight });
+    }
+
+    if (weighted.length === 0) return;
+
+    const totalWeight = weighted.reduce((sum, item) => sum + item.weight, 0);
+    let pick = this.rng() * totalWeight;
+    let chosen = weighted[weighted.length - 1]!;
+    for (const item of weighted) {
+      pick -= item.weight;
+      if (pick <= 0) {
+        chosen = item;
+        break;
+      }
+    }
+
+    this.incomingCall = {
+      id: `inc_${Date.now()}_${chosen.char.id}`,
+      characterId: chosen.char.id,
+      characterName: chosen.char.name,
+      base: this.getEffectiveBase(chosen.char),
+      face: chosen.state.currentFace,
+      availableBases: chosen.char.availableBases,
+      availableFaces: chosen.char.availableFaces,
+      callerLocationName: chosen.locName,
+      day: this.clock.day,
+      minuteOfDay: this.clock.minuteOfDay,
+    };
+    this.lastIncomingAbsMinute = absMin;
+    this.incomingCallsTodayCount += 1;
+    this.lastIncomingDayByChar.set(chosen.char.id, this.clock.day);
   }
 
   getActiveScenario(): ActiveScenario | null {
@@ -301,6 +418,7 @@ export class WorldStateManager {
     locations: readonly LoadedLocation[]
   ): RoamSceneState {
     this.activeScenario = null;
+    this.incomingCall = null;
     this.companionOverride = null;
     this.persistActiveScenario();
     this.persistCompanionOverride();
@@ -1401,6 +1519,7 @@ export class WorldStateManager {
       allLocations: locations.filter((l) => !l.isPrivateRoom),
       presentNpcs: this.cachedPresentNpcs,
       activeScenario: this.activeScenario,
+      incomingCall: this.incomingCall,
     };
   }
 
@@ -1479,6 +1598,9 @@ export class WorldStateManager {
       this.applyPassiveRestRecovery(effectiveTravel, characters, locations);
       this.persistWorldToDb();
       this.invalidateSceneCache();
+      if (!target.isPrivateRoom && (!companionCharacterIds || companionCharacterIds.length === 0)) {
+        this.maybeTriggerIncomingCall(characters, locations);
+      }
     }
     return this.getScene(characters, locations);
   }
@@ -1613,6 +1735,7 @@ export class WorldStateManager {
     }
     this.persistWorldToDb();
     this.invalidateSceneCache();
+    this.maybeTriggerIncomingCall(characters, locations);
     return this.getScene(characters, locations);
   }
 
@@ -1636,6 +1759,7 @@ export class WorldStateManager {
     }
     this.persistWorldToDb();
     this.invalidateSceneCache();
+    this.maybeTriggerIncomingCall(characters, locations);
     return this.getScene(characters, locations);
   }
 

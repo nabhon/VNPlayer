@@ -27,6 +27,7 @@ const ACTIVE_PERSONA_SETTING_KEY = "active_persona_id";
 const GROUP_SETTING_KEY = "group_chat_settings";
 const ROAMING_MODE_SETTING_KEY = "world_roaming_mode";
 const RESPONSE_LANGUAGE_SETTING_KEY = "response_language";
+const DND_SETTING_KEY = "incoming_calls_dnd";
 
 export const DEFAULT_GROUP_CHAT_SETTINGS: GroupChatSettings = {
   mode: "natural",
@@ -54,6 +55,7 @@ export class ConfigManager {
   private groupChatSettings: GroupChatSettings;
   private roamingMode: WorldRoamingMode = "routine";
   private responseLanguage: ResponseLanguage = "en";
+  private dndEnabled = false;
   private activePresetId = ARKNIGHTS_PRESET_ID;
   private customProviderOverride?: LLMProvider;
 
@@ -71,6 +73,7 @@ export class ConfigManager {
     const savedLanguage = this.repo?.getSetting<ResponseLanguage>(
       RESPONSE_LANGUAGE_SETTING_KEY
     );
+    const savedDnd = this.repo?.getSetting<boolean>(DND_SETTING_KEY);
 
     const normalizedSavedProvider = savedProvider
       ? {
@@ -108,6 +111,10 @@ export class ConfigManager {
       this.responseLanguage = savedLanguage;
     }
 
+    if (typeof savedDnd === "boolean") {
+      this.dndEnabled = savedDnd;
+    }
+
     if (savedPresetId && savedPresetId === ARKNIGHTS_PRESET_ID) {
       this.activePresetId = savedPresetId;
     } else {
@@ -133,6 +140,16 @@ export class ConfigManager {
     this.responseLanguage = lang === "th" ? "th" : "en";
     this.repo?.setSetting(RESPONSE_LANGUAGE_SETTING_KEY, this.responseLanguage);
     return this.responseLanguage;
+  }
+
+  getDndEnabled(): boolean {
+    return this.dndEnabled;
+  }
+
+  setDndEnabled(enabled: boolean): boolean {
+    this.dndEnabled = Boolean(enabled);
+    this.repo?.setSetting(DND_SETTING_KEY, this.dndEnabled);
+    return this.dndEnabled;
   }
 
   getActivePersonaId(): string {

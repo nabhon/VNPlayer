@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type {
   CharacterDirectoryEntry,
+  IncomingCallEvent,
   OpenConversationResult,
   PresentNpc,
   RoamSceneState,
@@ -36,6 +37,7 @@ export function App() {
   const [trackerOpen, setTrackerOpen] = useState(false);
   const [scenarioOpen, setScenarioOpen] = useState(false);
   const [endScenarioConfirmOpen, setEndScenarioConfirmOpen] = useState(false);
+  const [dndEnabled, setDndEnabled] = useState(false);
   const [presetOpen, setPresetOpen] = useState(false);
   const [savesOpen, setSavesOpen] = useState(false);
   const [editorsOpen, setEditorsOpen] = useState(false);
@@ -59,6 +61,14 @@ export function App() {
 
   useEffect(() => {
     fetchScene();
+    fetch("/api/dnd")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { dndEnabled?: boolean } | null) => {
+        if (typeof data?.dndEnabled === "boolean") {
+          setDndEnabled(data.dndEnabled);
+        }
+      })
+      .catch(() => {});
   }, [fetchScene]);
 
   async function postWorldAction(url: string, body?: Record<string, unknown>) {
@@ -235,6 +245,96 @@ export function App() {
     fetchScene();
   }, [fetchScene]);
 
+  const handleToggleDnd = useCallback(async () => {
+    const next = !dndEnabled;
+    setDndEnabled(next);
+    try {
+      const res = await fetch("/api/dnd", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ dndEnabled: next }),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as { dndEnabled: boolean };
+        setDndEnabled(data.dndEnabled);
+      }
+    } catch {
+      // ignore
+    }
+  }, [dndEnabled]);
+
+  const handleDeclineIncomingCall = useCallback(async () => {
+    await postWorldAction("/api/world/incoming/decline");
+  }, [postWorldAction]);
+
+  const handleAnswerIncomingCall = useCallback(
+    async (call: IncomingCallEvent) => {
+      setBusy(true);
+      try {
+        const ansRes = await fetch("/api/world/incoming/answer", {
+          method: "POST",
+        });
+        if (!ansRes.ok) throw new Error("Failed to answer incoming call");
+        const ansData = (await ansRes.json()) as {
+          incomingCall: IncomingCallEvent;
+          scene: RoamSceneState;
+        };
+        setScene(ansData.scene);
+
+        const openRes = await fetch("/api/chat/open", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            characterId: call.characterId,
+            isRemoteCall: true,
+            isIncomingCall: true,
+          }),
+        });
+        if (!openRes.ok) {
+          throw new Error(`Failed to open incoming call (${openRes.status})`);
+        }
+        const openData = (await openRes.json()) as OpenConversationResult;
+        handleClockUpdate(openData.clock);
+
+        const remoteNpc: PresentNpc = {
+          characterId: call.characterId,
+          name: call.characterName,
+          base: openData.characterState.currentBase ?? call.base,
+          face: openData.characterState.currentFace ?? call.face,
+          availableBases: call.availableBases,
+          availableFaces: call.availableFaces,
+          spriteScale: 1,
+          spriteOffsetX: 0,
+          spriteOffsetY: 0,
+          mood: openData.characterState.mood,
+          slot: {
+            id: "comms_remote",
+            xPercent: 50,
+            yPercent: 64,
+            scale: 1,
+            zIndex: 1,
+          },
+        };
+
+        setScenarioLaunch(null);
+        setActiveNpc(remoteNpc);
+        setActiveCall({
+          isRemoteCall: true,
+          remoteLocationName: call.callerLocationName,
+          initialOpenResult: openData,
+        });
+        setError(null);
+      } catch (err) {
+        setError(
+          err instanceof Error ? err.message : "Failed to answer incoming call"
+        );
+      } finally {
+        setBusy(false);
+      }
+    },
+    [handleClockUpdate]
+  );
+
   const handleConfirmEndScenario = useCallback(async () => {
     setEndScenarioConfirmOpen(false);
     setBusy(true);
@@ -260,12 +360,17 @@ export function App() {
         clock={scene?.clock ?? null}
         locationName={scene?.location.name}
         activeScenario={scene?.activeScenario ?? null}
+        incomingCall={scene?.incomingCall ?? null}
+        dndEnabled={dndEnabled}
         showTimeControls={activeNpc === null}
         showUtilityButtons={activeNpc === null}
         busy={busy}
         onWait={(minutes) => postWorldAction("/api/world/wait", { minutes })}
         onSkipPeriod={(period) => postWorldAction("/api/world/skip-period", { period })}
         onSleep={() => postWorldAction("/api/world/sleep")}
+        onToggleDnd={handleToggleDnd}
+        onAnswerIncomingCall={handleAnswerIncomingCall}
+        onDeclineIncomingCall={handleDeclineIncomingCall}
         onOpenCharacters={() => setTrackerOpen(true)}
         onOpenScenario={() => setScenarioOpen(true)}
         onRequestEndScenario={() => setEndScenarioConfirmOpen(true)}

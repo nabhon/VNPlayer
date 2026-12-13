@@ -1,6 +1,11 @@
 import type { BaseKey, FaceKey } from "./sprites.ts";
 import type { AnchorSlot, LoadedLocation } from "./location.ts";
-import type { ActiveScenario, CharacterRuntimeState, WorldClock } from "./world.ts";
+import type {
+  ActiveScenario,
+  CharacterRuntimeState,
+  IncomingCallEvent,
+  WorldClock,
+} from "./world.ts";
 import type { ChatMessagePayload } from "./preset.ts";
 
 export type SpritePosition = "normal" | "close" | "very_close";
@@ -182,4 +187,5 @@ export interface RoamSceneState {
   allLocations: LoadedLocation[];
   presentNpcs: PresentNpc[];
   activeScenario?: ActiveScenario | null;
+  incomingCall?: IncomingCallEvent | null;
 }

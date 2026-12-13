@@ -1,16 +1,27 @@
 import { useEffect, useState } from "react";
-import type { ActiveScenario, TimePeriod, WorldClock } from "@vnplayer/shared";
+import type {
+  ActiveScenario,
+  IncomingCallEvent,
+  TimePeriod,
+  WorldClock,
+} from "@vnplayer/shared";
+import { SpriteRenderer } from "./SpriteRenderer.tsx";
 
 export interface FloatingHudProps {
   clock: WorldClock | null;
   locationName?: string;
   activeScenario?: ActiveScenario | null;
+  incomingCall?: IncomingCallEvent | null;
+  dndEnabled?: boolean;
   showTimeControls?: boolean;
   showUtilityButtons?: boolean;
   busy?: boolean;
   onWait: (minutes: number) => void;
   onSkipPeriod: (period: TimePeriod) => void;
   onSleep: () => void;
+  onToggleDnd?: () => void;
+  onAnswerIncomingCall?: (call: IncomingCallEvent) => void;
+  onDeclineIncomingCall?: () => void;
   onOpenCharacters: () => void;
   onOpenScenario: () => void;
   onRequestEndScenario?: () => void;
@@ -98,12 +109,17 @@ export function FloatingHud({
   clock,
   locationName,
   activeScenario = null,
+  incomingCall = null,
+  dndEnabled = false,
   showTimeControls = true,
   showUtilityButtons = true,
   busy = false,
   onWait,
   onSkipPeriod,
   onSleep,
+  onToggleDnd,
+  onAnswerIncomingCall,
+  onDeclineIncomingCall,
   onOpenCharacters,
   onOpenScenario,
   onRequestEndScenario,
@@ -298,9 +314,106 @@ export function FloatingHud({
         )}
       </div>
 
+      {/* Top-Center Incoming PRTS Call Banner (Roam Mode only) */}
+      {showUtilityButtons && incomingCall && onAnswerIncomingCall && onDeclineIncomingCall && (
+        <div className="fixed top-[5.25rem] sm:top-4 left-1/2 z-40 -translate-x-1/2 w-[min(92vw,420px)] border border-cyan-400/75 bg-[#0b1018]/92 shadow-[0_0_32px_rgba(34,211,238,0.28)] backdrop-blur-md">
+          <div className="flex items-center gap-3 p-2.5 sm:p-3">
+            <div className="relative h-12 w-12 shrink-0 overflow-hidden border border-cyan-400/60 bg-black">
+              <SpriteRenderer
+                characterId={incomingCall.characterId}
+                availableBases={incomingCall.availableBases}
+                availableFaces={incomingCall.availableFaces}
+                base={incomingCall.base}
+                face={incomingCall.face}
+                animateOnChange={false}
+                className="h-28 w-28 -translate-x-8 -translate-y-2 max-w-none"
+              />
+            </div>
+
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-1.5 font-mono text-[9px] font-bold tracking-[0.2em] text-cyan-300 uppercase">
+                <span className="h-2 w-2 rounded-full bg-cyan-400 animate-ping" />
+                INCOMING PRTS CALL
+              </div>
+              <div className="truncate text-sm font-bold text-white">
+                {incomingCall.characterName}
+              </div>
+              <div className="truncate font-mono text-[10px] text-neutral-400 uppercase">
+                {incomingCall.callerLocationName || "RHODES ISLAND COMMS"}
+              </div>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-1.5">
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => onAnswerIncomingCall(incomingCall)}
+                className="border border-emerald-400/80 bg-emerald-500/20 px-2.5 py-1.5 font-mono text-[10px] font-bold tracking-wider text-emerald-200 uppercase transition hover:bg-emerald-500/35 cursor-pointer disabled:opacity-45"
+              >
+                ANSWER
+              </button>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={onDeclineIncomingCall}
+                className="border border-white/20 bg-white/5 px-2 py-1.5 font-mono text-[10px] font-semibold tracking-wider text-neutral-300 uppercase transition hover:border-rose-400/70 hover:text-rose-200 cursor-pointer disabled:opacity-45"
+              >
+                IGNORE
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Top-Right Tactical Icon Buttons (Roam Mode) */}
       {showUtilityButtons && (
         <div className="fixed top-3 right-3 sm:top-4 sm:right-4 z-40 flex items-center gap-1.5 sm:gap-2">
+          {onToggleDnd && (
+            <button
+              type="button"
+              onClick={onToggleDnd}
+              title={
+                dndEnabled
+                  ? "Do Not Disturb: ON (Incoming PRTS calls muted — click to enable)"
+                  : "Do Not Disturb: OFF (Incoming PRTS calls active — click to mute)"
+              }
+              aria-label="Toggle Do Not Disturb"
+              className={`group relative flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center border shadow-[0_6px_20px_rgba(0,0,0,0.55)] backdrop-blur-md transition cursor-pointer ${
+                dndEnabled
+                  ? "border-rose-400/65 bg-rose-950/60 text-rose-200 hover:border-rose-300"
+                  : "border-white/20 bg-black/70 text-neutral-200 hover:border-cyan-400/80 hover:bg-black/90 hover:text-white"
+              }`}
+            >
+              {dndEnabled ? (
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="square"
+                  className="h-5 w-5"
+                >
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                  <path d="M18.63 13A17.89 17.89 0 0 1 18 8" />
+                  <path d="M6.26 6.26A5.86 5.86 0 0 0 6 8c0 7-3 9-3 9h14" />
+                  <path d="M18 8a6 6 0 0 0-9.33-5" />
+                  <line x1="2" y1="2" x2="22" y2="22" />
+                </svg>
+              ) : (
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="square"
+                  className="h-5 w-5"
+                >
+                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                </svg>
+              )}
+            </button>
+          )}
           {activeScenario && onRequestEndScenario && (
             <button
               type="button"

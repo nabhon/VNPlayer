@@ -353,6 +353,7 @@ export function createChatRoutes(
       characterId?: string;
       gapThresholdMinutes?: number;
       isRemoteCall?: boolean;
+      isIncomingCall?: boolean;
       forceOpening?: boolean;
       scenarioPrompt?: string;
     } | null;
@@ -361,8 +362,11 @@ export function createChatRoutes(
       return c.json({ error: "Missing characterId" }, 400);
     }
 
-    const isRemoteCall = Boolean(body.isRemoteCall);
-    const forceOpening = Boolean(body.forceOpening || body.scenarioPrompt?.trim());
+    const isIncomingCall = Boolean(body.isIncomingCall);
+    const isRemoteCall = Boolean(body.isRemoteCall || isIncomingCall);
+    const forceOpening = Boolean(
+      body.forceOpening || body.scenarioPrompt?.trim() || isIncomingCall
+    );
     const scenarioPrompt = body.scenarioPrompt?.trim() || "";
     const data = await loadAllGameData(dataRoot);
     const character = data.characters.find((ch) => ch.id === body.characterId);
@@ -386,10 +390,10 @@ export function createChatRoutes(
       scene.clock
     );
 
-    // Night call pickup roll & missed-call tracking for remote calls
+    // Night call pickup roll & missed-call tracking (skipped when operator initiated the incoming call)
     let priorMissedCallsTonight = 0;
     let pickupChance: number | undefined;
-    if (isRemoteCall) {
+    if (isRemoteCall && !isIncomingCall) {
       const attempt = worldState.attemptRemoteCall(character);
       pickupChance = attempt.pickupChance;
       if (!attempt.answered) {
@@ -456,6 +460,9 @@ export function createChatRoutes(
     let openingPrompt: string;
     if (scenarioPrompt) {
       openingPrompt = `[SCENARIO_OPENING] Begin this staged scene immediately in-character at ${scene.location.name} (${scene.clock.formattedTime}, ${scene.clock.period}). Scenario: ${scenarioPrompt} Open the scene naturally in 1-2 short beats.`;
+    } else if (isIncomingCall) {
+      const charLocLabel = charLocInfo?.locationName || "another sector";
+      openingPrompt = `[INCOMING_COMMS_CALL] You just called ${worldState.getPlayerName()} over the Rhodes Island PRTS mobile comms link from ${charLocLabel} (${scene.clock.formattedTime}, ${scene.clock.period}), and they just picked up! Speak first naturally in character in 1-2 short beats — checking in, mentioning something on your mind, or asking how their shift is going. Remember this is a mobile comms/phone call, not face-to-face.`;
     } else if (isRemoteCall) {
       const charLocLabel = charLocInfo?.locationName || "another sector / off-duty";
       const nightNote =
