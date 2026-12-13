@@ -5,6 +5,7 @@ import {
   MAX_OPERATOR_TRUST,
   resolveBaseSprite,
   resolveFaceSprite,
+  type ActiveScenario,
   type BaseKey,
   type CharacterDirectoryEntry,
   type CharacterMemory,
@@ -92,6 +93,7 @@ export class WorldStateManager {
   private clock: WorldClock;
   private currentLocationId: string | null;
   private companionOverride: { characterIds: string[]; locationId: string } | null = null;
+  private activeScenario: ActiveScenario | null = null;
   private privateRoomInvite: { locationId: string; ownerCharacterId: string } | null = null;
   private remoteMeetupInvite: { locationId: string; characterId: string } | null = null;
   private missedCallsNightKey: number | null = null;
@@ -170,6 +172,16 @@ export class WorldStateManager {
       typeof savedCompanion.locationId === "string"
         ? savedCompanion
         : null;
+    const savedScenario = this.repo?.getSetting<ActiveScenario | null>(
+      `active_scenario:${save.id}`
+    );
+    this.activeScenario =
+      savedScenario &&
+      typeof savedScenario.id === "string" &&
+      typeof savedScenario.locationId === "string" &&
+      Array.isArray(savedScenario.characterIds)
+        ? savedScenario
+        : null;
     this.chatHistories.clear();
     this.characterMemories.clear();
     this.invalidateSceneCache();
@@ -180,6 +192,120 @@ export class WorldStateManager {
       `companion_override:${this.activeSaveId}`,
       this.companionOverride
     );
+  }
+
+  private persistActiveScenario(): void {
+    this.repo?.setSetting(
+      `active_scenario:${this.activeSaveId}`,
+      this.activeScenario
+    );
+  }
+
+  getActiveScenario(): ActiveScenario | null {
+    return this.activeScenario;
+  }
+
+  startScenario(
+    params: {
+      targetTime: string;
+      locationId: string;
+      characterIds: string[];
+      prompt: string;
+    },
+    characters: readonly LoadedCharacter[],
+    locations: readonly LoadedLocation[]
+  ): RoamSceneState {
+    const targetLoc = locations.find((l) => l.id === params.locationId);
+    if (!targetLoc) {
+      throw new Error(`Unknown location "${params.locationId}"`);
+    }
+    const uniqueCharIds = [...new Set(params.characterIds)]
+      .filter((id) => characters.some((c) => c.id === id))
+      .slice(0, 3);
+    if (uniqueCharIds.length === 0) {
+      throw new Error("Select at least one operator for the scenario");
+    }
+    const cleanPrompt = params.prompt.trim();
+    if (!cleanPrompt) {
+      throw new Error("Scenario description is required");
+    }
+
+    const match = /^(\d{1,2}):(\d{2})$/.exec(params.targetTime.trim());
+    if (!match) {
+      throw new Error('targetTime must be in "HH:MM" format');
+    }
+    const hh = Number(match[1]);
+    const mm = Number(match[2]);
+    if (hh < 0 || hh > 23 || mm < 0 || mm > 59) {
+      throw new Error("Invalid time value");
+    }
+    const targetMinute = hh * 60 + mm;
+
+    this.ensureCharacterStates(characters);
+
+    // If targetTime < current time, schedule for the NEXT day
+    if (targetMinute < this.clock.minuteOfDay) {
+      this.clock = createClock(
+        this.clock.day + 1,
+        (this.clock.weekdayIndex + 1) % 7,
+        targetMinute
+      );
+      this.applyOvernightRestRecovery(characters, locations);
+    } else if (targetMinute > this.clock.minuteOfDay) {
+      const elapsed = targetMinute - this.clock.minuteOfDay;
+      this.clock = createClock(
+        this.clock.day,
+        this.clock.weekdayIndex,
+        targetMinute
+      );
+      this.applyPassiveRestRecovery(elapsed, characters, locations);
+    }
+
+    this.currentLocationId = targetLoc.id;
+    this.privateRoomInvite = null;
+    this.remoteMeetupInvite = null;
+    this.syncMissedCallsNight();
+
+    // Clear resting flags on scenario participants so they are active in the scene
+    for (const id of uniqueCharIds) {
+      const char = characters.find((c) => c.id === id);
+      if (!char) continue;
+      const st = this.getCharacterState(char);
+      if (st.restingLocationId) {
+        st.restingLocationId = null;
+        this.repo?.upsertCharacterState(this.activeSaveId, st);
+      }
+    }
+
+    this.activeScenario = {
+      id: `scenario_${Date.now()}`,
+      prompt: cleanPrompt,
+      locationId: targetLoc.id,
+      characterIds: uniqueCharIds,
+      startedDay: this.clock.day,
+      startedMinuteOfDay: this.clock.minuteOfDay,
+    };
+    this.companionOverride = {
+      locationId: targetLoc.id,
+      characterIds: uniqueCharIds,
+    };
+    this.persistActiveScenario();
+    this.persistCompanionOverride();
+    this.persistWorldToDb();
+    this.invalidateSceneCache();
+    return this.getScene(characters, locations);
+  }
+
+  endScenario(
+    characters: readonly LoadedCharacter[],
+    locations: readonly LoadedLocation[]
+  ): RoamSceneState {
+    this.activeScenario = null;
+    this.companionOverride = null;
+    this.persistActiveScenario();
+    this.persistCompanionOverride();
+    this.invalidateSceneCache();
+    return this.getScene(characters, locations);
   }
 
   /**
@@ -1011,8 +1137,15 @@ export class WorldStateManager {
 
     return characters.map((char) => {
       const state = this.getCharacterState(char);
+      const isScenarioLocked =
+        this.activeScenario?.characterIds.includes(char.id) ?? false;
       const isCompanion =
         this.companionOverride?.characterIds.includes(char.id) ?? false;
+      const pinnedLocationId = isScenarioLocked
+        ? this.activeScenario!.locationId
+        : isCompanion
+          ? this.companionOverride!.locationId
+          : null;
       const placement = resolveCharacterPlacement(
         char,
         locations,
@@ -1021,9 +1154,7 @@ export class WorldStateManager {
         {
           roamingMode: mode,
           shuffleSeed: this.shuffleSeed,
-          companionLocationId: isCompanion
-            ? this.companionOverride!.locationId
-            : null,
+          companionLocationId: pinnedLocationId,
         }
       );
 
@@ -1114,8 +1245,15 @@ export class WorldStateManager {
   ): { locationId: string | null; locationName: string | null; isResting: boolean } {
     const mode = this.resolveRoamingMode(roamingMode);
     const state = this.getCharacterState(character);
+    const isScenarioLocked =
+      this.activeScenario?.characterIds.includes(character.id) ?? false;
     const isCompanion =
       this.companionOverride?.characterIds.includes(character.id) ?? false;
+    const pinnedLocationId = isScenarioLocked
+      ? this.activeScenario!.locationId
+      : isCompanion
+        ? this.companionOverride!.locationId
+        : null;
     const placement = resolveCharacterPlacement(
       character,
       locations,
@@ -1124,9 +1262,7 @@ export class WorldStateManager {
       {
         roamingMode: mode,
         shuffleSeed: this.shuffleSeed,
-        companionLocationId: isCompanion
-          ? this.companionOverride!.locationId
-          : null,
+        companionLocationId: pinnedLocationId,
       }
     );
     const loc = placement.locationId
@@ -1201,7 +1337,10 @@ export class WorldStateManager {
     const compKey = this.companionOverride
       ? `${this.companionOverride.locationId}:${this.companionOverride.characterIds.join(",")}`
       : "";
-    const sceneKey = `${this.activeSaveId}:${location.id}:${this.clock.day}:${this.clock.minuteOfDay}:${mode}:${this.shuffleSeed}:${compKey}:${characters.map((c) => c.id).join(",")}`;
+    const scenarioKey = this.activeScenario
+      ? `${this.activeScenario.id}:${this.activeScenario.locationId}:${this.activeScenario.characterIds.join(",")}`
+      : "";
+    const sceneKey = `${this.activeSaveId}:${location.id}:${this.clock.day}:${this.clock.minuteOfDay}:${mode}:${this.shuffleSeed}:${compKey}:${scenarioKey}:${characters.map((c) => c.id).join(",")}`;
     if (this.cachedSceneKey !== sceneKey) {
       const present = resolvePresentNpcs(
         characters,
@@ -1214,13 +1353,17 @@ export class WorldStateManager {
         this.shuffleSeed
       );
 
-      // If NPC(s) moved here together with the player, ensure they appear in this scene
-      if (
-        this.companionOverride &&
-        this.companionOverride.locationId === location.id
-      ) {
+      // Ensure pinned companions & active scenario participants stay present in this scene
+      const forcedIds: string[] = [];
+      if (this.activeScenario && this.activeScenario.locationId === location.id) {
+        forcedIds.push(...this.activeScenario.characterIds);
+      }
+      if (this.companionOverride && this.companionOverride.locationId === location.id) {
+        forcedIds.push(...this.companionOverride.characterIds);
+      }
+      if (forcedIds.length > 0) {
         const usedSlotIds = new Set(present.map((p) => p.slot.id));
-        for (const compId of this.companionOverride.characterIds) {
+        for (const compId of [...new Set(forcedIds)]) {
           if (present.some((p) => p.characterId === compId)) continue;
           const compChar = characters.find((c) => c.id === compId);
           const freeSlot =
@@ -1257,6 +1400,7 @@ export class WorldStateManager {
       location,
       allLocations: locations.filter((l) => !l.isPrivateRoom),
       presentNpcs: this.cachedPresentNpcs,
+      activeScenario: this.activeScenario,
     };
   }
 

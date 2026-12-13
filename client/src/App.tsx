@@ -16,10 +16,16 @@ import { ContentEditor } from "./components/drawers/ContentEditor.tsx";
 import { WorldPackDrawer } from "./components/drawers/WorldPackDrawer.tsx";
 import { LorebookDrawer } from "./components/drawers/LorebookDrawer.tsx";
 import { CharacterTrackerModal } from "./components/drawers/CharacterTrackerModal.tsx";
+import { ScenarioModal } from "./components/drawers/ScenarioModal.tsx";
 
 export function App() {
   const [scene, setScene] = useState<RoamSceneState | null>(null);
   const [activeNpc, setActiveNpc] = useState<PresentNpc | null>(null);
+  const [scenarioLaunch, setScenarioLaunch] = useState<{
+    key: string;
+    participants: PresentNpc[];
+    prompt: string;
+  } | null>(null);
   const [activeCall, setActiveCall] = useState<{
     isRemoteCall: boolean;
     remoteLocationName: string | null;
@@ -28,6 +34,8 @@ export function App() {
 
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [trackerOpen, setTrackerOpen] = useState(false);
+  const [scenarioOpen, setScenarioOpen] = useState(false);
+  const [endScenarioConfirmOpen, setEndScenarioConfirmOpen] = useState(false);
   const [presetOpen, setPresetOpen] = useState(false);
   const [savesOpen, setSavesOpen] = useState(false);
   const [editorsOpen, setEditorsOpen] = useState(false);
@@ -223,14 +231,35 @@ export function App() {
   const handleLeaveVN = useCallback(() => {
     setActiveNpc(null);
     setActiveCall(null);
+    setScenarioLaunch(null);
     fetchScene();
   }, [fetchScene]);
+
+  const handleConfirmEndScenario = useCallback(async () => {
+    setEndScenarioConfirmOpen(false);
+    setBusy(true);
+    try {
+      const res = await fetch("/api/world/scenario/end", { method: "POST" });
+      if (!res.ok) throw new Error("Failed to end scenario");
+      const nextScene = (await res.json()) as RoamSceneState;
+      setScene(nextScene);
+      setActiveNpc(null);
+      setActiveCall(null);
+      setScenarioLaunch(null);
+      setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to end scenario");
+    } finally {
+      setBusy(false);
+    }
+  }, []);
 
   return (
     <div className="relative h-[100dvh] w-screen overflow-hidden bg-[#0a0c10] text-neutral-100">
       <FloatingHud
         clock={scene?.clock ?? null}
         locationName={scene?.location.name}
+        activeScenario={scene?.activeScenario ?? null}
         showTimeControls={activeNpc === null}
         showUtilityButtons={activeNpc === null}
         busy={busy}
@@ -238,6 +267,8 @@ export function App() {
         onSkipPeriod={(period) => postWorldAction("/api/world/skip-period", { period })}
         onSleep={() => postWorldAction("/api/world/sleep")}
         onOpenCharacters={() => setTrackerOpen(true)}
+        onOpenScenario={() => setScenarioOpen(true)}
+        onRequestEndScenario={() => setEndScenarioConfirmOpen(true)}
         onOpenSettings={() => setSettingsOpen(true)}
       />
 
@@ -251,15 +282,20 @@ export function App() {
       {scene ? (
         activeNpc ? (
           <VNStage
+            key={scenarioLaunch?.key ?? activeNpc.characterId}
             npc={activeNpc}
+            initialParticipants={scenarioLaunch?.participants}
             presentNpcs={scene.presentNpcs}
             location={scene.location}
             isRemoteCall={Boolean(activeCall?.isRemoteCall)}
             remoteLocationName={activeCall?.remoteLocationName ?? null}
             initialOpenResult={activeCall?.initialOpenResult ?? null}
+            activeScenario={scene.activeScenario ?? null}
+            autoStartScenarioPrompt={scenarioLaunch?.prompt ?? null}
             onClockUpdate={handleClockUpdate}
             onAcceptMove={handleAcceptMoveInVN}
             onAcceptComeOver={handleAcceptComeOver}
+            onRequestEndScenario={() => setEndScenarioConfirmOpen(true)}
             onLeave={handleLeaveVN}
           />
         ) : (
@@ -355,6 +391,84 @@ export function App() {
         open={lorebooksOpen}
         onClose={() => setLorebooksOpen(false)}
       />
+
+      {scene && (
+        <ScenarioModal
+          open={scenarioOpen}
+          clock={scene.clock}
+          currentLocationId={scene.location.id}
+          locations={scene.allLocations}
+          onClose={() => setScenarioOpen(false)}
+          onScenarioStarted={(nextScene, characterIds, prompt) => {
+            setScene(nextScene);
+            setActiveCall(null);
+            const cast = characterIds
+              .map((id) =>
+                nextScene.presentNpcs.find((n) => n.characterId === id)
+              )
+              .filter((n): n is PresentNpc => Boolean(n));
+            if (cast.length > 0) {
+              setScenarioLaunch({
+                key: nextScene.activeScenario?.id ?? `sc_${Date.now()}`,
+                participants: cast,
+                prompt,
+              });
+              setActiveNpc(cast[0]!);
+            }
+          }}
+        />
+      )}
+
+      {/* End Scenario Confirmation Modal (PRTS Tactical Style) */}
+      {endScenarioConfirmOpen && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setEndScenarioConfirmOpen(false);
+          }}
+        >
+          <div className="w-full max-w-md overflow-hidden border border-amber-400/50 bg-[#101318] shadow-[0_24px_64px_rgba(0,0,0,0.9)]">
+            <div className="ak-stripes flex items-center gap-3 border-b border-white/12 bg-black/50 px-5 py-3.5">
+              <div className="w-1 self-stretch bg-amber-400" />
+              <div>
+                <div className="font-mono text-[10px] tracking-[0.22em] text-amber-400 uppercase">
+                  PRTS // SCENARIO CONFIRMATION
+                </div>
+                <h3 className="text-sm font-bold tracking-wide text-white uppercase">
+                  End Scenario Mode?
+                </h3>
+              </div>
+            </div>
+            <div className="px-5 py-4 text-xs leading-relaxed text-neutral-300 space-y-2">
+              <p>
+                Ending Scenario Mode will release the routine lock and return participating operators to their normal Rhodes Island shift schedules.
+              </p>
+              {scene?.activeScenario?.prompt && (
+                <div className="border border-white/10 bg-black/45 px-3 py-2 text-[11px] italic text-neutral-400 line-clamp-3">
+                  “{scene.activeScenario.prompt}”
+                </div>
+              )}
+            </div>
+            <div className="flex items-center justify-end gap-2.5 border-t border-white/10 bg-black/45 px-5 py-3">
+              <button
+                type="button"
+                onClick={() => setEndScenarioConfirmOpen(false)}
+                className="border border-white/20 bg-white/5 px-4 py-1.5 font-mono text-xs uppercase tracking-wider text-neutral-300 transition hover:border-white/50 hover:text-white cursor-pointer"
+              >
+                CANCEL
+              </button>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={handleConfirmEndScenario}
+                className="border border-rose-400/80 bg-rose-500/20 px-4 py-1.5 font-mono text-xs font-bold uppercase tracking-widest text-rose-200 transition hover:bg-rose-500/35 cursor-pointer disabled:opacity-45"
+              >
+                END SCENARIO
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

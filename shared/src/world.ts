@@ -18,6 +18,15 @@ export type WorldRoamingMode = "routine" | "random";
 
 export type ResponseLanguage = "en" | "th";
 
+export interface ActiveScenario {
+  id: string;
+  prompt: string;
+  locationId: string;
+  characterIds: string[];
+  startedDay: number;
+  startedMinuteOfDay: number;
+}
+
 export type GroupChatMode = "natural" | "manual" | "lively";
 
 export interface CharacterDirectoryEntry {

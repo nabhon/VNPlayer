@@ -249,6 +249,7 @@ export function createChatRoutes(
       userPersona: configManager.getUserPersona(),
       responseLanguage: configManager.getResponseLanguage(),
       relationships: worldState.getRelationships(),
+      activeScenario: worldState.getActiveScenario(),
       isRemoteCall,
       characterLocationId: charLocInfo?.locationId,
       characterLocationName: charLocInfo?.locationName,
@@ -352,6 +353,8 @@ export function createChatRoutes(
       characterId?: string;
       gapThresholdMinutes?: number;
       isRemoteCall?: boolean;
+      forceOpening?: boolean;
+      scenarioPrompt?: string;
     } | null;
 
     if (!body?.characterId || typeof body.characterId !== "string") {
@@ -359,6 +362,8 @@ export function createChatRoutes(
     }
 
     const isRemoteCall = Boolean(body.isRemoteCall);
+    const forceOpening = Boolean(body.forceOpening || body.scenarioPrompt?.trim());
+    const scenarioPrompt = body.scenarioPrompt?.trim() || "";
     const data = await loadAllGameData(dataRoot);
     const character = data.characters.find((ch) => ch.id === body.characterId);
     if (!character) {
@@ -414,6 +419,7 @@ export function createChatRoutes(
     // Remote calls ALWAYS generate a fresh AI greeting when answered.
     if (
       !isRemoteCall &&
+      !forceOpening &&
       elapsedMinutes !== null &&
       elapsedMinutes < threshold &&
       lastAssistant?.beats
@@ -448,7 +454,9 @@ export function createChatRoutes(
       : null;
 
     let openingPrompt: string;
-    if (isRemoteCall) {
+    if (scenarioPrompt) {
+      openingPrompt = `[SCENARIO_OPENING] Begin this staged scene immediately in-character at ${scene.location.name} (${scene.clock.formattedTime}, ${scene.clock.period}). Scenario: ${scenarioPrompt} Open the scene naturally in 1-2 short beats.`;
+    } else if (isRemoteCall) {
       const charLocLabel = charLocInfo?.locationName || "another sector / off-duty";
       const nightNote =
         scene.clock.period === "night"
@@ -482,6 +490,7 @@ export function createChatRoutes(
       userPersona: configManager.getUserPersona(),
       responseLanguage: configManager.getResponseLanguage(),
       relationships: worldState.getRelationships(),
+      activeScenario: worldState.getActiveScenario(),
       isRemoteCall,
       characterLocationId: charLocInfo?.locationId,
       characterLocationName: charLocInfo?.locationName,
@@ -608,6 +617,7 @@ export function createChatRoutes(
       userPersona: configManager.getUserPersona(),
       responseLanguage: configManager.getResponseLanguage(),
       relationships: worldState.getRelationships(),
+      activeScenario: worldState.getActiveScenario(),
       isRemoteCall: false,
     });
 
@@ -746,6 +756,7 @@ export function createChatRoutes(
       userPersona: configManager.getUserPersona(),
       responseLanguage: configManager.getResponseLanguage(),
       relationships: worldState.getRelationships(),
+      activeScenario: worldState.getActiveScenario(),
       isRemoteCall,
       characterLocationId: charLocInfo?.locationId,
       characterLocationName: charLocInfo?.locationName,
@@ -889,6 +900,7 @@ export function createChatRoutes(
       targetSpeakerId?: string;
       lastSpeakerId?: string;
       autoChain?: number;
+      isScenarioOpening?: boolean;
     } | null;
 
     if (!Array.isArray(body?.participantIds) || body.participantIds.length < 2) {
@@ -987,6 +999,7 @@ export function createChatRoutes(
         userPersona: configManager.getUserPersona(),
       responseLanguage: configManager.getResponseLanguage(),
       relationships: worldState.getRelationships(),
+      activeScenario: worldState.getActiveScenario(),
       });
 
       const providerOutput = await provider.generateTurn({
@@ -1081,8 +1094,8 @@ export function createChatRoutes(
     const first = await runSpeakerStep(
       firstSpeaker,
       body.message.trim(),
-      body.message.trim(),
-      5
+      body.isScenarioOpening ? null : body.message.trim(),
+      body.isScenarioOpening ? 0 : 5
     );
 
     const turns: GroupSpeakerTurn[] = [first.turnItem];
@@ -1243,6 +1256,7 @@ export function createChatRoutes(
       userPersona: configManager.getUserPersona(),
       responseLanguage: configManager.getResponseLanguage(),
       relationships: worldState.getRelationships(),
+      activeScenario: worldState.getActiveScenario(),
     });
 
     const providerOutput = await provider.generateTurn({
@@ -1412,6 +1426,7 @@ export function createChatRoutes(
       userPersona: configManager.getUserPersona(),
       responseLanguage: configManager.getResponseLanguage(),
       relationships: worldState.getRelationships(),
+      activeScenario: worldState.getActiveScenario(),
     });
 
     const providerOutput = await provider.generateTurn({

@@ -2,6 +2,7 @@ import {
   checkLocationAccess,
   getMoraleStatusLabel,
   getPrivateRoomId,
+  type ActiveScenario,
   type CharacterMemory,
   type CharacterRelationshipState,
   type CharacterRuntimeState,
@@ -58,6 +59,7 @@ export interface BuildPromptInput {
   priorMissedCallsTonight?: number;
   responseLanguage?: ResponseLanguage;
   relationships?: ReadonlyMap<string, CharacterRelationshipState>;
+  activeScenario?: ActiveScenario | null;
 }
 
 export interface BuiltPrompt {
@@ -217,6 +219,7 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
     priorMissedCallsTonight = 0,
     responseLanguage = "en",
     relationships,
+    activeScenario,
   } = input;
 
   const ctx: ContextSettings = {
@@ -404,6 +407,17 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
   // Keeping all per-turn mutating values after chat_history preserves LLM prefix cache hits
   // across the entire static system prompt, character card, memory summary, and chat history.
   const dynamicParts: string[] = [];
+
+  // Active Scenario Mode directive (staged custom scene)
+  if (activeScenario?.prompt?.trim()) {
+    dynamicParts.push(
+      [
+        `[Active Scenario Mode]`,
+        `Current staged situation at ${location.name} (Day ${clock.day} · ${clock.formattedTime}): ${activeScenario.prompt.trim()}`,
+        `Stay anchored to this scenario and react naturally in-character to what is happening right now.`,
+      ].join("\n")
+    );
+  }
 
   // Always guarantee nearby NPC awareness even if a custom preset omitted {{nearbyNpcs}}
   const otherNearby = nearbyNpcs.filter((n) => n.characterId !== character.id);

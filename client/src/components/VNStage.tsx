@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type {
+  ActiveScenario,
   BaseKey,
   BeatEffect,
   CharacterMemory,
@@ -24,17 +25,21 @@ import { PromptInspector } from "./drawers/PromptInspector.tsx";
 
 export interface VNStageProps {
   npc: PresentNpc;
+  initialParticipants?: PresentNpc[];
   presentNpcs: readonly PresentNpc[];
   location: LoadedLocation;
   isRemoteCall?: boolean;
   remoteLocationName?: string | null;
   initialOpenResult?: OpenConversationResult | null;
+  activeScenario?: ActiveScenario | null;
+  autoStartScenarioPrompt?: string | null;
   onClockUpdate: (clock: WorldClock) => void;
   onAcceptMove: (
     targetLocationId: string,
     companionCharacterIds: string[]
   ) => Promise<void>;
   onAcceptComeOver?: (characterId: string) => Promise<void>;
+  onRequestEndScenario?: () => void;
   onLeave: () => void;
 }
 
@@ -91,27 +96,41 @@ function nextGraphemeStep(text: string, currentOffset: number, stepCount = 2): n
 
 export function VNStage({
   npc,
+  initialParticipants,
   presentNpcs,
   location,
   isRemoteCall = false,
   remoteLocationName = null,
   initialOpenResult = null,
+  activeScenario = null,
+  autoStartScenarioPrompt = null,
   onClockUpdate,
   onAcceptMove,
   onAcceptComeOver,
+  onRequestEndScenario,
   onLeave,
 }: VNStageProps) {
   // Active participants on stage (1 = solo, 2-3 = group conversation)
-  const [participants, setParticipants] = useState<PresentNpc[]>([npc]);
-  const [activeSpeakerId, setActiveSpeakerId] = useState<string>(npc.characterId);
+  const startingRoster =
+    initialParticipants && initialParticipants.length > 0
+      ? initialParticipants
+      : [npc];
+  const [participants, setParticipants] = useState<PresentNpc[]>(startingRoster);
+  const [activeSpeakerId, setActiveSpeakerId] = useState<string>(
+    startingRoster[0]!.characterId
+  );
 
   const [charStates, setCharStates] = useState<
     Record<string, CharacterRuntimeState>
   >({});
   const [spriteStates, setSpriteStates] = useState<
     Record<string, { base: BaseKey; face: FaceKey; pos?: SpritePosition }>
-  >({
-    [npc.characterId]: { base: npc.base, face: npc.face, pos: "normal" },
+  >(() => {
+    const init: Record<string, { base: BaseKey; face: FaceKey; pos?: SpritePosition }> = {};
+    for (const p of startingRoster) {
+      init[p.characterId] = { base: p.base, face: p.face, pos: "normal" };
+    }
+    return init;
   });
   const [stageShake, setStageShake] = useState<"shake" | "shake_hard" | null>(
     null
@@ -305,12 +324,51 @@ export function VNStage({
           }
           return;
         }
+        // Multi-character Scenario auto-opening (2-3 participants)
+        if (autoStartScenarioPrompt && startingRoster.length > 1) {
+          const groupRes = await fetch("/api/chat/group/turn", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              participantIds: startingRoster.map((p) => p.characterId),
+              targetSpeakerId: startingRoster[0]!.characterId,
+              isScenarioOpening: true,
+              message: `[SCENARIO_OPENING] Begin this staged scene immediately in-character at ${location.name}. Scenario: ${autoStartScenarioPrompt}`,
+            }),
+          });
+          if (!groupRes.ok || cancelled) return;
+          const groupData = (await groupRes.json()) as GroupTurnResult;
+          if (cancelled) return;
+          onClockUpdate(groupData.clock);
+          if (groupData.debug) setLastDebug(groupData.debug);
+          const queued: QueuedBeat[] = [];
+          for (const turn of groupData.turns) {
+            for (const b of turn.beats) {
+              queued.push({
+                speakerCharacterId: turn.speakerCharacterId,
+                beat: b,
+                characterState: turn.characterState,
+                moveSuggestion: turn.moveSuggestion,
+              });
+            }
+          }
+          if (queued.length > 0) {
+            setBeatQueue(queued);
+            setBeatIndex(0);
+            setTypedChars(0);
+            await refreshHistory();
+          }
+          return;
+        }
         const openRes = await fetch("/api/chat/open", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             characterId: npc.characterId,
             ...(isRemoteCall ? { isRemoteCall: true } : {}),
+            ...(autoStartScenarioPrompt
+              ? { forceOpening: true, scenarioPrompt: autoStartScenarioPrompt }
+              : {}),
           }),
         });
         if (!openRes.ok || cancelled) return;
@@ -964,6 +1022,18 @@ export function VNStage({
             <line x1="13.5" y1="5" x2="10.5" y2="19" />
           </svg>
         </button>
+
+        {/* END SCENARIO Button (when Scenario Mode is active) */}
+        {activeScenario && onRequestEndScenario && (
+          <button
+            type="button"
+            onClick={onRequestEndScenario}
+            title="End Scenario Mode and return operators to normal routines"
+            className="flex h-8 items-center gap-1 border border-amber-400/65 bg-amber-950/75 px-2.5 font-mono text-[10px] font-bold tracking-[0.16em] text-amber-200 uppercase backdrop-blur-md transition hover:border-rose-400 hover:bg-rose-950/80 hover:text-rose-200 cursor-pointer"
+          >
+            END
+          </button>
+        )}
 
         {/* LEAVE / END CALL Icon */}
         <button

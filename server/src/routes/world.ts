@@ -105,6 +105,51 @@ export function createWorldRoutes(
     return c.json(scene);
   });
 
+  world.post("/scenario/start", async (c) => {
+    const body = (await c.req.json().catch(() => null)) as {
+      targetTime?: string;
+      locationId?: string;
+      characterIds?: string[];
+      prompt?: string;
+    } | null;
+    if (
+      !body?.targetTime ||
+      !body?.locationId ||
+      !Array.isArray(body?.characterIds) ||
+      !body?.prompt?.trim()
+    ) {
+      return c.json(
+        { error: "Missing targetTime, locationId, characterIds, or prompt" },
+        400
+      );
+    }
+    const data = await loadAllGameData(dataRoot);
+    try {
+      const scene = worldState.startScenario(
+        {
+          targetTime: body.targetTime,
+          locationId: body.locationId,
+          characterIds: body.characterIds,
+          prompt: body.prompt,
+        },
+        data.characters,
+        data.locations
+      );
+      return c.json(scene);
+    } catch (err) {
+      return c.json(
+        { error: err instanceof Error ? err.message : "Failed to start scenario" },
+        400
+      );
+    }
+  });
+
+  world.post("/scenario/end", async (c) => {
+    const data = await loadAllGameData(dataRoot);
+    const scene = worldState.endScenario(data.characters, data.locations);
+    return c.json(scene);
+  });
+
   world.post("/skip-period", async (c) => {
     const body = (await c.req.json().catch(() => null)) as {
       period?: TimePeriod;

@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import type { TimePeriod, WorldClock } from "@vnplayer/shared";
+import type { ActiveScenario, TimePeriod, WorldClock } from "@vnplayer/shared";
 
 export interface FloatingHudProps {
   clock: WorldClock | null;
   locationName?: string;
+  activeScenario?: ActiveScenario | null;
   showTimeControls?: boolean;
   showUtilityButtons?: boolean;
   busy?: boolean;
@@ -11,6 +12,8 @@ export interface FloatingHudProps {
   onSkipPeriod: (period: TimePeriod) => void;
   onSleep: () => void;
   onOpenCharacters: () => void;
+  onOpenScenario: () => void;
+  onRequestEndScenario?: () => void;
   onOpenSettings: () => void;
 }
 
@@ -94,6 +97,7 @@ function PeriodGlyph({ period }: { period: WorldClock["period"] }) {
 export function FloatingHud({
   clock,
   locationName,
+  activeScenario = null,
   showTimeControls = true,
   showUtilityButtons = true,
   busy = false,
@@ -101,6 +105,8 @@ export function FloatingHud({
   onSkipPeriod,
   onSleep,
   onOpenCharacters,
+  onOpenScenario,
+  onRequestEndScenario,
   onOpenSettings,
 }: FloatingHudProps) {
   const [timeMenuOpen, setTimeMenuOpen] = useState(false);
@@ -142,8 +148,14 @@ export function FloatingHud({
           <div className="px-3.5 py-2 min-w-[215px] sm:min-w-[245px]">
             {/* Top Technical Tag + Location */}
             <div className="flex items-center justify-between gap-3">
-              <span className="font-mono text-[9px] tracking-[0.22em] text-neutral-400 uppercase">
-                RHODES ISLAND // SECTOR
+              <span
+                className={`font-mono text-[9px] tracking-[0.22em] uppercase ${
+                  activeScenario ? "text-amber-300 font-semibold" : "text-neutral-400"
+                }`}
+              >
+                {activeScenario
+                  ? "SCENARIO MODE // ROUTINE LOCK"
+                  : "RHODES ISLAND // SECTOR"}
               </span>
               <span
                 className={`inline-flex items-center gap-1 font-mono text-[10px] tracking-wider uppercase ${accent.text}`}
@@ -289,6 +301,42 @@ export function FloatingHud({
       {/* Top-Right Tactical Icon Buttons (Roam Mode) */}
       {showUtilityButtons && (
         <div className="fixed top-3 right-3 sm:top-4 sm:right-4 z-40 flex items-center gap-1.5 sm:gap-2">
+          {activeScenario && onRequestEndScenario && (
+            <button
+              type="button"
+              onClick={onRequestEndScenario}
+              title="End Active Scenario Mode"
+              className="flex h-10 sm:h-11 items-center gap-1.5 border border-amber-400/60 bg-amber-950/75 px-3 font-mono text-[10px] font-bold tracking-[0.16em] text-amber-200 uppercase shadow-[0_6px_20px_rgba(0,0,0,0.55)] backdrop-blur-md transition hover:border-rose-400 hover:bg-rose-950/80 hover:text-rose-200 cursor-pointer"
+            >
+              END SCENARIO
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={onOpenScenario}
+            title="Stage Custom Scenario (Pick Time, Room, Operators & Premise)"
+            aria-label="Open Scenario Mode"
+            className="group relative flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center border border-white/20 bg-black/70 text-neutral-200 shadow-[0_6px_20px_rgba(0,0,0,0.55)] backdrop-blur-md transition hover:border-amber-400/80 hover:bg-black/90 hover:text-amber-200 cursor-pointer"
+          >
+            <span className="pointer-events-none absolute top-0 left-0 h-1.5 w-1.5 border-t border-l border-amber-400/0 transition group-hover:border-amber-400" />
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="square"
+              strokeLinejoin="miter"
+              className="h-5 w-5"
+            >
+              <rect x="3" y="4" width="18" height="16" />
+              <line x1="3" y1="9" x2="21" y2="9" />
+              <line x1="8" y1="4" x2="6" y2="9" />
+              <line x1="14" y1="4" x2="12" y2="9" />
+              <polygon points="10 12 15 14.5 10 17 10 12" fill="currentColor" stroke="none" />
+            </svg>
+          </button>
+
           <button
             type="button"
             onClick={onOpenCharacters}
