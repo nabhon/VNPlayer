@@ -231,4 +231,61 @@ describe("Scenario Mode", () => {
       await rm(dir, { recursive: true, force: true });
     }
   });
+
+  test("POST /api/chat/choices returns 3 distinct player options without mutating clock or chat history", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "vnplayer-choices-"));
+    try {
+      await seedScenarioWorld(dir);
+      let capturedSys = "";
+      const provider: LLMProvider = {
+        kind: "test",
+        model: "test",
+        async generateTurn() {
+          return { rawText: '<beat face="neutral">"Hello."</beat>' };
+        },
+        async summarize(messages) {
+          capturedSys = messages[0]?.content ?? "";
+          return '```json\n["Of course.", "Let me check the report first.", "Hold on, something feels off."]\n```';
+        },
+        async testConnection() {
+          return { ok: true, message: "ok" };
+        },
+      };
+
+      const app = createApp({
+        dataRoot: dir,
+        dbPath: ":memory:",
+        provider,
+        worldStateOptions: {
+          initialLocationId: "office",
+          initialDay: 1,
+          initialMinuteOfDay: 600,
+        },
+      });
+
+      const res = await app.request("/api/chat/choices", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ characterId: "texas" }),
+      });
+      expect(res.status).toBe(200);
+      const data = (await res.json()) as { choices: string[] };
+      expect(data.choices).toEqual([
+        "Of course.",
+        "Let me check the report first.",
+        "Hold on, something feels off.",
+      ]);
+      expect(capturedSys).toContain("3 distinct, concise visual novel dialogue choices");
+
+      // Clock and chat history must remain completely untouched
+      const scene = (await (await app.request("/api/world/scene")).json()) as RoamSceneState;
+      expect(scene.clock.minuteOfDay).toBe(600);
+      const hist = (await (
+        await app.request("/api/chat/history/texas")
+      ).json()) as { history: unknown[] };
+      expect(hist.history.length).toBe(0);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
 });

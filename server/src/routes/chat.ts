@@ -1513,5 +1513,150 @@ export function createChatRoutes(
     return c.json(result);
   });
 
+  // On-demand Arknights-style dialogue choice generator (never mutates history or clock)
+  chat.post("/choices", async (c) => {
+    const body = (await c.req.json().catch(() => null)) as {
+      characterId?: string;
+      participantIds?: string[];
+      isRemoteCall?: boolean;
+    } | null;
+
+    const data = await loadAllGameData(dataRoot);
+    const ids =
+      Array.isArray(body?.participantIds) && body.participantIds.length > 0
+        ? body.participantIds
+        : body?.characterId
+          ? [body.characterId]
+          : [];
+
+    const participants = ids
+      .map((id) => data.characters.find((ch) => ch.id === id))
+      .filter((ch): ch is NonNullable<typeof ch> => Boolean(ch));
+
+    if (participants.length === 0) {
+      return c.json({ error: "Missing valid characterId or participantIds" }, 400);
+    }
+
+    const isGroup = participants.length > 1;
+    const isRemoteCall = Boolean(body?.isRemoteCall) && !isGroup;
+    const scene = worldState.getScene(data.characters, data.locations);
+    const provider = configManager.getActiveProvider();
+    const persona = configManager.getUserPersona();
+    const responseLanguage = configManager.getResponseLanguage();
+    const activeScenario = worldState.getActiveScenario();
+
+    const history = isGroup
+      ? worldState.getGroupChatHistory(makeGroupKey(participants.map((p) => p.id)))
+      : worldState.getChatHistory(participants[0]!.id);
+
+    const recentTranscript = history
+      .slice(-6)
+      .map((entry) => {
+        const who =
+          entry.role === "user"
+            ? persona.name || "Doctor"
+            : data.characters.find((ch) => ch.id === (entry.speakerCharacterId ?? entry.characterId))?.name ??
+              participants[0]!.name;
+        const text =
+          entry.beats && entry.beats.length > 0
+            ? entry.beats
+                .map((b) =>
+                  [b.action ? `*${b.action}*` : "", b.dialogue ? `"${b.dialogue}"` : ""]
+                    .filter(Boolean)
+                    .join(" ")
+                )
+                .join(" ")
+            : entry.rawText;
+        return `${who}: ${text}`;
+      })
+      .join("\n");
+
+    const castDesc = participants
+      .map((p) => `${p.name} (${p.shortDescription})`)
+      .join("; ");
+
+    const langRule =
+      responseLanguage === "th"
+        ? `Write all 3 player reply options in natural, idiomatic spoken Thai (avoid stiff translationese; match how ${persona.name || "Doctor"} would naturally speak in Thai).`
+        : `Write all 3 player reply options in crisp, natural English Arknights visual novel style.`;
+
+    const systemPrompt = [
+      `You generate 3 distinct, concise visual novel dialogue choices for the player (${persona.name || "Doctor"}) in an Arknights roleplay.`,
+      `Setting: ${isRemoteCall ? `Remote PRTS comms call from ${scene.location.name}` : scene.location.name} (Day ${scene.clock.day} · ${scene.clock.formattedTime}).`,
+      `Speaking with: ${castDesc}.`,
+      ...(activeScenario?.prompt
+        ? [`Active Scenario: ${activeScenario.prompt}`]
+        : []),
+      ...(persona.personality?.trim()
+        ? [`Player persona: ${persona.personality.trim()}`]
+        : []),
+      langRule,
+      `Rules:`,
+      `- Output ONLY a valid JSON array of exactly 3 short strings, e.g. ["Option 1", "Option 2", "Option 3"].`,
+      `- Each option should be 1 short sentence (or brief phrase + optional short *action*), like Arknights story choice bars.`,
+      `- Make the 3 options meaningfully different in tone/direction (e.g., 1 calm/tactical, 1 warm/supportive, 1 blunt/playful/cautious).`,
+      `- Do NOT include numbering, labels, markdown fences, or commentary.`,
+    ].join("\n");
+
+    const userPrompt = recentTranscript
+      ? `Recent conversation:\n${recentTranscript}\n\nGenerate 3 natural reply choices for ${persona.name || "Doctor"} right now:`
+      : `The conversation is just starting with ${participants.map((p) => p.name).join(" & ")}. Generate 3 natural opening lines for ${persona.name || "Doctor"}:`;
+
+    try {
+      const raw = await provider.summarize(
+        [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: userPrompt },
+        ],
+        220
+      );
+
+      let choices: string[] = [];
+      const cleaned = raw
+        .trim()
+        .replace(/^```(?:json)?\s*/i, "")
+        .replace(/\s*```$/, "")
+        .trim();
+
+      const arrMatch = /\[[\s\S]*\]/.exec(cleaned);
+      if (arrMatch) {
+        try {
+          const parsed = JSON.parse(arrMatch[0]) as unknown;
+          if (Array.isArray(parsed)) {
+            choices = parsed
+              .filter((x): x is string => typeof x === "string")
+              .map((s) => s.trim().replace(/^["“]+|["”]+$/g, "").trim())
+              .filter(Boolean);
+          }
+        } catch {
+          // Fall through to line parsing
+        }
+      }
+
+      if (choices.length === 0) {
+        choices = cleaned
+          .split(/\r?\n/)
+          .map((line) =>
+            line
+              .replace(/^\s*(?:[-*•]|\d+[.)])\s*/, "")
+              .replace(/^["“]+|["”]+$/g, "")
+              .trim()
+          )
+          .filter((s) => s.length > 0 && s.length <= 180);
+      }
+
+      const unique = [...new Set(choices)].slice(0, 3);
+      if (unique.length === 0) {
+        return c.json({ error: "Model did not return usable choices" }, 502);
+      }
+      return c.json({ choices: unique });
+    } catch (err) {
+      return c.json(
+        { error: err instanceof Error ? err.message : "Failed to generate choices" },
+        502
+      );
+    }
+  });
+
   return chat;
 }

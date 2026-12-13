@@ -174,6 +174,9 @@ export function VNStage({
     useState<ComeOverSuggestion | null>(null);
   const [arriving, setArriving] = useState(false);
   const [arrivalBanner, setArrivalBanner] = useState<string | null>(null);
+  const [suggestedChoices, setSuggestedChoices] = useState<string[]>([]);
+  const [choicesOpen, setChoicesOpen] = useState(false);
+  const [loadingChoices, setLoadingChoices] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const dialogueScrollRef = useRef<HTMLDivElement | null>(null);
@@ -486,6 +489,73 @@ export function VNStage({
       }
     }
   }, [inputLocked, showLog, showMemory, showInspector]);
+
+  // Clear cached choices whenever a new turn starts or sending begins
+  useEffect(() => {
+    if (sending) {
+      setChoicesOpen(false);
+      setSuggestedChoices([]);
+    }
+  }, [sending]);
+
+  // Close choices overlay on Escape
+  useEffect(() => {
+    if (!choicesOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setChoicesOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [choicesOpen]);
+
+  const handleRequestChoices = useCallback(
+    async (forceRefresh = false) => {
+      if (inputLocked || loadingChoices) return;
+      if (!forceRefresh && suggestedChoices.length > 0) {
+        setChoicesOpen((prev) => !prev);
+        return;
+      }
+      setLoadingChoices(true);
+      setError(null);
+      try {
+        const res = await fetch("/api/chat/choices", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            characterId: activeSpeaker.characterId,
+            ...(isGroup
+              ? { participantIds: participants.map((p) => p.characterId) }
+              : {}),
+            ...(isRemoteCall ? { isRemoteCall: true } : {}),
+          }),
+        });
+        if (!res.ok) {
+          const errBody = (await res.json().catch(() => null)) as {
+            error?: string;
+          } | null;
+          throw new Error(errBody?.error ?? `Failed to generate choices (${res.status})`);
+        }
+        const data = (await res.json()) as { choices?: string[] };
+        if (data.choices && data.choices.length > 0) {
+          setSuggestedChoices(data.choices);
+          setChoicesOpen(true);
+        }
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Failed to generate choices");
+      } finally {
+        setLoadingChoices(false);
+      }
+    },
+    [
+      inputLocked,
+      loadingChoices,
+      suggestedChoices.length,
+      activeSpeaker.characterId,
+      isGroup,
+      participants,
+      isRemoteCall,
+    ]
+  );
 
   const handleAdvanceBeat = useCallback(() => {
     if (!activeBeat) return;
@@ -1245,6 +1315,56 @@ export function VNStage({
           </div>
         )}
 
+      {/* Centered Arknights Dialogue Choice-Bar Overlay (On-Demand Player Options) */}
+      {choicesOpen &&
+        suggestedChoices.length > 0 &&
+        !isTyping &&
+        !hasMoreBeats &&
+        !sending &&
+        !pendingMove &&
+        !pendingComeOver && (
+          <>
+            <div
+              className="fixed inset-0 z-30 bg-black/35 backdrop-blur-[1px]"
+              onClick={() => setChoicesOpen(false)}
+            />
+            <div className="fixed inset-x-0 top-1/2 z-40 -translate-y-1/2 flex flex-col items-center gap-3 px-4 sm:px-8">
+              {suggestedChoices.map((choice, idx) => (
+                <button
+                  key={`${idx}-${choice.slice(0, 16)}`}
+                  type="button"
+                  onClick={() => {
+                    setChoicesOpen(false);
+                    setSuggestedChoices([]);
+                    sendMessageText(choice);
+                  }}
+                  className="ak-choice-bar w-full max-w-2xl px-6 py-3 sm:py-3.5 text-center text-sm sm:text-base font-normal tracking-wide text-white transition hover:bg-neutral-800/90 hover:border-white cursor-pointer"
+                >
+                  {choice}
+                </button>
+              ))}
+
+              <div className="mt-1 flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={loadingChoices}
+                  onClick={() => handleRequestChoices(true)}
+                  className="border border-white/20 bg-black/75 px-3 py-1 font-mono text-[10px] tracking-[0.18em] text-cyan-200 uppercase backdrop-blur-md transition hover:border-cyan-400 hover:bg-black/90 disabled:opacity-45 cursor-pointer"
+                >
+                  {loadingChoices ? "GENERATING..." : "↻ NEW OPTIONS"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setChoicesOpen(false)}
+                  className="border border-white/15 bg-black/75 px-3 py-1 font-mono text-[10px] tracking-[0.18em] text-neutral-300 uppercase backdrop-blur-md transition hover:border-white/50 hover:text-white cursor-pointer"
+                >
+                  TYPE OWN
+                </button>
+              </div>
+            </div>
+          </>
+        )}
+
       {/* Centered Arknights Choice-Bar Move Suggestion Overlay */}
       {pendingMove && !isTyping && !hasMoreBeats && !sending && (
         <div className="fixed inset-x-0 top-1/2 z-40 -translate-y-1/2 flex flex-col items-center gap-3 px-4 sm:px-8">
@@ -1453,6 +1573,41 @@ export function VNStage({
                     }
                     className="flex-1 min-w-0 bg-white/[0.05] border border-white/15 px-3 sm:px-4 py-1.5 sm:py-2 text-base sm:text-sm text-white placeholder-neutral-500 transition focus:border-cyan-400/80 focus:bg-white/[0.08] focus:outline-none disabled:opacity-50"
                   />
+                  <button
+                    type="button"
+                    disabled={inputLocked || loadingChoices}
+                    onClick={() => handleRequestChoices(false)}
+                    title={
+                      suggestedChoices.length > 0
+                        ? choicesOpen
+                          ? "Hide dialogue options"
+                          : "Show dialogue options"
+                        : "Generate Arknights dialogue choices"
+                    }
+                    aria-label="Dialogue Choices"
+                    className={`shrink-0 flex items-center justify-center border px-2.5 sm:px-3 py-1.5 sm:py-2 font-mono text-xs uppercase tracking-wider transition disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed ${
+                      choicesOpen
+                        ? "border-cyan-400 bg-cyan-500/20 text-cyan-200"
+                        : "border-white/20 bg-white/[0.06] text-neutral-200 hover:border-cyan-400/80 hover:bg-cyan-500/15 hover:text-cyan-200"
+                    }`}
+                  >
+                    {loadingChoices ? (
+                      <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-cyan-300/30 border-t-cyan-300" />
+                    ) : (
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        strokeLinecap="square"
+                        className="h-4 w-4"
+                      >
+                        <line x1="4" y1="6" x2="20" y2="6" />
+                        <line x1="4" y1="12" x2="20" y2="12" />
+                        <line x1="4" y1="18" x2="14" y2="18" />
+                      </svg>
+                    )}
+                  </button>
                   <button
                     type="submit"
                     disabled={inputLocked || !input.trim()}
