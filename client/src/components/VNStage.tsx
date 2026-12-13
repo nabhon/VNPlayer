@@ -56,8 +56,8 @@ const SPRITE_POS_TRANSFORM: Record<
   { scale: number; offsetY: number }
 > = {
   normal: { scale: 1.0, offsetY: 0 },
-  close: { scale: 1.15, offsetY: 6 },
-  very_close: { scale: 1.3, offsetY: 12 },
+  close: { scale: 1.24, offsetY: 9 },
+  very_close: { scale: 1.52, offsetY: 18 },
 };
 
 const SPRITE_FX_CLASS: Partial<Record<BeatEffect, string>> = {
@@ -1094,10 +1094,10 @@ export function VNStage({
               : "";
           const sizeClass =
             participants.length === 1
-              ? "h-[min(100dvh,128vw)] w-[min(100dvh,128vw)] sm:h-[112dvh] sm:w-[112dvh]"
+              ? "h-[min(112dvh,148vw)] w-[min(112dvh,148vw)] sm:h-[112dvh] sm:w-[112dvh]"
               : participants.length === 2
-                ? "h-[min(90dvh,112vw)] w-[min(90dvh,112vw)] sm:h-[104dvh] sm:w-[104dvh]"
-                : "h-[min(82dvh,98vw)] w-[min(82dvh,98vw)] sm:h-[94dvh] sm:w-[94dvh]";
+                ? "h-[min(98dvh,124vw)] w-[min(98dvh,124vw)] sm:h-[104dvh] sm:w-[104dvh]"
+                : "h-[min(88dvh,108vw)] w-[min(88dvh,108vw)] sm:h-[94dvh] sm:w-[94dvh]";
           const focusScale = isGroup ? (isSpeaking ? 1.03 : 0.94) : 1;
 
           return (
