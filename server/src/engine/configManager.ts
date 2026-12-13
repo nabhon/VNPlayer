@@ -4,6 +4,7 @@ import type {
   GroupChatSettings,
   PresetConfig,
   ProviderConfig,
+  ResponseLanguage,
   UserPersona,
   WorldRoamingMode,
 } from "@vnplayer/shared";
@@ -25,6 +26,7 @@ const PERSONA_SETTING_KEY = "user_persona";
 const ACTIVE_PERSONA_SETTING_KEY = "active_persona_id";
 const GROUP_SETTING_KEY = "group_chat_settings";
 const ROAMING_MODE_SETTING_KEY = "world_roaming_mode";
+const RESPONSE_LANGUAGE_SETTING_KEY = "response_language";
 
 export const DEFAULT_GROUP_CHAT_SETTINGS: GroupChatSettings = {
   mode: "natural",
@@ -51,6 +53,7 @@ export class ConfigManager {
   private activePersonaId = "default";
   private groupChatSettings: GroupChatSettings;
   private roamingMode: WorldRoamingMode = "routine";
+  private responseLanguage: ResponseLanguage = "en";
   private activePresetId = ARKNIGHTS_PRESET_ID;
   private customProviderOverride?: LLMProvider;
 
@@ -65,6 +68,9 @@ export class ConfigManager {
     const savedActivePersonaId = this.repo?.getSetting<string>(ACTIVE_PERSONA_SETTING_KEY);
     const savedGroup = this.repo?.getSetting<GroupChatSettings>(GROUP_SETTING_KEY);
     const savedRoaming = this.repo?.getSetting<WorldRoamingMode>(ROAMING_MODE_SETTING_KEY);
+    const savedLanguage = this.repo?.getSetting<ResponseLanguage>(
+      RESPONSE_LANGUAGE_SETTING_KEY
+    );
 
     const normalizedSavedProvider = savedProvider
       ? {
@@ -98,6 +104,10 @@ export class ConfigManager {
       this.roamingMode = savedRoaming;
     }
 
+    if (savedLanguage === "en" || savedLanguage === "th") {
+      this.responseLanguage = savedLanguage;
+    }
+
     if (savedPresetId && savedPresetId === ARKNIGHTS_PRESET_ID) {
       this.activePresetId = savedPresetId;
     } else {
@@ -113,6 +123,16 @@ export class ConfigManager {
     this.roamingMode = mode === "random" ? "random" : "routine";
     this.repo?.setSetting(ROAMING_MODE_SETTING_KEY, this.roamingMode);
     return this.roamingMode;
+  }
+
+  getResponseLanguage(): ResponseLanguage {
+    return this.responseLanguage;
+  }
+
+  setResponseLanguage(lang: ResponseLanguage): ResponseLanguage {
+    this.responseLanguage = lang === "th" ? "th" : "en";
+    this.repo?.setSetting(RESPONSE_LANGUAGE_SETTING_KEY, this.responseLanguage);
+    return this.responseLanguage;
   }
 
   getActivePersonaId(): string {

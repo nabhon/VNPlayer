@@ -16,6 +16,8 @@ export interface WorldClock {
 
 export type WorldRoamingMode = "routine" | "random";
 
+export type ResponseLanguage = "en" | "th";
+
 export type GroupChatMode = "natural" | "manual" | "lively";
 
 export interface CharacterDirectoryEntry {

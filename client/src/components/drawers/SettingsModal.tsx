@@ -2,9 +2,27 @@ import { useEffect, useState } from "react";
 import type {
   GroupChatMode,
   GroupChatSettings,
+  ResponseLanguage,
   WorldRoamingMode,
 } from "@vnplayer/shared";
 import { PersonaEditor } from "./PersonaEditor.tsx";
+
+const LANGUAGE_OPTIONS: Array<{
+  lang: ResponseLanguage;
+  label: string;
+  desc: string;
+}> = [
+  {
+    lang: "en",
+    label: "English (Default)",
+    desc: "Operators respond in natural English Arknights cutscene style.",
+  },
+  {
+    lang: "th",
+    label: "ภาษาไทย — Thai (Localized)",
+    desc: "Operators speak & narrate in natural, localized Thai matching their personality.",
+  },
+];
 
 export interface SettingsModalProps {
   open: boolean;
@@ -73,15 +91,19 @@ export function SettingsModal({
   const [groupSaved, setGroupSaved] = useState(false);
   const [roamingMode, setRoamingMode] = useState<WorldRoamingMode>("routine");
   const [roamingSaved, setRoamingSaved] = useState(false);
+  const [responseLanguage, setResponseLanguage] = useState<ResponseLanguage>("en");
+  const [languageSaved, setLanguageSaved] = useState(false);
 
   useEffect(() => {
     if (!open) return;
     setGroupSaved(false);
     setRoamingSaved(false);
+    setLanguageSaved(false);
     async function load() {
-      const [groupRes, roamRes] = await Promise.all([
+      const [groupRes, roamRes, langRes] = await Promise.all([
         fetch("/api/group-settings"),
         fetch("/api/roaming-mode"),
+        fetch("/api/language"),
       ]);
       if (groupRes.ok) {
         const data = (await groupRes.json()) as {
@@ -95,11 +117,32 @@ export function SettingsModal({
         };
         setRoamingMode(data.roamingMode);
       }
+      if (langRes.ok) {
+        const data = (await langRes.json()) as {
+          responseLanguage: ResponseLanguage;
+        };
+        setResponseLanguage(data.responseLanguage);
+      }
     }
     load();
   }, [open]);
 
   if (!open) return null;
+
+  async function updateLanguage(nextLang: ResponseLanguage) {
+    setResponseLanguage(nextLang);
+    setLanguageSaved(false);
+    const res = await fetch("/api/language", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ responseLanguage: nextLang }),
+    });
+    if (res.ok) {
+      const data = (await res.json()) as { responseLanguage: ResponseLanguage };
+      setResponseLanguage(data.responseLanguage);
+      setLanguageSaved(true);
+    }
+  }
 
   async function updateRoamingMode(nextMode: WorldRoamingMode) {
     setRoamingMode(nextMode);
@@ -261,6 +304,47 @@ export function SettingsModal({
                 Configure keyword, regex, and recursive lore triggers for factions, Oripathy, and Terra events.
               </span>
             </button>
+          </div>
+
+          <div className="h-px bg-white/10" />
+
+          {/* Output Language */}
+          <div className="space-y-3 text-xs">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="font-mono text-xs font-bold tracking-wider text-white uppercase">
+                  Comms Output Language
+                </h3>
+                <p className="mt-0.5 text-neutral-400">
+                  Choose whether Operators reply in English or natural localized Thai (system tags stay English).
+                </p>
+              </div>
+              {languageSaved && (
+                <span className="font-mono text-[11px] uppercase tracking-wider text-cyan-300">
+                  SAVED
+                </span>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {LANGUAGE_OPTIONS.map((opt) => (
+                <button
+                  key={opt.lang}
+                  type="button"
+                  onClick={() => updateLanguage(opt.lang)}
+                  className={`flex flex-col items-start border p-3 text-left transition cursor-pointer ${
+                    responseLanguage === opt.lang
+                      ? "border-cyan-400 bg-cyan-500/10 text-white"
+                      : "border-white/10 bg-[#151921] text-neutral-300 hover:border-white/25"
+                  }`}
+                >
+                  <span className="font-semibold">{opt.label}</span>
+                  <span className="mt-1 text-[11px] text-neutral-400 leading-snug">
+                    {opt.desc}
+                  </span>
+                </button>
+              ))}
+            </div>
           </div>
 
           <div className="h-px bg-white/10" />

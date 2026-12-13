@@ -247,6 +247,7 @@ export function createChatRoutes(
       playerMessage: body.message.trim(),
       playerName: worldState.getPlayerName(),
       userPersona: configManager.getUserPersona(),
+      responseLanguage: configManager.getResponseLanguage(),
       isRemoteCall,
       characterLocationId: charLocInfo?.locationId,
       characterLocationName: charLocInfo?.locationName,
@@ -467,6 +468,7 @@ export function createChatRoutes(
       playerMessage: openingPrompt,
       playerName: worldState.getPlayerName(),
       userPersona: configManager.getUserPersona(),
+      responseLanguage: configManager.getResponseLanguage(),
       isRemoteCall,
       characterLocationId: charLocInfo?.locationId,
       characterLocationName: charLocInfo?.locationName,
@@ -591,6 +593,7 @@ export function createChatRoutes(
       playerMessage: arrivalPrompt,
       playerName: worldState.getPlayerName(),
       userPersona: configManager.getUserPersona(),
+      responseLanguage: configManager.getResponseLanguage(),
       isRemoteCall: false,
     });
 
@@ -727,6 +730,7 @@ export function createChatRoutes(
       playerMessage: promptText,
       playerName: worldState.getPlayerName(),
       userPersona: configManager.getUserPersona(),
+      responseLanguage: configManager.getResponseLanguage(),
       isRemoteCall,
       characterLocationId: charLocInfo?.locationId,
       characterLocationName: charLocInfo?.locationName,
@@ -956,6 +960,7 @@ export function createChatRoutes(
         playerMessage: promptText,
         playerName: worldState.getPlayerName(),
         userPersona: configManager.getUserPersona(),
+      responseLanguage: configManager.getResponseLanguage(),
       });
 
       const providerOutput = await provider.generateTurn({
@@ -1202,6 +1207,7 @@ export function createChatRoutes(
       playerMessage: exchangePrompt,
       playerName: worldState.getPlayerName(),
       userPersona: configManager.getUserPersona(),
+      responseLanguage: configManager.getResponseLanguage(),
     });
 
     const providerOutput = await provider.generateTurn({
@@ -1361,6 +1367,7 @@ export function createChatRoutes(
       playerMessage: promptText,
       playerName: worldState.getPlayerName(),
       userPersona: configManager.getUserPersona(),
+      responseLanguage: configManager.getResponseLanguage(),
     });
 
     const providerOutput = await provider.generateTurn({

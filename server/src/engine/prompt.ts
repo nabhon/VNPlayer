@@ -12,6 +12,7 @@ import {
   MemoryEntry,
   PresetConfig,
   PresentNpc,
+  type ResponseLanguage,
   TriggeredLoreEntry,
   UserPersona,
   WorldClock,
@@ -50,6 +51,7 @@ export interface BuildPromptInput {
   characterLocationName?: string | null;
   isCharacterResting?: boolean;
   priorMissedCallsTonight?: number;
+  responseLanguage?: ResponseLanguage;
 }
 
 export interface BuiltPrompt {
@@ -207,6 +209,7 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
     characterLocationName,
     isCharacterResting = false,
     priorMissedCallsTonight = 0,
+    responseLanguage = "en",
   } = input;
 
   const ctx: ContextSettings = {
@@ -373,6 +376,21 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
         content: `[World Info]\n${combined.join("\n\n")}`,
       });
     }
+  }
+
+  // Static localized Thai output directive (placed in preHistory to preserve prefix cache)
+  if (responseLanguage === "th") {
+    preHistory.push({
+      role: "system",
+      content: [
+        `[Language & Localization: Natural Thai]`,
+        `Write ALL narration (*...*) and spoken dialogue ("...") in natural, idiomatic Thai — compose directly in Thai rather than translating literally from English.`,
+        `- Avoid "translationese" (สำนวนแปล): do NOT overuse literal pronouns like ฉัน/คุณ/มัน in every sentence; drop subjects naturally as real Thai speakers do, and avoid stiff passive voice (ถูก...) or textbook phrasing.`,
+        `- Match ${character.name}'s exact personality, rank, and speech style in Thai: choose fitting first/second-person pronouns (e.g., ฉัน/เรา/หนู/ดิฉัน and ด็อกเตอร์/คุณ/นาย/ท่านด็อกเตอร์), sentence-final particles (นะ, ล่ะ, สิ, เหรอ, งั้น, เดี๋ยว, ค่ะ/ครับ/คะ), and formality level.`,
+        `- Keep Arknights proper nouns and lore terms natural (e.g., Rhodes Island / โรดส์ไอแลนด์, PRTS, Originium / ออริจิเนียม, Oripathy / โอริพาธี, Arts) without awkward literal translations.`,
+        `- STRICT TAG INTEGRITY: Keep ALL XML tags (<beat>, <move>, <come_over>, <next>, <state>), attribute names, and attribute values (face, base, pos, fx, location, mood, note) in English exactly as specified.`,
+      ].join("\n"),
+    });
   }
 
   // Dynamic per-turn context (placed AFTER chat_history, right before currentPlayerMsg)

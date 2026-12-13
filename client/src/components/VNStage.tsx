@@ -68,6 +68,27 @@ const SPRITE_FX_CLASS: Partial<Record<BeatEffect, string>> = {
   recoil: "ak-fx-recoil",
 };
 
+const GRAPHEME_SEGMENTER =
+  typeof Intl !== "undefined" && "Segmenter" in Intl
+    ? new Intl.Segmenter("th", { granularity: "grapheme" })
+    : null;
+
+function nextGraphemeStep(text: string, currentOffset: number, stepCount = 2): number {
+  if (currentOffset >= text.length) return text.length;
+  if (!GRAPHEME_SEGMENTER) {
+    return Math.min(text.length, currentOffset + stepCount);
+  }
+  const segments = GRAPHEME_SEGMENTER.segment(text.slice(currentOffset));
+  let consumed = 0;
+  let count = 0;
+  for (const seg of segments) {
+    consumed += seg.segment.length;
+    count += 1;
+    if (count >= stepCount) break;
+  }
+  return Math.min(text.length, currentOffset + Math.max(1, consumed));
+}
+
 export function VNStage({
   npc,
   presentNpcs,
@@ -379,14 +400,14 @@ export function VNStage({
     };
   }, [activeQueued, participants, isRemoteCall]);
 
-  // Typewriter timer
+  // Typewriter timer (steps by grapheme clusters so Thai vowels/tone marks never detach)
   useEffect(() => {
     if (!activeBeat || !isTyping) return;
     const timer = window.setTimeout(() => {
-      setTypedChars((prev) => Math.min(fullBeatText.length, prev + 2));
+      setTypedChars((prev) => nextGraphemeStep(fullBeatText, prev, 2));
     }, 18);
     return () => window.clearTimeout(timer);
-  }, [activeBeat, isTyping, typedChars, fullBeatText.length]);
+  }, [activeBeat, isTyping, typedChars, fullBeatText]);
 
   // Keep scrolled to latest typed text on mobile when a beat exceeds max height
   useEffect(() => {

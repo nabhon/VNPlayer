@@ -3,6 +3,7 @@ import type {
   GroupChatSettings,
   PresetConfig,
   ProviderConfig,
+  ResponseLanguage,
   UserPersona,
   WorldRoamingMode,
 } from "@vnplayer/shared";
@@ -142,6 +143,22 @@ export function createConfigRoutes(
     }
     const roamingMode = configManager.setRoamingMode(body.roamingMode);
     return c.json({ roamingMode });
+  });
+
+  // Output Response Language (en vs th)
+  routes.get("/language", (c) => {
+    return c.json({ responseLanguage: configManager.getResponseLanguage() });
+  });
+
+  routes.put("/language", async (c) => {
+    const body = (await c.req.json().catch(() => null)) as {
+      responseLanguage?: ResponseLanguage;
+    } | null;
+    if (body?.responseLanguage !== "en" && body?.responseLanguage !== "th") {
+      return c.json({ error: 'responseLanguage must be "en" or "th"' }, 400);
+    }
+    const responseLanguage = configManager.setResponseLanguage(body.responseLanguage);
+    return c.json({ responseLanguage });
   });
 
   // Single Arknights Preset (locked — no multi-preset creation/switching/deletion)

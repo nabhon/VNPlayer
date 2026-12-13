@@ -268,4 +268,60 @@ describe("Prompt Prefix Caching Optimization", () => {
     expect(typeof dsMsgs[0]?.content).toBe("string");
     expect(typeof dsMsgs[1]?.content).toBe("string");
   });
+
+  test("responseLanguage 'th' injects static localized Thai block into preHistory without breaking prefix cache", () => {
+    const state: CharacterRuntimeState = {
+      characterId: "texas",
+      mood: "neutral",
+      energy: 80,
+      trust: 10,
+      statusNote: "",
+      currentBase: "default",
+      currentFace: "neutral",
+      lastInteractedDay: 1,
+      lastInteractedMinute: 540,
+    };
+    const history: ChatHistoryEntry[] = [
+      { id: 1, characterId: "texas", role: "user", rawText: "หวัดดี", locationId: "doctor_office", day: 1, formattedTime: "09:00" },
+    ];
+
+    const turn1 = buildPromptMessages({
+      preset: CACHE_FRIENDLY_PRESET,
+      character: CHAR,
+      characterState: state,
+      location: LOC,
+      allLocations: [LOC],
+      clock: createClock(1, 0, 545),
+      nearbyNpcs: [],
+      allCharacters: [CHAR],
+      history,
+      memory: { characterId: "texas", summary: "", lastSummarizedMsgId: 0 },
+      playerMessage: "เป็นไงบ้าง",
+      responseLanguage: "th",
+    });
+
+    const turn2 = buildPromptMessages({
+      preset: CACHE_FRIENDLY_PRESET,
+      character: CHAR,
+      characterState: { ...state, mood: "happy", energy: 78, trust: 11 },
+      location: LOC,
+      allLocations: [LOC],
+      clock: createClock(1, 0, 550),
+      nearbyNpcs: [],
+      allCharacters: [CHAR],
+      history,
+      memory: { characterId: "texas", summary: "", lastSummarizedMsgId: 0 },
+      playerMessage: "โอเคเลย",
+      responseLanguage: "th",
+    });
+
+    const langIdx = turn1.messages.findIndex((m) =>
+      m.content.includes("[Language & Localization: Natural Thai]")
+    );
+    const histIdx = turn1.messages.findIndex((m) => m.content.includes("หวัดดี"));
+    expect(langIdx).toBeGreaterThanOrEqual(0);
+    expect(langIdx).toBeLessThan(histIdx);
+    expect(turn1.messages[langIdx]?.content).toContain("STRICT TAG INTEGRITY");
+    expect(turn2.messages[langIdx]).toEqual(turn1.messages[langIdx]);
+  });
 });
