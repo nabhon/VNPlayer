@@ -248,6 +248,7 @@ export function createChatRoutes(
       playerName: worldState.getPlayerName(),
       userPersona: configManager.getUserPersona(),
       responseLanguage: configManager.getResponseLanguage(),
+      relationships: worldState.getRelationships(),
       isRemoteCall,
       characterLocationId: charLocInfo?.locationId,
       characterLocationName: charLocInfo?.locationName,
@@ -298,6 +299,13 @@ export function createChatRoutes(
     } else if (isRemoteCall && parsed.moveSuggestion) {
       worldState.grantRemoteMeetupInvite(character.id, parsed.moveSuggestion.locationId);
     }
+    if (parsed.relationshipUpdates?.length) {
+      worldState.applyRelationshipUpdates(
+        character,
+        parsed.relationshipUpdates,
+        data.characters
+      );
+    }
 
     const { characterState: updatedState, clock } = worldState.recordChatTurn(
       character,
@@ -315,6 +323,9 @@ export function createChatRoutes(
       ...(parsed.moveSuggestion ? { moveSuggestion: parsed.moveSuggestion } : {}),
       ...(parsed.comeOverSuggestion
         ? { comeOverSuggestion: parsed.comeOverSuggestion }
+        : {}),
+      ...(parsed.relationshipUpdates
+        ? { relationshipUpdates: parsed.relationshipUpdates }
         : {}),
       characterState: {
         ...updatedState,
@@ -469,6 +480,7 @@ export function createChatRoutes(
       playerName: worldState.getPlayerName(),
       userPersona: configManager.getUserPersona(),
       responseLanguage: configManager.getResponseLanguage(),
+      relationships: worldState.getRelationships(),
       isRemoteCall,
       characterLocationId: charLocInfo?.locationId,
       characterLocationName: charLocInfo?.locationName,
@@ -594,6 +606,7 @@ export function createChatRoutes(
       playerName: worldState.getPlayerName(),
       userPersona: configManager.getUserPersona(),
       responseLanguage: configManager.getResponseLanguage(),
+      relationships: worldState.getRelationships(),
       isRemoteCall: false,
     });
 
@@ -731,6 +744,7 @@ export function createChatRoutes(
       playerName: worldState.getPlayerName(),
       userPersona: configManager.getUserPersona(),
       responseLanguage: configManager.getResponseLanguage(),
+      relationships: worldState.getRelationships(),
       isRemoteCall,
       characterLocationId: charLocInfo?.locationId,
       characterLocationName: charLocInfo?.locationName,
@@ -781,6 +795,13 @@ export function createChatRoutes(
     } else if (isRemoteCall && parsed.moveSuggestion) {
       worldState.grantRemoteMeetupInvite(character.id, parsed.moveSuggestion.locationId);
     }
+    if (parsed.relationshipUpdates?.length) {
+      worldState.applyRelationshipUpdates(
+        character,
+        parsed.relationshipUpdates,
+        data.characters
+      );
+    }
 
     const { characterState: updatedState, clock } =
       worldState.replaceLastAssistantTurn(
@@ -797,6 +818,9 @@ export function createChatRoutes(
       ...(parsed.moveSuggestion ? { moveSuggestion: parsed.moveSuggestion } : {}),
       ...(parsed.comeOverSuggestion
         ? { comeOverSuggestion: parsed.comeOverSuggestion }
+        : {}),
+      ...(parsed.relationshipUpdates
+        ? { relationshipUpdates: parsed.relationshipUpdates }
         : {}),
       characterState: {
         ...updatedState,
@@ -961,6 +985,7 @@ export function createChatRoutes(
         playerName: worldState.getPlayerName(),
         userPersona: configManager.getUserPersona(),
       responseLanguage: configManager.getResponseLanguage(),
+      relationships: worldState.getRelationships(),
       });
 
       const providerOutput = await provider.generateTurn({
@@ -995,7 +1020,15 @@ export function createChatRoutes(
             scene.location.id
           );
 
-      const { characterState: updatedState, clock } = worldState.recordGroupTurn(
+      if (parsed.relationshipUpdates?.length) {
+      worldState.applyRelationshipUpdates(
+        speaker,
+        parsed.relationshipUpdates,
+        data.characters
+      );
+    }
+
+    const { characterState: updatedState, clock } = worldState.recordGroupTurn(
         groupKey,
         speaker,
         scene.location.id,
@@ -1208,6 +1241,7 @@ export function createChatRoutes(
       playerName: worldState.getPlayerName(),
       userPersona: configManager.getUserPersona(),
       responseLanguage: configManager.getResponseLanguage(),
+      relationships: worldState.getRelationships(),
     });
 
     const providerOutput = await provider.generateTurn({
@@ -1242,6 +1276,14 @@ export function createChatRoutes(
           data.locations,
           scene.location.id
         );
+
+    if (parsed.relationshipUpdates?.length) {
+      worldState.applyRelationshipUpdates(
+        speaker,
+        parsed.relationshipUpdates,
+        data.characters
+      );
+    }
 
     const { characterState: updatedState, clock } = worldState.recordGroupTurn(
       groupKey,
@@ -1368,6 +1410,7 @@ export function createChatRoutes(
       playerName: worldState.getPlayerName(),
       userPersona: configManager.getUserPersona(),
       responseLanguage: configManager.getResponseLanguage(),
+      relationships: worldState.getRelationships(),
     });
 
     const providerOutput = await provider.generateTurn({

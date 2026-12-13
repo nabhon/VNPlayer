@@ -89,6 +89,19 @@ CREATE TABLE IF NOT EXISTS app_settings (
   value_json          TEXT NOT NULL,
   updated_at          TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+CREATE TABLE IF NOT EXISTS character_relationships (
+  save_id             TEXT NOT NULL,
+  from_character_id   TEXT NOT NULL,
+  to_character_id     TEXT NOT NULL,
+  affinity            INTEGER NOT NULL DEFAULT 0,
+  standing            TEXT NOT NULL DEFAULT 'Colleague',
+  note                TEXT NOT NULL DEFAULT '',
+  updated_day         INTEGER,
+  updated_at          TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (save_id, from_character_id, to_character_id),
+  FOREIGN KEY (save_id) REFERENCES saves(id) ON DELETE CASCADE
+);
 `;
 
 export function openDatabase(dbPath: string): Database {

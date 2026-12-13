@@ -78,10 +78,27 @@ export const DEFAULT_PREFERRED_REST_TIME: PreferredRestTime = {
   to: "06:00",
 };
 
+export interface CharacterRelationshipSeed {
+  standing: string;
+  affinity?: number; // -100..100 (optional starting affinity, defaults to 0)
+  note: string;
+}
+
+export interface CharacterRelationshipState {
+  fromCharacterId: string;
+  toCharacterId: string;
+  affinity: number; // -100..100
+  standing: string;
+  note: string;
+  updatedDay?: number | null;
+}
+
 export interface CharacterConfig {
   id: string;
   name: string;
   shortDescription: string;
+  /** Optional extra trigger names/nicknames (e.g. Thai transliterations) for relationship mention indexing. */
+  aliases?: string[];
   attributes: CharacterAttributes;
   spriteLabels?: Partial<Record<BaseKey, string>>;
   spriteScale?: number;
@@ -92,6 +109,8 @@ export interface CharacterConfig {
   preferredRestTime?: PreferredRestTime;
   /** Optional custom private room background filename stored in data/characters/<id>/ (e.g. "room.webp"). */
   roomBackground?: string;
+  /** Optional starting lore relationships keyed by target characterId. */
+  relationships?: Record<string, CharacterRelationshipSeed>;
 }
 
 export interface LoadedCharacter extends CharacterConfig {

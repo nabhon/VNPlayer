@@ -2,6 +2,7 @@ import type { Database } from "bun:sqlite";
 import type {
   BaseKey,
   CharacterMemory,
+  CharacterRelationshipState,
   CharacterRuntimeState,
   ChatHistoryEntry,
   FaceKey,
@@ -68,6 +69,16 @@ interface MemoryEntryRow {
   participants: string;
   content: string;
   created_at: string;
+}
+
+interface RelationshipRow {
+  save_id: string;
+  from_character_id: string;
+  to_character_id: string;
+  affinity: number;
+  standing: string;
+  note: string;
+  updated_day: number | null;
 }
 
 const STOP_WORDS = new Set([
@@ -489,6 +500,52 @@ export class DatabaseRepository {
     } catch {
       return [];
     }
+  }
+
+  // ---- Character Relationships ----
+
+  getRelationshipsForSave(saveId: string): Map<string, CharacterRelationshipState> {
+    const rows = this.db
+      .query<RelationshipRow, [string]>(
+        "SELECT * FROM character_relationships WHERE save_id = ?"
+      )
+      .all(saveId);
+    const map = new Map<string, CharacterRelationshipState>();
+    for (const row of rows) {
+      map.set(`${row.from_character_id}::${row.to_character_id}`, {
+        fromCharacterId: row.from_character_id,
+        toCharacterId: row.to_character_id,
+        affinity: row.affinity,
+        standing: row.standing,
+        note: row.note,
+        updatedDay: row.updated_day ?? null,
+      });
+    }
+    return map;
+  }
+
+  upsertRelationship(saveId: string, rel: CharacterRelationshipState): void {
+    this.db
+      .query(
+        `INSERT INTO character_relationships (
+          save_id, from_character_id, to_character_id, affinity, standing, note, updated_day, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, datetime('now'))
+        ON CONFLICT(save_id, from_character_id, to_character_id) DO UPDATE SET
+          affinity = excluded.affinity,
+          standing = excluded.standing,
+          note = excluded.note,
+          updated_day = excluded.updated_day,
+          updated_at = datetime('now')`
+      )
+      .run(
+        saveId,
+        rel.fromCharacterId,
+        rel.toCharacterId,
+        rel.affinity,
+        rel.standing,
+        rel.note,
+        rel.updatedDay ?? null
+      );
   }
 
   // ---- App Settings ----

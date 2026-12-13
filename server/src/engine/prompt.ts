@@ -3,6 +3,7 @@ import {
   getMoraleStatusLabel,
   getPrivateRoomId,
   type CharacterMemory,
+  type CharacterRelationshipState,
   type CharacterRuntimeState,
   ChatHistoryEntry,
   ChatMessagePayload,
@@ -17,6 +18,10 @@ import {
   UserPersona,
   WorldClock,
 } from "@vnplayer/shared";
+import {
+  findTriggeredRelationships,
+  formatTriggeredRelationshipsBlock,
+} from "./relationships.ts";
 
 export const DEFAULT_CONTEXT_SETTINGS: ContextSettings = {
   maxContextTokens: 8192,
@@ -52,6 +57,7 @@ export interface BuildPromptInput {
   isCharacterResting?: boolean;
   priorMissedCallsTonight?: number;
   responseLanguage?: ResponseLanguage;
+  relationships?: ReadonlyMap<string, CharacterRelationshipState>;
 }
 
 export interface BuiltPrompt {
@@ -210,6 +216,7 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
     isCharacterResting = false,
     priorMissedCallsTonight = 0,
     responseLanguage = "en",
+    relationships,
   } = input;
 
   const ctx: ContextSettings = {
@@ -458,6 +465,27 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
       ? `[Stage Kinetics] You may optionally add fx="hop|nod|tremble|recoil" on a <beat> (or fx in deliver_vn_turn) ONLY when your physical reaction on your end of the call clearly warrants it. Use sparingly; omit when calm.`
       : `[Stage Kinetics] You may optionally add pos="normal|close|very_close" (persistent proximity — e.g. stepping closer / leaning in, or returning to normal) and/or fx="shake|shake_hard|hop|nod|tremble|lunge|recoil" (one-shot motion/screen shake — e.g. shake for desk slam/grab, shake_hard for jumping on ${effectiveUserName}/heavy impact, lunge for surging forward, recoil for flinching) on a <beat>${preset.controlMode === "tools" ? " (or pos/fx in deliver_vn_turn)" : ""}. Use sparingly and only when the physical action genuinely calls for it.`
   );
+
+  // Trigger-indexed NPC-to-NPC relationships (present in scene OR mentioned in recent chat)
+  const triggeredRelationships = findTriggeredRelationships({
+    speaker: character,
+    allCharacters,
+    nearbyNpcs,
+    groupParticipants,
+    recentHistory: history,
+    playerMessage,
+    isRemoteCall,
+    runtimeRelationships: relationships,
+  });
+  if (triggeredRelationships.length > 0) {
+    dynamicParts.push(
+      formatTriggeredRelationshipsBlock(
+        character.name,
+        triggeredRelationships,
+        preset.controlMode
+      )
+    );
+  }
 
   // Auto-inject recalled FTS5 memories right after chat_history if matches exist
   if (!presetUsedRecallVar && vars.recalledMemory) {

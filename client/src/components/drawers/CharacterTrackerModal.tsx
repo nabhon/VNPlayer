@@ -4,6 +4,7 @@ import {
   getTrustTierLabel,
   MAX_OPERATOR_TRUST,
   type CharacterDirectoryEntry,
+  type CharacterRelationshipState,
   type WorldClock,
   type WorldRoamingMode,
 } from "@vnplayer/shared";
@@ -34,6 +35,7 @@ export function CharacterTrackerModal({
   onSceneChanged,
 }: CharacterTrackerModalProps) {
   const [characters, setCharacters] = useState<CharacterDirectoryEntry[]>([]);
+  const [relationships, setRelationships] = useState<CharacterRelationshipState[]>([]);
   const [restLocations, setRestLocations] = useState<Array<{ id: string; name: string }>>([]);
   const [roamingMode, setRoamingMode] = useState<WorldRoamingMode>("routine");
   const [clock, setClock] = useState<WorldClock | null>(null);
@@ -47,13 +49,22 @@ export function CharacterTrackerModal({
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/world/characters");
+      const [res, relRes] = await Promise.all([
+        fetch("/api/world/characters"),
+        fetch("/api/world/relationships"),
+      ]);
       if (!res.ok) throw new Error("Failed to load character directory");
       const data = (await res.json()) as DirectoryResponse;
       setCharacters(data.characters);
       setRestLocations(data.restLocations ?? []);
       setRoamingMode(data.roamingMode);
       setClock(data.clock);
+      if (relRes.ok) {
+        const relData = (await relRes.json()) as {
+          relationships?: CharacterRelationshipState[];
+        };
+        setRelationships(relData.relationships ?? []);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load characters");
     } finally {
@@ -444,6 +455,49 @@ export function CharacterTrackerModal({
                           </span>
                         </div>
                       </div>
+
+                      {/* Operator-to-Operator Relationships (when any exist) */}
+                      {(() => {
+                        const myRels = relationships.filter(
+                          (r) => r.fromCharacterId === ch.characterId
+                        );
+                        if (myRels.length === 0) return null;
+                        return (
+                          <div className="flex flex-wrap gap-1 pt-0.5">
+                            {myRels.map((rel) => {
+                              const targetName =
+                                characters.find(
+                                  (c) => c.characterId === rel.toCharacterId
+                                )?.name ?? rel.toCharacterId;
+                              const affLabel =
+                                rel.affinity >= 0
+                                  ? `+${rel.affinity}`
+                                  : `${rel.affinity}`;
+                              const toneClass =
+                                rel.affinity >= 25
+                                  ? "border-emerald-400/40 bg-emerald-950/35 text-emerald-200"
+                                  : rel.affinity <= -15
+                                    ? "border-rose-400/40 bg-rose-950/35 text-rose-200"
+                                    : "border-white/15 bg-black/45 text-neutral-300";
+                              return (
+                                <span
+                                  key={rel.toCharacterId}
+                                  title={
+                                    rel.note
+                                      ? `${targetName} — ${rel.standing} (${affLabel}): ${rel.note}`
+                                      : `${targetName} — ${rel.standing} (${affLabel})`
+                                  }
+                                  className={`inline-flex items-center gap-1 border px-1.5 py-0.5 font-mono text-[9px] tracking-wide ${toneClass}`}
+                                >
+                                  <span className="font-semibold">{targetName}</span>
+                                  <span className="opacity-80">· {rel.standing}</span>
+                                  <span className="opacity-70">({affLabel})</span>
+                                </span>
+                              );
+                            })}
+                          </div>
+                        );
+                      })()}
 
                       {/* Status Note + Rest / Move buttons */}
                       <div className="flex items-center justify-between gap-2 pt-0.5">

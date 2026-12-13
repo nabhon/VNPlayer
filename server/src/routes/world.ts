@@ -35,6 +35,13 @@ export function createWorldRoutes(
     });
   });
 
+  world.get("/relationships", async (c) => {
+    const data = await loadAllGameData(dataRoot);
+    return c.json({
+      relationships: worldState.getAllRelationshipsList(data.characters),
+    });
+  });
+
   world.post("/shuffle", async (c) => {
     const data = await loadAllGameData(dataRoot);
     const roamingMode = configManager?.getRoamingMode() ?? "routine";

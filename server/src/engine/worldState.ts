@@ -8,12 +8,14 @@ import {
   type BaseKey,
   type CharacterDirectoryEntry,
   type CharacterMemory,
+  type CharacterRelationshipState,
   type CharacterRuntimeState,
   type ChatHistoryEntry,
   type LoadedCharacter,
   type LoadedLocation,
   type MemoryEntry,
   type PresentNpc,
+  type RelationshipUpdate,
   type RoamSceneState,
   type SaveSlotSummary,
   type TimePeriod,
@@ -32,6 +34,7 @@ import {
   resolveCharacterPlacement,
   resolvePresentNpcs,
 } from "./routine.ts";
+import { resolveRelationshipState } from "./relationships.ts";
 import type { DatabaseRepository } from "../db/repository.ts";
 
 export interface WorldStateOptions {
@@ -94,6 +97,7 @@ export class WorldStateManager {
   private missedCallsNightKey: number | null = null;
   private missedCallsByChar = new Map<string, number>();
   private runtimeStates = new Map<string, CharacterRuntimeState>();
+  private relationships = new Map<string, CharacterRelationshipState>();
   private chatHistories = new Map<string, ChatHistoryEntry[]>();
   private characterMemories = new Map<string, CharacterMemory>();
   private nextMessageId = 1;
@@ -152,6 +156,9 @@ export class WorldStateManager {
     this.clock = createClock(save.day, save.weekdayIndex, save.minuteOfDay);
     this.runtimeStates = this.repo
       ? this.repo.getAllCharacterStates(save.id)
+      : new Map();
+    this.relationships = this.repo
+      ? this.repo.getRelationshipsForSave(save.id)
       : new Map();
     this.chatHistories.clear();
     this.characterMemories.clear();
@@ -315,6 +322,94 @@ export class WorldStateManager {
 
   getClock(): WorldClock {
     return this.clock;
+  }
+
+  getRelationships(): ReadonlyMap<string, CharacterRelationshipState> {
+    return this.relationships;
+  }
+
+  getAllRelationshipsList(
+    characters: readonly LoadedCharacter[]
+  ): CharacterRelationshipState[] {
+    const merged = new Map<string, CharacterRelationshipState>();
+    const validIds = new Set(characters.map((c) => c.id));
+
+    // Seed from character.json starting relationships
+    for (const char of characters) {
+      for (const [targetId, seed] of Object.entries(char.relationships ?? {})) {
+        if (!validIds.has(targetId) || targetId === char.id) continue;
+        const key = `${char.id}::${targetId}`;
+        merged.set(key, {
+          fromCharacterId: char.id,
+          toCharacterId: targetId,
+          affinity: Math.max(-100, Math.min(100, Math.round(seed.affinity ?? 0))),
+          standing: seed.standing?.trim() || "Colleague",
+          note: seed.note?.trim() || "",
+          updatedDay: null,
+        });
+      }
+    }
+
+    // Override with live SQLite/runtime relationships for active save
+    for (const [key, rel] of this.relationships.entries()) {
+      if (validIds.has(rel.fromCharacterId) && validIds.has(rel.toCharacterId)) {
+        merged.set(key, rel);
+      }
+    }
+
+    return [...merged.values()].sort(
+      (a, b) =>
+        a.fromCharacterId.localeCompare(b.fromCharacterId) ||
+        b.affinity - a.affinity ||
+        a.toCharacterId.localeCompare(b.toCharacterId)
+    );
+  }
+
+  applyRelationshipUpdates(
+    speaker: LoadedCharacter,
+    updates: readonly RelationshipUpdate[] | undefined,
+    allCharacters: readonly LoadedCharacter[]
+  ): CharacterRelationshipState[] {
+    if (!updates || updates.length === 0) return [];
+    const applied: CharacterRelationshipState[] = [];
+
+    for (const upd of updates) {
+      const needle = upd.targetCharacterId.trim().toLowerCase();
+      const target = allCharacters.find(
+        (c) =>
+          c.id !== speaker.id &&
+          (c.id.toLowerCase() === needle ||
+            c.name.toLowerCase() === needle ||
+            (c.aliases ?? []).some((a) => a.toLowerCase() === needle))
+      );
+      if (!target) continue;
+
+      const current = resolveRelationshipState(
+        speaker,
+        target.id,
+        this.relationships
+      );
+      const nextAffinity =
+        typeof upd.delta === "number"
+          ? Math.max(-100, Math.min(100, current.affinity + upd.delta))
+          : current.affinity;
+      const nextStanding = upd.standing?.trim() || current.standing;
+      const nextNote = upd.note?.trim() || current.note;
+
+      const next: CharacterRelationshipState = {
+        fromCharacterId: speaker.id,
+        toCharacterId: target.id,
+        affinity: nextAffinity,
+        standing: nextStanding,
+        note: nextNote,
+        updatedDay: this.clock.day,
+      };
+      this.relationships.set(`${speaker.id}::${target.id}`, next);
+      this.repo?.upsertRelationship(this.activeSaveId, next);
+      applied.push(next);
+    }
+
+    return applied;
   }
 
   getCharacterState(character: LoadedCharacter): CharacterRuntimeState {

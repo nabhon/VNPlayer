@@ -107,6 +107,21 @@ export function buildDeliverVnTurnTool(
           moraleDelta: { type: "number" },
           energyDelta: { type: "number" },
           note: { type: "string" },
+          relationshipUpdates: {
+            type: "array",
+            description:
+              "Optional: include ONLY when your opinion or standing toward another operator meaningfully shifts this turn.",
+            items: {
+              type: "object",
+              properties: {
+                targetCharacterId: { type: "string" },
+                delta: { type: "number" },
+                standing: { type: "string" },
+                note: { type: "string" },
+              },
+              required: ["targetCharacterId"],
+            },
+          },
           ...movementProp,
         },
         required: ["beats"],

@@ -57,11 +57,19 @@ export interface ComeOverSuggestion {
   reason?: string;
 }
 
+export interface RelationshipUpdate {
+  targetCharacterId: string;
+  delta?: number;
+  standing?: string;
+  note?: string;
+}
+
 export interface VNTurnResponse {
   beats: VNBeat[];
   moodUpdate?: MoodUpdate;
   moveSuggestion?: LocationMoveSuggestion;
   comeOverSuggestion?: ComeOverSuggestion;
+  relationshipUpdates?: RelationshipUpdate[];
   nextSpeaker?: string; // optional character ID or "user" for group auto-chaining
 }
 
@@ -108,6 +116,7 @@ export interface ChatTurnResult {
   moodUpdate?: MoodUpdate;
   moveSuggestion?: LocationMoveSuggestion;
   comeOverSuggestion?: ComeOverSuggestion;
+  relationshipUpdates?: RelationshipUpdate[];
   characterState: CharacterRuntimeState;
   clock: WorldClock;
   rawOutput: string;

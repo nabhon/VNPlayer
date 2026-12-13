@@ -10,6 +10,7 @@ import {
   type LoadedLocation,
   type LocationMoveSuggestion,
   type MoodUpdate,
+  type RelationshipUpdate,
   type SpritePosition,
   type VNBeat,
   type VNTurnResponse,
@@ -229,6 +230,37 @@ function parseNextSpeakerTag(rawText: string): string | undefined {
   return speaker ? speaker.trim().toLowerCase() : undefined;
 }
 
+function parseRelationshipTags(
+  rawText: string,
+  speakerCharacterId: string
+): RelationshipUpdate[] | undefined {
+  const regex = /<(?:rel|relationship)\b([^>]*)\/?>/gi;
+  const updates: RelationshipUpdate[] = [];
+  let match: RegExpExecArray | null;
+  while ((match = regex.exec(rawText)) !== null) {
+    const attrs = parseAttributes(match[1] ?? "");
+    const targetRaw = (attrs.target ?? attrs.character ?? attrs.id ?? "").trim().toLowerCase();
+    if (!targetRaw || targetRaw === speakerCharacterId.toLowerCase()) continue;
+
+    const deltaRaw = attrs.delta ?? attrs.affinity_delta ?? attrs.affinitydelta;
+    const deltaNum =
+      deltaRaw !== undefined && !Number.isNaN(Number(deltaRaw))
+        ? Math.max(-5, Math.min(5, Math.round(Number(deltaRaw))))
+        : undefined;
+    const standing = (attrs.standing ?? attrs.status ?? attrs.label ?? "").trim();
+    const note = (attrs.note ?? attrs.reason ?? "").trim();
+
+    if (deltaNum === undefined && !standing && !note) continue;
+    updates.push({
+      targetCharacterId: targetRaw,
+      ...(deltaNum !== undefined ? { delta: deltaNum } : {}),
+      ...(standing ? { standing } : {}),
+      ...(note ? { note } : {}),
+    });
+  }
+  return updates.length > 0 ? updates : undefined;
+}
+
 function fallbackPlainTextToBeats(
   rawText: string,
   character: LoadedCharacter,
@@ -239,6 +271,7 @@ function fallbackPlainTextToBeats(
     .replace(/<state\b[^>]*\/?>/gi, "")
     .replace(/<(?:move|suggest_move)\b[^>]*\/?>/gi, "")
     .replace(/<(?:come_over|comeover|summon_accept)\b[^>]*\/?>/gi, "")
+    .replace(/<(?:rel|relationship)\b[^>]*\/?>/gi, "")
     .replace(/<next\b[^>]*\/?>/gi, "")
     .replace(/<\/?beat\b[^>]*>/gi, "")
     .trim();
@@ -301,6 +334,7 @@ export function parseTagTurn(
   const comeOverSuggestion = isRemoteCall
     ? parseComeOverTag(rawText, character.id, allLocations, currentLocationId)
     : undefined;
+  const relationshipUpdates = parseRelationshipTags(rawText, character.id);
   const nextSpeaker = parseNextSpeakerTag(rawText);
 
   const beatRegex = /<beat\b([^>]*)>([\s\S]*?)<\/beat>/gi;
@@ -342,6 +376,7 @@ export function parseTagTurn(
       ...(moodUpdate ? { moodUpdate } : {}),
       ...(moveSuggestion ? { moveSuggestion } : {}),
       ...(comeOverSuggestion ? { comeOverSuggestion } : {}),
+      ...(relationshipUpdates ? { relationshipUpdates } : {}),
       ...(nextSpeaker ? { nextSpeaker } : {}),
     };
   }
@@ -351,6 +386,7 @@ export function parseTagTurn(
     ...(moodUpdate ? { moodUpdate } : {}),
     ...(moveSuggestion ? { moveSuggestion } : {}),
     ...(comeOverSuggestion ? { comeOverSuggestion } : {}),
+    ...(relationshipUpdates ? { relationshipUpdates } : {}),
     ...(nextSpeaker ? { nextSpeaker } : {}),
   };
 }
@@ -403,6 +439,12 @@ export function parseToolTurn(
     agreeToComeOver?: {
       reason?: string;
     };
+    relationshipUpdates?: Array<{
+      targetCharacterId?: string;
+      delta?: number;
+      standing?: string;
+      note?: string;
+    }>;
     nextSpeaker?: string;
   };
 
@@ -471,6 +513,31 @@ export function parseToolTurn(
     };
   }
 
+  const relationshipUpdates: RelationshipUpdate[] = [];
+  if (Array.isArray(obj.relationshipUpdates)) {
+    for (const item of obj.relationshipUpdates) {
+      const targetRaw =
+        typeof item?.targetCharacterId === "string"
+          ? item.targetCharacterId.trim().toLowerCase()
+          : "";
+      if (!targetRaw || targetRaw === character.id.toLowerCase()) continue;
+      const deltaNum =
+        typeof item?.delta === "number" && !Number.isNaN(item.delta)
+          ? Math.max(-5, Math.min(5, Math.round(item.delta)))
+          : undefined;
+      const standing =
+        typeof item?.standing === "string" ? item.standing.trim() : "";
+      const note = typeof item?.note === "string" ? item.note.trim() : "";
+      if (deltaNum === undefined && !standing && !note) continue;
+      relationshipUpdates.push({
+        targetCharacterId: targetRaw,
+        ...(deltaNum !== undefined ? { delta: deltaNum } : {}),
+        ...(standing ? { standing } : {}),
+        ...(note ? { note } : {}),
+      });
+    }
+  }
+
   const nextSpeaker =
     typeof obj.nextSpeaker === "string" && obj.nextSpeaker.trim()
       ? obj.nextSpeaker.trim().toLowerCase()
@@ -489,6 +556,7 @@ export function parseToolTurn(
     ...(Object.keys(moodUpdate).length > 0 ? { moodUpdate } : {}),
     ...(moveSuggestion ? { moveSuggestion } : {}),
     ...(comeOverSuggestion ? { comeOverSuggestion } : {}),
+    ...(relationshipUpdates.length > 0 ? { relationshipUpdates } : {}),
     ...(nextSpeaker ? { nextSpeaker } : {}),
   };
 }
