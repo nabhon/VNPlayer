@@ -80,21 +80,19 @@ export function RoamView({
           <div className="absolute inset-0 overflow-hidden">
             {scene.presentNpcs.map((npc) => {
               const finalScale = npc.slot.scale * (npc.spriteScale || 1);
+              const offsetX = npc.spriteOffsetX || 0;
               const offsetY = npc.spriteOffsetY || 0;
               return (
-                <button
+                <div
                   key={npc.characterId}
-                  type="button"
-                  onClick={() => onSelectNpc(npc)}
                   style={{
                     left: `${npc.slot.xPercent}%`,
                     top: `${npc.slot.yPercent}%`,
                     zIndex: npc.slot.zIndex + 10,
-                    transform: `translate(-50%, calc(-50% + ${offsetY}%)) scale(${finalScale})`,
+                    transform: `translate(calc(-50% + ${offsetX}%), calc(-50% + ${offsetY}%)) scale(${finalScale})`,
                     transformOrigin: "center center",
                   }}
-                  className="group absolute cursor-pointer focus:outline-none transition duration-200 hover:brightness-110"
-                  title={`Speak with ${npc.name}`}
+                  className="pointer-events-none absolute transition duration-200 [&:has(button:hover)]:brightness-110"
                 >
                   {/* Soft Ground Shadow under character feet (scales naturally with depth) */}
                   <div
@@ -110,9 +108,18 @@ export function RoamView({
                     base={npc.base}
                     face={npc.face}
                     alt={npc.name}
-                    className="relative z-10 h-[78dvh] w-[78dvh] max-w-none drop-shadow-[0_14px_28px_rgba(0,0,0,0.6)]"
+                    className="pointer-events-none relative z-10 h-[78dvh] w-[78dvh] max-w-none drop-shadow-[0_14px_28px_rgba(0,0,0,0.6)]"
                   />
-                </button>
+
+                  {/* Narrow centered invisible hitbox over character body so transparent sprite edges never block nearby NPCs */}
+                  <button
+                    type="button"
+                    onClick={() => onSelectNpc(npc)}
+                    title={`Speak with ${npc.name}`}
+                    aria-label={`Speak with ${npc.name}`}
+                    className="pointer-events-auto absolute bottom-[3%] left-1/2 z-20 h-[76%] w-[36%] -translate-x-1/2 cursor-pointer bg-transparent focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/80"
+                  />
+                </div>
               );
             })}
           </div>

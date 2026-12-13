@@ -268,6 +268,7 @@ export function resolvePresentNpcs(
       availableBases: char.availableBases,
       availableFaces: char.availableFaces,
       spriteScale: char.spriteScale ?? 1,
+      spriteOffsetX: char.spriteOffsetX ?? 0,
       spriteOffsetY: char.spriteOffsetY ?? 0,
       mood: runtime?.mood ?? char.defaultMood.mood,
       slot,

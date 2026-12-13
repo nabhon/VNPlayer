@@ -344,6 +344,7 @@ describe("Remote Call, Night Pickup Rolls, & Come-Over Feature", () => {
             availableBases: ["default"],
             availableFaces: ["neutral"],
             spriteScale: 1,
+            spriteOffsetX: 0,
             spriteOffsetY: 0,
             mood: "calm",
             slot: { id: "s1", xPercent: 50, yPercent: 50, scale: 1, zIndex: 1 },

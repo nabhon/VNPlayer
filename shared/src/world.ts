@@ -39,6 +39,7 @@ export interface CharacterDirectoryEntry {
   availableBases: BaseKey[];
   availableFaces: FaceKey[];
   spriteScale: number;
+  spriteOffsetX: number;
   spriteOffsetY: number;
   mood: string;
   energy: number;

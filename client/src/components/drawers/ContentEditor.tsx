@@ -56,6 +56,7 @@ function emptyCharacter(): CharacterConfig {
       off: "Off-Duty",
     },
     spriteScale: 1,
+    spriteOffsetX: 0,
     spriteOffsetY: 0,
     defaultMood: { mood: "neutral", energy: 80, trust: 10, note: "" },
     routine: [],
@@ -93,6 +94,7 @@ export function ContentEditor({
   // Character editor state
   const [charDraft, setCharDraft] = useState<CharacterConfig>(emptyCharacter());
   const [isNewChar, setIsNewChar] = useState(false);
+  const [showHeightGuide, setShowHeightGuide] = useState(true);
   const [previewBase, setPreviewBase] = useState<BaseKey>("default");
   const [previewFace, setPreviewFace] = useState<FaceKey>("neutral");
   const [cacheBust, setCacheBust] = useState(0);
@@ -1116,13 +1118,52 @@ export function ContentEditor({
 
               {/* Right: Live 2-Layer WebP Preview, Calibration & Uploader */}
               <div className="space-y-4 text-xs">
-                <div className="relative flex flex-col items-center justify-center overflow-hidden rounded-xl border border-slate-800 bg-slate-950/80 p-2 aspect-square w-full">
+                <div className="relative flex flex-col items-center justify-end overflow-hidden rounded-xl border border-slate-800 bg-slate-950/80 px-2 pt-2 pb-0 aspect-square w-full">
                   <div className="pointer-events-none absolute inset-x-0 top-1/2 border-t border-dashed border-slate-700/60" />
                   <div className="pointer-events-none absolute inset-y-0 left-1/2 border-l border-dashed border-slate-700/60" />
+                  {showHeightGuide && (
+                    <div className="pointer-events-none absolute inset-0 z-20 select-none font-mono text-[9px]">
+                      {/* 180 cm reference (84.4% up from bottom) */}
+                      <div className="absolute inset-x-0 top-[15.6%] border-t border-dashed border-slate-500/45">
+                        <span className="ml-1.5 bg-slate-950/80 px-1 text-slate-400">
+                          180 cm
+                        </span>
+                      </div>
+                      {/* 160 cm (3/4 height = 75% up from bottom) primary reference */}
+                      <div className="absolute inset-x-0 top-[25%] border-t border-cyan-400/75">
+                        <span className="ml-1.5 bg-slate-950/90 px-1 font-semibold text-cyan-300">
+                          160 cm (3/4)
+                        </span>
+                      </div>
+                      {/* 140 cm reference (65.6% up from bottom) */}
+                      <div className="absolute inset-x-0 top-[34.4%] border-t border-dashed border-slate-500/45">
+                        <span className="ml-1.5 bg-slate-950/80 px-1 text-slate-400">
+                          140 cm
+                        </span>
+                      </div>
+                      {/* Ground / Base reference flush at very bottom */}
+                      <div className="absolute inset-x-0 bottom-0 border-t-2 border-amber-400/75">
+                        <span className="ml-1.5 -mt-4 inline-block bg-slate-950/85 px-1 text-amber-300/95">
+                          BASE
+                        </span>
+                      </div>
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setShowHeightGuide((v) => !v)}
+                    className={`absolute top-2 right-2 z-30 rounded border px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wider transition cursor-pointer ${
+                      showHeightGuide
+                        ? "border-cyan-400/60 bg-cyan-950/80 text-cyan-200"
+                        : "border-slate-700 bg-slate-900/80 text-slate-400 hover:text-white"
+                    }`}
+                  >
+                    160cm Guide
+                  </button>
                   {activeLoadedChar ? (
                     <div
                       style={{
-                        transform: `translateY(${charDraft.spriteOffsetY ?? 0}%) scale(${charDraft.spriteScale ?? 1})`,
+                        transform: `translate(${charDraft.spriteOffsetX ?? 0}%, ${charDraft.spriteOffsetY ?? 0}%) scale(${charDraft.spriteScale ?? 1})`,
                         transformOrigin: "center center",
                       }}
                     >
@@ -1145,16 +1186,24 @@ export function ContentEditor({
 
                 {/* Per-Character Scale & Offset Calibration */}
                 <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3 space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <span className="font-semibold uppercase tracking-wider text-slate-400">
-                      Sprite Calibration (1024×1024)
-                    </span>
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <span className="font-semibold uppercase tracking-wider text-slate-400">
+                        Sprite Calibration (1024×1024)
+                      </span>
+                      {charDraft.attributes.height && (
+                        <div className="font-mono text-[10px] text-cyan-300/90">
+                          Operator Height: {charDraft.attributes.height}
+                        </div>
+                      )}
+                    </div>
                     <button
                       type="button"
                       onClick={() =>
                         setCharDraft({
                           ...charDraft,
                           spriteScale: 1,
+                          spriteOffsetX: 0,
                           spriteOffsetY: 0,
                         })
                       }
@@ -1187,7 +1236,29 @@ export function ContentEditor({
                   </div>
                   <div>
                     <div className="flex justify-between text-[11px] text-slate-300 mb-0.5">
-                      <span>Vertical Offset</span>
+                      <span>Horizontal Offset (X)</span>
+                      <span className="font-mono text-sky-300">
+                        {charDraft.spriteOffsetX ?? 0}%
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      min={-25}
+                      max={25}
+                      step={1}
+                      value={charDraft.spriteOffsetX ?? 0}
+                      onChange={(e) =>
+                        setCharDraft({
+                          ...charDraft,
+                          spriteOffsetX: Number(e.target.value),
+                        })
+                      }
+                      className="w-full accent-sky-500"
+                    />
+                  </div>
+                  <div>
+                    <div className="flex justify-between text-[11px] text-slate-300 mb-0.5">
+                      <span>Vertical Offset (Y)</span>
                       <span className="font-mono text-sky-300">
                         {charDraft.spriteOffsetY ?? 0}%
                       </span>
@@ -1547,7 +1618,7 @@ export function ContentEditor({
                         onChange={(e) => setPreviewCharId(e.target.value)}
                         className="rounded border border-slate-700 bg-slate-950 px-2 py-0.5 text-[11px] text-white"
                       >
-                        <option value="">Silhouette Box</option>
+                        <option value="">Humanoid Silhouette (160cm)</option>
                         {characters.map((c) => (
                           <option key={c.id} value={c.id}>
                             {c.name}
@@ -1588,7 +1659,7 @@ export function ContentEditor({
                             left: `${slot.xPercent}%`,
                             top: `${slot.yPercent}%`,
                             zIndex: slot.zIndex + 10,
-                            transform: `translate(-50%, -50%) scale(${finalScale})`,
+                            transform: `translate(calc(-50% + ${previewChar?.spriteOffsetX ?? 0}%), calc(-50% + ${previewChar?.spriteOffsetY ?? 0}%)) scale(${finalScale})`,
                             transformOrigin: "center center",
                           }}
                           className="absolute cursor-grab active:cursor-grabbing touch-none"
@@ -1614,12 +1685,35 @@ export function ContentEditor({
                             </div>
                           ) : (
                             <div
-                              className={`flex h-[220px] w-[220px] items-center justify-center rounded-xl border-2 border-dashed transition ${
+                              className={`relative flex h-[220px] w-[220px] items-end justify-center rounded-xl border-2 border-dashed transition overflow-hidden ${
                                 isSelected
-                                  ? "border-sky-400 bg-sky-500/20"
-                                  : "border-indigo-300/60 bg-indigo-950/35 hover:border-white/70"
+                                  ? "border-sky-400 bg-sky-500/15"
+                                  : "border-indigo-300/60 bg-indigo-950/25 hover:border-white/70"
                               }`}
-                            />
+                            >
+                              {/* 3/4 (160cm) head-crown reference line */}
+                              <div className="pointer-events-none absolute inset-x-0 top-[25%] border-t border-dashed border-cyan-400/50" />
+                              {/* Ground shadow under feet */}
+                              <div className="pointer-events-none absolute bottom-[1.5%] left-1/2 h-[5.5%] w-[40%] -translate-x-1/2 rounded-full bg-black/55 blur-sm" />
+                              {/* Proportioned 160cm Humanoid Silhouette (head at 25% top = 3/4 height, feet at bottom) */}
+                              <svg
+                                viewBox="0 0 100 100"
+                                aria-hidden="true"
+                                className={`pointer-events-none h-full w-full ${
+                                  isSelected
+                                    ? "text-cyan-300/80"
+                                    : "text-indigo-200/65"
+                                }`}
+                                fill="currentColor"
+                              >
+                                {/* Head (top at y=25) */}
+                                <circle cx="50" cy="31.5" r="6.5" />
+                                {/* Neck */}
+                                <rect x="47.5" y="37.5" width="5" height="3.5" rx="1.5" />
+                                {/* Torso + Arms + Legs down to y=99 */}
+                                <path d="M36 44.5 C36 41.2 41 40 50 40 C59 40 64 41.2 64 44.5 L67 64 C67.3 66 65.8 67.5 64 67.3 C62.4 67.1 61.5 65.8 61.2 64 L59 50.5 L57.5 64 L60 96.5 C60.1 98 58.9 99 57.3 99 C55.8 99 54.6 97.9 54.4 96.4 L51.4 72 L48.6 72 L45.6 96.4 C45.4 97.9 44.2 99 42.7 99 C41.1 99 39.9 98 40 96.5 L42.5 64 L41 50.5 L38.8 64 C38.5 65.8 37.6 67.1 36 67.3 C34.2 67.5 32.7 66 33 64 Z" />
+                              </svg>
+                            </div>
                           )}
 
                           {/* 4 Corner Resize Handles when selected */}

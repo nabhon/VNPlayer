@@ -1107,7 +1107,7 @@ export function VNStage({
                 left: `${leftPct}%`,
                 top: "50%",
                 zIndex: isSpeaking ? 25 : 15 + idx,
-                transform: `translate(-50%, calc(-34% + ${(p.spriteOffsetY || 0) + posMod.offsetY}%)) scale(${(p.spriteScale || 1) * focusScale * posMod.scale})`,
+                transform: `translate(calc(-50% + ${p.spriteOffsetX || 0}%), calc(-34% + ${(p.spriteOffsetY || 0) + posMod.offsetY}%)) scale(${(p.spriteScale || 1) * focusScale * posMod.scale})`,
                 transformOrigin: "center center",
               }}
               className={`absolute transition-all duration-500 ease-out ${

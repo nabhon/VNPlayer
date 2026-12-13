@@ -14,6 +14,7 @@ export interface CharacterTrackerModalProps {
   open: boolean;
   currentLocationId: string | null;
   onClose: () => void;
+  onTalkCharacter: (ch: CharacterDirectoryEntry) => void;
   onCallCharacter: (
     ch: CharacterDirectoryEntry
   ) => Promise<{ answered: boolean; missedCallsTonight?: number; message?: string }>;
@@ -31,6 +32,7 @@ export function CharacterTrackerModal({
   open,
   currentLocationId,
   onClose,
+  onTalkCharacter,
   onCallCharacter,
   onSceneChanged,
 }: CharacterTrackerModalProps) {
@@ -526,7 +528,20 @@ export function CharacterTrackerModal({
                             {ch.isResting ? "END REST" : "REST"}
                           </button>
 
-                          {!isHere && (
+                          {isHere ? (
+                            <button
+                              type="button"
+                              disabled={shuffling}
+                              onClick={() => {
+                                onClose();
+                                onTalkCharacter(ch);
+                              }}
+                              title={`Talk face-to-face with ${ch.name}`}
+                              className="inline-flex items-center gap-1 border border-emerald-400/60 bg-emerald-500/20 px-2.5 py-1 font-mono text-[10px] font-semibold tracking-wider text-emerald-200 uppercase hover:border-emerald-300 hover:bg-emerald-500/35 transition cursor-pointer disabled:opacity-45"
+                            >
+                              TALK
+                            </button>
+                          ) : (
                             <button
                               type="button"
                               disabled={shuffling || callingId !== null}

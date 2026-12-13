@@ -170,6 +170,7 @@ export interface PresentNpc {
   availableBases: BaseKey[];
   availableFaces: FaceKey[];
   spriteScale: number;
+  spriteOffsetX: number;
   spriteOffsetY: number;
   mood: string;
   slot: AnchorSlot;

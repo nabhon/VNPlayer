@@ -159,6 +159,7 @@ export function App() {
           availableBases: ch.availableBases,
           availableFaces: ch.availableFaces,
           spriteScale: ch.spriteScale ?? 1,
+          spriteOffsetX: ch.spriteOffsetX ?? 0,
           spriteOffsetY: ch.spriteOffsetY ?? 0,
           mood: data.characterState.mood ?? ch.mood,
           slot: {
@@ -300,6 +301,32 @@ export function App() {
         open={trackerOpen}
         currentLocationId={scene?.location.id ?? null}
         onClose={() => setTrackerOpen(false)}
+        onTalkCharacter={(ch) => {
+          const present = scene?.presentNpcs.find(
+            (n) => n.characterId === ch.characterId
+          );
+          const targetNpc: PresentNpc = present ?? {
+            characterId: ch.characterId,
+            name: ch.name,
+            base: ch.base,
+            face: ch.face,
+            availableBases: ch.availableBases,
+            availableFaces: ch.availableFaces,
+            spriteScale: ch.spriteScale ?? 1,
+            spriteOffsetX: ch.spriteOffsetX ?? 0,
+            spriteOffsetY: ch.spriteOffsetY ?? 0,
+            mood: ch.mood,
+            slot: {
+              id: "tracker_talk",
+              xPercent: 50,
+              yPercent: 64,
+              scale: 1,
+              zIndex: 1,
+            },
+          };
+          setActiveCall(null);
+          setActiveNpc(targetNpc);
+        }}
         onCallCharacter={handleCallCharacter}
         onSceneChanged={fetchScene}
       />

@@ -29,10 +29,17 @@ export function createEditorRoutes(dataRoot: string) {
       id: safeId,
       name: body.name.trim(),
       shortDescription: body.shortDescription ?? "",
+      ...(Array.isArray(body.aliases) && body.aliases.length > 0
+        ? { aliases: body.aliases }
+        : {}),
       attributes: body.attributes,
       ...(body.spriteLabels ? { spriteLabels: body.spriteLabels } : {}),
       ...(typeof body.spriteScale === "number" ? { spriteScale: body.spriteScale } : {}),
+      ...(typeof body.spriteOffsetX === "number" ? { spriteOffsetX: body.spriteOffsetX } : {}),
       ...(typeof body.spriteOffsetY === "number" ? { spriteOffsetY: body.spriteOffsetY } : {}),
+      ...(body.relationships && Object.keys(body.relationships).length > 0
+        ? { relationships: body.relationships }
+        : {}),
       defaultMood: body.defaultMood ?? {
         mood: "neutral",
         energy: 80,
