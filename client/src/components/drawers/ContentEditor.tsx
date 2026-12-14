@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useAssetUrl } from "../../hooks/useAssetPreloader.ts";
+import { Atmosphere } from "../Atmosphere.tsx";
+import { ENVIRONMENTS, type TimePeriod } from "@vnplayer/shared";
 import {
   BASE_KEYS,
   ACTIVITIES,
@@ -106,6 +108,7 @@ export function ContentEditor({
   const [isNewLoc, setIsNewLoc] = useState(false);
   const [selectedSlotIdx, setSelectedSlotIdx] = useState<number | null>(null);
   const [previewCharId, setPreviewCharId] = useState<string>("");
+  const [previewTime, setPreviewTime] = useState<TimePeriod>("morning");
 
   // Drag / corner-resize state for Location Editor canvas
   const canvasRef = useRef<HTMLDivElement | null>(null);
@@ -1475,6 +1478,23 @@ export function ContentEditor({
                 </label>
               </div>
 
+              <div className="flex flex-wrap gap-3 text-xs text-slate-200">
+                <label>Environment
+                  <select className="ml-2 bg-slate-950 p-2" value={locDraft.environment ?? ""}
+                    onChange={(e) => setLocDraft({ ...locDraft,
+                      environment: e.target.value as LocationConfig["environment"] || undefined,
+                    })}>
+                    <option value="">Auto</option>
+                    {ENVIRONMENTS.map((env) => <option key={env}>{env}</option>)}
+                  </select>
+                </label>
+                <label>Preview lighting
+                  <select className="ml-2 bg-slate-950 p-2" value={previewTime}
+                    onChange={(e) => setPreviewTime(e.target.value as TimePeriod)}>
+                    {["morning","afternoon","evening","night"].map((t) => <option key={t}>{t}</option>)}
+                  </select>
+                </label>
+              </div>
               {/* Rhodes Island Sector, Strict Navigation & Rest Rules */}
               <div className="space-y-3 border border-cyan-400/25 bg-black/40 p-3.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1649,6 +1669,7 @@ export function ContentEditor({
                       />
                     )}
 
+                    <Atmosphere location={locDraft} period={previewTime} />
                     {/* Center-anchored draggable & corner-resizable nodes */}
                     {locDraft.slots.map((slot, idx) => {
                       const previewChar = characters.find(

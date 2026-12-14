@@ -1,4 +1,5 @@
 import { DialogueText } from "./DialogueText.tsx";
+import { Atmosphere } from "./Atmosphere.tsx";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type {
   ActiveScenario,
@@ -27,6 +28,7 @@ import { useAssetPreloader, useAssetUrl } from "../hooks/useAssetPreloader.ts";
 import { PromptInspector } from "./drawers/PromptInspector.tsx";
 
 export interface VNStageProps {
+  period: WorldClock["period"];
   encounter?: EncounterRecord;
   npc: PresentNpc;
   initialParticipants?: PresentNpc[];
@@ -78,6 +80,7 @@ const SPRITE_FX_CLASS: Partial<Record<BeatEffect, string>> = {
 };
 
 export function VNStage({
+  period,
   encounter,
   npc,
   initialParticipants,
@@ -984,6 +987,7 @@ export function VNStage({
               : ""
         }`}
       />
+      <Atmosphere location={location} period={period} />
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/45 via-transparent to-black/60" />
 
       {/* Top-Right Monochrome Cutscene Icon Bar (Log, Memory, Inspect, Leave) */}
@@ -1229,6 +1233,8 @@ export function VNStage({
             >
               <div className={activeMotionClass}>
                 <SpriteRenderer
+                  idle
+                  paused={Boolean(activeMotionClass)}
                   characterId={p.characterId}
                   availableBases={p.availableBases}
                   availableFaces={p.availableFaces}

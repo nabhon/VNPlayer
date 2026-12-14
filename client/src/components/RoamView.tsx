@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { PresentNpc, RoamSceneState } from "@vnplayer/shared";
 import { SpriteRenderer } from "./SpriteRenderer.tsx";
 import { EncounterPanel } from "./EncounterPanel.tsx";
+import { Atmosphere } from "./Atmosphere.tsx";
 import type { EncounterRecord } from "@vnplayer/shared";
 import { LandshipMapModal } from "./LandshipMapModal.tsx";
 import { useAssetUrl } from "../hooks/useAssetPreloader.ts";
@@ -82,6 +83,7 @@ export function RoamView({
             className="absolute inset-0 h-full w-full object-cover transition-opacity duration-300 select-none"
             draggable={false}
           />
+          <Atmosphere location={scene.location} period={scene.clock.period} />
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-black/30" />
 
           {/* Present NPCs — Center-Anchored at Slot Nodes for Depth & Natural Edge Clipping */}
@@ -110,6 +112,7 @@ export function RoamView({
 
                   {/* Square 1:1 Sprite Frame (matches 1024x1024 sprites natively) */}
                   <SpriteRenderer
+                    idle
                     characterId={npc.characterId}
                     availableBases={npc.availableBases}
                     availableFaces={npc.availableFaces}

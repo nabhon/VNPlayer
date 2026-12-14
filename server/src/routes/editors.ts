@@ -3,6 +3,7 @@ import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import {
   isBaseKey,
+  ENVIRONMENTS,
   isFaceKey,
   type CharacterConfig,
   type LocationConfig,
@@ -223,6 +224,7 @@ export function createEditorRoutes(dataRoot: string) {
       name: body.name.trim(),
       description: body.description ?? "",
       background: body.background?.trim() || `${safeId}.webp`,
+      ...(body.environment && ENVIRONMENTS.includes(body.environment) ? { environment: body.environment } : {}),
       ...(body.sector?.trim() ? { sector: body.sector.trim() } : {}),
       ...(Array.isArray(body.connectedLocationIds) && body.connectedLocationIds.length > 0
         ? { connectedLocationIds: body.connectedLocationIds.map((s) => s.trim()).filter(Boolean) }

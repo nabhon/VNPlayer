@@ -4,6 +4,8 @@ import { useAssetUrl } from "../hooks/useAssetPreloader.ts";
 import { assets, measure, spriteUrls } from "../services/assetManager.ts";
 
 export interface SpriteRendererProps {
+  idle?: boolean;
+  paused?: boolean;
   characterId: string;
   availableBases: readonly string[];
   availableFaces: readonly string[];
@@ -15,6 +17,7 @@ export interface SpriteRendererProps {
 }
 
 export const SpriteRenderer = memo(function SpriteRenderer({
+  idle = false, paused = false,
   characterId,
   availableBases,
   availableFaces,
@@ -63,6 +66,27 @@ export const SpriteRenderer = memo(function SpriteRenderer({
   }, [shown]);
 
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const motionRef = useRef<HTMLDivElement | null>(null);
+  const seed = Array.from(characterId).reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) >>> 0, 0);
+  useLayoutEffect(() => {
+    const el = motionRef.current;
+    if (!idle || !el) return;
+    let visible = true;
+    const sync = () => {
+      el.style.animationPlayState = !visible || paused || document.hidden ? "paused" : "running";
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    });
+    observer.observe(el);
+    document.addEventListener("visibilitychange", sync);
+    sync();
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", sync);
+    };
+  }, [idle, paused]);
   const prevStateRef = useRef<{
     characterId: string;
     base: BaseKey;
@@ -82,7 +106,8 @@ export const SpriteRenderer = memo(function SpriteRenderer({
       face: resolvedFace,
     };
 
-    if (!animateOnChange || !prev || prev.characterId !== characterId) {
+    if (!animateOnChange || paused || !prev || prev.characterId !== characterId ||
+        document.documentElement.dataset.motion === "reduced" || matchMedia("(prefers-reduced-motion: reduce)").matches) {
       return;
     }
 
@@ -102,7 +127,7 @@ export const SpriteRenderer = memo(function SpriteRenderer({
         }
       );
     }
-  }, [characterId, resolvedBase, resolvedFace, animateOnChange]);
+  }, [characterId, resolvedBase, resolvedFace, animateOnChange, paused]);
 
   return (
     <div
@@ -111,6 +136,8 @@ export const SpriteRenderer = memo(function SpriteRenderer({
       data-resolved-base={resolvedBase}
       data-resolved-face={resolvedFace}
     >
+      <div ref={motionRef} className={idle ? "vn-idle absolute inset-0" : "absolute inset-0"}
+        style={idle ? { animationDuration: (4200 + seed % 1800) + "ms", animationDelay: -(seed % 3900) + "ms" } : undefined}>
       {shown?.bodyUrl && (
         <img
           src={shown.bodyUrl}
@@ -127,6 +154,7 @@ export const SpriteRenderer = memo(function SpriteRenderer({
           draggable={false}
         />
       )}
+      </div>
     </div>
   );
 });

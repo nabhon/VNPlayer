@@ -11,7 +11,11 @@ export interface LocationAccessHours {
   to: string;   // "HH:MM"
 }
 
+export const ENVIRONMENTS = ["neutral", "interior", "windowed", "exterior", "baked"] as const;
+export type Environment = typeof ENVIRONMENTS[number];
+
 export interface LocationConfig {
+  environment?: Environment;
   id: string;
   name: string;
   description: string;

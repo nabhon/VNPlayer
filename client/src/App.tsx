@@ -125,7 +125,8 @@ export function App() {
       after();
     };
     if (ticket !== revision.current) return;
-    if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (document.startViewTransition && document.documentElement.dataset.motion !== "reduced" &&
+        !matchMedia("(prefers-reduced-motion: reduce)").matches) {
       const transition = document.startViewTransition(() => flushSync(commit));
       await transition.updateCallbackDone;
     } else {
@@ -162,7 +163,9 @@ export function App() {
         setError(null);
       };
       if (ticket !== revision.current) return;
-      if (nextScene.location.id !== scene?.location.id) {
+      const leaving = scene?.presentNpcs.some((p) =>
+        !nextScene.presentNpcs.some((next) => next.characterId === p.characterId));
+      if (nextScene.location.id !== scene?.location.id || leaving) {
         await transitionScene(nextScene, ticket, finish);
       } else {
         setScene(nextScene);
@@ -477,6 +480,7 @@ export function App() {
             encounter={joined?.record}
             presentNpcs={scene.presentNpcs}
             location={scene.location}
+            period={scene.clock.period}
             isRemoteCall={Boolean(activeCall?.isRemoteCall)}
             remoteLocationName={activeCall?.remoteLocationName ?? null}
             initialOpenResult={activeCall?.initialOpenResult ?? null}

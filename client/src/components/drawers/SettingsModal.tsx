@@ -349,6 +349,15 @@ export function SettingsModal({
 
           <div className="h-px bg-white/10" />
 
+          <label className="flex items-center justify-between gap-4 border border-white/15 bg-black/30 p-4 text-sm text-white">
+            Reduce motion
+            <input type="checkbox" defaultChecked={document.documentElement.dataset.motion === "reduced"}
+              onChange={(e) => {
+                const value = e.target.checked ? "reduced" : "auto";
+                document.documentElement.dataset.motion = value;
+                localStorage.setItem("vn.motion", value);
+              }} />
+          </label>
           {/* NPC Roaming Mode */}
           <div className="space-y-3 text-xs">
             <div className="flex items-center justify-between">

@@ -197,6 +197,7 @@ describe("Milestone 5: Content Editor API (Characters, Locations & WebP Uploads)
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           id: "library",
+          environment: "windowed",
           name: "Campus Library",
           description: "Rows of tall wooden bookshelves.",
           background: "library.webp",
@@ -219,6 +220,7 @@ describe("Milestone 5: Content Editor API (Characters, Locations & WebP Uploads)
       expect(loaded.characters[0]!.availableBases).toEqual(["default"]);
       expect(loaded.characters[0]!.availableFaces).toEqual(["happy"]);
       expect(loaded.locations.filter((l) => !l.isPrivateRoom).map((l) => l.id)).toEqual(["library"]);
+      expect(loaded.locations.find((l) => l.id === "library")?.environment).toBe("windowed");
       expect(loaded.locations.filter((l) => l.isPrivateRoom)).toMatchObject([
         { id: "room_yuki", ownerCharacterId: "yuki" },
       ]);

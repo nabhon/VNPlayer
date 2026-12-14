@@ -1,0 +1,29 @@
+@keyframes vn-breathe {
+  0%, 100% { transform: translateX(0) scaleY(1); }
+  50% { transform: translateX(.8px) scaleY(1.004); }
+}
+@keyframes vn-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="reduced"]) .vn-idle {
+    animation-name: vn-breathe;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+    transform-origin: center bottom;
+  }
+  html:not([data-motion="reduced"]) [data-resolved-base]:has(> .vn-idle) {
+    animation: vn-enter 180ms ease-out;
+  }
+}
+html[data-motion="reduced"] :is([class*="ak-fx-"], [data-environment] > div) {
+  animation: none !important;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  [class*="ak-fx-"], [data-environment] > div {
+    animation: none !important;
+    transition: none !important;
+  }
+}
