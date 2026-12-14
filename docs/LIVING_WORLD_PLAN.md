@@ -1,6 +1,6 @@
 # Living world plan for Roam and Talk
 
-**Status** — M1–M3 are implemented on `arknights`. This includes the [M3.3 Choices redesign](#m33--choose-an-interaction-first). See the [contributor handoff](../CONTRIBUTING.md) for main PC checks. Upcoming milestones are M4 appointments and goals, M5 selective memory and M6 autonomy. Shared events and their integrations are deferred.
+**Status** — M1–M6 are implemented on `arknights`, including the [M3.3 Choices redesign](#m33--choose-an-interaction-first). See the [contributor handoff](../CONTRIBUTING.md) for main PC checks. Shared events and their integrations are deferred.
 
 ## What the player should experience
 
@@ -272,13 +272,13 @@ Covers 3.4. Reuse the M4 clock and persistence layer. Begin with authored events
 
 ## M6 — Bounded NPC autonomy
 
-Follow M5 selective memory. M6 must work without shared event tables or templates. Start disabled with a preview in the content editor or developer inspector.
+Autonomy starts disabled per save. Preview decisions in Settings → Free-time autonomy. Light considers breaks hourly. Normal also considers mutual friends every 30 game minutes. Both modes check routine and appointment boundaries.
 
 - Evaluate only at routine boundaries, appointment changes, or a 30-game-minute decision interval. Never run a timer per character. Route all clock changes in `worldState.ts` through one advancement hook, including chat, travel, wait, period skip and sleep. Keep scene reads free of simulation writes.
 - Preserve current hard constraints first. Active scenarios, ongoing conversations, companion travel and private invitations cannot be displaced. Then honor accepted appointments, protected rest and required routines, personal goals, and finally routine or random placement. Reject conflicts before acceptance. If a later hard constraint wins, mark the meeting blocked and explain why.
 - Add optional `flexible` to routine blocks. Existing scheduled blocks default to protected. Begin with free time only. Random roaming keeps its current seed and placement when autonomy is off.
 - Generate a short list of feasible actions: stay, take a break or visit a mutual friend in a public area. Filter by route, hours, free slots, commitments and return time. Never enter another operator's room or the player's quarters autonomously.
-- Example starting scores: stay 30, low-energy break 65, friend visit 45. Subtract route minutes and a repeat penalty. Require a 10-point improvement over staying. Break ties deterministically. Cap at one voluntary move per actor per two game hours.
+- Example starting scores: stay 30, low-energy break 65, friend visit 50. Subtract route minutes and a repeat penalty. Require a 10-point improvement over staying. Break ties deterministically. Cap at one voluntary move per actor per two game hours.
 - Reserve destination capacity before committing. Resolve competing actors in stable order. Record travel and arrival separately so an NPC cannot appear in both rooms. Revalidate on arrival and release failed reservations. End the override before the next protected block.
 - Store a short reason for inspection, such as “Free until 14:00, visiting the canteen for lunch.” Expose Off, Light and Normal settings per save. Turning autonomy off clears voluntary overrides only. It must preserve accepted appointments.
 - Fast-forward across long gaps by expiring old overrides, settling scheduled commitments and evaluating the final eligible window. Do not replay every missed decision or fabricate interaction history.
@@ -286,6 +286,8 @@ Follow M5 selective memory. M6 must work without shared event tables or template
 **Acceptance** — Test full rooms, closed routes, competing visitors, scenario start mid-trip, save/load mid-trip, inactive saves, large time skips and disabling autonomy. Confirm that no autonomous decision makes a provider call.
 
 ## Delivery and verification
+
+Follow the [M4–M6 implementation checklist](LIVING_WORLD_IMPLEMENTATION.md) for implementation details and outstanding manual checks.
 
 | Order | Deliverable | Release gate |
 | --- | --- | --- |

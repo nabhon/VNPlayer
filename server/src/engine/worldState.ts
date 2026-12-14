@@ -570,12 +570,15 @@ export class WorldStateManager {
   }
 
   scheduleContext(): ScheduleContext {
+    const reserved = new Set<string>();
+    if (this.privateRoomInvite) reserved.add(this.privateRoomInvite.ownerCharacterId);
+    if (this.remoteMeetupInvite) reserved.add(this.remoteMeetupInvite.characterId);
     const pinned = new Map<string, string>();
     for (const lock of [this.companionOverride, this.activeScenario]) {
       if (lock) for (const id of lock.characterIds) pinned.set(id, lock.locationId);
     }
     return { save: this.activeSaveId, clock: this.clock, location: this.currentLocationId,
-      actors: this.actors, places: this.places, states: this.runtimeStates, pinned,
+      actors: this.actors, places: this.places, states: this.runtimeStates, relationships: this.relationships, pinned, reserved,
       mode: this.resolveRoamingMode(), seed: this.shuffleSeed };
   }
 
@@ -588,6 +591,7 @@ export class WorldStateManager {
     const context = this.scheduleContext();
     if (action === "sleep" || action === "wait" || action === "skip") {
       context.pinned.clear();
+      context.reserved.clear();
       const scenario = this.activeScenario;
       if (scenario) for (const id of scenario.characterIds) context.pinned.set(id, scenario.locationId);
     }
@@ -661,7 +665,7 @@ export class WorldStateManager {
     return preferred;
   }
 
-  private invalidateSceneCache(): void {
+  invalidateSceneCache(): void {
     this.cachedSceneKey = null;
   }
 
@@ -1375,7 +1379,7 @@ export class WorldStateManager {
         currentLocationId: placement.locationId,
         currentLocationName: placement.locationId
           ? (locationNameById.get(placement.locationId) ?? placement.locationId)
-          : null,
+          : placements?.has(char.id) ? "In transit" : null,
         isRandomRoaming: placement.isRandom,
         isResting:
           Boolean(state.restingLocationId) ||
@@ -1732,7 +1736,7 @@ export class WorldStateManager {
   ): void {
     if (elapsedMinutes < 12) return;
     this.ensureCharacterStates(characters);
-    const recovery = Math.max(1, Math.round((elapsedMinutes / 60) * 5));
+    const visits = this.schedule?.autonomy.restMinutes(this.scheduleContext(), elapsedMinutes);
     const restLocationIds = new Set(
       locations.filter((l) => l.isRestLocation).map((l) => l.id)
     );
@@ -1752,7 +1756,9 @@ export class WorldStateManager {
         (placement.locationId !== null &&
           restLocationIds.has(placement.locationId));
 
-      if (inRestSector && state.energy < 100) {
+      const minutes = visits?.get(char.id) ?? (inRestSector ? elapsedMinutes : 0);
+      if (minutes >= 12 && state.energy < 100) {
+        const recovery = Math.max(1, Math.round((minutes / 60) * 5));
         state.energy = Math.min(100, state.energy + recovery);
         if (state.energy >= 100 && state.restingLocationId) {
           state.restingLocationId = null;
@@ -1826,6 +1832,7 @@ export class WorldStateManager {
         );
       }
       state.restingLocationId = target.id;
+      this.schedule?.autonomy.interrupt(this.activeSaveId, char.id, minute(this.clock));
     }
 
     if (this.repo) {

@@ -18,7 +18,7 @@ bun run --cwd client build
 bun run dev
 ```
 
-Open `http://localhost:5173`. Vite proxies the API to port 3001. At `ff84f98`, all 86 tests passed. Automated checks used a test provider. Live API access and the main PC’s preset remain unverified.
+Open `http://localhost:5173`. Vite proxies the API to port 3001. Automated checks used a test provider. Live API access and the main PC’s preset remain unverified.
 
 ## What changed and how to verify it
 
@@ -28,7 +28,7 @@ Open `http://localhost:5173`. Vite proxies the API to port 3001. At `ff84f98`, a
 | M2 · Atmosphere · `4bda14e` | In the location editor, use **Environment** and **Preview lighting**. Check day and night, sprite alignment during motion, and reduced motion. Existing sprites and routines still work. |
 | M3 · Talk · `ff84f98` | Test the `arknights` preset in Prompt Inspector before enabling AI timing hints. Check English and Thai. [Choices](docs/LIVING_WORLD_PLAN.md#m33--choose-an-interaction-first) opens a local menu. Select a category to generate options, switch categories and return to verify reuse. Test group targeting, silent reactions, stopping follow-ups and continuity after travel. |
 
-## Next development task
+## Living World verification
 
 Follow the [M4–M6 implementation checklist](docs/LIVING_WORLD_IMPLEMENTATION.md) for the build order, code locations and tests.
 
@@ -36,6 +36,6 @@ M4 appointments and goals are implemented. The production build, type checks and
 
 M5 selective memory passed the build, type checks and 96 tests. Use **Timeline Memory → Share a memory** to draft a report. Sending the full report informs the conversation participants. Check recall with an uninformed operator in a group.
 
-Next, implement **M6 operator autonomy**. Shared events and event-based movement remain deferred.
+M6 autonomy defaults to **Off** per save. In Settings, open **Preview Normal** before enabling it. Light allows low-energy breaks. Normal adds mutual friend visits. Mark individual routine rows **Flexible** to allow visits during those blocks. Verify that disabling autonomy restores normal placement and keeps confirmed appointments. Shared events remain deferred.
 
 Keep shared types in `shared/src/` and UI changes in `client/src/`. Commit each milestone separately, for example `feat(world): persist appointments per save`. Update this handoff with test results and remaining checks before pushing.

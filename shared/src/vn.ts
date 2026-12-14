@@ -83,6 +83,14 @@ export interface RelationshipUpdate {
   note?: string;
 }
 
+export const AUTONOMY_MODES = ["off", "light", "normal"] as const;
+export type AutonomyMode = typeof AUTONOMY_MODES[number];
+export interface AutonomyPreview {
+  saveId: string;
+  mode: AutonomyMode;
+  decisions: { actor: string; reason: string; active: boolean }[];
+}
+
 export interface MeetingProposal {
   dayOffset: number;
   time: string;

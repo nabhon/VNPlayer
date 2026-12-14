@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import type { TimePeriod } from "@vnplayer/shared";
+import { AUTONOMY_MODES, type TimePeriod } from "@vnplayer/shared";
 import { loadAllGameData } from "../loaders/dataLoader.ts";
 import type { WorldStateManager } from "../engine/worldState.ts";
 import type { ConfigManager } from "../engine/configManager.ts";
@@ -10,6 +10,22 @@ export function createWorldRoutes(
   configManager?: ConfigManager
 ) {
   const world = new Hono();
+
+  world.on(["GET", "PUT"], "/autonomy", async (c) => {
+    const body = c.req.method === "PUT" ? await c.req.json().catch(() => null) : null;
+    const data = await loadAllGameData(dataRoot);
+    const schedule = worldState.schedule!;
+    const save = worldState.getActiveSaveId();
+    if (c.req.method === "PUT") {
+      if (body?.saveId !== save) return c.json({ error: "Save changed" }, 409);
+      const mode = AUTONOMY_MODES.find((m) => m === body.mode);
+      if (!mode) return c.json({ error: "Unknown autonomy mode" }, 400);
+      schedule.autonomy.setMode(save, mode);
+      worldState.invalidateSceneCache();
+    }
+    worldState.getScene(data.characters, data.locations);
+    return c.json(schedule.autonomy.preview(worldState.scheduleContext(), schedule.list(save, true)));
+  });
 
   world.get("/scene", async (c) => {
     const data = await loadAllGameData(dataRoot);

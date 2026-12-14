@@ -6,6 +6,7 @@ import type {
   WorldRoamingMode,
 } from "@vnplayer/shared";
 import { PersonaEditor } from "./PersonaEditor.tsx";
+import { AutonomySettings } from "./AutonomySettings.tsx";
 
 const LANGUAGE_OPTIONS: Array<{
   lang: ResponseLanguage;
@@ -363,6 +364,7 @@ export function SettingsModal({
             <input type="checkbox" defaultChecked={localStorage.getItem("vn.punctuation") !== "off"}
               onChange={(e) => localStorage.setItem("vn.punctuation", e.target.checked ? "on" : "off")} />
           </label>
+          <AutonomySettings onChange={onRoamingModeChanged} />
           {/* NPC Roaming Mode */}
           <div className="space-y-3 text-xs">
             <div className="flex items-center justify-between">

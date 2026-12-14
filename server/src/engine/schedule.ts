@@ -1,7 +1,8 @@
 import { Knowledge } from "./knowledge.ts";
+import { Autonomy } from "./autonomy.ts";
 import type { Database } from "bun:sqlite";
 import {
-  checkLocationAccess, findLocationRoute, type Appointment, type CharacterRuntimeState,
+  checkLocationAccess, findLocationRoute, type Appointment, type CharacterRuntimeState, type CharacterRelationshipState,
   type LoadedCharacter, type LoadedLocation, type MeetingProposal, type WorldClock, type WorldRoamingMode,
 } from "@vnplayer/shared";
 import { advanceClock, parseTimeToMinutes } from "./clock.ts";
@@ -15,7 +16,9 @@ export interface ScheduleContext {
   actors: readonly LoadedCharacter[];
   places: readonly LoadedLocation[];
   states: Map<string, CharacterRuntimeState>;
+  relationships: Map<string, CharacterRelationshipState>;
   pinned: Map<string, string>;
+  reserved: Set<string>;
   mode: WorldRoamingMode;
   seed: number;
 }
@@ -23,9 +26,11 @@ export type TimeAction = "talk" | "travel" | "wait" | "skip" | "sleep" | "call";
 
 export class Schedule {
   readonly knowledge: Knowledge;
+  readonly autonomy: Autonomy;
 
   constructor(readonly db: Database) {
     this.knowledge = new Knowledge(db);
+    this.autonomy = new Autonomy(db);
     this.knowledge.backfill();
   }
 
@@ -114,6 +119,7 @@ export class Schedule {
         if (action === "accept") {
           const issue = this.validate(c, item);
           if (issue) throw new Error(issue);
+          for (const actor of item.participants) this.autonomy.interrupt(c.save, actor, minute(c.clock));
           return this.update(c.save, item, "confirmed");
         }
       }
@@ -122,7 +128,7 @@ export class Schedule {
   }
 
   placements(c: ScheduleContext) {
-    const positions = new Map<string, string | null>();
+    const positions = this.autonomy.placements(c);
     const now = minute(c.clock);
     for (const a of this.list(c.save, true)) {
       if (a.status !== "confirmed" || now < a.start || now >= a.end) continue;
@@ -148,7 +154,9 @@ export class Schedule {
         continue;
       }
       const place = c.places.find((p) => p.id === item.locationId);
-      const blocked = !place || place.isPrivateRoom || place.slots.length < item.participants.length ||
+      const blocked = !place || place.isPrivateRoom || place.id === "doctor_quarters" ||
+        !checkLocationAccess(null, place, Math.min(now, item.end - 1) % 1440).allowed ||
+        place.slots.length < item.participants.length ||
         item.participants.some((id) => !c.actors.some((a) => a.id === id) ||
           (c.pinned.has(id) && c.pinned.get(id) !== item.locationId) || c.states.get(id)?.restingLocationId);
       const arrived = this.db.query<{arrived: number | null}, [string,string]>(
@@ -187,5 +195,6 @@ export class Schedule {
       if (goal) upsert.run(c.save, actor.id, goal, now + 60);
       else if (existing.has(actor.id)) this.db.run("DELETE FROM npc_goals WHERE save_id=? AND actor=?", [c.save, actor.id]);
     }
+    this.autonomy.advance(c, before, active, action);
   }
 }

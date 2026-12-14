@@ -925,6 +925,11 @@ export function ContentEditor({
                             </option>
                           ))}
                         </select>
+                        <label className="inline-flex items-center gap-1" title="Allow free-time visits during this routine">
+                          <input type="checkbox" checked={row.flexible === true}
+                            onChange={(e) => updateRoutine(idx, { flexible: e.target.checked || undefined })} />
+                          Flexible
+                        </label>
                         <select aria-label="Routine activity" value={row.activityId ?? ""}
                           className="rounded border border-slate-700 bg-slate-950 px-2 py-1 text-white"
                           onChange={(e) => updateRoutine(idx, {

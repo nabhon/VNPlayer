@@ -90,6 +90,17 @@ CREATE TABLE IF NOT EXISTS app_settings (
   updated_at          TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+CREATE TABLE IF NOT EXISTS autonomy_settings (
+  save_id TEXT PRIMARY KEY REFERENCES saves(id) ON DELETE CASCADE,
+  mode TEXT NOT NULL DEFAULT 'off'
+);
+CREATE TABLE IF NOT EXISTS npc_overrides (
+  save_id TEXT NOT NULL REFERENCES saves(id) ON DELETE CASCADE,
+  actor TEXT NOT NULL, departure INTEGER NOT NULL, expires INTEGER NOT NULL, trip TEXT NOT NULL,
+  PRIMARY KEY(save_id,actor)
+);
+CREATE INDEX IF NOT EXISTS override_expiry ON npc_overrides(save_id,expires);
+
 CREATE TABLE IF NOT EXISTS memory_facts (
   save_id TEXT NOT NULL REFERENCES saves(id) ON DELETE CASCADE,
   source TEXT NOT NULL, minute INTEGER NOT NULL, location TEXT NOT NULL,
