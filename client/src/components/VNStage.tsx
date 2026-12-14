@@ -1,4 +1,5 @@
 import { InteractionChoices } from "./InteractionChoices.tsx";
+import { MemoryReports } from "./MemoryReports.tsx";
 import { Calendar } from "./Calendar.tsx";
 import { DialogueText } from "./DialogueText.tsx";
 import { Atmosphere } from "./Atmosphere.tsx";
@@ -1689,6 +1690,11 @@ export function VNStage({
 
               <div className="h-px bg-white/10" />
 
+              <MemoryReports thai={language === "th"} disabled={inputLocked} onInsert={(text) => {
+                setInput((draft) => draft ? draft + " " + text : text);
+                setShowMemory(false);
+                inputRef.current?.focus();
+              }} />
               {/* Indexed FTS5 Memory Entries */}
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between gap-2">

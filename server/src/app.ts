@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { Encounters } from "./engine/encounters.ts";
-import { Schedule } from "./engine/schedule.ts";
+import { minute, Schedule } from "./engine/schedule.ts";
 import { imageVersion, imageVersions } from "./assets.ts";
 import { cors } from "hono/cors";
 import { resolve, sep } from "node:path";
@@ -72,6 +72,9 @@ export function createApp(options: AppOptions = {}) {
   });
 
   app.route("/api/world", createWorldRoutes(dataRoot, worldState, configManager));
+  app.get("/api/memory/reports", (c) => c.json(
+    schedule.knowledge.reports(worldState.getActiveSaveId(), minute(worldState.getClock()))
+  ));
   app.get("/api/appointments", (c) => {
     const saveId = worldState.getActiveSaveId();
     return c.json({ saveId, appointments: schedule.list(saveId) });

@@ -24,14 +24,9 @@ export function conversationContext(world: WorldStateManager, scene: RoamSceneSt
     const activities = scene.presentNpcs.filter((n) => n.activity && actors.some((a) => a.id === n.characterId));
     if (activities.length) facts.push(activities.map((n) => n.name + ": " + n.activity).join("; "));
   }
-  const memory = world.encounters?.history(world.getActiveSaveId()).find((item) =>
-    item.pair.some((id) => actors.some((a) => a.id === id)) &&
-    (item.pair.every((id) => actors.some((a) => a.id === id)) ||
-      item.pair.some((id) => !actors.some((a) => a.id === id) && message.toLowerCase().includes(id.toLowerCase())) ||
-      (!remote && item.day === scene.clock.day && item.locationId === scene.location.id)));
-  if (memory && actors.every((a) => memory.pair.includes(a.id))) {
-    facts.push(`Earlier between ${memory.pair.join(" and ")} on day ${memory.day}: ${memory.summary}. Do not assume the player heard it.`);
-  }
+  const memory = world.schedule?.knowledge.recall(save, now, actors.map((a) => a.id),
+    message, remote ? undefined : scene.location.id);
+  if (memory) facts.push(memory);
   return facts.length ? "[Scene continuity]\n" + facts.join("\n") : "";
 }
 

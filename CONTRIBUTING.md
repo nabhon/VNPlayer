@@ -34,6 +34,8 @@ Follow the [M4–M6 implementation checklist](docs/LIVING_WORLD_IMPLEMENTATION.m
 
 M4 appointments and goals are implemented. The production build, type checks and 95 tests passed. On the main PC, try a meeting in both prompt modes, confirm it in Talk, then check Calendar after a save reload. Check a reminder 15 minutes before the start and compare attending with sleeping through it.
 
-Next, implement **M5 selective memory** for completed encounters and appointments, then **M6 operator autonomy**. Only shared events and their integrations are deferred.
+M5 selective memory passed the build, type checks and 96 tests. Use **Timeline Memory → Share a memory** to draft a report. Sending the full report informs the conversation participants. Check recall with an uninformed operator in a group.
+
+Next, implement **M6 operator autonomy**. Shared events and event-based movement remain deferred.
 
 Keep shared types in `shared/src/` and UI changes in `client/src/`. Commit each milestone separately, for example `feat(world): persist appointments per save`. Update this handoff with test results and remaining checks before pushing.

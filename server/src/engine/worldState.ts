@@ -871,6 +871,7 @@ export class WorldStateManager {
         day: this.clock.day,
         minuteOfDay: this.clock.minuteOfDay,
       });
+      if (playerMessage) this.schedule?.knowledge.learn(this.activeSaveId, minute(this.clock), groupKey.split("+"), playerMessage);
       const proposal = this.schedule?.propose(this.scheduleContext(), source, groupKey.split("+"),
         userDay, turn.appointment);
       if (proposal && turn.beats.length) turn.beats[turn.beats.length - 1].proposalId = proposal.id;
@@ -1133,6 +1134,7 @@ export class WorldStateManager {
         day: this.clock.day,
         minuteOfDay: this.clock.minuteOfDay,
       });
+      if (playerMessage) this.schedule?.knowledge.learn(this.activeSaveId, minute(this.clock), [character.id], playerMessage);
       const proposal = this.schedule?.propose(this.scheduleContext(), source, [character.id],
         userDay, turn.appointment);
       if (proposal && turn.beats.length) turn.beats[turn.beats.length - 1].proposalId = proposal.id;

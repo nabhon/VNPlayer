@@ -1,3 +1,4 @@
+import { Knowledge } from "./knowledge.ts";
 import type { Database } from "bun:sqlite";
 import {
   checkLocationAccess, findLocationRoute, type Appointment, type CharacterRuntimeState,
@@ -21,7 +22,12 @@ export interface ScheduleContext {
 export type TimeAction = "talk" | "travel" | "wait" | "skip" | "sleep" | "call";
 
 export class Schedule {
-  constructor(readonly db: Database) {}
+  readonly knowledge: Knowledge;
+
+  constructor(readonly db: Database) {
+    this.knowledge = new Knowledge(db);
+    this.knowledge.backfill();
+  }
 
   list(save: string, activeOnly = false): Appointment[] {
     const filter = activeOnly ? " AND status IN ('pending','confirmed')" : "";
@@ -163,6 +169,7 @@ export class Schedule {
       }
       if (now >= item.end || (!attended && now > item.start + 15)) {
         this.update(c.save, item, attended ? "attended" : "skipped");
+        if (attended) this.knowledge.appointment(c.save, item);
       }
     }
     const due = new Set(active.filter((a) => a.status === "confirmed" && a.start > now &&

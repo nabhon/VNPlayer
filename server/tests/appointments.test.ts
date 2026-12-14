@@ -76,6 +76,7 @@ for (const variant of ["attend", "sleep", "cancel", "replace", "conflict", "midn
       if (variant === "sleep") {
         await post("world/sleep");
         expect((await list())[0].status).toBe("skipped");
+        expect(await (await app.request("/api/memory/reports")).json()).toHaveLength(0);
         return;
       }
       const soon = await (await post("world/wait", { minutes: 15 })).json() as RoamSceneState;
@@ -84,11 +85,14 @@ for (const variant of ["attend", "sleep", "cancel", "replace", "conflict", "midn
       expect(here.presentNpcs[0].characterId).toBe("hana");
       await post("world/wait", { minutes: 30 });
       expect((await list())[0].status).toBe("attended");
+      expect(await (await app.request("/api/memory/reports")).json()).toHaveLength(1);
       await post("saves", { name: "Second", startingLocationId: "cafe" });
       expect(await list()).toHaveLength(0);
+      expect(await (await app.request("/api/memory/reports")).json()).toHaveLength(0);
       expect((await respond()).status).toBe(409);
       await app.request("/api/saves/slot_default", { method: "DELETE" });
       expect(db.query("SELECT * FROM appointment_members").all()).toHaveLength(0);
+      expect(db.query("SELECT * FROM fact_knowledge").all()).toHaveLength(0);
     } finally {
       db.close();
       await rm(root, { recursive: true, force: true });

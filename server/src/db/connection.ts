@@ -90,6 +90,20 @@ CREATE TABLE IF NOT EXISTS app_settings (
   updated_at          TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+CREATE TABLE IF NOT EXISTS memory_facts (
+  save_id TEXT NOT NULL REFERENCES saves(id) ON DELETE CASCADE,
+  source TEXT NOT NULL, minute INTEGER NOT NULL, location TEXT NOT NULL,
+  summary TEXT NOT NULL, participants TEXT NOT NULL,
+  PRIMARY KEY (save_id, source)
+);
+CREATE INDEX IF NOT EXISTS recent_facts ON memory_facts(save_id, minute DESC);
+CREATE TABLE IF NOT EXISTS fact_knowledge (
+  save_id TEXT NOT NULL, source TEXT NOT NULL, actor TEXT NOT NULL,
+  learned INTEGER NOT NULL, basis TEXT NOT NULL,
+  PRIMARY KEY (save_id, source, actor),
+  FOREIGN KEY(save_id, source) REFERENCES memory_facts(save_id, source) ON DELETE CASCADE
+);
+
 CREATE TABLE IF NOT EXISTS appointments (
   save_id TEXT NOT NULL REFERENCES saves(id) ON DELETE CASCADE,
   id TEXT NOT NULL, source_turn INTEGER NOT NULL, start INTEGER NOT NULL, end INTEGER NOT NULL,

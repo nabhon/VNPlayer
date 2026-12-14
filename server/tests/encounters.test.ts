@@ -140,6 +140,7 @@ for (const action of ["listen", "ignore", "expire", "invalid", "travel"] as cons
       }
       expect(calls).toBe(["ignore", "expire"].includes(action) ? 0 : 1);
       expect(await (await app.request("/api/encounters")).json()).toHaveLength(action === "listen" ? 1 : 0);
+      expect(await (await app.request("/api/memory/reports")).json()).toHaveLength(action === "listen" ? 1 : 0);
     } finally {
       db.close();
       await rm(root, { recursive: true, force: true });

@@ -1,3 +1,4 @@
+import { Knowledge } from "./knowledge.ts";
 import type { Database } from "bun:sqlite";
 import type {
   CharacterRelationshipState, EncounterRecord, LoadedCharacter, OperatorEncounter, RoamSceneState,
@@ -150,6 +151,7 @@ export class Encounters {
         const saved = this.db.run(`UPDATE operator_encounters SET result=?,status='completed',claim=NULL
           WHERE save_id=? AND id=? AND claim=? AND status='generating'`, [JSON.stringify(record), save, id, token]);
         if (!saved.changes) throw new Error("Offer expired");
+        new Knowledge(this.db).encounter(save, now(scene), record);
         for (const update of updates) this.repo.upsertRelationship(save, update);
       })();
       for (const u of updates) live.set(u.fromCharacterId + "::" + u.toCharacterId, u);
