@@ -25,6 +25,7 @@ interface ActorHandle {
   fallbackMesh: THREE.Mesh | null;
   state: "idle" | "walk" | "interact";
   timer: number;
+  path: Array<{ x: number; y: number; z: number }>;
   targetX: number;
   targetY: number;
   targetZ: number;
@@ -33,8 +34,102 @@ interface ActorHandle {
   targetWaypoint?: Location3DWaypoint;
 }
 
-const ROOM_HALF_W = 3.4;
-const ROOM_HALF_D = 3.4;
+interface ObstacleBox {
+  minX: number;
+  maxX: number;
+  minZ: number;
+  maxZ: number;
+}
+
+const GRID_STEP = 0.5;
+const GRID_MIN = -5.2;
+const GRID_MAX = 5.2;
+const GRID_N = Math.round((GRID_MAX - GRID_MIN) / GRID_STEP) + 1;
+
+function isBlockedCell(gx: number, gz: number, obstacles: readonly ObstacleBox[]): boolean {
+  const wx = GRID_MIN + gx * GRID_STEP;
+  const wz = GRID_MIN + gz * GRID_STEP;
+  for (const b of obstacles) {
+    if (wx >= b.minX && wx <= b.maxX && wz >= b.minZ && wz <= b.maxZ) return true;
+  }
+  return false;
+}
+
+function findFloorPath(
+  sx: number,
+  sz: number,
+  tx: number,
+  tz: number,
+  ty: number,
+  obstacles: readonly ObstacleBox[]
+): Array<{ x: number; y: number; z: number }> {
+  if (obstacles.length === 0) return [{ x: tx, y: ty, z: tz }];
+
+  const toGrid = (v: number) =>
+    Math.max(0, Math.min(GRID_N - 1, Math.round((v - GRID_MIN) / GRID_STEP)));
+  const startGx = toGrid(sx);
+  const startGz = toGrid(sz);
+  const goalGx = toGrid(tx);
+  const goalGz = toGrid(tz);
+
+  if (startGx === goalGx && startGz === goalGz) return [{ x: tx, y: ty, z: tz }];
+
+  // BFS on 8-connected grid (tiny 21x21 grid -> <0.1ms)
+  const total = GRID_N * GRID_N;
+  const visited = new Uint8Array(total);
+  const parent = new Int32Array(total).fill(-1);
+  const queue: number[] = [];
+
+  const startIdx = startGz * GRID_N + startGx;
+  const goalIdx = goalGz * GRID_N + goalGx;
+  visited[startIdx] = 1;
+  queue.push(startIdx);
+
+  const dirs = [
+    [1, 0], [-1, 0], [0, 1], [0, -1],
+    [1, 1], [1, -1], [-1, 1], [-1, -1],
+  ];
+
+  let found = false;
+  for (let head = 0; head < queue.length; head++) {
+    const cur = queue[head];
+    if (cur === goalIdx) {
+      found = true;
+      break;
+    }
+    const cx = cur % GRID_N;
+    const cz = (cur - cx) / GRID_N;
+    for (const [dx, dz] of dirs) {
+      const nx = cx + dx;
+      const nz = cz + dz;
+      if (nx < 0 || nx >= GRID_N || nz < 0 || nz >= GRID_N) continue;
+      const nIdx = nz * GRID_N + nx;
+      if (visited[nIdx]) continue;
+      // Allow stepping into start/goal cells even if adjacent to furniture (e.g. sofa sit)
+      if (nIdx !== goalIdx && isBlockedCell(nx, nz, obstacles)) continue;
+      visited[nIdx] = 1;
+      parent[nIdx] = cur;
+      queue.push(nIdx);
+    }
+  }
+
+  if (!found) return [{ x: tx, y: ty, z: tz }];
+
+  const result: Array<{ x: number; y: number; z: number }> = [];
+  let trace = parent[goalIdx];
+  while (trace !== -1 && trace !== startIdx) {
+    const gx = trace % GRID_N;
+    const gz = (trace - gx) / GRID_N;
+    result.push({ x: GRID_MIN + gx * GRID_STEP, y: 0, z: GRID_MIN + gz * GRID_STEP });
+    trace = parent[trace];
+  }
+  result.reverse();
+  result.push({ x: tx, y: ty, z: tz });
+  return result;
+}
+
+const ROOM_HALF_W = 4.7;
+const ROOM_HALF_D = 4.7;
 
 function periodLighting(period: string): {
   bg: number;
@@ -156,7 +251,7 @@ export function Roam3DStage({ scene, onSelectNpc }: Roam3DStageProps) {
     const threeScene = new THREE.Scene();
 
     // Locked 45-degree orthographic isometric camera -> crisp 90-deg diamond floor
-    const frustumSize = 8.4;
+    const frustumSize = 9.6;
     const aspect = Math.max(1, container.clientWidth) / Math.max(1, container.clientHeight);
     const camera = new THREE.OrthographicCamera(
       (-frustumSize * aspect) / 2,
@@ -166,8 +261,8 @@ export function Roam3DStage({ scene, onSelectNpc }: Roam3DStageProps) {
       0.1,
       60
     );
-    camera.position.set(10, 8.2, 10);
-    camera.lookAt(0, 0.35, 0);
+    camera.position.set(11, 6.2, 11);
+    camera.lookAt(0, 0.4, 0);
 
     // Ambient + soft directional lighting for the 3D deck geometry
     const ambientLight = new THREE.AmbientLight(lightPreset.ambient, lightPreset.ambientIntensity);
@@ -182,12 +277,12 @@ export function Roam3DStage({ scene, onSelectNpc }: Roam3DStageProps) {
     const disposables: Array<THREE.BufferGeometry | THREE.Material | THREE.Texture> = [];
 
     const defaultFloorTex = createFloorGridTexture();
-    defaultFloorTex.repeat.set(4, 4);
+    defaultFloorTex.repeat.set(5, 5);
     disposables.push(defaultFloorTex);
 
-    const SLAB_W = 8.4;
-    const SLAB_D = 8.4;
-    const SLAB_H = 0.34;
+    const SLAB_W = 11.4;
+    const SLAB_D = 11.4;
+    const SLAB_H = 0.36;
 
     const floorTopMat = new THREE.MeshStandardMaterial({
       map: defaultFloorTex,
@@ -222,7 +317,7 @@ export function Roam3DStage({ scene, onSelectNpc }: Roam3DStageProps) {
         tex.colorSpace = THREE.SRGBColorSpace;
         tex.wrapS = THREE.RepeatWrapping;
         tex.wrapT = THREE.RepeatWrapping;
-        tex.repeat.set(4, 4);
+        tex.repeat.set(5, 5);
         floorTopMat.map = tex;
         floorTopMat.needsUpdate = true;
         disposables.push(tex);
@@ -266,6 +361,7 @@ export function Roam3DStage({ scene, onSelectNpc }: Roam3DStageProps) {
 
     const actors: ActorHandle[] = [];
     const hitboxes: THREE.Mesh[] = [];
+    const obstacles: ObstacleBox[] = [];
 
     // --- Room Furniture Props (from location.scene3d.props) ---
     if (scene3d?.props && scene3d.props.length > 0) {
@@ -310,10 +406,31 @@ export function Roam3DStage({ scene, onSelectNpc }: Roam3DStageProps) {
                 disposables.push(c.geometry);
               }
             });
-            group.scale.setScalar(prop.scale);
-            group.position.set(prop.x, prop.y ?? 0, prop.z);
-            if (prop.rotY) group.rotation.y = prop.rotY;
-            threeScene.add(group);
+            // Center XZ pivot at local origin and rest bottom on y = 0
+            const box = new THREE.Box3().setFromObject(group);
+            const center = new THREE.Vector3();
+            box.getCenter(center);
+            const pivot = new THREE.Group();
+            group.position.set(-center.x, -box.min.y, -center.z);
+            pivot.add(group);
+            pivot.scale.setScalar(prop.scale);
+            pivot.position.set(prop.x, prop.y ?? 0, prop.z);
+            if (prop.rotY) pivot.rotation.y = prop.rotY;
+            pivot.updateMatrixWorld(true);
+            threeScene.add(pivot);
+
+            // Register solid floor props as pathfinding obstacles (ignore flat carpets & high wall props)
+            const worldBox = new THREE.Box3().setFromObject(pivot);
+            const height = worldBox.max.y - worldBox.min.y;
+            if (height >= 0.08 && (prop.y ?? 0) < 0.6) {
+              const pad = 0.25;
+              obstacles.push({
+                minX: worldBox.min.x - pad,
+                maxX: worldBox.max.x + pad,
+                minZ: worldBox.min.z - pad,
+                maxZ: worldBox.max.z + pad,
+              });
+            }
           },
           undefined,
           () => {
@@ -372,6 +489,7 @@ export function Roam3DStage({ scene, onSelectNpc }: Roam3DStageProps) {
         fallbackMesh: null,
         state: "idle",
         timer: 3.0 + Math.random() * 5.0,
+        path: [],
         targetX: startX,
         targetY: startY,
         targetZ: startZ,
@@ -521,22 +639,35 @@ export function Roam3DStage({ scene, onSelectNpc }: Roam3DStageProps) {
         if (actor.spine && !actor.npc.resting) {
           actor.timer -= dt;
           if (actor.state === "walk") {
-            const dx = actor.targetX - actor.root.position.x;
-            const dz = actor.targetZ - actor.root.position.z;
+            const nextNode = actor.path[0] ?? {
+              x: actor.targetX,
+              y: actor.targetY,
+              z: actor.targetZ,
+            };
+            const dx = nextNode.x - actor.root.position.x;
+            const dz = nextNode.z - actor.root.position.z;
             const dist = Math.hypot(dx, dz);
-            const speed = 0.72;
-            if (dist < 0.08 || actor.timer <= 0) {
-              actor.root.position.set(actor.targetX, actor.targetY, actor.targetZ);
-              actor.state = "idle";
-              actor.timer = 5.0 + Math.random() * 6.0;
-              if (actor.targetWaypoint?.facing) {
-                actor.facing = actor.targetWaypoint.facing;
-                actor.spine.setFacing(actor.facing);
+            const speed = 0.78;
+            if (dist < 0.08) {
+              actor.root.position.set(nextNode.x, nextNode.y, nextNode.z);
+              actor.path.shift();
+              if (actor.path.length === 0) {
+                actor.state = "idle";
+                actor.timer = 5.0 + Math.random() * 6.0;
+                if (actor.targetWaypoint?.facing) {
+                  actor.facing = actor.targetWaypoint.facing;
+                  actor.spine.setFacing(actor.facing);
+                }
+                const idleAnim = actor.targetWaypoint?.anim ?? "Relax";
+                actor.spine.playPreferred([idleAnim, "Relax", "Idle", "Default"], true);
               }
-              const idleAnim = actor.targetWaypoint?.anim ?? "Relax";
-              actor.spine.playPreferred([idleAnim, "Relax", "Idle", "Default"], true);
+            } else if (actor.timer <= 0) {
+              actor.state = "idle";
+              actor.path = [];
+              actor.timer = 4.0 + Math.random() * 4.0;
+              actor.spine.playPreferred(["Relax", "Idle", "Default"], true);
             } else {
-              actor.root.position.y = THREE.MathUtils.lerp(actor.root.position.y, actor.targetY, Math.min(1, dt * 8));
+              actor.root.position.y = THREE.MathUtils.lerp(actor.root.position.y, nextNode.y, Math.min(1, dt * 8));
               const step = Math.min(dist, speed * dt);
               actor.root.position.x += (dx / dist) * step;
               actor.root.position.z += (dz / dist) * step;
@@ -558,27 +689,38 @@ export function Roam3DStage({ scene, onSelectNpc }: Roam3DStageProps) {
                 actor.targetX = nextWp.x;
                 actor.targetY = nextWp.y ?? 0;
                 actor.targetZ = nextWp.z;
+                actor.path = findFloorPath(
+                  actor.root.position.x,
+                  actor.root.position.z,
+                  nextWp.x,
+                  nextWp.z,
+                  nextWp.y ?? 0,
+                  obstacles
+                );
                 actor.state = "walk";
-                actor.timer = 7.0;
+                actor.timer = 14.0;
                 actor.spine.playPreferred(["Move", "Walk", "Relax"], true);
               } else {
                 actor.timer = 3.0;
               }
             } else {
               // Free-floor wander when no waypoints are defined
-              actor.targetX = THREE.MathUtils.clamp(
+              const tx = THREE.MathUtils.clamp(
                 actor.root.position.x + (Math.random() * 2 - 1) * 2.0,
                 -ROOM_HALF_W + 0.6,
                 ROOM_HALF_W - 0.6
               );
-              actor.targetY = 0;
-              actor.targetZ = THREE.MathUtils.clamp(
+              const tz = THREE.MathUtils.clamp(
                 actor.root.position.z + (Math.random() * 2 - 1) * 2.0,
                 -ROOM_HALF_D + 0.6,
                 ROOM_HALF_D - 0.6
               );
+              actor.targetX = tx;
+              actor.targetY = 0;
+              actor.targetZ = tz;
+              actor.path = findFloorPath(actor.root.position.x, actor.root.position.z, tx, tz, 0, obstacles);
               actor.state = "walk";
-              actor.timer = 5.0;
+              actor.timer = 8.0;
               actor.spine.playPreferred(["Move", "Walk", "Relax"], true);
             }
           }
