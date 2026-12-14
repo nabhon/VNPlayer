@@ -1261,7 +1261,7 @@ export function VNStage({
               type="button"
               disabled={arriving}
               onClick={handleConfirmComeOver}
-              className="ak-choice-bar w-full max-w-2xl px-6 py-3 sm:py-3.5 text-center text-sm sm:text-base font-normal tracking-wide text-cyan-100 transition hover:bg-cyan-950/80 hover:border-cyan-300 disabled:opacity-50 cursor-pointer"
+              className="ak-choice-bar w-full max-w-2xl px-6 py-3 sm:py-3.5 text-center text-sm sm:text-base font-normal tracking-wide text-neutral-100 transition hover:text-white disabled:opacity-50 cursor-pointer"
             >
               {arriving
                 ? `Waiting for ${activeSpeaker.name} to arrive...`
@@ -1462,12 +1462,12 @@ export function VNStage({
                       {language === "th" ? "ก่อนหน้า" : "Back"}
                     </button>
                     {isTyping || hasMoreBeats ? (
-                      <button type="button" className="ak-choice-bar flex-1 cursor-pointer py-2 hover:border-cyan-300"
+                      <button type="button" className="ak-choice-bar flex-1 cursor-pointer py-2 text-neutral-100 hover:text-white"
                         onClick={handleAdvanceBeat}>
                         {isTyping ? (language === "th" ? "แสดงทั้งหมด" : "Reveal") : (language === "th" ? "ถัดไป" : "Next")}
                       </button>
                     ) : (
-                      <button type="button" className="ak-choice-bar flex-1 cursor-pointer py-2 hover:border-cyan-300"
+                      <button type="button" className="ak-choice-bar flex-1 cursor-pointer py-2 text-neutral-100 hover:text-white"
                         onClick={replay ? onLeave : () => setObserving(false)}>
                         {replay ? (language === "th" ? "เสร็จสิ้น" : "Done") : (language === "th" ? "เข้าร่วม" : "Join")}
                       </button>
@@ -1506,10 +1506,6 @@ export function VNStage({
                     targetName={participants.find((p) => p.characterId === target)?.name}
                     isRemoteCall={isRemoteCall}
                     onSend={sendMessageText}
-                    onEdit={(line) => {
-                      setInput((draft) => draft ? draft + " " + line : line);
-                      inputRef.current?.focus();
-                    }}
                   />
                   <button
                     type="submit"

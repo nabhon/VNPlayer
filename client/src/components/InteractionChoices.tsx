@@ -23,15 +23,14 @@ interface Props {
   targetName?: string;
   isRemoteCall?: boolean;
   onSend: (text: string) => void;
-  onEdit: (text: string) => void;
 }
 
-const action = "cursor-pointer border border-white/30 bg-black/80 px-3 py-2 text-xs uppercase tracking-wide text-cyan-100 hover:border-cyan-300 focus-visible:outline-cyan-300";
-const row = "ak-choice-bar cursor-pointer px-3 py-3 text-sm sm:text-base hover:border-cyan-200 hover:bg-cyan-950/90 focus-visible:outline-cyan-300";
+const action = "cursor-pointer border border-neutral-400/50 bg-neutral-800/85 px-3 py-2 text-xs uppercase tracking-wide text-neutral-100 hover:border-neutral-200 hover:bg-neutral-700/90 focus-visible:outline-neutral-300";
+const row = "ak-choice-bar cursor-pointer px-3 py-3 text-sm sm:text-base text-neutral-100 hover:text-white focus-visible:outline-neutral-300";
 
 // VNStage remounts this control when the conversation context changes.
 export function InteractionChoices({ disabled, language, characterId, participantIds, targetSpeakerId,
-  targetName, isRemoteCall, onSend, onEdit }: Props) {
+  targetName, isRemoteCall, onSend }: Props) {
   const thai = language === "th";
   const label = (id: ChoiceInteraction) => labels[id][thai ? 1 : 0];
   const dialog = useRef<HTMLDialogElement>(null);
@@ -84,10 +83,9 @@ export function InteractionChoices({ disabled, language, characterId, participan
     trigger.current?.focus();
   }
 
-  function submit(line: string, edit = false) {
+  function submit(line: string) {
     close();
-    if (edit) onEdit(line);
-    else onSend(line);
+    onSend(line);
   }
 
   return <>
@@ -107,7 +105,7 @@ export function InteractionChoices({ disabled, language, characterId, participan
       className="m-auto max-h-[90dvh] w-[min(95vw,42rem)] overflow-y-auto bg-transparent text-white backdrop:bg-black/50 backdrop:backdrop-blur-[2px]">
       <div className="flex flex-col gap-3 p-3">
         <h3 tabIndex={-1} ref={heading} id="interaction-title"
-          className="self-center bg-black/85 px-5 py-2 text-sm uppercase tracking-widest text-cyan-100 outline-none">
+          className="self-center border border-neutral-400/40 bg-neutral-900/90 px-5 py-2 text-sm uppercase tracking-widest text-neutral-100 outline-none">
           {selected ? label(selected) : thai ? "เลือกวิธีโต้ตอบ" : "Interaction"}
           {participantIds && " · " + (targetName ?? (thai ? "ทุกคน" : "Everyone"))}
         </h3>
@@ -120,17 +118,11 @@ export function InteractionChoices({ disabled, language, characterId, participan
         ) : options === "error" ? (
           <p className="ak-choice-bar p-4 text-center" role="alert">{thai ? "สร้างตัวเลือกไม่สำเร็จ" : "Couldn’t generate options."}</p>
         ) : !options ? (
-          <p className="ak-choice-bar p-4 text-center text-cyan-100" role="status">{thai ? "กำลังเตรียมตัวเลือก…" : "Preparing options…"}</p>
-        ) : options.map((line) => selected === "reply" ? (
-          <button key={line} type="button" className={row} onClick={() => submit(line)}>{line}</button>
-        ) : (
-          <div key={line} className="ak-choice-bar p-3 text-center">
-            <p className="break-words text-sm leading-relaxed sm:text-base">{line}</p>
-            <div className="mt-2 flex justify-center gap-4">
-              <button className={action} type="button" onClick={() => submit(line, true)}>{thai ? "แก้ไข" : "Edit"}</button>
-              <button className={action} type="button" onClick={() => submit(line)}>{thai ? "ส่ง" : "Send"}</button>
-            </div>
-          </div>
+          <p className="ak-choice-bar p-4 text-center text-neutral-200" role="status">{thai ? "กำลังเตรียมตัวเลือก…" : "Preparing options…"}</p>
+        ) : options.map((line) => (
+          <button key={line} type="button" className={row} onClick={() => submit(line)}>
+            {line}
+          </button>
         ))}
         <div className="flex flex-wrap justify-center gap-2">
           {selected && <button className={action} type="button" onClick={() => select(undefined)}>

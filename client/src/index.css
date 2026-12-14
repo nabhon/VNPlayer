@@ -70,13 +70,28 @@
   );
 }
 
-/* Arknights Horizontal Choice Bar */
+/* Arknights Horizontal Choice Bar (Neutral Ash Gray) */
 .ak-choice-bar {
   position: relative;
-  background-color: rgba(18, 20, 24, 0.86);
-  border: 1px solid rgba(255, 255, 255, 0.72);
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65);
+  background: linear-gradient(
+    90deg,
+    rgba(36, 36, 36, 0.9) 0%,
+    rgba(46, 46, 46, 0.92) 50%,
+    rgba(34, 34, 34, 0.9) 100%
+  );
+  border: 1px solid rgba(186, 186, 186, 0.68);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   backdrop-filter: blur(6px);
+}
+
+.ak-choice-bar:hover:not(:disabled) {
+  background: linear-gradient(
+    90deg,
+    rgba(56, 56, 56, 0.94) 0%,
+    rgba(68, 68, 68, 0.95) 50%,
+    rgba(54, 54, 54, 0.94) 100%
+  );
+  border-color: rgba(235, 235, 235, 0.92);
 }
 
 .ak-choice-bar::before,

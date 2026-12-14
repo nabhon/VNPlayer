@@ -1,6 +1,6 @@
 @keyframes vn-breathe {
-  0%, 100% { transform: translateX(0) scaleY(1); }
-  50% { transform: translateX(.8px) scaleY(1.004); }
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(1.0018); }
 }
 @keyframes vn-enter {
   from { opacity: 0; }
