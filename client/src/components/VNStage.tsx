@@ -1,3 +1,4 @@
+import { resolveFaceSprite } from "@vnplayer/shared";
 import { InteractionChoices } from "./InteractionChoices.tsx";
 import { MemoryReports } from "./MemoryReports.tsx";
 import { Calendar } from "./Calendar.tsx";
@@ -34,6 +35,7 @@ export interface VNStageProps {
   language?: "th" | "en";
   period: WorldClock["period"];
   encounter?: EncounterRecord;
+  replay?: boolean;
   npc: PresentNpc;
   initialParticipants?: PresentNpc[];
   presentNpcs: readonly PresentNpc[];
@@ -91,6 +93,7 @@ export function VNStage({
   language,
   period,
   encounter,
+  replay = false,
   npc,
   initialParticipants,
   presentNpcs,
@@ -157,7 +160,8 @@ export function VNStage({
   // Beat playback queue (supports multi-speaker chained turns)
   const [beatQueue, setBeatQueue] = useState<QueuedBeat[]>([]);
   const [beatIndex, setBeatIndex] = useState(0);
-  const joinedId = useRef(encounter?.id);
+  const [observing, setObserving] = useState(!!encounter);
+  const joinedId = useRef(replay ? undefined : encounter?.id);
   const assetUrl = useAssetUrl();
   useAssetPreloader(participants, beatQueue, beatIndex);
   const [revealed, setRevealed] = useState(false);
@@ -199,7 +203,7 @@ export function VNStage({
 
   // Nearby NPCs in the same location who aren't in the chat yet (cap group at 3, disabled on remote calls)
   const invitableNpcs =
-    !isRemoteCall && participants.length < 3
+    !observing && !isRemoteCall && participants.length < 3
       ? presentNpcs.filter(
           (n) => !participants.some((p) => p.characterId === n.characterId)
         )
@@ -319,18 +323,24 @@ export function VNStage({
     }
 
     async function initConversation() {
+      if (encounter) {
+        setBeatQueue(encounter.transcript.map((line) => {
+          const actor = startingRoster.find((p) => p.characterId === line.speaker)!;
+          return {
+            speakerCharacterId: line.speaker,
+            beat: {
+              face: resolveFaceSprite(actor.availableFaces, line.face ?? actor.face),
+              dialogue: line.text,
+            },
+          };
+        }));
+        setBeatIndex(0);
+        setRevealed(false);
+        return;
+      }
       setSending(true);
       try {
         await refreshHistory();
-        if (encounter) {
-          const last = encounter.transcript.at(-1)!;
-          setBeatQueue([{ speakerCharacterId: last.speaker, beat: {
-            face: startingRoster.find((p) => p.characterId === last.speaker)?.face ?? "neutral",
-            dialogue: last.text,
-          } }]);
-          setRevealed(true);
-          return;
-        }
         if (
           initialOpenResult &&
           initialOpenResult.characterId === npc.characterId
@@ -408,14 +418,14 @@ export function VNStage({
 
   // Reload history whenever group roster changes
   useEffect(() => {
-    refreshHistory();
-  }, [participantIdsKey, refreshHistory]);
+    if (!observing) refreshHistory();
+  }, [participantIdsKey, refreshHistory, observing]);
 
   const activeQueued = beatQueue[beatIndex] ?? null;
   const activeBeat = activeQueued?.beat ?? null;
   const isTyping = !revealed && Boolean(activeBeat?.action || activeBeat?.dialogue);
   const hasMoreBeats = activeBeat !== null && beatIndex < beatQueue.length - 1;
-  const inputLocked = sending || isTyping || hasMoreBeats;
+  const inputLocked = observing || sending || isTyping || hasMoreBeats;
 
   useEffect(() => {
     setReaction(undefined);
@@ -515,7 +525,7 @@ export function VNStage({
       if (showLog || showMemory || showInspector) return;
       if (e.key !== " " && e.key !== "Enter") return;
       const activeTag = document.activeElement?.tagName.toLowerCase();
-      if (activeTag === "input" || activeTag === "textarea") return;
+      if (activeTag === "input" || activeTag === "textarea" || (observing && activeTag === "button")) return;
       if (isTyping || hasMoreBeats) {
         e.preventDefault();
         handleAdvanceBeat();
@@ -523,7 +533,7 @@ export function VNStage({
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [showLog, showMemory, showInspector, isTyping, hasMoreBeats, handleAdvanceBeat]);
+  }, [showLog, showMemory, showInspector, isTyping, hasMoreBeats, handleAdvanceBeat, observing]);
 
   function handleAddParticipant(nearby: PresentNpc) {
     if (participants.length >= 3) return;
@@ -963,6 +973,11 @@ export function VNStage({
 
       {/* Top-Right Monochrome Cutscene Icon Bar (Log, Memory, Inspect, Leave) */}
       <div className="fixed top-3 right-3 sm:top-4 sm:right-5 z-40 flex items-center gap-3 sm:gap-4 text-white/85">
+        {observing ? (
+          <span className="bg-black/75 px-3 py-2 font-mono text-xs tracking-widest text-cyan-200">
+            {replay ? (language === "th" ? "ฟังซ้ำ" : "REPLAY") : (language === "th" ? "กำลังฟัง" : "LISTENING")}
+          </span>
+        ) : <>
         {/* LOG Icon (Arknights speech-bubble style) */}
         <button
           type="button"
@@ -1049,6 +1064,7 @@ export function VNStage({
           </button>
         )}
 
+        </>}
         {/* LEAVE / END CALL Icon */}
         <button
           type="button"
@@ -1121,7 +1137,7 @@ export function VNStage({
                 }`}
               >
                 {p.name}
-                {participants.length > 1 && (
+                {!observing && participants.length > 1 && (
                   <button
                     type="button"
                     disabled={sending}
@@ -1333,7 +1349,7 @@ export function VNStage({
                 const res = await fetch("/api/chat/group/stop/" + chainId, { method: "POST" }).catch(() => null);
                 if (res?.ok) setChainId("");
               }}>Stop after this speaker</button>}
-            {isGroup && !isTyping && !hasMoreBeats && !sending && (
+            {!observing && isGroup && !isTyping && !hasMoreBeats && !sending && (
               <div className="flex flex-wrap items-center justify-end gap-2">
                 <select aria-label="Address next message to" value={target}
                   onChange={(e) => setTarget(e.target.value)}
@@ -1377,6 +1393,7 @@ export function VNStage({
                 )}
                 <button
                   type="button"
+                  hidden={observing}
                   disabled={sending || history.length === 0}
                   onClick={handleRegenerate}
                   title="Regenerate last response"
@@ -1437,7 +1454,26 @@ export function VNStage({
                       inputRef.current?.focus();
                     }} />
                 )}
-                <form
+                {observing ? (
+                  <div className="flex items-center gap-2 border-t border-white/15 pt-2 text-sm text-cyan-100">
+                    <button type="button" disabled={!beatIndex}
+                      className="cursor-pointer border border-white/20 px-4 py-2 disabled:opacity-30"
+                      onClick={() => { setBeatIndex((i) => Math.max(0, i - 1)); setRevealed(true); }}>
+                      {language === "th" ? "ก่อนหน้า" : "Back"}
+                    </button>
+                    {isTyping || hasMoreBeats ? (
+                      <button type="button" className="ak-choice-bar flex-1 cursor-pointer py-2 hover:border-cyan-300"
+                        onClick={handleAdvanceBeat}>
+                        {isTyping ? (language === "th" ? "แสดงทั้งหมด" : "Reveal") : (language === "th" ? "ถัดไป" : "Next")}
+                      </button>
+                    ) : (
+                      <button type="button" className="ak-choice-bar flex-1 cursor-pointer py-2 hover:border-cyan-300"
+                        onClick={replay ? onLeave : () => setObserving(false)}>
+                        {replay ? (language === "th" ? "เสร็จสิ้น" : "Done") : (language === "th" ? "เข้าร่วม" : "Join")}
+                      </button>
+                    )}
+                  </div>
+                ) : <form
                   onSubmit={handleSend}
                   className="flex items-center gap-2 border-t border-white/15 pt-2 sm:pt-3"
                 >
@@ -1482,13 +1518,14 @@ export function VNStage({
                   >
                     SEND
                   </button>
-                </form>
+                </form>}
               </div>
 
               {/* Right Column: Regen Button & Beat Counter (desktop only) */}
               <div className="hidden sm:flex shrink-0 flex-col items-center gap-2 pt-0.5">
                 <button
                   type="button"
+                  hidden={observing}
                   disabled={sending || history.length === 0}
                   onClick={handleRegenerate}
                   title="Regenerate last response"

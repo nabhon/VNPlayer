@@ -43,7 +43,7 @@ export function App() {
     updateScene(next);
   }, []);
   const [activeNpc, setActiveNpc] = useState<PresentNpc | null>(null);
-  const [joined, setJoined] = useState<{ record: EncounterRecord; roster: PresentNpc[] }>();
+  const [playback, setPlayback] = useState<{ record: EncounterRecord; roster: PresentNpc[]; replay: boolean }>();
   const [scenarioLaunch, setScenarioLaunch] = useState<{
     key: string;
     participants: PresentNpc[];
@@ -325,7 +325,7 @@ export function App() {
   }, []);
 
   const handleLeaveVN = useCallback(() => {
-    setJoined(undefined);
+    setPlayback(undefined);
     setActiveNpc(null);
     setActiveCall(null);
     setScenarioLaunch(null);
@@ -477,10 +477,13 @@ export function App() {
           <VNStage
             key={scenarioLaunch?.key ?? activeNpc.characterId}
             npc={activeNpc}
-            initialParticipants={scenarioLaunch?.participants ?? joined?.roster}
-            encounter={joined?.record}
+            initialParticipants={scenarioLaunch?.participants ?? playback?.roster}
+            encounter={playback?.record}
+            replay={playback?.replay}
             presentNpcs={scene.presentNpcs}
-            location={scene.location}
+            location={playback?.replay
+              ? scene.allLocations.find((l) => l.id === playback.record.locationId) ?? scene.location
+              : scene.location}
             period={scene.clock.period}
             language={scene.responseLanguage}
             isRemoteCall={Boolean(activeCall?.isRemoteCall)}
@@ -499,10 +502,8 @@ export function App() {
             onChange={fetchScene}
             scene={scene}
             dnd={dndEnabled}
-            onJoin={(record) => {
-              const roster = scene.presentNpcs.filter((n) => record.pair.includes(n.characterId));
-              if (roster.length !== 2) return;
-              setJoined({ record, roster });
+            onListen={(record, roster, replay) => {
+              setPlayback({ record, roster, replay });
               setActiveCall(null);
               setActiveNpc(roster[0]!);
             }}

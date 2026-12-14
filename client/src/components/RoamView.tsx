@@ -1,17 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import type { PresentNpc, RoamSceneState } from "@vnplayer/shared";
 import { SpriteRenderer } from "./SpriteRenderer.tsx";
-import { EncounterPanel } from "./EncounterPanel.tsx";
+import { EncounterPanel, type ListenHandler } from "./EncounterPanel.tsx";
 import { Calendar } from "./Calendar.tsx";
 import { Atmosphere } from "./Atmosphere.tsx";
-import type { EncounterRecord } from "@vnplayer/shared";
 import { LandshipMapModal } from "./LandshipMapModal.tsx";
 import { useAssetUrl } from "../hooks/useAssetPreloader.ts";
 
 export interface RoamViewProps {
   onChange: () => void;
   dnd: boolean;
-  onJoin: (record: EncounterRecord) => void;
+  onListen: ListenHandler;
   scene: RoamSceneState;
   busy?: boolean;
   onMove: (targetLocationId: string) => void;
@@ -19,7 +18,7 @@ export interface RoamViewProps {
 }
 
 export function RoamView({
-  dnd, onJoin, onChange,
+  dnd, onListen, onChange,
   scene,
   busy = false,
   onMove,
@@ -161,7 +160,7 @@ export function RoamView({
           onMove={onMove} onChange={onChange} />
       </div>}
       {!navOpen && !dnd && <EncounterPanel key={scene.saveId + ":" + scene.location.id}
-        scene={scene} disabled={busy} onJoin={onJoin} />}
+        scene={scene} disabled={busy} onListen={onListen} />}
       <LandshipMapModal
         open={navOpen}
         scene={scene}

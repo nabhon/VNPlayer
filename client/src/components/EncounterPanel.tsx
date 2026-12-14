@@ -1,27 +1,44 @@
 import { useRef, useState } from "react";
-import type { EncounterRecord, RoamSceneState } from "@vnplayer/shared";
-import { SpriteRenderer } from "./SpriteRenderer.tsx";
+import type { CharacterDirectoryEntry, EncounterRecord, PresentNpc, RoamSceneState } from "@vnplayer/shared";
 
-export function EncounterPanel({ scene, disabled, onJoin }: {
+export type ListenHandler = (record: EncounterRecord, roster: PresentNpc[], replay: boolean) => void;
+
+export function EncounterPanel({ scene, disabled, onListen }: {
   scene: RoamSceneState;
   disabled: boolean;
-  onJoin: (record: EncounterRecord) => void;
+  onListen: ListenHandler;
 }) {
   const offer = scene.operatorEncounter;
   const [dismissed, setDismissed] = useState("");
   const [records, setRecords] = useState<EncounterRecord[]>([]);
-  const [current, setCurrent] = useState<EncounterRecord>();
-  const [index, setIndex] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const thai = scene.responseLanguage === "th";
   const npc = (id: string) => scene.presentNpcs.find((p) => p.characterId === id);
   const name = (id: string) => npc(id)?.name ?? id;
-  const line = current?.transcript[index];
-  const last = current && index === current.transcript.length - 1;
   const show = offer && !scene.incomingCall && offer.id !== dismissed;
   const style = "border border-cyan-200/40 bg-black/80 px-3 py-2 text-xs text-cyan-100 hover:bg-cyan-900 disabled:opacity-50 cursor-pointer";
+
+  async function play(record: EncounterRecord, replay: boolean) {
+    const roster: PresentNpc[] = [];
+    let directory: CharacterDirectoryEntry[] = [];
+    if (replay && !record.pair.every(npc)) {
+      const response = await fetch("/api/world/characters");
+      if (!response.ok) throw new Error();
+      directory = (await response.json()).characters;
+    }
+    for (const id of record.pair) {
+      const here = npc(id);
+      const actor = directory.find((p) => p.characterId === id);
+      if (here) roster.push(here);
+      else if (actor) roster.push({ ...actor, slot: { id, xPercent: 50, yPercent: 80, scale: 1, zIndex: 1 } });
+    }
+    if (!dialog.current || (replay && !dialog.current.open)) return;
+    dialog.current.close();
+    if (roster.length !== 2 || !record.transcript.length) throw new Error();
+    onListen(record, roster, replay);
+  }
 
   async function request(action: "listen" | "ignore" | "log") {
     if (busy || disabled) return;
@@ -34,9 +51,8 @@ export function EncounterPanel({ scene, disabled, onJoin }: {
       if (action !== "log") setDismissed(offer!.id);
       if (action === "ignore") return;
       const data = await res.json();
-      if (action === "log") setRecords(data);
-      setCurrent(action === "listen" ? data : undefined);
-      setIndex(0);
+      if (action === "listen") return await play(data, false);
+      setRecords(data);
       dialog.current?.showModal();
     } catch {
       setError(true);
@@ -66,34 +82,22 @@ export function EncounterPanel({ scene, disabled, onJoin }: {
         {thai ? "บทสนทนา" : "ENCOUNTERS"}
         <button className={style} onClick={() => dialog.current?.close()}>{thai ? "ปิด" : "CLOSE"}</button>
       </header>
-      {current && line ? <>
-        <div className="flex justify-center overflow-hidden">
-          {current.pair.map((id) => {
-            const actor = npc(id);
-            return actor && <SpriteRenderer key={id} {...actor} face={id === line.speaker ? line.face ?? actor.face : actor.face}
-              className={"h-[38dvh] w-1/2 " + (line.speaker === id ? "" : "brightness-50")} />;
-          })}
-        </div>
-        <button className="ak-choice-bar w-full p-5 text-left" onClick={() => !last && setIndex(index + 1)}>
-          <span className="block text-cyan-200">{name(line.speaker)} · {index + 1}/{current.transcript.length}</span>
-          {line.text} {!last && "▸"}
-        </button>
-        <div className="mt-3 flex justify-between">
-          <button className={style} disabled={!index} onClick={() => setIndex(index - 1)}>{thai ? "ก่อนหน้า" : "BACK"}</button>
-          {last && current.id === offer?.id && current.pair.every(npc) &&
-            <button className={style} onClick={() => onJoin(current)}>{thai ? "เข้าร่วม" : "JOIN"}</button>}
-        </div>
-      </> : <div className="mt-4 space-y-2">
+      <div className="mt-4 space-y-2">
         {!records.length && (thai ? "ยังไม่มีบทสนทนา" : "No conversations recorded yet.")}
         {records.map((item) => <button key={item.id} className="block w-full border-l-2 border-cyan-400 bg-white/5 p-3 text-left"
-          onClick={() => { setCurrent(item); setIndex(0); }}>
+          disabled={busy} onClick={async () => {
+            setBusy(true);
+            try { await play(item, true); }
+            catch { dialog.current?.close(); setError(true); }
+            finally { setBusy(false); }
+          }}>
           <span className="block text-xs text-cyan-200">{item.day} · {item.locationId} · {item.pair.map(name).join(" / ")}</span>
           {item.summary}
           {item.changes.map((c) => <span className="block text-xs text-slate-300" key={c.from}>
             {name(c.from)} → {name(c.to)} {c.delta > 0 ? "+" : ""}{c.delta} · {c.reason}
           </span>)}
         </button>)}
-      </div>}
+      </div>
     </dialog>
   </>;
 }

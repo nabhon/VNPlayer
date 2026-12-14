@@ -178,6 +178,18 @@ for (const action of ["listen", "ignore", "expire", "invalid", "travel"] as cons
         expect(replay.changes).toEqual([{ from: "hana", to: "mei", delta: 2, reason: "Kind" }]);
         expect((await read()).clock).toEqual(s.clock);
         expect(db.query("SELECT affinity FROM character_relationships").all()).toEqual([{ affinity: 2 }]);
+        const messages: string[] = [];
+        provider.generateTurn = async (ctx) => {
+          messages.push(ctx.playerMessage);
+          return { rawText: '<beat face="happy">Welcome!</beat>' };
+        };
+        const turn = { participantIds: replay.pair, message: "Mind if I join?", autoChain: 0 };
+        expect((await post("chat/group/turn", { ...turn, encounterId: replay.id })).status).toBe(200);
+        expect((await post("chat/group/turn", { ...turn, message: "Thanks!" })).status).toBe(200);
+        expect(messages).toHaveLength(2);
+        expect(messages[0]).toContain(JSON.stringify(replay.transcript));
+        expect(messages[1]).toBe("Thanks!");
+        expect(db.query("SELECT affinity FROM character_relationships").all()).toEqual([{ affinity: 2 }]);
       } else if (action === "travel") {
         const pending = post(base + "listen");
         while (!calls) await Bun.sleep(1);

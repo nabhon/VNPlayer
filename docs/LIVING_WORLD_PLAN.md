@@ -67,7 +67,7 @@ Add a save-scoped SQLite table `operator_encounters` in `server/src/db/connectio
 
 ### Join after playback
 
-After playback, offer Join only if both participants remain available. Revalidate the saved encounter and roster. Reuse the existing group key and skip the generated opener. Pass the observed exchange as context once when the player sends their first message. Never apply its relationship changes a second time.
+Use the group Talk stage for Listen and saved replays. Replace the composer with Back and Reveal or Next during playback. Once the final line is fully revealed, show **Join** for a live encounter or **Done** for a replay. Join enables the composer in place without a generated opener. Revalidate the saved encounter and roster on the first message and pass the observed exchange as context once. Never apply relationship changes a second time.
 
 **Acceptance** — Instrument the selector and provider separately. Travel A → B → C in one action with eligible pairs in all three rooms. Assert one roll using only C's visible operators. Waiting, skipping time and refreshing in C must add zero rolls. Repeat with only one eligible operator in C and expect zero rolls even when A and B are crowded.
 
