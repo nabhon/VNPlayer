@@ -1,0 +1,22 @@
+# Exclude
+/*/
+__pycache__/
+test/cmb
+test/dta
+test/fbo
+test/spi
+test/upk
+test/usm
+
+*.exe
+*.json
+*.log
+*.csv
+*.out
+
+# Include
+!.github/
+!.vscode/
+!docs/
+!src/
+!test/
