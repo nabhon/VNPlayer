@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { seedWorld } from "./seedWorld.ts";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type {
@@ -18,11 +19,19 @@ describe("Milestone 5: SQLite Persistence & Save Slots", () => {
   test("persists clock, location, mood, chat history, memory, and provider settings across server restarts", async () => {
     const tempDir = await mkdtemp(join(tmpdir(), "vnplayer-m5-db-"));
     const dbPath = join(tempDir, "test.sqlite");
+    let db: ReturnType<typeof openDatabase> | undefined;
 
     try {
+      await seedWorld(tempDir);
+      const classroom = join(tempDir, "locations", "classroom");
+      await mkdir(classroom);
+      await writeFile(join(classroom, "location.json"), JSON.stringify({
+        id: "classroom", name: "Classroom", description: "Starting room",
+        background: "classroom.webp", slots: [],
+      }));
       // Session 1: Create save, advance time, chat, edit memory, configure provider
-      const db1 = openDatabase(dbPath);
-      const app1 = createApp({ db: db1, provider: new TestStubProvider() });
+      db = openDatabase(dbPath);
+      const app1 = createApp({ db, dataRoot: tempDir, provider: new TestStubProvider() });
 
       const createSaveRes = await app1.request("/api/saves", {
         method: "POST",
@@ -70,11 +79,11 @@ describe("Milestone 5: SQLite Persistence & Save Slots", () => {
           model: "anthropic/claude-3.5-sonnet",
         }),
       });
-      db1.close();
+      db.close();
 
       // Session 2: Brand-new app instance pointing to the same SQLite file
-      const db2 = openDatabase(dbPath);
-      const app2 = createApp({ db: db2, provider: new TestStubProvider() });
+      db = openDatabase(dbPath);
+      const app2 = createApp({ db, dataRoot: tempDir, provider: new TestStubProvider() });
 
       const sceneRes = await app2.request("/api/world/scene");
       const scene = (await sceneRes.json()) as RoamSceneState;
@@ -105,15 +114,15 @@ describe("Milestone 5: SQLite Persistence & Save Slots", () => {
         method: "DELETE",
       });
       expect(delRes.status).toBe(200);
-      db2.close();
+      db.close();
 
-      const dbCheck = openDatabase(dbPath);
-      const repoCheck = new DatabaseRepository(dbCheck);
+      db = openDatabase(dbPath);
+      const repoCheck = new DatabaseRepository(db);
       expect(repoCheck.getSave(save.id)).toBeNull();
       expect(repoCheck.getChatHistory(save.id, "hana").length).toBe(0);
       expect(repoCheck.getCharacterState(save.id, "hana")).toBeNull();
-      dbCheck.close();
     } finally {
+      db?.close();
       await rm(tempDir, { recursive: true, force: true });
     }
   });
@@ -209,8 +218,10 @@ describe("Milestone 5: Content Editor API (Characters, Locations & WebP Uploads)
       expect(loaded.characters.length).toBe(1);
       expect(loaded.characters[0]!.availableBases).toEqual(["default"]);
       expect(loaded.characters[0]!.availableFaces).toEqual(["happy"]);
-      expect(loaded.locations.length).toBe(1);
-      expect(loaded.locations[0]!.id).toBe("library");
+      expect(loaded.locations.filter((l) => !l.isPrivateRoom).map((l) => l.id)).toEqual(["library"]);
+      expect(loaded.locations.filter((l) => l.isPrivateRoom)).toMatchObject([
+        { id: "room_yuki", ownerCharacterId: "yuki" },
+      ]);
     } finally {
       await rm(tempData, { recursive: true, force: true });
     }
