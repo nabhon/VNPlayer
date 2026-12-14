@@ -261,13 +261,40 @@ function parseRelationshipTags(
   return updates.length > 0 ? updates : undefined;
 }
 
+const stripReactions = (text: string) => text.replace(/<\/?reaction\b[^>]*(?:>|$)/gi, "").trim();
+
+function deliveryOptions(speaker: LoadedCharacter, remote: boolean, group?: readonly LoadedCharacter[]) {
+  let remaining = 2;
+  return (pause: unknown, speed: unknown, reaction: unknown): Partial<VNBeat> => {
+    const options: Partial<VNBeat> = {};
+    const ms = typeof pause === "string" ? Number(pause) : pause;
+    if (typeof ms === "number" && Number.isFinite(ms)) {
+      options.pauseBeforeMs = Math.min(1200, Math.max(0, Math.round(ms)));
+    }
+    if (speed === "instant" || speed === "slow" || speed === "normal" || speed === "fast") options.speed = speed;
+    if (!remote && group && group.length > 1 && remaining && reaction && typeof reaction === "object") {
+      const r = reaction as Record<string, unknown>;
+      const listener = group.find((p) => p.id !== speaker.id && p.id === r.character);
+      if (listener) {
+        const face = listener.availableFaces.find((f) => f === r.face);
+        const fx = typeof r.fx === "string" && !r.fx.startsWith("shake") ? normalizeBeatEffect(r.fx, false) : undefined;
+        if (face || (fx && !fx.startsWith("shake"))) {
+          options.reaction = { characterId: listener.id, face, fx: fx?.startsWith("shake") ? undefined : fx };
+          remaining--;
+        }
+      }
+    }
+    return options;
+  };
+}
+
 function fallbackPlainTextToBeats(
   rawText: string,
   character: LoadedCharacter,
   fallbackFace: string,
   maxBeats: number
 ): VNBeat[] {
-  const cleaned = rawText
+  const cleaned = stripReactions(rawText)
     .replace(/<state\b[^>]*\/?>/gi, "")
     .replace(/<(?:move|suggest_move)\b[^>]*\/?>/gi, "")
     .replace(/<(?:come_over|comeover|summon_accept)\b[^>]*\/?>/gi, "")
@@ -319,8 +346,10 @@ export function parseTagTurn(
   allLocations?: readonly LoadedLocation[],
   currentLocationId?: string,
   isRemoteCall = false,
-  speakerLocationId?: string | null
+  speakerLocationId?: string | null,
+  group?: readonly LoadedCharacter[]
 ): VNTurnResponse {
+  const delivery = deliveryOptions(character, isRemoteCall, group);
   const safeMax = Math.max(1, Math.min(3, Math.floor(maxBeats)));
   const moodUpdate = parseStateTag(rawText);
   const moveSuggestion = parseMoveTag(
@@ -343,7 +372,9 @@ export function parseTagTurn(
 
   while ((match = beatRegex.exec(rawText)) !== null && beats.length < safeMax) {
     const attrs = parseAttributes(match[1] ?? "");
-    const body = (match[2] ?? "").trim();
+    const raw = match[2] ?? "";
+    const reaction = /<reaction\b([^>]*)>/i.exec(raw);
+    const body = stripReactions(raw);
     if (!body) continue;
 
     const face = resolveFaceSprite(character.availableFaces, attrs.face);
@@ -361,6 +392,7 @@ export function parseTagTurn(
 
     const parts = splitActionAndDialogue(body);
     beats.push({
+      ...delivery(attrs.pause, attrs.speed, reaction && parseAttributes(reaction[1])),
       face,
       ...(resolvedBase && resolvedBase !== currentBase ? { base: resolvedBase } : {}),
       ...(pos ? { pos } : {}),
@@ -403,8 +435,10 @@ export function parseToolTurn(
   allLocations?: readonly LoadedLocation[],
   currentLocationId?: string,
   isRemoteCall = false,
-  speakerLocationId?: string | null
+  speakerLocationId?: string | null,
+  group?: readonly LoadedCharacter[]
 ): VNTurnResponse {
+  const delivery = deliveryOptions(character, isRemoteCall, group);
   const safeMax = Math.max(1, Math.min(3, Math.floor(maxBeats)));
   if (!toolArgs || typeof toolArgs !== "object") {
     return {
@@ -419,6 +453,9 @@ export function parseToolTurn(
 
   const obj = toolArgs as {
     beats?: Array<{
+      speed?: string;
+      pauseBeforeMs?: number;
+      reaction?: unknown;
       face?: string;
       base?: string;
       pos?: string;
@@ -457,11 +494,12 @@ export function parseToolTurn(
         : undefined;
       const pos = normalizeSpritePosition(b?.pos, isRemoteCall);
       const fx = normalizeBeatEffect(b?.fx, isRemoteCall);
-      const action = typeof b?.action === "string" ? b.action.trim() : undefined;
+      const action = typeof b?.action === "string" ? stripReactions(b.action) : undefined;
       const dialogue =
-        typeof b?.dialogue === "string" ? b.dialogue.trim() : undefined;
+        typeof b?.dialogue === "string" ? stripReactions(b.dialogue) : undefined;
 
       return {
+        ...delivery(b?.pauseBeforeMs, b?.speed, b?.reaction),
         face,
         ...(resolvedBase && resolvedBase !== currentBase ? { base: resolvedBase } : {}),
         ...(pos ? { pos } : {}),

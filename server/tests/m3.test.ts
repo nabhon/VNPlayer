@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import type { ChatTurnResult, LoadedCharacter, RoamSceneState } from "@vnplayer/shared";
 import { parseTagTurn, parseToolTurn } from "../src/engine/parser.ts";
 import { createApp } from "../src/app.ts";
+import { legacyWorld } from "./legacyWorld.ts";
 import { TestStubProvider } from "./testProvider.ts";
 
 function makeCharacter(): LoadedCharacter {
@@ -30,6 +31,8 @@ function makeCharacter(): LoadedCharacter {
     availableFaces: ["neutral", "happy", "blush", "surprise"],
   };
 }
+
+const dataRoot = await legacyWorld();
 
 describe("Milestone 3: Turn Parser", () => {
   const char = makeCharacter();
@@ -111,6 +114,7 @@ describe("Milestone 3: Turn Parser", () => {
 
 describe("Milestone 3: Chat API & Mock AI Integration", () => {
   const app = createApp({
+    dataRoot,
     provider: new TestStubProvider(),
     worldStateOptions: {
       initialLocationId: "classroom",

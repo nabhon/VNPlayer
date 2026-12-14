@@ -9,6 +9,7 @@ import type {
 } from "@vnplayer/shared";
 
 export interface ProviderTurnContext {
+  listenerIds?: string[];
   character: LoadedCharacter;
   characterState: CharacterRuntimeState;
   location: LoadedLocation;

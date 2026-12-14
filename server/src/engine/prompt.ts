@@ -36,6 +36,7 @@ export const DEFAULT_CONTEXT_SETTINGS: ContextSettings = {
 };
 
 export interface BuildPromptInput {
+  continuity?: string;
   preset: PresetConfig;
   character: LoadedCharacter;
   characterState: CharacterRuntimeState;
@@ -416,6 +417,12 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
   // Keeping all per-turn mutating values after chat_history preserves LLM prefix cache hits
   // across the entire static system prompt, character card, memory summary, and chat history.
   const dynamicParts: string[] = [];
+  if (input.continuity) dynamicParts.push(input.continuity);
+  if (preset.timingHints) {
+    dynamicParts.push("Optional delivery: speed slow, normal, fast or instant. Use a brief pause only for hesitation, 0–1200 milliseconds (" +
+      (preset.controlMode === "tools" ? "pauseBeforeMs on a beat)." : 'e.g. <beat face="neutral" speed="slow" pause="450">...</beat>).'));
+  }
+  if (!isRemoteCall) dynamicParts.push("Subtle optional sprite fx: emphasis, hesitate, lean_in, startled.");
   if (destinations.indirect.length) {
     const field = preset.controlMode === "tools" ? "suggestMove.locationId" : "<move location=\"...\">";
     dynamicParts.push(
@@ -545,7 +552,11 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
         `Other NPCs actively in this conversation with you and ${effectiveUserName}:`,
         others,
         `Feel free to respond directly to what other NPCs say (agree, tease, discuss, or argue) as well as ${effectiveUserName}.`,
-        `Always end with <next speaker="character_id" /> ONLY if another NPC would naturally jump in, react, or argue right now; otherwise end with <next speaker="user" /> to hand the floor back to ${effectiveUserName}.`,
+        "Use your relationships as guidance. You may trail off with a dash to let a listener interject. Never force an exit.",
+        preset.controlMode === "tools"
+          ? "Set nextSpeaker to another participant ID for a natural interjection, otherwise user. Optional beat.reaction: {character, face, fx} for a silent listener."
+          : 'End with <next speaker="character_id" /> for a natural interjection, otherwise <next speaker="user" />. Inside a beat optionally add <reaction character="listener_id" face="happy" fx="nod" /> for a silent listener.',
+        "Use only other participants for reactions, at most one per beat and two per response.",
       ].join("\n")
     );
   }

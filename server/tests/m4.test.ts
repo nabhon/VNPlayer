@@ -12,6 +12,7 @@ import { createClock } from "../src/engine/clock.ts";
 import { buildPromptMessages } from "../src/engine/prompt.ts";
 import { OpenAICompatibleProvider } from "../src/providers/openai.ts";
 import { createApp } from "../src/app.ts";
+import { legacyWorld } from "./legacyWorld.ts";
 import { TestStubProvider } from "./testProvider.ts";
 
 function makeFixture() {
@@ -95,6 +96,8 @@ function makeFixture() {
 
   return { character, characterState, location, preset };
 }
+
+const dataRoot = await legacyWorld();
 
 describe("Milestone 4: SillyTavern-Style Prompt Builder & Context Trimmer", () => {
   test("resolves all structured attributes, timeline, memory, and block order", () => {
@@ -247,6 +250,7 @@ describe("Milestone 4: OpenAI-Compatible (OpenRouter) Provider", () => {
 
 describe("Milestone 4: Config, Memory & Prompt Inspector API", () => {
   const app = createApp({
+    dataRoot,
     provider: new TestStubProvider(),
     worldStateOptions: {
       initialLocationId: "classroom",

@@ -95,6 +95,7 @@ describe("VN Stage Kinetics (pos & fx)", () => {
     >;
     expect(f2fProps.pos?.enum).toEqual(["normal", "close", "very_close"]);
     expect(f2fProps.fx?.enum).toEqual([
+      "emphasis", "hesitate", "lean_in", "startled",
       "shake",
       "shake_hard",
       "hop",

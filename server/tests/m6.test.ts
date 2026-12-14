@@ -6,7 +6,10 @@ import type {
 } from "@vnplayer/shared";
 import { createClock, getElapsedMinutes } from "../src/engine/clock.ts";
 import { createApp } from "../src/app.ts";
+import { legacyWorld } from "./legacyWorld.ts";
 import { TestStubProvider } from "./testProvider.ts";
+
+const dataRoot = await legacyWorld();
 
 describe("Milestone 6: Elapsed Time Helper", () => {
   test("computes elapsed minutes across hours and days", () => {
@@ -26,6 +29,7 @@ describe("Milestone 6: Elapsed Time Helper", () => {
 describe("Milestone 6: Persona, Nearby NPC Awareness, Regenerate & Time-Gap Openings", () => {
   test("saves User Persona and injects {{userPersona}} and enriched {{nearbyNpcs}} into prompts", async () => {
     const app = createApp({
+      dataRoot,
       provider: new TestStubProvider(),
       worldStateOptions: {
         initialLocationId: "classroom",
@@ -66,6 +70,7 @@ describe("Milestone 6: Persona, Nearby NPC Awareness, Regenerate & Time-Gap Open
 
   test("POST /api/chat/open generates opening on first meet & after >= 90m gap, resumes when recent", async () => {
     const app = createApp({
+      dataRoot,
       provider: new TestStubProvider(),
       worldStateOptions: {
         initialLocationId: "classroom",
@@ -123,6 +128,7 @@ describe("Milestone 6: Persona, Nearby NPC Awareness, Regenerate & Time-Gap Open
 
   test("POST /api/chat/regenerate replaces last assistant turn without duplicating history or advancing clock", async () => {
     const app = createApp({
+      dataRoot,
       provider: new TestStubProvider(),
       worldStateOptions: {
         initialLocationId: "classroom",
@@ -166,6 +172,7 @@ describe("Milestone 6: Persona, Nearby NPC Awareness, Regenerate & Time-Gap Open
 
   test("AI move suggestion returns moveSuggestion and companion travel moves both player and NPC", async () => {
     const app = createApp({
+      dataRoot,
       provider: new TestStubProvider(),
       worldStateOptions: {
         initialLocationId: "classroom",

@@ -90,6 +90,14 @@ CREATE TABLE IF NOT EXISTS app_settings (
   updated_at          TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+CREATE TABLE IF NOT EXISTS scene_transitions (
+  save_id TEXT PRIMARY KEY REFERENCES saves(id) ON DELETE CASCADE,
+  roster TEXT NOT NULL,
+  destination TEXT NOT NULL,
+  context TEXT NOT NULL,
+  assistant_id INTEGER
+);
+
 CREATE TABLE IF NOT EXISTS operator_encounters (
   id TEXT PRIMARY KEY,
   save_id TEXT NOT NULL REFERENCES saves(id) ON DELETE CASCADE,

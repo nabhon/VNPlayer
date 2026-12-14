@@ -8,7 +8,7 @@ import { seedWorld } from "./seedWorld.ts";
 import { TestStubProvider } from "./testProvider.ts";
 import type { EncounterRecord, RoamSceneState } from "@vnplayer/shared";
 
-export async function seedPair(root: string) {
+async function seedPair(root: string) {
   await seedWorld(root);
   const character = await Bun.file(join(root, "characters/hana/character.json")).json();
   for (const id of ["hana", "mei"]) {
@@ -24,6 +24,41 @@ export async function seedPair(root: string) {
     ...cafe, id: "canteen", name: "Canteen", slots: [...cafe.slots, { ...cafe.slots[0], id: "other" }],
   }));
 }
+
+test("group targeting overrides mentions and stop lets only the current speaker finish", async () => {
+  const root = await mkdtemp(join(tmpdir(), "group-target-"));
+  const db = openDatabase(":memory:");
+  try {
+    await seedPair(root);
+    const provider = new TestStubProvider();
+    const app = createApp({ db, dataRoot: root, provider, worldStateOptions: {
+      initialLocationId: "canteen", rng: () => 0.9,
+    } });
+    const post = (path: string, body = {}) => app.request("/api/chat/group/" + path, {
+      method: "POST", body: JSON.stringify(body),
+    });
+    const speakers: string[] = [];
+    provider.generateTurn = async ({ character }) => {
+      speakers.push(character.id);
+      if (speakers.length === 1) {
+        expect(await (await post("stop/current")).json()).toEqual({ stopped: true });
+      }
+      return { rawText: '<beat face="happy">Hi<reaction character="hana" fx="nod" /></beat><next speaker="hana" />' };
+    };
+    const request = { chainId: "current", participantIds: ["hana", "mei"],
+      targetSpeakerId: "mei", message: "Hi Hana!", autoChain: 1 };
+    const first = await post("turn", request);
+    expect(await first.json()).toMatchObject({ speakerCharacterId: "mei",
+      beats: [{ dialogue: "Hi", reaction: { characterId: "hana", fx: "nod" } }] });
+    expect(speakers).toEqual(["mei"]);
+    expect(await (await post("stop/current")).json()).toEqual({ stopped: false });
+    expect((await post("turn", request)).status).toBe(200);
+    expect(speakers).toEqual(["mei", "mei", "hana"]);
+  } finally {
+    db.close();
+    await rm(root, { recursive: true, force: true });
+  }
+});
 
 for (const action of ["listen", "ignore", "expire", "invalid", "travel"] as const) {
   test("operator encounters: " + action, async () => {

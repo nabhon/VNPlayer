@@ -358,6 +358,11 @@ export function SettingsModal({
                 localStorage.setItem("vn.motion", value);
               }} />
           </label>
+          <label className="flex items-center justify-between gap-4 border border-white/15 bg-black/30 p-4 text-sm text-white">
+            Pause at punctuation
+            <input type="checkbox" defaultChecked={localStorage.getItem("vn.punctuation") !== "off"}
+              onChange={(e) => localStorage.setItem("vn.punctuation", e.target.checked ? "on" : "off")} />
+          </label>
           {/* NPC Roaming Mode */}
           <div className="space-y-3 text-xs">
             <div className="flex items-center justify-between">

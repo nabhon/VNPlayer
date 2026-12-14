@@ -40,6 +40,7 @@ import { resolveRelationshipState } from "./relationships.ts";
 import type { DatabaseRepository } from "../db/repository.ts";
 import type { Encounters } from "./encounters.ts";
 import { activityFor } from "./routine.ts";
+import { makeGroupKey } from "./groupTurn.ts";
 
 export interface WorldStateOptions {
   encounters?: Encounters;
@@ -386,6 +387,8 @@ export class WorldStateManager {
       this.applyPassiveRestRecovery(elapsed, characters, locations);
     }
 
+    this.repo?.setTransition(this.activeSaveId);
+    this.encounters?.dismiss(this.activeSaveId);
     this.currentLocationId = targetLoc.id;
     this.privateRoomInvite = null;
     this.remoteMeetupInvite = null;
@@ -455,6 +458,10 @@ export class WorldStateManager {
 
   getActiveSaveId(): string {
     return this.activeSaveId;
+  }
+
+  getTransition(roster: string, location: string, regenerateId?: number) {
+    return this.repo?.getTransition(this.activeSaveId, roster, location, regenerateId);
   }
 
   getPlayerName(): string {
@@ -868,6 +875,7 @@ export class WorldStateManager {
 
     if (this.repo) {
       this.repo.appendChatMessage({
+        replaces: last?.id,
         saveId: this.activeSaveId,
         characterId: speaker.id,
         groupKey,
@@ -1178,6 +1186,7 @@ export class WorldStateManager {
 
     if (this.repo) {
       this.repo.appendChatMessage({
+        replaces: last?.id,
         saveId: this.activeSaveId,
         characterId: character.id,
         role: "assistant",
@@ -1618,6 +1627,9 @@ export class WorldStateManager {
               ? target.travelMinutes
               : 10;
       this.currentLocationId = target.id;
+      const roster = companionCharacterIds?.length ? makeGroupKey(companionCharacterIds) : undefined;
+      this.repo?.setTransition(this.activeSaveId, roster, target.id,
+        `Travelled together from ${current?.name ?? "the previous location"} to ${target.name} in ${effectiveTravel} minutes. Continue the previous topic without a new introduction.`);
       this.clock = advanceClock(this.clock, effectiveTravel);
       this.applyPassiveRestRecovery(effectiveTravel, characters, locations);
       this.persistWorldToDb();

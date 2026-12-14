@@ -6,6 +6,18 @@ const GRAPHEME_SEGMENTER =
     ? new Intl.Segmenter("th", { granularity: "grapheme" })
     : null;
 
+function tickDelay(text: string, offset: number, beat: VNBeat | null) {
+  const interval = beat?.speed === "slow" ? 34 : beat?.speed === "fast" ? 10 : 18;
+  if (!offset) return (beat?.pauseBeforeMs ?? 0) + (beat?.speed === "instant" ? 0 : interval);
+  if (localStorage.getItem("vn.punctuation") === "off") return interval;
+  const end = text.slice(Math.max(0, offset - 3), offset);
+  if (/\d[.,]$/.test(end) && /\d/.test(text[offset] ?? "")) return interval;
+  if (text[offset] === ".") return interval;
+  if (/(?:\.\.\.|…)$/.test(end)) return 300;
+  if (/[.?!。！？]$/.test(end)) return 120;
+  return end.endsWith(",") ? 60 : interval;
+}
+
 function nextGraphemeStep(text: string, currentOffset: number, stepCount = 2): number {
   if (currentOffset >= text.length) return text.length;
   if (!GRAPHEME_SEGMENTER) {
@@ -17,14 +29,15 @@ function nextGraphemeStep(text: string, currentOffset: number, stepCount = 2): n
   for (const seg of segments) {
     consumed += seg.segment.length;
     count += 1;
-    if (count >= stepCount) break;
+    if (count >= stepCount || /[.,?!…。！？]/.test(seg.segment)) break;
   }
   return Math.min(text.length, currentOffset + Math.max(1, consumed));
 }
 
 export function DialogueText({
-  activeBeat, speaker, sending, isTyping, hasMoreBeats, onComplete, handleAdvanceBeat,
+  activeBeat, speaker, sending, isTyping, hasMoreBeats, onComplete, handleAdvanceBeat, suspended,
 }: {
+  suspended?: boolean;
   activeBeat: VNBeat | null;
   speaker: string;
   sending: boolean;
@@ -43,14 +56,14 @@ export function DialogueText({
   }, [activeBeat]);
 
   useEffect(() => {
-    if (!isTyping || sending) return;
+    if (!isTyping || sending || suspended) return;
     const timer = window.setTimeout(() => {
-      const next = nextGraphemeStep(fullBeatText, offset);
+      const next = activeBeat?.speed === "instant" ? fullBeatText.length : nextGraphemeStep(fullBeatText, offset);
       if (next >= fullBeatText.length) onComplete();
       else setOffset(next);
-    }, 18);
+    }, tickDelay(fullBeatText, offset, activeBeat));
     return () => window.clearTimeout(timer);
-  }, [isTyping, sending, fullBeatText, offset, onComplete]);
+  }, [isTyping, sending, fullBeatText, offset, onComplete, activeBeat, suspended]);
 
   useEffect(() => {
     const el = dialogueScrollRef.current;

@@ -448,6 +448,11 @@ export function PresetEditor({ open, onClose }: PresetEditorProps) {
                 </div>
               </div>
 
+              <label className="flex gap-2 text-sm text-slate-200">
+                <input type="checkbox" checked={Boolean(draft.timingHints)}
+                  onChange={(e) => setDraft({ ...draft, timingHints: e.target.checked })} />
+                Allow AI-directed pauses and text speed
+              </label>
               {/* Sampler Sliders */}
               <div className="space-y-3 rounded-xl border border-slate-800 bg-slate-950/60 p-4">
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">

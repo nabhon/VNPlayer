@@ -311,7 +311,21 @@ export class ConfigManager {
       this.activePresetId = presets[0].id;
       return presets[0];
     }
-    throw new Error("No Arknights preset found in data/presets/");
+    // A fresh installation can run without copying another machine's private preset.
+    return {
+      id: ARKNIGHTS_PRESET_ID, name: "Rhodes Island · Starter", controlMode: "tags",
+      maxBeats: 3, timingHints: true,
+      sampler: { temperature: 0.8, top_p: 0.95, min_p: 0, frequency_penalty: 0, presence_penalty: 0, max_tokens: 850 },
+      blocks: [
+        { id: "character_card", name: "Operator", enabled: true, role: "system",
+          content: "Play {{char}} in a visual novel. {{race}}, {{faction}}, {{operatorClass}}. {{backstory}} Personality: {{personality}} Voice: {{speechStyle}}. The player is {{user}}. {{userPersona}} Never speak or decide for the player." },
+        { id: "format", name: "Dialogue format", enabled: true, role: "system",
+          content: 'Write 1–3 beats like <beat face="neutral">*brief optional action* dialogue</beat>. Use neutral, happy, blush, surprise, annoy, mad or cry. Optionally finish with <state mood="calm" trustDelta="0" energyDelta="0" />. For agreed travel add <move location="destination_id" reason="..." />.' },
+        { id: "history", name: "Conversation", enabled: true, role: "history", content: "" },
+        { id: "scene", name: "Scene", enabled: true, role: "system",
+          content: "{{memorySummary}} Day {{day}}, {{time}} at {{locationName}}. {{locationDescription}} Mood: {{mood}}, energy: {{energy}}, trust: {{trust}}. Destinations: {{availableLocations}}." },
+      ],
+    };
   }
 
   async savePreset(preset: PresetConfig): Promise<PresetConfig> {

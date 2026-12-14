@@ -1,3 +1,4 @@
+import { conversationContext, parseOptions } from "../engine/conversationContext.ts";
 import { Hono } from "hono";
 import {
   getPrivateRoomId,
@@ -232,6 +233,7 @@ export function createChatRoutes(
     });
 
     const builtPrompt = buildPromptMessages({
+      continuity: conversationContext(worldState, scene, [character], body.message, isRemoteCall),
       preset,
       character,
       characterState: { ...characterState, currentBase: effectiveBase },
@@ -483,6 +485,7 @@ export function createChatRoutes(
     }
 
     const builtPrompt = buildPromptMessages({
+      continuity: conversationContext(worldState, scene, [character], openingPrompt, isRemoteCall),
       preset,
       character,
       characterState: { ...characterState, currentBase: effectiveBase },
@@ -610,6 +613,7 @@ export function createChatRoutes(
     const arrivalPrompt = `[CHARACTER_ARRIVED] After ending the remote comms call, you walked over and have now just arrived in person at ${scene.location.name} (${scene.clock.formattedTime}, ${scene.clock.period}) to meet ${worldState.getPlayerName()}. You are now face-to-face. Greet them naturally in character in 1-2 short beats.`;
 
     const builtPrompt = buildPromptMessages({
+      continuity: conversationContext(worldState, scene, [character], arrivalPrompt),
       preset,
       character,
       characterState: { ...characterState, currentBase: effectiveBase },
@@ -749,6 +753,7 @@ export function createChatRoutes(
       : null;
 
     const builtPrompt = buildPromptMessages({
+      continuity: conversationContext(worldState, scene, [character], promptText, isRemoteCall, last.id),
       preset,
       character,
       characterState: { ...characterState, currentBase: effectiveBase },
@@ -901,8 +906,16 @@ export function createChatRoutes(
     return c.json({ groupKey, history, characterStates });
   });
 
+  const chains = new Map<string, { stopped: boolean }>();
+  chat.post("/group/stop/:id", (c) => {
+    const chain = chains.get(worldState.getActiveSaveId() + ":" + c.req.param("id"));
+    if (chain) chain.stopped = true;
+    return c.json({ stopped: Boolean(chain) });
+  });
+
   chat.post("/group/turn", async (c) => {
     const body = (await c.req.json().catch(() => null)) as {
+      chainId?: string;
       encounterId?: string;
       participantIds?: string[];
       message?: string;
@@ -919,282 +932,295 @@ export function createChatRoutes(
       return c.json({ error: "Message cannot be empty" }, 400);
     }
 
-    const data = await loadAllGameData(dataRoot);
-    const participants = body.participantIds
-      .map((id) => data.characters.find((ch) => ch.id === id))
-      .filter((ch): ch is NonNullable<typeof ch> => Boolean(ch));
-    if (participants.length < 2) {
-      return c.json({ error: "At least 2 valid characters are required" }, 404);
-    }
-
-    const groupKey = makeGroupKey(participants.map((p) => p.id));
-    const preset = await configManager.getActivePreset();
-    const provider = configManager.getActiveProvider();
-    const scene = worldState.getScene(data.characters, data.locations);
-    const maxBeats = preset.maxBeats || 3;
-    const groupSettings = configManager.getGroupChatSettings();
-    const hasExplicitChain = typeof body.autoChain === "number";
-    const maxFollowUps = hasExplicitChain
-      ? Math.max(0, Math.min(4, Math.floor(body.autoChain!)))
-      : groupSettings.mode === "manual"
-        ? 0
-        : groupSettings.maxFollowUps;
-
-    async function runSpeakerStep(
-      speaker: (typeof participants)[number],
-      promptText: string,
-      playerMessageToStore: string | null,
-      minutesToAdvance: number
-    ) {
-      const speakerState = worldState.getCharacterState(speaker);
-      const effectiveBase = worldState.getEffectiveBase(speaker);
-      const history = worldState.getGroupChatHistory(groupKey);
-      const ctxSettings = {
-        ...DEFAULT_CONTEXT_SETTINGS,
-        ...(preset.context ?? {}),
-      };
-      const participantNames = [
-        worldState.getPlayerName(),
-        ...participants.map((p) => p.name),
-      ];
-      const memory = await maybeAutoSummarizeCharacter({
-        worldState,
-        provider,
-        character: speaker,
-        history,
-        contextSettings: ctxSettings,
-        participantNames,
-      });
-      const recalledMemories =
-        ctxSettings.enableMemoryRecall !== false
-          ? worldState.searchMemories(
-              speaker.id,
-              promptText,
-              ctxSettings.maxRecalledMemories ?? 3
-            )
-          : [];
-
-      const triggeredLore = evaluateLorebooks({
-        lorebooks: data.lorebooks,
-        playerMessage: promptText,
-        history,
-        locationName: scene.location.name,
-        locationDescription: scene.location.description,
-        characterNames: participants.map((p) => p.name),
-      });
-
-      const groupStates = new Map<string, CharacterRuntimeState>();
-      for (const p of participants) {
-        groupStates.set(p.id, worldState.getCharacterState(p));
+    const chainKey = worldState.getActiveSaveId() + ":" + (body.chainId || crypto.randomUUID());
+    const chain = { stopped: false };
+    chains.set(chainKey, chain);
+    try {
+      const data = await loadAllGameData(dataRoot);
+      const participants = body.participantIds
+        .map((id) => data.characters.find((ch) => ch.id === id))
+        .filter((ch): ch is NonNullable<typeof ch> => Boolean(ch));
+      if (participants.length < 2) {
+        return c.json({ error: "At least 2 valid characters are required" }, 404);
       }
 
-      const builtPrompt = buildPromptMessages({
-        preset,
-        character: speaker,
-        characterState: { ...speakerState, currentBase: effectiveBase },
-        location: scene.location,
-        allLocations: data.locations,
-        clock: worldState.getClock(),
-        nearbyNpcs: scene.presentNpcs,
-        allCharacters: data.characters,
-        groupParticipants: participants,
-        groupStates,
-        history,
-        memory,
-        recalledMemories,
-        triggeredLore,
-        playerMessage: promptText,
-        playerName: worldState.getPlayerName(),
-        userPersona: configManager.getUserPersona(),
-      responseLanguage: configManager.getResponseLanguage(),
-      relationships: worldState.getRelationships(),
-      activeScenario: worldState.getActiveScenario(),
-      });
-
-      const providerOutput = await provider.generateTurn({
-        character: speaker,
-        characterState: { ...speakerState, currentBase: effectiveBase },
-        location: scene.location,
-        allLocations: data.locations,
-        clock: worldState.getClock(),
-        playerMessage: promptText,
-        history,
-        preset,
-        messages: builtPrompt.messages,
-      });
-
-      const parsed = providerOutput.toolArgs
-        ? parseToolTurn(
-            providerOutput.toolArgs,
-            speaker,
-            effectiveBase,
-            maxBeats,
-            speakerState.currentFace,
-            data.locations,
-            scene.location.id
-          )
-        : parseTagTurn(
-            providerOutput.rawText,
-            speaker,
-            effectiveBase,
-            maxBeats,
-            speakerState.currentFace,
-            data.locations,
-            scene.location.id
-          );
-
-      if (parsed.relationshipUpdates?.length) {
-      worldState.applyRelationshipUpdates(
-        speaker,
-        parsed.relationshipUpdates,
-        data.characters
-      );
-    }
-
-    const { characterState: updatedState, clock } = worldState.recordGroupTurn(
-        groupKey,
-        speaker,
-        scene.location.id,
-        playerMessageToStore,
-        providerOutput.rawText,
-        parsed,
-        minutesToAdvance
-      );
-
-      if (parsed.moveSuggestion?.locationId === getPrivateRoomId(speaker.id)) {
-        worldState.grantPrivateRoomInvite(speaker.id, parsed.moveSuggestion.locationId);
+      if (body.targetSpeakerId && !participants.some((p) => p.id === body.targetSpeakerId)) {
+        return c.json({ error: "Select a current participant" }, 400);
       }
+      const groupKey = makeGroupKey(participants.map((p) => p.id));
+      const preset = await configManager.getActivePreset();
+      const provider = configManager.getActiveProvider();
+      const scene = worldState.getScene(data.characters, data.locations);
+      const maxBeats = preset.maxBeats || 3;
+      const groupSettings = configManager.getGroupChatSettings();
+      const hasExplicitChain = typeof body.autoChain === "number";
+      const maxFollowUps = hasExplicitChain
+        ? Math.max(0, Math.min(4, Math.floor(body.autoChain!)))
+        : groupSettings.mode === "manual"
+          ? 0
+          : groupSettings.maxFollowUps;
 
-      const turnItem: GroupSpeakerTurn = {
-        speakerCharacterId: speaker.id,
-        speakerName: speaker.name,
-        beats: parsed.beats,
-        ...(parsed.moodUpdate ? { moodUpdate: parsed.moodUpdate } : {}),
-        ...(parsed.moveSuggestion ? { moveSuggestion: parsed.moveSuggestion } : {}),
-        characterState: {
-          ...updatedState,
-          currentBase: worldState.getEffectiveBase(speaker),
-        },
-        rawOutput: providerOutput.rawText,
-      };
+      async function runSpeakerStep(
+        speaker: (typeof participants)[number],
+        promptText: string,
+        playerMessageToStore: string | null,
+        minutesToAdvance: number
+      ) {
+        const speakerState = worldState.getCharacterState(speaker);
+        const effectiveBase = worldState.getEffectiveBase(speaker);
+        const history = worldState.getGroupChatHistory(groupKey);
+        const ctxSettings = {
+          ...DEFAULT_CONTEXT_SETTINGS,
+          ...(preset.context ?? {}),
+        };
+        const participantNames = [
+          worldState.getPlayerName(),
+          ...participants.map((p) => p.name),
+        ];
+        const memory = await maybeAutoSummarizeCharacter({
+          worldState,
+          provider,
+          character: speaker,
+          history,
+          contextSettings: ctxSettings,
+          participantNames,
+        });
+        const recalledMemories =
+          ctxSettings.enableMemoryRecall !== false
+            ? worldState.searchMemories(
+                speaker.id,
+                promptText,
+                ctxSettings.maxRecalledMemories ?? 3
+              )
+            : [];
 
-      return {
-        turnItem,
-        parsed,
-        clock,
-        debug: {
+        const triggeredLore = evaluateLorebooks({
+          lorebooks: data.lorebooks,
+          playerMessage: promptText,
+          history,
+          locationName: scene.location.name,
+          locationDescription: scene.location.description,
+          characterNames: participants.map((p) => p.name),
+        });
+
+        const groupStates = new Map<string, CharacterRuntimeState>();
+        for (const p of participants) {
+          groupStates.set(p.id, worldState.getCharacterState(p));
+        }
+
+        const builtPrompt = buildPromptMessages({
+          continuity: conversationContext(worldState, scene, participants, promptText),
+          preset,
+          character: speaker,
+          characterState: { ...speakerState, currentBase: effectiveBase },
+          location: scene.location,
+          allLocations: data.locations,
+          clock: worldState.getClock(),
+          nearbyNpcs: scene.presentNpcs,
+          allCharacters: data.characters,
+          groupParticipants: participants,
+          groupStates,
+          history,
+          memory,
+          recalledMemories,
+          triggeredLore,
+          playerMessage: promptText,
+          playerName: worldState.getPlayerName(),
+          userPersona: configManager.getUserPersona(),
+        responseLanguage: configManager.getResponseLanguage(),
+        relationships: worldState.getRelationships(),
+        activeScenario: worldState.getActiveScenario(),
+        });
+
+        const providerOutput = await provider.generateTurn({
+          listenerIds: participants.map((p) => p.id).filter((id) => id !== speaker.id),
+          character: speaker,
+          characterState: { ...speakerState, currentBase: effectiveBase },
+          location: scene.location,
+          allLocations: data.locations,
+          clock: worldState.getClock(),
+          playerMessage: promptText,
+          history,
+          preset,
           messages: builtPrompt.messages,
-          rawOutput: providerOutput.rawText,
-          estimatedTokens: builtPrompt.estimatedTokens,
-          trimmedHistoryCount: builtPrompt.trimmedHistoryCount,
-          providerKind: provider.kind,
-          model: provider.model,
-        },
-      };
-    }
+        });
 
-    const joined = body.encounterId && worldState.encounters?.history(worldState.getActiveSaveId())
-      .find((r) => r.id === body.encounterId && r.locationId === scene.location.id &&
-        r.pair.every((id) => participants.some((p) => p.id === id) && scene.presentNpcs.some((n) => n.characterId === id)));
-    if (body.encounterId && !joined) return c.json({ error: "The speakers are no longer together." }, 409);
-    // Step 1: First NPC responds to the player
-    const firstSpeaker = pickNextGroupSpeaker(
-      participants,
-      body.lastSpeakerId,
-      body.message.trim(),
-      body.targetSpeakerId
-    );
-    const first = await runSpeakerStep(
-      firstSpeaker,
-      joined ? `[The player joins your existing conversation: ${JSON.stringify(joined.transcript)}]\n${body.message.trim()}` : body.message.trim(),
-      body.isScenarioOpening ? null : body.message.trim(),
-      body.isScenarioOpening ? 0 : 5
-    );
-
-    const turns: GroupSpeakerTurn[] = [first.turnItem];
-    let latestClock = first.clock;
-    let latestDebug = first.debug;
-    let prevSpeaker = firstSpeaker;
-    let prevParsed = first.parsed;
-
-    // Step 2: Natural / Lively / Explicit NPC <-> NPC follow-ups
-    for (let step = 0; step < maxFollowUps; step++) {
-      if (prevParsed.nextSpeaker === "user" || prevParsed.nextSpeaker === "player") {
-        break;
-      }
-
-      const otherCandidates = participants.filter(
-        (p) => p.id !== prevSpeaker.id
-      );
-      if (otherCandidates.length === 0) break;
-
-      const prevDialogueText = prevParsed.beats
-        .map((b) => b.dialogue ?? "")
-        .join(" ");
-
-      const explicitNextChar = prevParsed.nextSpeaker
-        ? otherCandidates.find(
-            (p) =>
-              p.id.toLowerCase() === prevParsed.nextSpeaker ||
-              p.name.toLowerCase() === prevParsed.nextSpeaker
-          )
-        : undefined;
-
-      // Check if previous NPC directly addressed another NPC by name/first name
-      const mentionedChar = !explicitNextChar
-        ? otherCandidates.find((p) => {
-            const first = p.name.trim().split(/\s+/)[0]?.toLowerCase() ?? "";
-            const lowerDlg = prevDialogueText.toLowerCase();
-            return (
-              lowerDlg.includes(p.name.toLowerCase()) ||
-              (first.length >= 2 &&
-                new RegExp(`\\b${first.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(
-                  lowerDlg
-                ))
+        const parsed = providerOutput.toolArgs
+          ? parseToolTurn(
+              providerOutput.toolArgs,
+              speaker,
+              effectiveBase,
+              maxBeats,
+              speakerState.currentFace,
+              data.locations,
+              scene.location.id, false, null, participants
+            )
+          : parseTagTurn(
+              providerOutput.rawText,
+              speaker,
+              effectiveBase,
+              maxBeats,
+              speakerState.currentFace,
+              data.locations,
+              scene.location.id, false, null, participants
             );
-          })
-        : undefined;
 
-      // In "natural" mode (without explicit autoChain), stop unless AI passed the mic or named another NPC
-      const forceStep =
-        hasExplicitChain || (groupSettings.mode === "lively" && step === 0);
-      if (!forceStep && !explicitNextChar && !mentionedChar) {
-        break;
+        if (parsed.relationshipUpdates?.length) {
+        worldState.applyRelationshipUpdates(
+          speaker,
+          parsed.relationshipUpdates,
+          data.characters
+        );
       }
 
-      const nextSpeaker =
-        explicitNextChar ??
-        mentionedChar ??
-        pickNextGroupSpeaker(otherCandidates, prevSpeaker.id, prevDialogueText);
+      const { characterState: updatedState, clock } = worldState.recordGroupTurn(
+          groupKey,
+          speaker,
+          scene.location.id,
+          playerMessageToStore,
+          providerOutput.rawText,
+          parsed,
+          minutesToAdvance
+        );
 
-      const isFinalStep = step === maxFollowUps - 1;
-      const exchangePrompt = `[NPC_EXCHANGE] Respond naturally as ${nextSpeaker.name} directly to what ${prevSpeaker.name} just said (discuss, agree, tease, or argue with them, and feel free to involve ${worldState.getPlayerName()}).${isFinalStep ? ` Wrap up your thought and end with <next speaker="user" /> so ${worldState.getPlayerName()} can jump back in.` : ""}`;
+        if (parsed.moveSuggestion?.locationId === getPrivateRoomId(speaker.id)) {
+          worldState.grantPrivateRoomInvite(speaker.id, parsed.moveSuggestion.locationId);
+        }
 
-      const followUp = await runSpeakerStep(nextSpeaker, exchangePrompt, null, 1);
-      turns.push(followUp.turnItem);
-      latestClock = followUp.clock;
-      latestDebug = followUp.debug;
-      prevSpeaker = nextSpeaker;
-      prevParsed = followUp.parsed;
+        const turnItem: GroupSpeakerTurn = {
+          speakerCharacterId: speaker.id,
+          speakerName: speaker.name,
+          beats: parsed.beats,
+          ...(parsed.moodUpdate ? { moodUpdate: parsed.moodUpdate } : {}),
+          ...(parsed.moveSuggestion ? { moveSuggestion: parsed.moveSuggestion } : {}),
+          characterState: {
+            ...updatedState,
+            currentBase: worldState.getEffectiveBase(speaker),
+          },
+          rawOutput: providerOutput.rawText,
+        };
+
+        return {
+          turnItem,
+          parsed,
+          clock,
+          debug: {
+            messages: builtPrompt.messages,
+            rawOutput: providerOutput.rawText,
+            estimatedTokens: builtPrompt.estimatedTokens,
+            trimmedHistoryCount: builtPrompt.trimmedHistoryCount,
+            providerKind: provider.kind,
+            model: provider.model,
+          },
+        };
+      }
+
+      const joined = body.encounterId && worldState.encounters?.history(worldState.getActiveSaveId())
+        .find((r) => r.id === body.encounterId && r.locationId === scene.location.id &&
+          r.pair.every((id) => participants.some((p) => p.id === id) && scene.presentNpcs.some((n) => n.characterId === id)));
+      if (body.encounterId && !joined) return c.json({ error: "The speakers are no longer together." }, 409);
+      // Step 1: First NPC responds to the player
+      const firstSpeaker = pickNextGroupSpeaker(
+        participants,
+        body.lastSpeakerId,
+        body.message.trim(),
+        body.targetSpeakerId
+      );
+      const first = await runSpeakerStep(
+        firstSpeaker,
+        joined ? `[The player joins your existing conversation: ${JSON.stringify(joined.transcript)}]\n${body.message.trim()}` : body.message.trim(),
+        body.isScenarioOpening ? null : body.message.trim(),
+        body.isScenarioOpening ? 0 : 5
+      );
+
+      const turns: GroupSpeakerTurn[] = [first.turnItem];
+      let latestClock = first.clock;
+      let latestDebug = first.debug;
+      let prevSpeaker = firstSpeaker;
+      let prevParsed = first.parsed;
+
+      // Step 2: Natural / Lively / Explicit NPC <-> NPC follow-ups
+      for (let step = 0; step < maxFollowUps; step++) {
+        if (chain.stopped || c.req.raw.signal.aborted) break;
+        if (prevParsed.nextSpeaker === "user" || prevParsed.nextSpeaker === "player") {
+          break;
+        }
+
+        const otherCandidates = participants.filter(
+          (p) => p.id !== prevSpeaker.id
+        );
+        if (otherCandidates.length === 0) break;
+
+        const prevDialogueText = prevParsed.beats
+          .map((b) => b.dialogue ?? "")
+          .join(" ");
+
+        const explicitNextChar = prevParsed.nextSpeaker
+          ? otherCandidates.find(
+              (p) =>
+                p.id.toLowerCase() === prevParsed.nextSpeaker ||
+                p.name.toLowerCase() === prevParsed.nextSpeaker
+            )
+          : undefined;
+
+        // Check if previous NPC directly addressed another NPC by name/first name
+        const mentionedChar = !explicitNextChar
+          ? otherCandidates.find((p) => {
+              const first = p.name.trim().split(/\s+/)[0]?.toLowerCase() ?? "";
+              const lowerDlg = prevDialogueText.toLowerCase();
+              return (
+                lowerDlg.includes(p.name.toLowerCase()) ||
+                (first.length >= 2 &&
+                  new RegExp(`\\b${first.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(
+                    lowerDlg
+                  ))
+              );
+            })
+          : undefined;
+
+        // In "natural" mode (without explicit autoChain), stop unless AI passed the mic or named another NPC
+        const forceStep =
+          hasExplicitChain || (groupSettings.mode === "lively" && step === 0);
+        if (!forceStep && !explicitNextChar && !mentionedChar) {
+          break;
+        }
+
+        const nextSpeaker =
+          explicitNextChar ??
+          mentionedChar ??
+          pickNextGroupSpeaker(otherCandidates, prevSpeaker.id, prevDialogueText);
+
+        const isFinalStep = step === maxFollowUps - 1;
+        const exchangePrompt = `[NPC_EXCHANGE] Respond naturally as ${nextSpeaker.name} directly to what ${prevSpeaker.name} just said (discuss, agree, tease, or argue with them, and feel free to involve ${worldState.getPlayerName()}).${isFinalStep ? ` Wrap up your thought and end with <next speaker="user" /> so ${worldState.getPlayerName()} can jump back in.` : ""}`;
+
+        const followUp = await runSpeakerStep(nextSpeaker, exchangePrompt, null, 1);
+        turns.push(followUp.turnItem);
+        latestClock = followUp.clock;
+        latestDebug = followUp.debug;
+        prevSpeaker = nextSpeaker;
+        prevParsed = followUp.parsed;
+      }
+
+      const lastTurn = turns[turns.length - 1]!;
+      const result: GroupTurnResult = {
+        groupKey,
+        speakerCharacterId: first.turnItem.speakerCharacterId,
+        speakerName: first.turnItem.speakerName,
+        participantIds: participants.map((p) => p.id),
+        beats: first.turnItem.beats,
+        turns,
+        ...(lastTurn.moodUpdate ? { moodUpdate: lastTurn.moodUpdate } : {}),
+        ...(lastTurn.moveSuggestion ? { moveSuggestion: lastTurn.moveSuggestion } : {}),
+        characterState: first.turnItem.characterState,
+        clock: latestClock,
+        rawOutput: lastTurn.rawOutput,
+        debug: latestDebug,
+      };
+
+      return c.json(result);
+    } finally {
+      chains.delete(chainKey);
     }
-
-    const lastTurn = turns[turns.length - 1]!;
-    const result: GroupTurnResult = {
-      groupKey,
-      speakerCharacterId: first.turnItem.speakerCharacterId,
-      speakerName: first.turnItem.speakerName,
-      participantIds: participants.map((p) => p.id),
-      beats: first.turnItem.beats,
-      turns,
-      ...(lastTurn.moodUpdate ? { moodUpdate: lastTurn.moodUpdate } : {}),
-      ...(lastTurn.moveSuggestion ? { moveSuggestion: lastTurn.moveSuggestion } : {}),
-      characterState: first.turnItem.characterState,
-      clock: latestClock,
-      rawOutput: lastTurn.rawOutput,
-      debug: latestDebug,
-    };
-
-    return c.json(result);
   });
 
   // NPC <-> NPC exchange in group chat (discuss, banter, or argue without player input)
@@ -1252,6 +1278,7 @@ export function createChatRoutes(
     const exchangePrompt = `[NPC_EXCHANGE] Respond naturally as ${speaker.name} directly to what ${lastSpeakerName} just said (discuss, tease, agree, or disagree with them, and optionally include ${worldState.getPlayerName()}). Do not write dialogue for other characters.`;
 
     const builtPrompt = buildPromptMessages({
+      continuity: conversationContext(worldState, scene, participants, exchangePrompt),
       preset,
       character: speaker,
       characterState: { ...speakerState, currentBase: effectiveBase },
@@ -1273,6 +1300,7 @@ export function createChatRoutes(
     });
 
     const providerOutput = await provider.generateTurn({
+      listenerIds: participants.map((p) => p.id).filter((id) => id !== speaker.id),
       character: speaker,
       characterState: { ...speakerState, currentBase: effectiveBase },
       location: scene.location,
@@ -1293,7 +1321,7 @@ export function createChatRoutes(
           maxBeats,
           speakerState.currentFace,
           data.locations,
-          scene.location.id
+          scene.location.id, false, null, participants
         )
       : parseTagTurn(
           providerOutput.rawText,
@@ -1302,7 +1330,7 @@ export function createChatRoutes(
           maxBeats,
           speakerState.currentFace,
           data.locations,
-          scene.location.id
+          scene.location.id, false, null, participants
         );
 
     if (parsed.relationshipUpdates?.length) {
@@ -1422,6 +1450,7 @@ export function createChatRoutes(
     }
 
     const builtPrompt = buildPromptMessages({
+      continuity: conversationContext(worldState, scene, participants, promptText, false, last.id),
       preset,
       character: speaker,
       characterState: { ...speakerState, currentBase: effectiveBase },
@@ -1443,6 +1472,7 @@ export function createChatRoutes(
     });
 
     const providerOutput = await provider.generateTurn({
+      listenerIds: participants.map((p) => p.id).filter((id) => id !== speaker.id),
       character: speaker,
       characterState: { ...speakerState, currentBase: effectiveBase },
       location: scene.location,
@@ -1463,7 +1493,7 @@ export function createChatRoutes(
           maxBeats,
           speakerState.currentFace,
           data.locations,
-          scene.location.id
+          scene.location.id, false, null, participants
         )
       : parseTagTurn(
           providerOutput.rawText,
@@ -1472,7 +1502,7 @@ export function createChatRoutes(
           maxBeats,
           speakerState.currentFace,
           data.locations,
-          scene.location.id
+          scene.location.id, false, null, participants
         );
 
     const { characterState: updatedState, clock } =
@@ -1529,6 +1559,7 @@ export function createChatRoutes(
   // On-demand Arknights-style dialogue choice generator (never mutates history or clock)
   chat.post("/choices", async (c) => {
     const body = (await c.req.json().catch(() => null)) as {
+      targetSpeakerId?: string;
       characterId?: string;
       participantIds?: string[];
       isRemoteCall?: boolean;
@@ -1588,81 +1619,33 @@ export function createChatRoutes(
       .map((p) => `${p.name} (${p.shortDescription})`)
       .join("; ");
 
-    const langRule =
-      responseLanguage === "th"
-        ? `Write all 3 player reply options in natural, idiomatic spoken Thai (avoid stiff translationese; match how ${persona.name || "Doctor"} would naturally speak in Thai).`
-        : `Write all 3 player reply options in crisp, natural English Arknights visual novel style.`;
-
+    const target = participants.find((p) => p.id === body?.targetSpeakerId);
+    const continuity = conversationContext(worldState, scene, participants, recentTranscript, isRemoteCall);
     const systemPrompt = [
-      `You generate 3 distinct, concise visual novel dialogue choices for the player (${persona.name || "Doctor"}) in an Arknights roleplay.`,
-      `Setting: ${isRemoteCall ? `Remote PRTS comms call from ${scene.location.name}` : scene.location.name} (Day ${scene.clock.day} · ${scene.clock.formattedTime}).`,
-      `Speaking with: ${castDesc}.`,
-      ...(activeScenario?.prompt
-        ? [`Active Scenario: ${activeScenario.prompt}`]
-        : []),
-      ...(persona.personality?.trim()
-        ? [`Player persona: ${persona.personality.trim()}`]
-        : []),
-      langRule,
-      `Rules:`,
-      `- Output ONLY a valid JSON array of exactly 3 short strings, e.g. ["Option 1", "Option 2", "Option 3"].`,
-      `- Each option should be 1 short sentence (or brief phrase + optional short *action*), like Arknights story choice bars.`,
-      `- Make the 3 options meaningfully different in tone/direction (e.g., 1 calm/tactical, 1 warm/supportive, 1 blunt/playful/cautious).`,
-      `- Do NOT include numbering, labels, markdown fences, or commentary.`,
-    ].join("\n");
-
-    const userPrompt = recentTranscript
-      ? `Recent conversation:\n${recentTranscript}\n\nGenerate 3 natural reply choices for ${persona.name || "Doctor"} right now:`
-      : `The conversation is just starting with ${participants.map((p) => p.name).join(" & ")}. Generate 3 natural opening lines for ${persona.name || "Doctor"}:`;
+      `Write player options for ${persona.name || "Doctor"} in ${responseLanguage === "th" ? "natural spoken Thai" : "natural English"}.`,
+      'Only return JSON {"choices":["...","...","..."],"interactions":["...","..."]}.',
+      "Offer 3 distinct, concise visual novel dialogue choices and two richer first-person interactions. Each interaction combines *an action* with a complete sentence. Vary tone and intent.",
+      "Ground actions in the current scene. Never invent objects, assume agreement or decide another character's response.",
+      isRemoteCall ? "Remote call. Use only verbal interactions or actions on the player's end. No physical contact." : "In person.",
+      `Setting: ${scene.location.name} — ${scene.location.description}. Day ${scene.clock.day}, ${scene.clock.formattedTime}.`,
+      `Cast: ${castDesc}. Address: ${target?.name ?? "everyone"}.`,
+      ...participants.map((p) => {
+        const state = worldState.getCharacterState(p);
+        return `${p.name}: mood ${state.mood}, trust ${state.trust}/200.`;
+      }),
+      activeScenario?.prompt, persona.personality, continuity,
+    ].filter(Boolean).join("\n");
 
     try {
-      const raw = await provider.summarize(
-        [
-          { role: "system", content: systemPrompt },
-          { role: "user", content: userPrompt },
-        ],
-        220
-      );
-
-      let choices: string[] = [];
-      const cleaned = raw
-        .trim()
-        .replace(/^```(?:json)?\s*/i, "")
-        .replace(/\s*```$/, "")
-        .trim();
-
-      const arrMatch = /\[[\s\S]*\]/.exec(cleaned);
-      if (arrMatch) {
-        try {
-          const parsed = JSON.parse(arrMatch[0]) as unknown;
-          if (Array.isArray(parsed)) {
-            choices = parsed
-              .filter((x): x is string => typeof x === "string")
-              .map((s) => s.trim().replace(/^["“]+|["”]+$/g, "").trim())
-              .filter(Boolean);
-          }
-        } catch {
-          // Fall through to line parsing
-        }
-      }
-
-      if (choices.length === 0) {
-        choices = cleaned
-          .split(/\r?\n/)
-          .map((line) =>
-            line
-              .replace(/^\s*(?:[-*•]|\d+[.)])\s*/, "")
-              .replace(/^["“]+|["”]+$/g, "")
-              .trim()
-          )
-          .filter((s) => s.length > 0 && s.length <= 180);
-      }
-
-      const unique = [...new Set(choices)].slice(0, 3);
-      if (unique.length === 0) {
+      const raw = await provider.summarize([
+        { role: "system", content: systemPrompt },
+        { role: "user", content: recentTranscript || "Suggest opening lines." },
+      ], 500);
+      const result = parseOptions(raw);
+      if (!result.choices.length && !result.interactions.length) {
         return c.json({ error: "Model did not return usable choices" }, 502);
       }
-      return c.json({ choices: unique });
+      return c.json(result);
     } catch (err) {
       return c.json(
         { error: err instanceof Error ? err.message : "Failed to generate choices" },

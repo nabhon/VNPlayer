@@ -286,7 +286,23 @@ export class DatabaseRepository {
 
   // ---- Chat Messages ----
 
+  setTransition(save: string, roster?: string, location?: string, context?: string) {
+    if (!roster || !location || !context) {
+      this.db.run("DELETE FROM scene_transitions WHERE save_id=?", [save]);
+      return;
+    }
+    this.db.run("INSERT OR REPLACE INTO scene_transitions(save_id,roster,destination,context) VALUES (?,?,?,?)",
+      [save, roster, location, context]);
+  }
+
+  getTransition(save: string, roster: string, destination: string, regenerateId?: number) {
+    return this.db.query<{context: string}, [string, string, string, number | null]>(
+      "SELECT context FROM scene_transitions WHERE save_id=? AND roster=? AND destination=? AND assistant_id IS ?"
+    ).get(save, roster, destination, regenerateId ?? null)?.context;
+  }
+
   appendChatMessage(params: {
+    replaces?: number;
     saveId: string;
     characterId: string;
     groupKey?: string;
@@ -311,13 +327,19 @@ export class DatabaseRepository {
         params.speakerCharacterId ??
           (params.role === "assistant" ? params.characterId : null),
         params.role,
-        params.rawText,
+        params.role === "assistant" ? params.rawText.replace(/<\/?reaction\b[^>]*>/gi, "") : params.rawText,
         params.beats ? JSON.stringify(params.beats) : null,
         params.locationId,
         params.day,
         params.minuteOfDay
       );
-    return Number(res.lastInsertRowid);
+    const id = Number(res.lastInsertRowid);
+    if (params.role === "assistant") {
+      this.db.run(`UPDATE scene_transitions SET assistant_id=?
+        WHERE save_id=? AND roster=? AND destination=? AND assistant_id IS ?`,
+        [id, params.saveId, params.groupKey ?? params.characterId, params.locationId, params.replaces ?? null]);
+    }
+    return id;
   }
 
   getChatHistory(saveId: string, characterId: string): ChatHistoryEntry[] {

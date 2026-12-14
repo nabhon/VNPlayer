@@ -28,6 +28,7 @@ import { useAssetPreloader, useAssetUrl } from "../hooks/useAssetPreloader.ts";
 import { PromptInspector } from "./drawers/PromptInspector.tsx";
 
 export interface VNStageProps {
+  language?: "th" | "en";
   period: WorldClock["period"];
   encounter?: EncounterRecord;
   npc: PresentNpc;
@@ -72,6 +73,10 @@ const SPRITE_POS_TRANSFORM: Record<
 };
 
 const SPRITE_FX_CLASS: Partial<Record<BeatEffect, string>> = {
+  emphasis: "ak-fx-emphasis",
+  hesitate: "ak-fx-hesitate",
+  lean_in: "ak-fx-lean",
+  startled: "ak-fx-startled",
   hop: "ak-fx-hop",
   nod: "ak-fx-nod",
   tremble: "ak-fx-tremble",
@@ -80,6 +85,7 @@ const SPRITE_FX_CLASS: Partial<Record<BeatEffect, string>> = {
 };
 
 export function VNStage({
+  language,
   period,
   encounter,
   npc,
@@ -166,6 +172,19 @@ export function VNStage({
   const [arriving, setArriving] = useState(false);
   const [arrivalBanner, setArrivalBanner] = useState<string | null>(null);
   const [suggestedChoices, setSuggestedChoices] = useState<string[]>([]);
+  const [interactions, setInteractions] = useState<string[]>([]);
+  const [target, setTarget] = useState("");
+  const [chainId, setChainId] = useState("");
+  const choiceRequest = useRef<AbortController | null>(null);
+  const [reaction, setReaction] = useState<VNBeat["reaction"]>();
+  const previousLocation = useRef(location.id);
+  useEffect(() => {
+    if (previousLocation.current === location.id) return;
+    previousLocation.current = location.id;
+    setArrivalBanner(`Arrived · ${location.name}`);
+    const timer = window.setTimeout(() => setArrivalBanner(null), 3200);
+    return () => window.clearTimeout(timer);
+  }, [location.id, location.name]);
   const [choicesOpen, setChoicesOpen] = useState(false);
   const [loadingChoices, setLoadingChoices] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -276,7 +295,7 @@ export function VNStage({
       if (data.beats.length > 0) {
         const queued: QueuedBeat[] = data.beats.map((b) => ({
           speakerCharacterId: npc.characterId,
-          beat: b,
+          beat: data.mode === "resume" ? { ...b, fx: undefined, reaction: undefined } : b,
           characterState: data.characterState,
         }));
         setBeatQueue(queued);
@@ -400,6 +419,16 @@ export function VNStage({
   const hasMoreBeats = activeBeat !== null && beatIndex < beatQueue.length - 1;
   const inputLocked = sending || isTyping || hasMoreBeats;
 
+  useEffect(() => {
+    setReaction(undefined);
+    const cue = activeBeat?.reaction;
+    if (!isGroup || !cue || sending || cue.characterId === activeQueued?.speakerCharacterId ||
+      !participants.some((p) => p.characterId === cue.characterId)) return;
+    setReaction(cue);
+    const timer = window.setTimeout(() => setReaction(undefined), 700);
+    return () => window.clearTimeout(timer);
+  }, [activeBeat, activeQueued, isGroup, participants, sending]);
+
   // Apply active queued beat's speaker spotlight, face/base, and mood state
   useEffect(() => {
     if (!activeQueued) return;
@@ -430,6 +459,8 @@ export function VNStage({
       };
     });
 
+    setSpriteFx(null);
+    setStageShake(null);
     const fx = activeQueued.beat.fx;
     if (!fx) return;
 
@@ -469,13 +500,17 @@ export function VNStage({
     }
   }, [inputLocked, showLog, showMemory, showInspector]);
 
-  // Clear cached choices whenever a new turn starts or sending begins
+  // Never apply replies generated for an earlier roster, destination or turn.
   useEffect(() => {
-    if (sending) {
-      setChoicesOpen(false);
-      setSuggestedChoices([]);
-    }
-  }, [sending]);
+    setChoicesOpen(false);
+    setSuggestedChoices([]);
+    setInteractions([]);
+    setLoadingChoices(false);
+    return () => {
+      choiceRequest.current?.abort();
+      choiceRequest.current = null;
+    };
+  }, [sending, beatQueue, target, participantIdsKey, location.id, language, activeScenario?.id, isRemoteCall]);
 
   // Close choices overlay on Escape
   useEffect(() => {
@@ -489,19 +524,24 @@ export function VNStage({
 
   const handleRequestChoices = useCallback(
     async (forceRefresh = false) => {
-      if (inputLocked || loadingChoices) return;
-      if (!forceRefresh && suggestedChoices.length > 0) {
+      if (inputLocked || loadingChoices || choiceRequest.current) return;
+      if (!forceRefresh && (suggestedChoices.length || interactions.length)) {
         setChoicesOpen((prev) => !prev);
         return;
       }
+      const controller = new AbortController();
+      choiceRequest.current = controller;
+      setChoicesOpen(true);
       setLoadingChoices(true);
       setError(null);
       try {
         const res = await fetch("/api/chat/choices", {
+          signal: controller.signal,
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             characterId: activeSpeaker.characterId,
+            targetSpeakerId: target || undefined,
             ...(isGroup
               ? { participantIds: participants.map((p) => p.characterId) }
               : {}),
@@ -514,21 +554,27 @@ export function VNStage({
           } | null;
           throw new Error(errBody?.error ?? `Failed to generate choices (${res.status})`);
         }
-        const data = (await res.json()) as { choices?: string[] };
-        if (data.choices && data.choices.length > 0) {
-          setSuggestedChoices(data.choices);
-          setChoicesOpen(true);
-        }
+        const data = (await res.json()) as { choices?: string[]; interactions?: string[] };
+        if (controller.signal.aborted) return;
+        setSuggestedChoices(data.choices ?? []);
+        setInteractions(data.interactions ?? []);
       } catch (err) {
+        if (controller.signal.aborted) return;
+        setChoicesOpen(false);
         setError(err instanceof Error ? err.message : "Failed to generate choices");
       } finally {
-        setLoadingChoices(false);
+        if (choiceRequest.current === controller) {
+          choiceRequest.current = null;
+          setLoadingChoices(false);
+        }
       }
     },
     [
       inputLocked,
       loadingChoices,
       suggestedChoices.length,
+      target,
+      interactions.length,
       activeSpeaker.characterId,
       isGroup,
       participants,
@@ -575,6 +621,8 @@ export function VNStage({
 
   function handleRemoveParticipant(characterId: string) {
     if (participants.length <= 1) return;
+    if (target === characterId) setTarget("");
+    joinedId.current = undefined;
     const remaining = participants.filter((p) => p.characterId !== characterId);
     setParticipants(remaining);
     if (activeSpeakerId === characterId && remaining[0]) {
@@ -635,6 +683,9 @@ export function VNStage({
 
     try {
       if (isGroup) {
+        // getRandomValues also works on phones using a local HTTP address.
+        const requestId = crypto.getRandomValues(new Uint32Array(4)).join("-");
+        setChainId(requestId);
         const res = await fetch("/api/chat/group/turn", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -642,6 +693,8 @@ export function VNStage({
             participantIds: participants.map((p) => p.characterId),
             message: trimmed,
             encounterId: joinedId.current,
+            targetSpeakerId: target || undefined,
+            chainId: requestId,
             lastSpeakerId: activeSpeakerId,
           }),
         });
@@ -653,6 +706,7 @@ export function VNStage({
         }
         const result = (await res.json()) as GroupTurnResult;
         joinedId.current = undefined;
+        setTarget("");
         enqueueGroupResult(result);
         await refreshHistory();
       } else {
@@ -695,6 +749,7 @@ export function VNStage({
       setError(err instanceof Error ? err.message : "Failed to send message");
       setInput(trimmed);
     } finally {
+      setChainId("");
       setSending(false);
     }
   }
@@ -1201,7 +1256,8 @@ export function VNStage({
             ? SPRITE_POS_TRANSFORM.normal
             : (SPRITE_POS_TRANSFORM[sp.pos ?? "normal"] ??
               SPRITE_POS_TRANSFORM.normal);
-          const activeMotionClass =
+          const listening = reaction?.characterId === p.characterId ? reaction : undefined;
+          const activeMotionClass = listening?.fx ? SPRITE_FX_CLASS[listening.fx] :
             spriteFx && spriteFx.characterId === p.characterId
               ? (SPRITE_FX_CLASS[spriteFx.fx] ?? "")
               : "";
@@ -1226,7 +1282,7 @@ export function VNStage({
               className={`absolute transition-all duration-500 ease-out ${
                 isRemoteCall
                   ? "ak-hologram-sprite"
-                  : isGroup && !isSpeaking
+                  : isGroup && !isSpeaking && !listening
                     ? "brightness-[0.6] saturate-75"
                     : "brightness-100"
               }`}
@@ -1239,7 +1295,8 @@ export function VNStage({
                   availableBases={p.availableBases}
                   availableFaces={p.availableFaces}
                   base={sp.base}
-                  face={sp.face}
+                  face={listening?.face ?? sp.face}
+                  animateOnChange={!isGroup}
                   alt={p.name}
                   className={`${sizeClass} max-w-none drop-shadow-[0_18px_36px_rgba(0,0,0,0.75)]`}
                 />
@@ -1292,7 +1349,6 @@ export function VNStage({
 
       {/* Centered Arknights Dialogue Choice-Bar Overlay (On-Demand Player Options) */}
       {choicesOpen &&
-        suggestedChoices.length > 0 &&
         !isTyping &&
         !hasMoreBeats &&
         !sending &&
@@ -1303,9 +1359,14 @@ export function VNStage({
               className="fixed inset-0 z-30 bg-black/35 backdrop-blur-[1px]"
               onClick={() => setChoicesOpen(false)}
             />
-            <div className="fixed inset-x-0 top-1/2 z-40 -translate-y-1/2 flex flex-col items-center gap-3 px-4 sm:px-8">
+            <div role="dialog" aria-label="Dialogue choices and interactions" className="fixed inset-x-0 top-1/2 z-40 -translate-y-1/2 flex max-h-[90dvh] overflow-y-auto flex-col items-center gap-3 px-4 py-4 sm:px-8">
+              {loadingChoices && <div role="status" className="ak-choice-bar w-full max-w-2xl p-4 text-center text-cyan-100">
+                {language === "th" ? "กำลังเตรียมตัวเลือก…" : "Preparing options…"}
+              </div>}
+              {!!suggestedChoices.length && <h3 className="font-mono text-xs tracking-[.24em] text-cyan-100">{language === "th" ? "ตอบ" : "REPLY"}</h3>}
               {suggestedChoices.map((choice, idx) => (
                 <button
+                  disabled={loadingChoices}
                   key={`${idx}-${choice.slice(0, 16)}`}
                   type="button"
                   onClick={() => {
@@ -1317,6 +1378,24 @@ export function VNStage({
                 >
                   {choice}
                 </button>
+              ))}
+              {!!interactions.length && <h3 className="font-mono text-xs tracking-[.24em] text-cyan-100">{language === "th" ? "โต้ตอบ" : "INTERACT"}</h3>}
+              {interactions.map((line) => (
+                <div key={line} className="ak-choice-bar w-full max-w-2xl shrink-0 px-5 py-3 text-center text-sm leading-relaxed text-white sm:text-base">
+                  <p className="whitespace-normal break-words">{line}</p>
+                  <div className="mt-2 flex justify-center gap-5 text-xs text-cyan-100">
+                    <button type="button" disabled={loadingChoices} className="cursor-pointer px-3 py-1 hover:bg-white/15"
+                      onClick={() => {
+                        setInput((draft) => draft ? draft + " " + line : line);
+                        setChoicesOpen(false);
+                        inputRef.current?.focus();
+                      }}>{language === "th" ? "แก้ไข" : "EDIT"}</button>
+                    <button type="button" disabled={loadingChoices} className="cursor-pointer border border-cyan-100/40 px-3 py-1 hover:bg-white/15"
+                      onClick={() => { setChoicesOpen(false); void sendMessageText(line); }}>
+                      {language === "th" ? "ส่ง" : "SEND"}
+                    </button>
+                  </div>
+                </div>
               ))}
 
               <div className="mt-1 flex items-center gap-2">
@@ -1405,8 +1484,19 @@ export function VNStage({
             )}
 
             {/* NPC <-> NPC Exchange Controls (Group Mode) */}
+            {chainId && <button type="button" className="border border-white/25 bg-black/75 px-3 py-1 text-xs text-white"
+              onClick={async () => {
+                const res = await fetch("/api/chat/group/stop/" + chainId, { method: "POST" }).catch(() => null);
+                if (res?.ok) setChainId("");
+              }}>Stop after this speaker</button>}
             {isGroup && !isTyping && !hasMoreBeats && !sending && (
               <div className="flex flex-wrap items-center justify-end gap-2">
+                <select aria-label="Address next message to" value={target}
+                  onChange={(e) => setTarget(e.target.value)}
+                  className="border border-cyan-300/50 bg-black/90 px-2 py-1 text-xs text-cyan-100">
+                  <option value="">To · Everyone</option>
+                  {participants.map((p) => <option key={p.characterId} value={p.characterId}>To · {p.name}</option>)}
+                </select>
                 {otherParticipants.map((other) => (
                   <button
                     key={other.characterId}
@@ -1486,6 +1576,7 @@ export function VNStage({
                 <DialogueText
                   key={beatIndex}
                   activeBeat={activeBeat}
+                  suspended={showLog || showMemory || showInspector}
                   speaker={activeSpeaker.name}
                   sending={sending}
                   isTyping={isTyping}

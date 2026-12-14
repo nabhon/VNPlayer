@@ -42,8 +42,8 @@ export class TestStubProvider implements LLMProvider {
     }
 
     const rawText = [
-      `<beat face="neutral">*${ctx.character.name} looks over at ${locName}.* "Understood, Doctor."</beat>`,
-      `<beat face="happy">*${ctx.character.name} adjusts their gear with a slight nod.* "Everything is in order here."</beat>`,
+      `<beat face="surprise">*${ctx.character.name} looks up at ${locName}.* "Oh, Doctor!"</beat>`,
+      `<beat face="blush">*They smile sheepishly.* "I didn't hear you come in."</beat>`,
       `<beat face="happy">"Let me know what you need next."</beat>`,
       `<state mood="happy" trust_delta="1" note="Spoke with Doctor at ${locName}." />`,
     ].join("\n");

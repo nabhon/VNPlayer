@@ -6,6 +6,14 @@
   from { opacity: 0; }
   to { opacity: 1; }
 }
+@keyframes vn-emphasis { 45% { transform: translateY(-3px); } }
+@keyframes vn-hesitate { 35%, 65% { transform: translateX(3px); } }
+@keyframes vn-lean { 55% { transform: scale(1.015); } }
+@keyframes vn-startled { 20% { transform: translateY(-5px) scale(.985); } }
+.ak-fx-emphasis { animation: vn-emphasis 180ms ease-out; }
+.ak-fx-hesitate { animation: vn-hesitate 400ms ease-in-out; }
+.ak-fx-lean { animation: vn-lean 320ms ease-in-out; transform-origin: center bottom; }
+.ak-fx-startled { animation: vn-startled 220ms ease-out; }
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-motion="reduced"]) .vn-idle {
     animation-name: vn-breathe;

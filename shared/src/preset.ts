@@ -35,6 +35,7 @@ export interface ChatMessagePayload {
 }
 
 export interface PresetConfig {
+  timingHints?: boolean;
   id: string;
   name: string;
   controlMode: ControlMode;

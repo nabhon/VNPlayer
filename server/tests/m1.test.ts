@@ -1,5 +1,4 @@
 import { describe, expect, test } from "bun:test";
-import { resolve } from "node:path";
 import {
   BASE_KEYS,
   FACE_KEYS,
@@ -8,8 +7,9 @@ import {
 } from "@vnplayer/shared";
 import { loadAllGameData } from "../src/loaders/dataLoader.ts";
 import { createApp } from "../src/app.ts";
+import { legacyWorld } from "./legacyWorld.ts";
 
-const DATA_ROOT = resolve(import.meta.dir, "../..", "data");
+const DATA_ROOT = await legacyWorld();
 
 describe("Milestone 1: Universal Sprite Resolver", () => {
   test("returns requested face when available", () => {
@@ -71,7 +71,7 @@ describe("Milestone 1: Data Loader", () => {
 });
 
 describe("Milestone 1: Server API & Static WebP Assets", () => {
-  const app = createApp();
+  const app = createApp({ dataRoot: DATA_ROOT });
 
   test("GET /api/health returns ok and Bun runtime info", async () => {
     const res = await app.request("/api/health");

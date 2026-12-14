@@ -18,7 +18,9 @@ export function buildDeliverVnTurnTool(
   availableLocationIds: readonly string[] = [],
   isRemoteCall = false,
   ownPrivateRoomId?: string,
-  speakerLocationId?: string | null
+  speakerLocationId?: string | null,
+  listenerIds: string[] = [],
+  timingHints = false
 ) {
   const remoteInviteIds = [
     ...new Set(
@@ -84,6 +86,20 @@ export function buildDeliverVnTurnTool(
               type: "object",
               properties: {
                 face: { type: "string", enum: [...FACE_KEYS] },
+                ...(timingHints ? {
+                  pauseBeforeMs: { type: "integer", minimum: 0, maximum: 1200 },
+                  speed: { type: "string", enum: ["instant", "slow", "normal", "fast"] },
+                } : {}),
+                ...(!isRemoteCall && listenerIds.length ? {
+                  reaction: {
+                    type: "object", required: ["character"],
+                    properties: {
+                      character: { type: "string", enum: listenerIds },
+                      face: { type: "string", enum: [...FACE_KEYS] },
+                      fx: { type: "string", enum: BEAT_EFFECTS.filter((fx) => !fx.startsWith("shake")) },
+                    },
+                  },
+                } : {}),
                 base: { type: "string", enum: [...BASE_KEYS] },
                 ...(isRemoteCall
                   ? {
@@ -102,6 +118,9 @@ export function buildDeliverVnTurnTool(
               required: ["face"],
             },
           },
+          ...(!isRemoteCall && listenerIds.length ? {
+            nextSpeaker: { type: "string", enum: [...listenerIds, "user"] },
+          } : {}),
           mood: { type: "string" },
           trustDelta: { type: "number" },
           moraleDelta: { type: "number" },
@@ -297,7 +316,9 @@ export class OpenAICompatibleProvider implements LLMProvider {
           ownPrivateRoom?.id,
           ctx.characterLocationId && ctx.characterLocationId !== ctx.location.id
             ? ctx.characterLocationId
-            : null
+            : null,
+          ctx.listenerIds,
+          preset.timingHints
         ),
       ];
       payload.tool_choice = {

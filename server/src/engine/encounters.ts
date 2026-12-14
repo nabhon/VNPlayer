@@ -30,7 +30,7 @@ function parseExchange(raw: string, offer: OperatorEncounter, actors: LoadedChar
   const changes: EncounterRecord["changes"] = [];
   for (const change of Array.isArray(parsed.changes) ? parsed.changes : []) {
     if (!speakers.has(change?.from) || !speakers.has(change.to) || change.from === change.to ||
-        !Number.isInteger(change.delta) || !change.delta || !change.reason?.trim?.() ||
+        !Number.isInteger(change.delta) || !change.delta || typeof change.reason !== "string" || !change.reason.trim() ||
         changes.some((c) => c.from === change.from)) continue;
     changes.push({ from: change.from, to: change.to, delta: Math.max(-2, Math.min(2, change.delta)),
       reason: change.reason.trim().slice(0, 200) });

@@ -481,6 +481,7 @@ export function App() {
             presentNpcs={scene.presentNpcs}
             location={scene.location}
             period={scene.clock.period}
+            language={scene.responseLanguage}
             isRemoteCall={Boolean(activeCall?.isRemoteCall)}
             remoteLocationName={activeCall?.remoteLocationName ?? null}
             initialOpenResult={activeCall?.initialOpenResult ?? null}

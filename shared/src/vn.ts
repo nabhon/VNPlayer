@@ -16,6 +16,10 @@ export const SPRITE_POSITIONS: readonly SpritePosition[] = [
 ];
 
 export type BeatEffect =
+  | "emphasis"
+  | "hesitate"
+  | "lean_in"
+  | "startled"
   | "shake"
   | "shake_hard"
   | "hop"
@@ -24,6 +28,7 @@ export type BeatEffect =
   | "lunge"
   | "recoil";
 export const BEAT_EFFECTS: readonly BeatEffect[] = [
+  "emphasis", "hesitate", "lean_in", "startled",
   "shake",
   "shake_hard",
   "hop",
@@ -34,6 +39,9 @@ export const BEAT_EFFECTS: readonly BeatEffect[] = [
 ];
 
 export interface VNBeat {
+  pauseBeforeMs?: number;
+  speed?: "instant" | "slow" | "normal" | "fast";
+  reaction?: { characterId: string; face?: FaceKey; fx?: BeatEffect };
   face: FaceKey;
   base?: BaseKey;
   pos?: SpritePosition;
