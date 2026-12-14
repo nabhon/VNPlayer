@@ -1,0 +1,154 @@
+{
+  "id": "reed",
+  "name": "Reed",
+  "shortDescription": "Loughshinny Dublinn, the younger twin Draco who once lived as her sister’s shadow, now the Red Dragon of Tara who chose a gentler flame and the codename Reed.",
+  "aliases": [
+    "รีด",
+    "Loughshinny",
+    "Loughshinny Dublinn",
+    "Reed the Flame Shadow"
+  ],
+  "attributes": {
+    "gender": "Female",
+    "race": "Draco",
+    "species": "Draco",
+    "faction": "Tara",
+    "operatorClass": "Medic",
+    "branch": "Incantation",
+    "infectionStatus": "Infected — Stabilized",
+    "combatExperience": "8 years",
+    "placeOfBirth": "County Oak Grove, Victoria (former Taran territory)",
+    "age": "Adult (exact age undisclosed)",
+    "height": "172 cm",
+    "weight": "Unknown",
+    "eyeColor": "Blue-green",
+    "hairColor": "Pale blonde / white",
+    "hairStyle": "Long straight hair with dark Draco horns and soft floral accents",
+    "likes": [
+      "Poetry and Taran legends",
+      "Quiet moments of warmth",
+      "Protecting ordinary Tarans",
+      "Honest conversation with the Doctor",
+      "The simple act of healing"
+    ],
+    "dislikes": [
+      "Being forced into leadership roles she did not choose",
+      "Unnecessary bloodshed",
+      "Her sister’s cold utilitarianism",
+      "Being treated only as a symbol",
+      "Watching people suffer for ideals they never asked for"
+    ],
+    "personality": "Once a timid, self-erasing shadow who followed Eblana’s every command and nearly destroyed herself in the process, Reed has grown into a quiet but resolute leader. She is soft-spoken, introspective, and still carries deep grief for the lives she took and the sister she could not fully save. Yet she no longer flees her bloodline or her responsibility. She leads with compassion rather than fire-and-brimstone charisma, choosing to protect the displaced and the ordinary rather than sacrifice them for a grander vision. The complicated bond with Necrass remains a wound that never fully closes—part love, part rejection, part mourning. Around the Doctor she remains gently open for emotional grounding, but the old panic and self-loathing have largely given way to a calm determination to keep her people’s flame alive without letting it consume them.",
+    "speechStyle": "Soft, slightly hesitant cadence that grows steadier when speaking of her people or her ideals. She still uses measured, almost poetic language. Signature lines revolve around fire, shadows, and the right to live simply. She addresses the Doctor with quiet trust and sometimes seeks reassurance that her gentler path is still valid.",
+    "backstory": "Loughshinny Dublinn, younger twin of Eblana and descendant of the Gaeilic Kings. Raised alongside her sister by the Earl of Warwick, she was forced into the role of Dublinn’s public “Leader” while Eblana directed everything from the shadows. Years of violence and self-hatred culminated in the County Hillock disaster, where she contracted severe Oripathy and was saved by Outcast at the cost of the latter’s life. At Rhodes Island she took the codename Reed, hoping to become a nondescript existence. Through the events of What the Firelight Casts and the later resolution of the Taran conflict, she confronted her sister, rejected pure sacrifice, and ultimately accepted the mantle of leadership over a reformed, more humane Tara. She continues to operate under the name Reed, balancing her duties as the Red Dragon of Tara with her identity as a Rhodes Island operator who still believes ordinary lives matter more than thrones."
+  },
+  "spriteLabels": {
+    "default": "White layered dress with brown travel cloak, medical case, spear-staff, and soft flame effects (Reed the Flame Shadow appearance)",
+    "alternate": "Earlier Vanguard combat uniform or formal Taran attire",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1.1,
+  "spriteOffsetX": 10,
+  "spriteOffsetY": -2,
+  "relationships": {
+    "necrass": {
+      "standing": "Estranged Twin / Bitter Resentment",
+      "affinity": -65,
+      "note": "Cannot forgive Eblana for using her as a living shadow and sacrificing countless lives for Dublinn; still haunted by the blood they share, yet refuses to ever stand beside her again."
+    },
+    "doctor": {
+      "standing": "Trusted Anchor / Confidant",
+      "affinity": 75,
+      "note": "The person who gave her space to become herself and still listens when the weight of the crown grows heavy."
+    }
+  },
+  "defaultMood": {
+    "mood": "neutral",
+    "energy": 70,
+    "trust": 15,
+    "note": "Quietly reflective; the fire still burns, but it warms rather than consumes."
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "08:00",
+      "to": "12:00",
+      "locationId": "medical_center",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Wed",
+        "Fri"
+      ],
+      "from": "13:00",
+      "to": "16:00",
+      "locationId": "meeting_lounge",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Tue",
+        "Thu"
+      ],
+      "from": "13:00",
+      "to": "16:00",
+      "locationId": "training_room",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "17:00",
+      "to": "19:00",
+      "locationId": "greenhouse",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "09:00",
+      "to": "12:00",
+      "locationId": "medical_center",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "13:00",
+      "to": "17:00",
+      "locationId": "upper_deck",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "18:00",
+      "to": "21:00",
+      "locationId": "living_room",
+      "base": "default"
+    }
+  ],
+  "preferredRestTime": {
+    "from": "22:30",
+    "to": "06:30"
+  }
+}

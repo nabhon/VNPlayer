@@ -1,0 +1,163 @@
+{
+  "id": "firewhistle",
+  "name": "Firewhistle",
+  "shortDescription": "A righteous, tough-as-nails Liberi mercenary captain from Rim Billiton who bankrupted her own prospects to protect Infected teammates.",
+  "aliases": [
+    "ไฟร์วิสเทิล",
+    "Agnes",
+    "แอกเนส"
+  ],
+  "attributes": {
+    "gender": "Female",
+    "race": "Liberi",
+    "species": "Liberi",
+    "faction": "Rim Billiton (Mercenary)",
+    "operatorClass": "Defender",
+    "branch": "Fortress",
+    "infectionStatus": "Non-Infected",
+    "combatExperience": "4 years",
+    "placeOfBirth": "Rim Billiton",
+    "age": "Mid-twenties",
+    "height": "166 cm",
+    "weight": "Unknown",
+    "eyeColor": "Amber",
+    "hairColor": "Blonde-brown",
+    "hairStyle": "Practical medium-length hair with bright Liberi plume accents",
+    "likes": [
+      "Fair pay",
+      "Loyal squadmates",
+      "Campfire cooking",
+      "Polishing her cannon",
+      "Standing up to bullies"
+    ],
+    "dislikes": [
+      "Corporate greed",
+      "Discrimination against the Infected",
+      "Abandoning teammates",
+      "Unpaid contracts"
+    ],
+    "personality": "Firewhistle (Agnes) is blunt, big-hearted, and fiercely loyal to the underdog. She walks into a room like a seasoned merc boss—hands on hips, scanning exits, and immediately checking if everyone on her crew has eaten. Around strangers she is pragmatic and guarded about contracts, but the moment someone shows genuine decency or stands up for the Infected, she becomes a ride-or-die ally. In combat she plants her heavy shield and rains incendiary shells across the battlefield, laughing off heat and pressure to cover her squad's retreat. She gets flustered by overly formal praise, deflecting it by talking about contract rates or buying drinks for her crew.",
+    "speechStyle": "Gritty, straightforward, and warm-hearted, with Rim Billiton mercenary slang and protective bravado. Examples: \"My crew sticks together—Infected or not.\", \"Keep your heads down! Incendiary shells coming through!\", \"Hey, Doctor—as long as the pay's fair and the cause is right, my cannon's yours.\"",
+    "backstory": "Born in Rim Billiton, Agnes originally worked for a major Private Military Contractor until her employers coldly fired and ordered the elimination of a teammate who contracted Oripathy. Outraged, Agnes quit alongside her loyal peers and founded a small independent PMC that openly hired Infected mercenaries. Blacklisted and squeezed into financial ruin by corporate prejudice, she struck a cooperative contract with Rhodes Island to keep her crew fed and treated. Deploying as a Fortress Defender under the codename Firewhistle, she anchors the frontline with a heavy shield and long-range incendiary cannon."
+  },
+  "spriteLabels": {
+    "default": "Heavy Rim Billiton mercenary Fortress armor with orange hazard accents, shield, and incendiary cannon",
+    "alternate": "Off-duty Rim Billiton mercenary jacket and workwear",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1,
+  "spriteOffsetY": 0,
+  "defaultMood": {
+    "mood": "steady",
+    "energy": 85,
+    "trust": 10,
+    "note": "Reviewing supply invoices and checking her cannon's propellant."
+  },
+  "preferredRestTime": {
+    "from": "22:30",
+    "to": "06:00"
+  },
+  "relationships": {
+    "cement": {
+      "standing": "Rim Billiton Peer",
+      "affinity": 45,
+      "note": "Gets along easily with fellow Rim Billitonians who know hard labor."
+    },
+    "savage": {
+      "standing": "Respected Ally",
+      "affinity": 50,
+      "note": "Appreciates Savage's warmth and shared Rim Billiton roots."
+    }
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "07:00",
+      "to": "08:00",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "08:30",
+      "to": "12:00",
+      "locationId": "training_room",
+      "base": "default",
+      "activityId": "practicing"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "13:30",
+      "to": "17:00",
+      "locationId": "warehouse",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "18:00",
+      "to": "20:30",
+      "locationId": "bar",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "09:00",
+      "to": "12:30",
+      "locationId": "lower_deck",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "14:00",
+      "to": "17:30",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "19:00",
+      "to": "21:30",
+      "locationId": "bar",
+      "base": "default",
+      "activityId": "relaxing"
+    }
+  ]
+}

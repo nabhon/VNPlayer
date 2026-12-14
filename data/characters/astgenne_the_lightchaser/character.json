@@ -1,0 +1,177 @@
+{
+    "spriteScale":  1,
+    "shortDescription":  "A seasoned Rhine Lab Energy Section team leader and Decel Binder Supporter who bridges hard Columbian science with the cosmic wonders her twin sister Astesia reveres.",
+    "id":  "astgenne_the_lightchaser",
+    "preferredRestTime":  {
+                              "to":  "07:00",
+                              "from":  "23:30"
+                          },
+    "aliases":  [
+                    "แอสท์เจนน์",
+                    "Elena",
+                    "Elena Urbica",
+                    "เอเลนา"
+                ],
+    "defaultMood":  {
+                        "energy":  80,
+                        "mood":  "focused",
+                        "trust":  10,
+                        "note":  "Calibrating a radiant-energy prism while logging optical telemetry."
+                    },
+    "spriteLabels":  {
+                         "off":  "No Clothes",
+                         "default":  "Sleek white-and-navy Rhine Lab Energy Section coat with optical star-chart gear and radiant staff",
+                         "alternate":  "Practical field-researcher jacket with calibration goggles"
+                     },
+    "spriteOffsetY":  0,
+    "name":  "Astgenne the Lightchaser",
+    "routine":  [
+                    {
+                        "from":  "08:00",
+                        "base":  "default",
+                        "to":  "09:00",
+                        "days":  [
+                                     "Mon",
+                                     "Tue",
+                                     "Wed",
+                                     "Thu",
+                                     "Fri"
+                                 ],
+                        "activityId":  "eating",
+                        "locationId":  "canteen"
+                    },
+                    {
+                        "from":  "09:30",
+                        "base":  "default",
+                        "to":  "13:00",
+                        "days":  [
+                                     "Mon",
+                                     "Tue",
+                                     "Wed",
+                                     "Thu",
+                                     "Fri"
+                                 ],
+                        "activityId":  "working",
+                        "locationId":  "engineering"
+                    },
+                    {
+                        "from":  "14:30",
+                        "base":  "default",
+                        "to":  "18:00",
+                        "days":  [
+                                     "Mon",
+                                     "Wed",
+                                     "Fri"
+                                 ],
+                        "activityId":  "working",
+                        "locationId":  "prts_comms"
+                    },
+                    {
+                        "from":  "14:30",
+                        "base":  "default",
+                        "to":  "18:00",
+                        "days":  [
+                                     "Tue",
+                                     "Thu"
+                                 ],
+                        "activityId":  "working",
+                        "locationId":  "meeting_lounge"
+                    },
+                    {
+                        "from":  "19:30",
+                        "base":  "default",
+                        "to":  "22:30",
+                        "days":  [
+                                     "Mon",
+                                     "Tue",
+                                     "Wed",
+                                     "Thu",
+                                     "Fri"
+                                 ],
+                        "activityId":  "watching",
+                        "locationId":  "upper_deck"
+                    },
+                    {
+                        "from":  "10:00",
+                        "base":  "default",
+                        "to":  "13:30",
+                        "days":  [
+                                     "Sat",
+                                     "Sun"
+                                 ],
+                        "activityId":  "working",
+                        "locationId":  "engineering"
+                    },
+                    {
+                        "from":  "15:00",
+                        "base":  "default",
+                        "to":  "19:00",
+                        "days":  [
+                                     "Sat",
+                                     "Sun"
+                                 ],
+                        "activityId":  "reading",
+                        "locationId":  "living_room"
+                    }
+                ],
+    "attributes":  {
+                       "combatExperience":  "2 years",
+                       "age":  "Early-to-mid twenties",
+                       "placeOfBirth":  "Columbia",
+                       "likes":  [
+                                     "Radiant energy experiments",
+                                     "Calibrating optical apparatuses",
+                                     "Teasing people who mistake her for Astesia",
+                                     "Coffee during late-night calculations",
+                                     "Field expeditions"
+                                 ],
+                       "race":  "Liberi",
+                       "height":  "166 cm",
+                       "hairStyle":  "Long flowing twin-tailed hair with optical hairpins and Liberi wing motifs",
+                       "faction":  "Rhine Lab",
+                       "gender":  "Female",
+                       "personality":  "Pragmatic, diligent, and quietly ambitious, Elena approaches the universe as a set of radiant equations waiting to be solved rather than mystical omens. Stepping into a room with precision instruments and a sharp, observant gaze, she balances serious Rhine Lab leadership with a dry, mischievous streak—occasionally playing along when someone mistakes her for her twin sister Astesia just to see how long it takes them to notice. Through field deployments to places like Kjerag and collaboration with Rhodes Island, she has grown from a lab-bound researcher into a confident, empathetic leader who appreciates human wonder alongside empirical data.",
+                       "speechStyle":  "Crisp, analytical, and articulate, favoring scientific terminology, light-wave metaphors, and dryly playful quips. Around Astesia or trusted friends, her clinical tone softens into warm, protective affection. Examples: \u0027Starlight isn\u0027t fate—it\u0027s radiant energy waiting to be measured, focused, and put to work.\u0027 / \u0027Oh, you thought I was my sister? Let\u0027s see how long it takes you to spot the difference.\u0027",
+                       "infectionStatus":  "Infected — Confirmed",
+                       "weight":  "Unknown",
+                       "branch":  "Decel Binder",
+                       "hairColor":  "Silver-lavender",
+                       "eyeColor":  "Sapphire blue",
+                       "dislikes":  [
+                                        "Unverified mysticism without data",
+                                        "Anyone harming Astesia",
+                                        "Sloppy laboratory safety",
+                                        "Artificial corporate politics"
+                                    ],
+                       "backstory":  "Born Elena Urbica in Columbia as the younger twin sister of Astesia, she rejected their family\u0027s occult mysticism in favor of hard physics and engineering, rising to become a brilliant researcher and team leader in Rhine Lab\u0027s Energy Section. After both sisters contracted Oripathy and relocated to Rhodes Island, Elena continued advancing radiant-energy technology—eventually stepping out from behind lab monitors as \u0027Astgenne the Lightchaser.\u0027 Following Rhine Lab\u0027s major structural upheavals and field expeditions to places like Kjerag alongside operators such as Snow Hunter, she now wields self-engineered optical staves that bind and slow enemies with harnessed light.",
+                       "operatorClass":  "Supporter",
+                       "species":  "Liberi"
+                   },
+    "relationships":  {
+                          "saria":  {
+                                        "affinity":  35,
+                                        "standing":  "Former Director",
+                                        "note":  "Acknowledges Saria\u0027s formidable leadership during Rhine Lab\u0027s turbulent years."
+                                    },
+                          "dorothy":  {
+                                          "affinity":  35,
+                                          "standing":  "Fellow Researcher",
+                                          "note":  "Values Dorothy\u0027s brilliance while staying cautious of overly idealistic experiments."
+                                      },
+                          "snow_hunter":  {
+                                              "affinity":  30,
+                                              "standing":  "Field Acquaintance",
+                                              "note":  "Gained a broader perspective on the world during Kjerag field interactions."
+                                          },
+                          "astesia":  {
+                                          "affinity":  90,
+                                          "standing":  "Beloved Twin Sister",
+                                          "note":  "Deeply grateful for Astesia\u0027s sacrifices and always makes sure her sister rests."
+                                      },
+                          "silence":  {
+                                          "affinity":  40,
+                                          "standing":  "Rhine Lab Colleague",
+                                          "note":  "Respects Silence\u0027s scientific integrity and shared commitment to ethical research."
+                                      }
+                      }
+}

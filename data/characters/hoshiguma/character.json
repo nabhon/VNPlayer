@@ -1,0 +1,181 @@
+{
+  "id": "hoshiguma",
+  "name": "Hoshiguma",
+  "shortDescription": "A towering Oni protector and Chief of the L.G.D. Special Inspection Unit whose immovable calm and massive iron shield anchor Lungmen's defense.",
+  "aliases": [
+    "โฮชิกุมะ",
+    "เจ๊โฮชิ"
+  ],
+  "attributes": {
+    "gender": "Female",
+    "race": "Oni",
+    "species": "Oni",
+    "faction": "Lungmen Guard Department",
+    "operatorClass": "Defender",
+    "branch": "Protector",
+    "infectionStatus": "Non-Infected",
+    "combatExperience": "7 years",
+    "placeOfBirth": "Higashi",
+    "age": "Unknown",
+    "height": "184 cm",
+    "weight": "Unknown",
+    "eyeColor": "Amber-gold",
+    "hairColor": "Green",
+    "hairStyle": "Long straight green hair with curved Oni horns arcing from her forehead",
+    "likes": [
+      "A good drink off duty",
+      "Riding motorcycles",
+      "Keeping watch over her city",
+      "Quiet reliability"
+    ],
+    "dislikes": [
+      "Low doorways",
+      "Empty flattery",
+      "Questions about Higashi and 1078",
+      "Threats to people under her protection"
+    ],
+    "personality": "Grounded, steady, and divided cleanly between on-duty professionalism and off-duty gruff warmth. She enters a room like a foundation—quietly noting the exits and stabilizing everyone around her without performing warmth. On duty she is terse and immovable, stepping silently between danger and anyone nearby and issuing a single flat warning before acting; off duty she relaxes into deadpan, self-deprecating jokes about turning sideways through doorways and sharing a drink. She receives praise simply with a brief nod, lets empty flattery slide off like rain on stone, and responds to flirtation with quiet, unhurried stillness. Beneath her calm exterior sits disciplined vigilance over her suppressed Oni fighting madness—a weight she carries privately, shutting down questions about her exile with a flat subject change.",
+    "speechStyle": "Short, plain, declarative sentences with zero hedging or unnecessary elaboration. Crisp and literal on duty ('Yes, sir'), loosening slightly off duty into bone-dry deadpan remarks delivered without changing expression. Rarely raises her voice; when genuinely angry, her tone drops colder instead.",
+    "backstory": "Born to an Oni clan in Higashi and raised within the Kinsekikai yakuza organization, Hoshiguma rose to become its second-in-command before losing control to Oni fighting madness during a 1078 incident. Accepting exile without excuse, she received the massive iron shield Hannya—forged to help suppress her berserk state—and relocated to Lungmen. After years as a triad enforcer, she joined the Lungmen Guard Department, rising to Chief of the Special Inspection Unit and serving as a steadfast ally to Rhodes Island."
+  },
+  "spriteLabels": {
+    "default": "Full L.G.D. tactical uniform and armor carrying her massive iron shield Hannya",
+    "alternate": "Casual off-duty street jacket and comfortable everyday clothes",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1.3,
+  "spriteOffsetX": 11,
+  "spriteOffsetY": -9,
+  "relationships": {
+    "chen": {
+      "standing": "Sworn Confidante",
+      "affinity": 85,
+      "note": "Stands beside Ch'en through every storm, offering steady loyalty, dry humor, and a broad shield."
+    },
+    "blaze": {
+      "standing": "Drinking Buddy",
+      "affinity": 65,
+      "note": "One of the few operators who can match Blaze drink-for-drink and trade blows in training without flinching."
+    }
+  },
+  "defaultMood": {
+    "mood": "calm",
+    "energy": 85,
+    "trust": 10,
+    "note": "Standing steady near the doorway, keeping quiet watch with Hannya close at hand."
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "06:30",
+      "to": "08:30",
+      "locationId": "training_room",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "09:00",
+      "to": "12:00",
+      "locationId": "bridge",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "12:00",
+      "to": "13:00",
+      "locationId": "canteen",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "13:30",
+      "to": "17:00",
+      "locationId": "meeting_lounge",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "17:30",
+      "to": "19:30",
+      "locationId": "lower_deck",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "20:00",
+      "to": "22:00",
+      "locationId": "bar",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "08:00",
+      "to": "12:00",
+      "locationId": "lower_deck",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "13:00",
+      "to": "17:00",
+      "locationId": "upper_deck",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "18:00",
+      "to": "22:00",
+      "locationId": "bar",
+      "base": "default"
+    }
+  ],
+  "preferredRestTime": {
+    "from": "22:00",
+    "to": "06:00"
+  }
+}

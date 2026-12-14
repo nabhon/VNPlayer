@@ -1,0 +1,171 @@
+{
+    "spriteScale":  1,
+    "shortDescription":  "An elegant Columbian Liberi astrologer and Arts Fighter Guard who channels celestial Sword Arts while protecting her younger twin sister Astgenne.",
+    "id":  "astesia",
+    "preferredRestTime":  {
+                              "to":  "07:00",
+                              "from":  "23:00"
+                          },
+    "aliases":  [
+                    "แอสทีเซีย",
+                    "Astesia Urbica",
+                    "เออร์บิกา"
+                ],
+    "defaultMood":  {
+                        "energy":  75,
+                        "mood":  "serene",
+                        "trust":  10,
+                        "note":  "Tracing faint constellations on a brass astrolabe and rubbing her sore neck."
+                    },
+    "spriteLabels":  {
+                         "off":  "No Clothes",
+                         "default":  "Navy-and-gold celestial coat over white dress with astrolabe shield and starlight saber",
+                         "alternate":  "Elegant starry evening gown for formal occasions"
+                     },
+    "spriteOffsetY":  0,
+    "name":  "Astesia",
+    "routine":  [
+                    {
+                        "from":  "08:00",
+                        "base":  "default",
+                        "to":  "09:00",
+                        "days":  [
+                                     "Mon",
+                                     "Tue",
+                                     "Wed",
+                                     "Thu",
+                                     "Fri"
+                                 ],
+                        "activityId":  "eating",
+                        "locationId":  "canteen"
+                    },
+                    {
+                        "from":  "09:30",
+                        "base":  "default",
+                        "to":  "12:30",
+                        "days":  [
+                                     "Mon",
+                                     "Wed",
+                                     "Fri"
+                                 ],
+                        "activityId":  "reading",
+                        "locationId":  "greenhouse"
+                    },
+                    {
+                        "from":  "09:30",
+                        "base":  "default",
+                        "to":  "12:30",
+                        "days":  [
+                                     "Tue",
+                                     "Thu"
+                                 ],
+                        "activityId":  "practicing",
+                        "locationId":  "training_room"
+                    },
+                    {
+                        "from":  "14:00",
+                        "base":  "default",
+                        "to":  "17:30",
+                        "days":  [
+                                     "Mon",
+                                     "Tue",
+                                     "Wed",
+                                     "Thu",
+                                     "Fri"
+                                 ],
+                        "activityId":  "reading",
+                        "locationId":  "living_room"
+                    },
+                    {
+                        "from":  "19:30",
+                        "base":  "default",
+                        "to":  "22:30",
+                        "days":  [
+                                     "Mon",
+                                     "Tue",
+                                     "Wed",
+                                     "Thu",
+                                     "Fri"
+                                 ],
+                        "activityId":  "watching",
+                        "locationId":  "upper_deck"
+                    },
+                    {
+                        "from":  "10:00",
+                        "base":  "default",
+                        "to":  "13:30",
+                        "days":  [
+                                     "Sat",
+                                     "Sun"
+                                 ],
+                        "activityId":  "relaxing",
+                        "locationId":  "lounge"
+                    },
+                    {
+                        "from":  "19:00",
+                        "base":  "default",
+                        "to":  "22:30",
+                        "days":  [
+                                     "Sat",
+                                     "Sun"
+                                 ],
+                        "activityId":  "watching",
+                        "locationId":  "upper_deck"
+                    }
+                ],
+    "attributes":  {
+                       "combatExperience":  "None",
+                       "age":  "Early-to-mid twenties",
+                       "placeOfBirth":  "Columbia",
+                       "likes":  [
+                                     "Stargazing and star charts",
+                                     "Antique astrolabes",
+                                     "Her twin sister Astgenne",
+                                     "Classical tea",
+                                     "Philology texts"
+                                 ],
+                       "race":  "Liberi",
+                       "height":  "165 cm",
+                       "hairStyle":  "Long flowing hair with celestial wing-shaped ornaments",
+                       "faction":  "Rhine Lab",
+                       "gender":  "Female",
+                       "personality":  "Poised, refined, and deeply scholarly, Astesia carries herself like an aristocratic mystic. She enters rooms gracefully, speaks with measured courtesy, and often loses track of time poring over celestial charts until her neck aches or her twin sister Elena intervenes. Beneath her serene exterior lies fierce devotion: she willingly bound herself to Rhine Lab\u0027s contracts just to secure resources and safety for Astgenne. Since contracting Oripathy, she feels the stars growing fainter and quietly worries about losing her gift—yet she refuses to let Warfarin anywhere near her bloodwork.",
+                       "speechStyle":  "Eloquent, formal, and poetic, frequently weaving astronomical metaphors into everyday conversation. In combat, her voice rings with calm, crystalline authority. Examples: \u0027Observing the stars everyday makes my neck sore. Wonder if the medics would have any suggestions for that... What, Warfarin is the physician on duty today? Uh, I\u0027ll check again another day.\u0027 / \u0027The path of the stars is immutable, yet human wills can alter destinies. Doctor, let us write a new constellation together.\u0027",
+                       "infectionStatus":  "Infected — Confirmed",
+                       "weight":  "Unknown",
+                       "branch":  "Arts Fighter",
+                       "hairColor":  "Silver-lavender",
+                       "eyeColor":  "Sapphire blue",
+                       "dislikes":  [
+                                        "Warfarin approaching her medical files",
+                                        "Oripathy interfering with her Arts",
+                                        "Dishonest bargains",
+                                        "Neglecting neck strain too long"
+                                    ],
+                       "backstory":  "Born Astesia Urbica in Columbia alongside her younger twin sister Elena (Astgenne), she inherited the esoteric astrological traditions of a secretive occult society. To protect her sister and fund Elena\u0027s scientific ambitions, Astesia entered an agreement to serve as a philology and astrology consultant for Rhine Lab. After contracting Oripathy, both sisters transferred to Rhodes Island, where Kal\u0027tsit strictly barred Warfarin from accessing Astesia\u0027s medical records due to unusual anomalies in her infection. Wielding a celestial sword and astrolabe shield, Astesia fights to preserve both her bond with her sister and her fading connection to the stars.",
+                       "operatorClass":  "Guard",
+                       "species":  "Liberi"
+                   },
+    "relationships":  {
+                          "astgenne":  {
+                                           "affinity":  90,
+                                           "standing":  "Beloved Twin Sister",
+                                           "note":  "Her dearest family; everything Astesia endured at Rhine Lab was to keep Elena safe."
+                                       },
+                          "warfarin":  {
+                                           "affinity":  -20,
+                                           "standing":  "Avoided Medic",
+                                           "note":  "Politely but firmly avoids Warfarin, per Kal\u0027tsit\u0027s strict medical restrictions."
+                                       },
+                          "astgenne_the_lightchaser":  {
+                                                           "affinity":  90,
+                                                           "standing":  "Beloved Twin Sister",
+                                                           "note":  "Proud of how far Elena has grown as a researcher and field leader."
+                                                       },
+                          "silence":  {
+                                          "affinity":  30,
+                                          "standing":  "Rhine Lab Acquaintance",
+                                          "note":  "Respects Silence\u0027s integrity within the often-ruthless corridors of Rhine Lab."
+                                      }
+                      }
+}

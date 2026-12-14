@@ -1,0 +1,152 @@
+{
+  "id": "robin",
+  "name": "Robin",
+  "shortDescription": "A quiet Columbian Anaty Trapmaster who once nearly became an assassin, now a Rhodes Island Specialist who still carries the weight of family duty and movie-inspired dreams.",
+  "aliases": [
+    "โรบิน",
+    "Robin"
+  ],
+  "attributes": {
+    "gender": "Female",
+    "race": "Anaty",
+    "species": "Anaty",
+    "faction": "Rhodes Island",
+    "operatorClass": "Specialist",
+    "branch": "Trapmaster",
+    "infectionStatus": "Non-Infected",
+    "combatExperience": "3 years",
+    "placeOfBirth": "Columbia",
+    "age": "Early twenties",
+    "height": "155 cm",
+    "weight": "Unknown",
+    "eyeColor": "Yellow-gold",
+    "hairColor": "Dark brown / greyish",
+    "hairStyle": "Medium-length hair with Anaty ears and a slightly downcast expression",
+    "likes": [
+      "Action movies and mimicking cool moves",
+      "Quiet time after a successful mission",
+      "Making sure her father receives treatment",
+      "Homemade traps that work perfectly",
+      "People who don’t force her to choose"
+    ],
+    "dislikes": [
+      "Being forced into impossible choices",
+      "Her father’s continued decline and anger",
+      "Remembering how close she came to murder",
+      "Feeling like a burden or a tool",
+      "Loud emotional confrontations"
+    ],
+    "personality": "Reticent and perpetually a little downcast, Robin gives the impression of someone who carries too many worries. In reality she is a city girl who still loves movies and once dreamed of being the cool, capable hero she watched on screen. Life forced her to become the sole support for her ailing, embittered father, leading her down a path that nearly made her an assassin. The events at Mansfield State Prison and her encounter with Anthony (Mountain) changed her course. She is soft-spoken, pragmatic, and still learning how to live without constantly calculating the next bill or the next impossible decision. Around people she trusts she gradually opens up, revealing a dry sense of humor and a quiet desire to simply be ordinary again.",
+    "speechStyle": "Quiet, slightly hesitant, with a soft Columbian city-girl cadence. She rarely raises her voice. When relaxed she sometimes slips into movie-quote style lines or self-deprecating remarks about her past. Signature lines often revolve around not wanting to choose, or quietly asking if she looks “bad” today.",
+    "backstory": "Daughter of the former director of BlackCloud Trade in Columbia. After her father’s company collapsed in competition with Simon Co., he sank into depression, alcoholism, and declining health. Her mother left; Robin stayed, taking every job she could to keep the household and her father’s medical bills afloat. Eventually she accepted a contract to assassinate Anthony Simon inside Mansfield State Prison. Two failed attempts and Anthony’s character caused her to switch sides and aid his escape. Through Silence’s referral and an agreement that Rhodes Island would treat her father, she joined as a Specialist Operator specializing in homemade traps and remote lethality. She still works to support her father while trying to reclaim a life that isn’t defined solely by duty and regret."
+  },
+  "spriteLabels": {
+    "default": "White collared shirt, dark shorts/tights, harness, trap case, and Anaty features with a quiet expression",
+    "alternate": "Gift of Wild outdoor/combat variant",
+    "off": "No Clothes"
+  },
+  "spriteScale": 0.95,
+  "spriteOffsetX": -4,
+  "spriteOffsetY": 4,
+  "relationships": {
+    "mountain": {
+      "standing": "Saved Target / Complicated Gratitude",
+      "affinity": 55,
+      "note": "The man she was hired to kill and ended up helping; she still feels both guilt and quiet thanks."
+    },
+    "doctor": {
+      "standing": "Employer / Quiet Anchor",
+      "affinity": 45,
+      "note": "Someone who gives her space and a place where she doesn’t have to keep choosing the lesser evil alone."
+    }
+  },
+  "defaultMood": {
+    "mood": "neutral",
+    "energy": 70,
+    "trust": 15,
+    "note": "Quietly checking her traps and wondering whether today will be a day she can just breathe."
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "09:00",
+      "to": "12:00",
+      "locationId": "engineering",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Wed",
+        "Fri"
+      ],
+      "from": "13:00",
+      "to": "16:00",
+      "locationId": "training_room",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Tue",
+        "Thu"
+      ],
+      "from": "13:00",
+      "to": "16:00",
+      "locationId": "warehouse",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "17:00",
+      "to": "20:00",
+      "locationId": "living_room",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "10:00",
+      "to": "13:00",
+      "locationId": "engineering",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "14:00",
+      "to": "17:00",
+      "locationId": "upper_deck",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "18:00",
+      "to": "21:00",
+      "locationId": "living_room",
+      "base": "default"
+    }
+  ],
+  "preferredRestTime": {
+    "from": "23:00",
+    "to": "07:00"
+  }
+}

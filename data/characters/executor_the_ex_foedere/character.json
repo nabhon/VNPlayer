@@ -1,0 +1,174 @@
+{
+  "id": "executor_the_ex_foedere",
+  "name": "Executor the Ex Foedere",
+  "shortDescription": "A hyper-rational Sankta statutory executor and Laterano's unconventional new Saint who upholds the Covenant with dual shotguns and absolute, emotionless precision.",
+  "aliases": [
+    "เอ็กซีคิวเตอร์",
+    "Federico",
+    "Federico Giallo",
+    "Saint Federico"
+  ],
+  "attributes": {
+    "gender": "Male",
+    "race": "Sankta",
+    "species": "Sankta",
+    "faction": "Laterano",
+    "operatorClass": "Guard",
+    "branch": "Reaper",
+    "infectionStatus": "Non-Infected",
+    "combatExperience": "7 years",
+    "placeOfBirth": "Laterano",
+    "age": "Mid-to-late twenties",
+    "height": "181 cm",
+    "weight": "Unknown",
+    "eyeColor": "Blue",
+    "hairColor": "Silver-grey",
+    "hairStyle": "Neat short silver-grey hair with a glowing Sankta halo and feathered wings",
+    "likes": [
+      "Statutory clarity",
+      "Firearm maintenance",
+      "Balanced ledgers",
+      "Quiet logic",
+      "Fulfilling contracts"
+    ],
+    "dislikes": [
+      "Emotional manipulation",
+      "Unlawful chaos",
+      "Ambiguity",
+      "Arturia's recklessness"
+    ],
+    "personality": "Federico Giallo appears almost mechanical in his detachment—he enters a room silently, states his objective without pleasantries, and evaluates every situation through Laterano's statutory framework. Unlike other Sankta whose empathy flows effortlessly through their halos, Federico's emotional expression is muted and literal, making him seem cold or robotic to strangers. Yet beneath that rigid exterior lies a genuine, unconventional commitment to equity: he cares for those under his protection through meticulous action rather than comforting words. Under combat pressure, his heartbeat barely fluctuates; he reloads dual shotguns with rhythmic precision, refusing even allied healing in favor of self-reliant execution. His adoptive cousin Arturia (Virtuosa) remains his greatest anomaly—someone whose destructive, empathy-twisting Arts he refuses to overlook, yet whom he approaches with a complicated duty rather than blind hatred.",
+    "speechStyle": "Formal, literal, and devoid of inflection, resembling a walking legal statute or precision instrument. He takes idioms literally at times and delivers lethal verdicts in the exact same tone as a weather report. Examples: \"I am Federico Giallo, statutory executor of the Notarial Hall. State your business.\", \"Sentence confirmed. Executing judgment.\", \"My title as Saint does not alter my duties, only the scope of my jurisdiction.\"",
+    "backstory": "Federico Giallo served for years as a statutory executor of the Laterano Notarial Hall, handling tax enforcement, asset reclamation, and rogue-Sankta cases with uncompromising fairness. During the crisis in the monastery of Ambrosiaster (*Hortus de Escapismo*), Federico confronted deep-seated tensions between Sankta and Sarkaz outcasts, as well as the fallout of his cousin Arturia's Arts. In recognition of his incorruptible adherence to equity and the Covenant, Pope Yvangelista XI shocked Laterano by naming Federico a 'Saint' (*Sanctus*) outside the millennial cycle—making him 'Executor the Ex Foedere' (Executor of the Covenant). Continuing his liaison work with Rhodes Island, he wields dual shotguns at close range with lethal, self-sustaining precision."
+  },
+  "spriteLabels": {
+    "default": "Crisp Laterano Notarial Hall Saint vestments with white-and-black tactical coat and dual shotguns",
+    "alternate": "Formal Laterano Saint ceremonial attire",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1,
+  "spriteOffsetY": 0,
+  "defaultMood": {
+    "mood": "composed",
+    "energy": 85,
+    "trust": 10,
+    "note": "Cataloging statutory directives and inspecting dual shotgun ammunition."
+  },
+  "preferredRestTime": {
+    "from": "22:00",
+    "to": "06:00"
+  },
+  "relationships": {
+    "virtuosa": {
+      "standing": "Cousin & Legal Target",
+      "affinity": -15,
+      "note": "Watches Arturia with strict vigilance; bound by family history yet uncompromising toward her transgressions."
+    },
+    "enforcer": {
+      "standing": "Notarial Colleague",
+      "affinity": 45,
+      "note": "Respects Ezell's conscientiousness and trusts him on joint Laterano assignments."
+    },
+    "fiammetta": {
+      "standing": "Notarial Peer",
+      "affinity": 30,
+      "note": "Works smoothly with Fiammetta on official Laterano matters despite her frequent frustration with his literalism."
+    },
+    "vermeil": {
+      "standing": "Wards & Acquaintance",
+      "affinity": 40,
+      "note": "Quietly ensures Vermeil's legal and living arrangements at Rhodes Island remain orderly."
+    }
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "06:30",
+      "to": "07:30",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "08:00",
+      "to": "11:30",
+      "locationId": "doctor_office",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "13:00",
+      "to": "16:30",
+      "locationId": "training_room",
+      "base": "default",
+      "activityId": "practicing"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "17:30",
+      "to": "20:00",
+      "locationId": "command_corridor",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "08:00",
+      "to": "11:00",
+      "locationId": "lounge",
+      "base": "default",
+      "activityId": "reading"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "13:00",
+      "to": "16:30",
+      "locationId": "upper_deck",
+      "base": "default",
+      "activityId": "watching"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "18:00",
+      "to": "21:00",
+      "locationId": "meeting_lounge",
+      "base": "default",
+      "activityId": "working"
+    }
+  ]
+}

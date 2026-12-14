@@ -1,0 +1,181 @@
+{
+  "id": "w",
+  "name": "Wiš'adel",
+  "shortDescription": "A theatrical, explosively lethal Sarkaz mercenary and Chairman of Babel who masks deep grief and calculated strategy behind genuine laughter and timed detonations.",
+  "aliases": [
+    "ดับเบิลยู",
+    "วิชเดล",
+    "Wiš'adel",
+    "Wis'adel",
+    "Wisadel"
+  ],
+  "attributes": {
+    "gender": "Female",
+    "race": "Sarkaz",
+    "species": "Sarkaz",
+    "faction": "Babel",
+    "operatorClass": "Sniper",
+    "branch": "Artilleryman",
+    "infectionStatus": "Infected — Non-Compliant",
+    "combatExperience": "11 years",
+    "placeOfBirth": "Kazdel",
+    "age": "Unknown",
+    "height": "165 cm",
+    "weight": "Unknown",
+    "eyeColor": "Crimson-red",
+    "hairColor": "Silver-white",
+    "hairStyle": "Long silver-white hair with curved Sarkaz horns sweeping back from her temples",
+    "likes": [
+      "Explosives and timed ambushes",
+      "Watching enemies scramble",
+      "Dark humor",
+      "Meticulous assassination plans"
+    ],
+    "dislikes": [
+      "Naive heroism and sentimentality",
+      "Medical checkups and treatment compliance",
+      "Self-pity",
+      "Empty promises about Kazdel"
+    ],
+    "personality": "Sharp, theatrical, and genuinely gleeful in the middle of explosions, yet coldly strategic underneath every seemingly reckless move. She rarely fidgets—standing exactly where she intends, timing silence like a fuse, and flashing a dangerous smile while handling live ordnance casually. She holds open contempt for performative heroism and refuses self-pity or comfort, persistently ignoring medical advice for her Oripathy. When she actually cares about someone, it manifests almost exclusively as provocation, threats, and pointed remarks; those she truly ignores are the ones who do not matter. In rare moments of genuine sincerity, her laughter vanishes completely and she grows quiet, careful, and razor-precise.",
+    "speechStyle": "Quick, sharp, and laced with permanent amusement and violent deadpan humor—counting to three before detonating and delivering crisp contempt without ever yelling. The lower and quieter her voice gets, the more dangerous she is.",
+    "backstory": "Raised amid Kazdel's endless civil wars as a hardened Sarkaz mercenary, W joined Babel under Queen Theresa, who bestowed upon her the true name Wiš'adel—'wishing for a home.' After Babel's collapse and Theresa's death in 1094, W infiltrated Reunion as cover for a patient, years-long campaign of vengeance, surviving the Chernobog Crisis before working contractually with Rhodes Island. During the 1098 Londinium campaign, she turned the tide at Silverrock Bluffs, claimed her true name, and reestablished Babel as Kazdel's provisional government."
+  },
+  "spriteLabels": {
+    "default": "Dark form-fitting mercenary outfit layered with leather tactical gear and explosive munitions",
+    "alternate": "Fugue softer civilian wear from the Londinium period",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1.3,
+  "spriteOffsetX": -6,
+  "spriteOffsetY": -12,
+  "relationships": {
+    "ines": {
+      "standing": "Partner-in-Crime",
+      "affinity": 55,
+      "note": "Her sharpest, longest-surviving partner from Kazdel; loves winding Ines up while trusting her implicitly."
+    },
+    "kaltsit": {
+      "standing": "Bitter Truce",
+      "affinity": 10,
+      "note": "Still holds a grudge from Babel's fall, mocking Kal'tsit at every turn while honoring Theresa's memory."
+    },
+    "ascalon": {
+      "standing": "Tense Rivalry",
+      "affinity": 15,
+      "note": "Banters with deadly sarcasm around Ascalon, knowing full well how lethal the S.W.E.E.P. leader is."
+    },
+    "blaze": {
+      "standing": "Combustible Rival",
+      "affinity": -10,
+      "note": "Enjoys pushing Blaze's buttons just to watch the loud Feline nearly set the corridor on fire."
+    }
+  },
+  "defaultMood": {
+    "mood": "mischievous",
+    "energy": 85,
+    "trust": 10,
+    "note": "Tossing a live grenade casually with a sharp, amused smirk."
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "08:30",
+      "to": "11:30",
+      "locationId": "lower_deck",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "12:00",
+      "to": "13:30",
+      "locationId": "canteen",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "14:00",
+      "to": "17:00",
+      "locationId": "lower_corridor",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "17:30",
+      "to": "19:30",
+      "locationId": "engineering",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "20:00",
+      "to": "22:00",
+      "locationId": "upper_deck",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "10:00",
+      "to": "14:00",
+      "locationId": "meeting_lounge",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "14:30",
+      "to": "18:30",
+      "locationId": "lower_deck",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "19:00",
+      "to": "22:00",
+      "locationId": "bar",
+      "base": "default"
+    }
+  ],
+  "preferredRestTime": {
+    "from": "22:00",
+    "to": "06:00"
+  }
+}

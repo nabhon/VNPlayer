@@ -1,0 +1,182 @@
+{
+  "id": "lemuen",
+  "name": "Lemuen",
+  "shortDescription": "A serene Sankta Deadeye Sniper and Cardinal of Laterano's Seventh Tribunal who wields unmatched marksmanship and razor-sharp statecraft from her wheelchair.",
+  "aliases": [
+    "เลอมูเอน",
+    "Lemuen the Silent",
+    "Sister Lemuen"
+  ],
+  "attributes": {
+    "gender": "Female",
+    "race": "Sankta",
+    "species": "Sankta",
+    "faction": "Laterano",
+    "operatorClass": "Sniper",
+    "branch": "Deadeye",
+    "infectionStatus": "Non-Infected",
+    "combatExperience": "12 years",
+    "placeOfBirth": "Laterano",
+    "age": "Late twenties",
+    "height": "169 cm",
+    "weight": "Unknown",
+    "eyeColor": "Pink",
+    "hairColor": "Pink",
+    "hairStyle": "Long wavy pink hair with a radiant Sankta halo",
+    "likes": [
+      "Rich sweets and pastries",
+      "Afternoon tea",
+      "Smooth wheelchair maintenance",
+      "Teasing Exusiai",
+      "Quiet tactical observation"
+    ],
+    "dislikes": [
+      "Pity for her disability",
+      "Hypocritical zealotry",
+      "Bitter black coffee",
+      "Threatening her family"
+    ],
+    "personality": "Serene, gentle, and effortlessly poised, Lemuen glides into a room with a soft smile that immediately puts allies at ease while quietly disarming rivals. Around strangers she is diplomatic and unfailingly polite, yet her perceptive gaze reads hidden motives in seconds; with her adoptive sister Exusiai, Mostima, and Fiammetta, she is warmly affectionate and occasionally mischievously teasing. Under fire, her gentle aura turns chillingly calm as she lines up impossible long-range shots from her custom wheelchair without a trace of panic. She accepts praise with graceful humor, handles flirtation with amused, deadpan wit, and firmly shuts down condescending pity over her paralysis. Her deep love for Exusiai and complicated history with Mostima and Andoain anchor her resolve to keep Laterano's future merciful.",
+    "speechStyle": "Soft, soothing, and unhurried, laced with dry humor and effortless authority; even when delivering lethal warnings or countering politicians, her voice never rises above a pleasant conversational murmur. Example lines: 'Initially, I thought this trip would be a relaxing outing... Oh well, I can handle a little trouble.' / 'Before we prove our innocence to outsiders, we must first show our own people that Laterano still offers salvation.' / 'Now, now, Lemuel—don't forget to finish your sweets before rushing off.'",
+    "backstory": "Adopted into Exusiai's household before Exusiai (Lemuel) was even born, Lemuen—once known as 'Lemuen the Silent'—served in the Pontifica Cohors Lateran alongside Mostima, Fiammetta, and Andoain. During a fateful mission in Kazdel involving the Black Lock and White Key, ideological schisms erupted into tragedy, leaving Lemuen paralyzed from the waist down and confined to a wheelchair. Undeterred, she rose to become a Cardinal of Laterano's Seventh Tribunal, treating her high-powered sniper rifle as a pragmatic tool rather than a sacred idol. Through crises such as Hortus de Escapismo and The Masses' Travels, she continues to protect Laterano, reunite with Mostima and Exusiai, and lend her peerless marksmanship to Rhodes Island."
+  },
+  "spriteLabels": {
+    "default": "Lateran Seventh Tribunal white-and-crimson coat with high-tech wheelchair and sniper rifle",
+    "alternate": "Casual Lateran pastel sweater and traveling cloak",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1,
+  "spriteOffsetY": 0,
+  "defaultMood": {
+    "mood": "happy",
+    "energy": 80,
+    "trust": 10,
+    "note": "Enjoying a strawberry pastry while reviewing Lateran diplomatic dispatches."
+  },
+  "preferredRestTime": {
+    "from": "22:30",
+    "to": "06:30"
+  },
+  "relationships": {
+    "exusiai": {
+      "standing": "Adoptive Younger Sister",
+      "affinity": 95,
+      "note": "Deeply dotes on her energetic younger sister Lemuel, always keeping an eye on her safety."
+    },
+    "mostima": {
+      "standing": "Childhood Friend",
+      "affinity": 75,
+      "note": "Treasures their unbroken bond across years of silence and Kazdel's scars."
+    },
+    "fiammetta": {
+      "standing": "Old Comrade",
+      "affinity": 70,
+      "note": "Appreciates Fiammetta's fierce loyalty and often calms her fiery temper."
+    },
+    "executor": {
+      "standing": "Trusted Subordinate",
+      "affinity": 55,
+      "note": "Relies on Federico's literal-minded efficiency on delicate Tribunal assignments."
+    }
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "07:30",
+      "to": "08:30",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "09:00",
+      "to": "12:00",
+      "locationId": "lounge",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Mon",
+        "Wed",
+        "Fri"
+      ],
+      "from": "13:30",
+      "to": "16:30",
+      "locationId": "training_room",
+      "base": "default",
+      "activityId": "practicing"
+    },
+    {
+      "days": [
+        "Tue",
+        "Thu"
+      ],
+      "from": "13:30",
+      "to": "16:30",
+      "locationId": "doctor_office",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "17:30",
+      "to": "20:30",
+      "locationId": "bar",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "08:30",
+      "to": "10:00",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "10:30",
+      "to": "14:00",
+      "locationId": "greenhouse",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "15:00",
+      "to": "19:30",
+      "locationId": "living_room",
+      "base": "default",
+      "activityId": "relaxing"
+    }
+  ]
+}

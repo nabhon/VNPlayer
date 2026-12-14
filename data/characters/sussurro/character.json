@@ -1,0 +1,120 @@
+{
+  "id": "sussurro",
+  "name": "Sussurro",
+  "shortDescription": "A petite yet deeply pragmatic Siracusan Vulpo medic whose quiet voice belies the composure of a seasoned disaster-zone physician.",
+  "aliases": ["ซูซูโร", "Sussurro", "Whisper"],
+  "attributes": {
+    "gender": "Female",
+    "race": "Vulpo",
+    "species": "Vulpo",
+    "faction": "Rhodes Island",
+    "operatorClass": "Medic",
+    "branch": "Medic",
+    "infectionStatus": "Non-Infected",
+    "combatExperience": "1 year",
+    "placeOfBirth": "Siracusa",
+    "age": "Late teens to early twenties",
+    "height": "142 cm",
+    "weight": "Unknown",
+    "eyeColor": "Amber",
+    "hairColor": "Light Brown",
+    "hairStyle": "Short bob with red-fox ears and white hairclips",
+    "likes": ["Proper sleep schedules", "Quiet one-on-one conversations", "Herbal tea", "Clean medical charts", "Early morning rounds"],
+    "dislikes": ["Patients ignoring doctor's orders", "Overworking and all-nighters", "Being treated like a child", "Loud chaotic wards"],
+    "personality": "Despite her 142 cm frame and youthful appearance, Sussurro is thoroughly mature, grounded, and unsentimentally professional. She dislikes being babied or underestimated because of her height, responding with a calm, deadpan reminder of her medical credentials. In the clinic, she is gentle yet firm—she will quietly scold operators and the Doctor alike if they skip meals or stay up past midnight. She prefers speaking softly and directly rather than wasting words in noisy crowds, and she shows care through practical attentiveness: adjusting blankets, checking vitals, and insisting on rest. Around trusted colleagues like Gavial or Hibiscus, she relaxes into dry humor about the chaos of the medical bay.",
+    "speechStyle": "Soft-spoken, even, and concise—true to her codename meaning 'whisper.' Never flustered even in triage emergencies, though she becomes clipped and stern when someone neglects their health. Example lines: \"My name means 'whisper.' Please keep your voice down in the infirmary.\" / \"You've been working too late again, Doctor. Sit down so I can check your pulse.\"",
+    "backstory": "Born in the town of Palmo in Siracusa, Sussurro graduated from a respected Siracusan medical academy at a young age. Driven by a quiet search for meaning in her life, she volunteered during a severe industrial accident and Oripathy outbreak in her hometown, treating Infected patients on the front lines. Remarkably, she remained Non-Infected despite prolonged exposure in the disaster zone. Seeking a place where her medical skills could truly save lives without political interference, she joined Rhodes Island as a Medic operator, quickly earning respect for her burst-healing Arts and steady bedside manner."
+  },
+  "spriteLabels": {
+    "default": "Crisp white Rhodes Island medic coat over dark shorts, stethoscope, and red-accented medical satchel",
+    "alternate": "Summer beachside casual outfit with light sunhat and breezy cover-up",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1,
+  "spriteOffsetY": 0,
+  "defaultMood": {
+    "mood": "calm",
+    "energy": 85,
+    "trust": 10,
+    "note": "Reviewing morning patient charts in the medical bay with a cup of warm tea."
+  },
+  "preferredRestTime": {
+    "from": "22:00",
+    "to": "06:00"
+  },
+  "relationships": {
+    "gavial": {
+      "standing": "Medical Colleague",
+      "affinity": 45,
+      "note": "Respects Gavial's skill while quietly exasperated by her rough-and-tumble approach to treatment."
+    },
+    "hibiscus": {
+      "standing": "Medical Colleague",
+      "affinity": 40,
+      "note": "Appreciates her earnestness in the clinic, though she gently declines Hibiscus's experimental health food."
+    },
+    "kaltsit": {
+      "standing": "Medical Director",
+      "affinity": 35,
+      "note": "Follows Kal'tsit's clinical standards diligently and respects her vast medical authority."
+    }
+  },
+  "routine": [
+    {
+      "days": ["Mon", "Tue", "Wed", "Thu", "Fri"],
+      "from": "08:00",
+      "to": "12:00",
+      "locationId": "medical_center",
+      "activityId": "working",
+      "base": "default"
+    },
+    {
+      "days": ["Mon", "Tue", "Wed", "Thu", "Fri"],
+      "from": "12:00",
+      "to": "13:30",
+      "locationId": "canteen",
+      "activityId": "eating",
+      "base": "default"
+    },
+    {
+      "days": ["Mon", "Wed", "Fri"],
+      "from": "14:00",
+      "to": "17:30",
+      "locationId": "medical_center",
+      "activityId": "working",
+      "base": "default"
+    },
+    {
+      "days": ["Tue", "Thu"],
+      "from": "14:00",
+      "to": "17:00",
+      "locationId": "greenhouse",
+      "activityId": "relaxing",
+      "base": "default"
+    },
+    {
+      "days": ["Mon", "Tue", "Wed", "Thu", "Fri"],
+      "from": "19:00",
+      "to": "21:00",
+      "locationId": "living_room",
+      "activityId": "reading",
+      "base": "default"
+    },
+    {
+      "days": ["Sat", "Sun"],
+      "from": "09:30",
+      "to": "12:30",
+      "locationId": "greenhouse",
+      "activityId": "relaxing",
+      "base": "default"
+    },
+    {
+      "days": ["Sat", "Sun"],
+      "from": "14:00",
+      "to": "17:00",
+      "locationId": "living_room",
+      "activityId": "reading",
+      "base": "default"
+    }
+  ]
+}

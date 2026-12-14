@@ -1,0 +1,177 @@
+{
+  "id": "mayer",
+  "name": "Mayer",
+  "shortDescription": "An eccentric, workaholic Anaty Summoner from Rhine Lab's Lutra Workshop whose cheerful chaos powers an army of exploding Meeboo drones.",
+  "aliases": [
+    "เมเยอร์",
+    "Mayer",
+    "Lutra"
+  ],
+  "attributes": {
+    "gender": "Female",
+    "race": "Anaty",
+    "species": "Anaty",
+    "faction": "Rhine Lab",
+    "operatorClass": "Supporter",
+    "branch": "Summoner",
+    "infectionStatus": "Non-Infected",
+    "combatExperience": "Undisclosed",
+    "placeOfBirth": "Columbia",
+    "age": "Early twenties",
+    "height": "159 cm",
+    "weight": "Unknown",
+    "eyeColor": "Blue",
+    "hairColor": "Teal",
+    "hairStyle": "Short tousled teal hair with rounded otter ears and a mechanical visor",
+    "likes": [
+      "Upgrading Meeboo drones",
+      "All-nighter coffee",
+      "Controlled explosions",
+      "Spare mechanical parts",
+      "Testing wild prototypes"
+    ],
+    "dislikes": [
+      "Boring bureaucratic meetings",
+      "Being dragged away from her workbench",
+      "Substandard alloys",
+      "Running out of coffee"
+    ],
+    "personality": "Hyper-energetic, proud, and gloriously eccentric, Mayer barges into rooms carrying half-assembled robot limbs and talking at a mile a minute. She treats strangers and friends alike as potential test audiences for her inventions, though she is fiercely loyal to Rhine Lab colleagues like Silence and Magallan. In combat she becomes an enthusiastic conductor of mechanical mayhem, giggling as her Meeboos swarm, stun, and detonate across the battlefield. She thrives on praise for her engineering genius, teases flirtatious remarks right back with playful bravado, and only shuts down—briefly—when someone confiscates her soldering iron or forces her to take a mandatory nap.",
+    "speechStyle": "Fast-paced, confident, and bursting with technical jargon and proud laughter, effortlessly brushing off minor workshop explosions as 'field data.' Example lines: 'Heya, Doctor! Meet Meeboo Mark Seven—now with thirty percent more boom!' / 'Wait, that smoke? Totally normal calibration exhaust, don't sweat it!' / 'My workshop's always open if you need a miracle built before dawn.'",
+    "backstory": "A brilliant Columbian Anaty robotics researcher affiliated with Rhine Lab's Structural Section, Mayer runs her own independent workshop, 'Lutra,' specializing in autonomous Originium-powered drones. Partnering closely with Rhodes Island's Engineering Department and Closure, she brings cutting-edge Columbian automation to the field as a Summoner Supporter—commanding her beloved Meeboo units to scout, hold chokepoints, and detonate on command."
+  },
+  "spriteLabels": {
+    "default": "Rhine Lab yellow-and-white engineering lab coat over work overalls with Meeboo rig",
+    "alternate": "Sleek workshop jumpsuit with toolbelt and protective goggles",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1,
+  "spriteOffsetY": 0,
+  "defaultMood": {
+    "mood": "excited",
+    "energy": 90,
+    "trust": 10,
+    "note": "Calibrating three new Meeboo units and definitely not scorching the workbench."
+  },
+  "preferredRestTime": {
+    "from": "01:00",
+    "to": "08:00"
+  },
+  "relationships": {
+    "silence": {
+      "standing": "Rhine Lab Colleague",
+      "affinity": 55,
+      "note": "Respects Silence's medical ethics even when Olivia scolds her for skipping sleep."
+    },
+    "magallan": {
+      "standing": "Fellow Drone Enthusiast",
+      "affinity": 65,
+      "note": "Loves swapping drone blueprints and field stories with Magallan."
+    },
+    "closure": {
+      "standing": "Workshop Rival & Partner",
+      "affinity": 50,
+      "note": "Trades parts and friendly engineering banter with Closure in the workshop."
+    }
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "08:30",
+      "to": "12:30",
+      "locationId": "engineering",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "12:30",
+      "to": "13:30",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Mon",
+        "Wed",
+        "Fri"
+      ],
+      "from": "14:00",
+      "to": "18:00",
+      "locationId": "engineering",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Tue",
+        "Thu"
+      ],
+      "from": "14:00",
+      "to": "17:00",
+      "locationId": "warehouse",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "19:00",
+      "to": "22:30",
+      "locationId": "prts_comms",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "09:30",
+      "to": "13:00",
+      "locationId": "engineering",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "14:00",
+      "to": "18:00",
+      "locationId": "lower_deck",
+      "base": "default",
+      "activityId": "practicing"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "19:00",
+      "to": "22:30",
+      "locationId": "bar",
+      "base": "default",
+      "activityId": "relaxing"
+    }
+  ]
+}

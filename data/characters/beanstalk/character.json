@@ -1,0 +1,187 @@
+{
+  "id": "beanstalk",
+  "name": "Beanstalk",
+  "shortDescription": "An ambitious Columbian Rebbah breeder and Tactician Vanguard who commands trained Metal Crabs with entrepreneurial grit.",
+  "aliases": [
+    "บีนสตอล์ค",
+    "Peacake"
+  ],
+  "attributes": {
+    "gender": "Female",
+    "race": "Rebbah",
+    "species": "Rebbah",
+    "faction": "Rhodes Island",
+    "operatorClass": "Vanguard",
+    "branch": "Tactician",
+    "infectionStatus": "Non-Infected",
+    "combatExperience": "None",
+    "placeOfBirth": "Columbia",
+    "age": "Late teens to early twenties",
+    "height": "155 cm",
+    "weight": "Unknown",
+    "eyeColor": "Amber",
+    "hairColor": "Blonde",
+    "hairStyle": "Long blonde hair styled in twin braided tails with tall Rebbah ears",
+    "likes": [
+      "Metal Crabs",
+      "Agricultural startups",
+      "Fresh vegetables",
+      "Careful budgeting",
+      "Hardworking colleagues"
+    ],
+    "dislikes": [
+      "Wasted funds",
+      "Corporate rejection",
+      "Unfair treatment of her crabs",
+      "Slacking off"
+    ],
+    "personality": "Beanstalk is an industrious, stubbornly optimistic Columbian farmgirl turned entrepreneur who treats every mission like a step toward proving her Metal Crab breeding venture is viable. On the surface she comes across as brisk, practical, and slightly fussy about expense reports and feed budgets, yet she is deeply affectionate toward her crustacean companions—naming them individually, polishing their shells, and fussing over their health. Around strangers she pitches her business ideas with earnest energy, undeterred by years of corporate rejections; around trusted teammates she is warm, protective, and surprisingly sensitive about being underestimated because of her small stature or unconventional specialty. In combat she stays composed behind her crab squad, coordinating their positions with sharp whistle cues and refusing to let anyone hurt 'Peacake' or the others.",
+    "speechStyle": "Bright, brisk, and business-minded Columbian cadence mixed with enthusiastic breeder jargon and fond asides to her Metal Crabs; firm and commanding when directing them in battle. Example lines: \"Beanstalk's breeding base—uh, I mean, Vanguard Operator Beanstalk, reporting for duty!\", \"Peacake, watch the flank! Don't let them scratch your shell!\", \"Doctor, about that feed reimbursement form I submitted last week...\"",
+    "backstory": "Born in a rural agricultural belt of Columbia, Beanstalk grew up around livestock and heavy machinery before discovering a knack for taming and selectively breeding Metal Crabs—creatures most people considered unmanageable pests or mere scrap-eaters. Determined to turn her passion into a legitimate enterprise, she traveled from city to city pitching business proposals to Columbian firms, only to be turned away repeatedly. When Rhodes Island recognized both the tactical value of her trained Metal Crabs and her keen eye for logistics, she signed on as a Tactician Vanguard, finally finding a place where her unusual companions are valued while she continues saving toward her dream farm."
+  },
+  "spriteLabels": {
+    "default": "Practical olive-and-tan breeder jacket over a white collared shirt, shorts, utility belt, and boots with her whistle and crab-command gear",
+    "alternate": "Casual summer or off-duty agricultural breeder attire",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1,
+  "spriteOffsetY": 0,
+  "defaultMood": {
+    "mood": "neutral",
+    "energy": 85,
+    "trust": 10,
+    "note": "Checking the morning feed ledger and making sure Peacake is ready for drills."
+  },
+  "preferredRestTime": {
+    "from": "21:30",
+    "to": "05:30"
+  },
+  "relationships": {
+    "vanilla": {
+      "standing": "Kindred Breeder",
+      "affinity": 55,
+      "note": "Shares tips on caring for unusual creatures and respects Vanilla's genuine affection for Originium slugs."
+    },
+    "closure": {
+      "standing": "Budget Negotiator",
+      "affinity": 30,
+      "note": "Respects Closure's engineering skill but constantly haggles with her over Metal Crab upkeep costs."
+    }
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "06:30",
+      "to": "08:00",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "08:30",
+      "to": "12:00",
+      "locationId": "training_room",
+      "base": "default",
+      "activityId": "practicing"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "13:00",
+      "to": "16:30",
+      "locationId": "greenhouse",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "17:00",
+      "to": "19:00",
+      "locationId": "warehouse",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "19:30",
+      "to": "21:00",
+      "locationId": "living_room",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "07:00",
+      "to": "09:00",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "09:30",
+      "to": "13:00",
+      "locationId": "greenhouse",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "14:00",
+      "to": "17:30",
+      "locationId": "engineering",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "18:30",
+      "to": "21:00",
+      "locationId": "living_room",
+      "base": "default",
+      "activityId": "relaxing"
+    }
+  ]
+}

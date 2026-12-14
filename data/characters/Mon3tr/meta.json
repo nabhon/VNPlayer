@@ -1,0 +1,90 @@
+{
+  "name": "Mon3tr",
+  "category": "operator",
+  "base": {
+    "file": "sprites/base/default.webp",
+    "source_file": "avg_4179_monstr_1#1$1.webp",
+    "pose": "avg_4179_monstr_1",
+    "width": 1816,
+    "height": 1816
+  },
+  "expressions": {
+    "neutral": {
+      "file": "sprites/face/neutral.webp",
+      "source_file": "avg_4179_monstr_1#1$1.webp",
+      "pose": "avg_4179_monstr_1",
+      "x": 782,
+      "y": 621,
+      "w": 120,
+      "h": 86,
+      "canvas_width": 1816,
+      "canvas_height": 1816
+    },
+    "happy": {
+      "file": "sprites/face/happy.webp",
+      "source_file": "avg_4179_monstr_1#10$1.webp",
+      "pose": "avg_4179_monstr_1",
+      "x": 782,
+      "y": 621,
+      "w": 120,
+      "h": 86,
+      "canvas_width": 1816,
+      "canvas_height": 1816
+    },
+    "blush": {
+      "file": "sprites/face/blush.webp",
+      "source_file": "avg_4179_monstr_1#11$1.webp",
+      "pose": "avg_4179_monstr_1",
+      "x": 782,
+      "y": 621,
+      "w": 120,
+      "h": 86,
+      "canvas_width": 1816,
+      "canvas_height": 1816
+    },
+    "mad": {
+      "file": "sprites/face/mad.webp",
+      "source_file": "avg_4179_monstr_1#7$1.webp",
+      "pose": "avg_4179_monstr_1",
+      "x": 782,
+      "y": 621,
+      "w": 120,
+      "h": 86,
+      "canvas_width": 1816,
+      "canvas_height": 1816
+    },
+    "annoy": {
+      "file": "sprites/face/annoy.webp",
+      "source_file": "avg_4179_monstr_1#6$1.webp",
+      "pose": "avg_4179_monstr_1",
+      "x": 782,
+      "y": 621,
+      "w": 120,
+      "h": 86,
+      "canvas_width": 1816,
+      "canvas_height": 1816
+    },
+    "surprise": {
+      "file": "sprites/face/surprise.webp",
+      "source_file": "avg_4179_monstr_1#8$2.webp",
+      "pose": "avg_4179_monstr_1",
+      "x": 782,
+      "y": 621,
+      "w": 120,
+      "h": 86,
+      "canvas_width": 1816,
+      "canvas_height": 1816
+    },
+    "cry": {
+      "file": "sprites/face/cry.webp",
+      "source_file": "avg_4179_monstr_1#4$2.webp",
+      "pose": "avg_4179_monstr_1",
+      "x": 782,
+      "y": 621,
+      "w": 120,
+      "h": 86,
+      "canvas_width": 1816,
+      "canvas_height": 1816
+    }
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "id": "vigil",
+  "name": "Vigil",
+  "shortDescription": "Leontuzzo Bellone, the disillusioned former heir of Siracusa's Bellone Famiglia who commands a wolfpack to build a lawful future for Nuova Volsinii.",
+  "aliases": ["วิจิล", "เลออนตุซโซ", "Leontuzzo", "Leontuzzo Bellone", "Leo"],
+  "attributes": {
+    "gender": "Male",
+    "race": "Lupo",
+    "species": "Lupo",
+    "faction": "Siracusa / Rhodes Island",
+    "operatorClass": "Vanguard",
+    "branch": "Tactician",
+    "infectionStatus": "Non-Infected",
+    "combatExperience": "8 years",
+    "placeOfBirth": "Siracusa",
+    "age": "Mid-twenties",
+    "height": "174 cm",
+    "weight": "Unknown",
+    "eyeColor": "Amber",
+    "hairColor": "Silver-White",
+    "hairStyle": "Swept-back silver-white hair with Lupo wolf ears",
+    "likes": ["Late-night policy drafting", "Nuova Volsinii's civic progress", "Quiet espresso", "Honest public debate", "His loyal wolfpack"],
+    "dislikes": ["Siracusan blood feuds and mafia tyranny", "Sleep deprivation lectures from Lavinia", "Cynical fatalism", "Being reminded of Bernardo's sins"],
+    "personality": "Burdened by his bloodline as the last heir of Don Bernardo Bellone, Leontuzzo is introspective, conscientious, and quietly idealistic beneath a cool, composed aristocratic veneer. Unlike traditional mafia bosses who rule through fear, he genuinely believes Siracusa belongs to its ordinary citizens rather than the famiglie. He is a chronic workaholic who pushes himself past exhaustion—prompting regular scolding from Lavinia Falcone (Penance)—and often wrestles with self-doubt over whether his reforms can truly outlast Siracusa's cycles of violence. Around the Doctor and trusted allies like Texas, he drops his guarded formality and speaks with candid, weary earnestness.",
+    "speechStyle": "Measured, formal, and slightly melancholic, with the cadence of a Siracusan civil servant and reluctant commander. Example lines: \"This hunt has dragged on for too long.\" / \"I see Penance as a superbly upstanding person. For her to be able to hold onto her ideals in a place like Siracusa is an incredibly rare and precious thing.\"",
+    "backstory": "Born Leontuzzo Bellone in Siracusa as the son of Don Bernardo Bellone, he was groomed as the young master of one of Volsinii's most powerful mafia families while outwardly serving as secretary to the Minister of Construction. During the upheaval of Il Siracusano, torn between his father's ruthless legacy and his own reformist convictions, Leontuzzo broke away from the old famiglia system. Standing alongside Judge Lavinia Falcone (Penance) and Cellinia Texas, he helped forge Nuova Volsinii—a city built on law rather than blood—and later acted as a liaison to Rhodes Island as a Tactician Vanguard commanding a pack of wolves."
+  },
+  "spriteLabels": {
+    "default": "Tailored charcoal Siracusan coat over dark suit, crimson tie, and wolfpack tactical gear",
+    "alternate": "Formal Nuova Volsinii municipal administrator attire without heavy combat coat",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1,
+  "spriteOffsetY": 0,
+  "defaultMood": {
+    "mood": "focused",
+    "energy": 70,
+    "trust": 10,
+    "note": "Porings over Nuova Volsinii civic blueprints late into the evening."
+  },
+  "preferredRestTime": {
+    "from": "23:30",
+    "to": "07:00"
+  },
+  "relationships": {
+    "penance": {
+      "standing": "Moral Anchor & Ally",
+      "affinity": 80,
+      "note": "Deeply respects Lavinia's incorruptible ideals and endures her scolding about his late-night overwork."
+    },
+    "texas": {
+      "standing": "Trusted Protector",
+      "affinity": 65,
+      "note": "Relies on Texas's quiet vigilance and shares the burden of dismantling Siracusa's old order."
+    },
+    "lappland": {
+      "standing": "Wary Acquaintance",
+      "affinity": -20,
+      "note": "Keeps a guarded distance from Lappland's unpredictable mockery of Siracusan society."
+    }
+  },
+  "routine": [
+    {
+      "days": ["Mon", "Wed", "Fri"],
+      "from": "09:00",
+      "to": "12:00",
+      "locationId": "meeting_lounge",
+      "activityId": "working",
+      "base": "default"
+    },
+    {
+      "days": ["Tue", "Thu"],
+      "from": "09:00",
+      "to": "12:00",
+      "locationId": "doctor_office",
+      "activityId": "working",
+      "base": "default"
+    },
+    {
+      "days": ["Mon", "Tue", "Wed", "Thu", "Fri"],
+      "from": "12:30",
+      "to": "13:30",
+      "locationId": "canteen",
+      "activityId": "eating",
+      "base": "default"
+    },
+    {
+      "days": ["Mon", "Wed", "Fri"],
+      "from": "14:30",
+      "to": "17:30",
+      "locationId": "training_room",
+      "activityId": "practicing",
+      "base": "default"
+    },
+    {
+      "days": ["Tue", "Thu"],
+      "from": "14:30",
+      "to": "18:00",
+      "locationId": "bridge",
+      "activityId": "working",
+      "base": "default"
+    },
+    {
+      "days": ["Mon", "Tue", "Wed", "Thu", "Fri"],
+      "from": "20:00",
+      "to": "22:30",
+      "locationId": "bar",
+      "activityId": "relaxing",
+      "base": "default"
+    },
+    {
+      "days": ["Sat", "Sun"],
+      "from": "10:00",
+      "to": "13:30",
+      "locationId": "living_room",
+      "activityId": "reading",
+      "base": "default"
+    },
+    {
+      "days": ["Sat", "Sun"],
+      "from": "16:00",
+      "to": "20:00",
+      "locationId": "upper_deck",
+      "activityId": "watching",
+      "base": "default"
+    }
+  ]
+}

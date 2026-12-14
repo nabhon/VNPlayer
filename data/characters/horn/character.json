@@ -1,0 +1,197 @@
+{
+  "id": "horn",
+  "name": "Horn",
+  "shortDescription": "A principled Lupo Fortress Defender and former commander of Victoria's 2nd Tempest Platoon who carries the survivor's guilt of County Hillock with unyielding steel.",
+  "aliases": [
+    "ฮอร์น",
+    "Rita",
+    "Rita Skamandros",
+    "ริต้า"
+  ],
+  "attributes": {
+    "gender": "Female",
+    "race": "Lupo",
+    "species": "Lupo",
+    "faction": "Victoria",
+    "operatorClass": "Defender",
+    "branch": "Fortress",
+    "infectionStatus": "Non-Infected",
+    "combatExperience": "7 years",
+    "placeOfBirth": "Victoria (Caladon)",
+    "age": "Mid-to-late twenties",
+    "height": "168 cm",
+    "weight": "Unknown",
+    "eyeColor": "Golden",
+    "hairColor": "Blonde",
+    "hairStyle": "Long blonde hair with Lupo ears and neat military side-locks",
+    "likes": [
+      "Polishing heavy ordnance",
+      "Strict tactical drills",
+      "Black tea without sugar",
+      "Honest comrades",
+      "Quiet evening patrols"
+    ],
+    "dislikes": [
+      "Corrupt Victorian nobles",
+      "Cowardice and betrayal",
+      "Unnecessary civilian casualties",
+      "Empty flattery"
+    ],
+    "personality": "Disciplined, stoic, and fiercely principled, Horn enters every room with the crisp posture of a veteran Royal Guard officer, immediately assessing exits and threats before speaking. Around strangers she is guarded and formal, while with trusted comrades like Bagpipe she allows a rare, dry warmth to surface. Under fire she becomes an immovable bulwark, barking clear artillery coordinates while shielding allies without flinching. She accepts praise curtly as mere fulfillment of duty, brushes off flirtation with cool military decorum, and shuts down any conversation that romanticizes war or excuses the abandonment of subordinates. Beneath her iron exterior lies heavy survivor's guilt from losing her 2nd Tempest Platoon in County Hillock—a wound that fuels her protective devotion toward Bagpipe, Saileach, and Rhodes Island's defenders.",
+    "speechStyle": "Measured, authoritative, and concise, carrying the clipped cadence of a Victorian field commander; her voice sharpens like steel when issuing fire commands, softening only in private moments with old comrades. Example lines: 'Tempest Platoon's former commander, Rita Skamandros—codename Horn. State your objective.' / 'Hold the line. As long as my shield stands, nothing breaks through.' / 'Don't thank me for surviving, Bagpipe. Just make sure we don't waste the chance they bought us.'",
+    "backstory": "Born Rita Skamandros, daughter of Count Skamandros—the 'White Wolf Count' of Caladon—she graduated at the top of the Royal Guard Academy and led Victoria's 2nd Tempest Platoon. During the investigation of County Hillock, her unit was betrayed by corrupt local authorities and ambushed by Dublinn forces under Mandragora; Horn ordered Bagpipe to escape with vital intel while she and the remaining soldiers fought to the bitter end. Presumed dead and imprisoned in Londinium, she survived, escaped with aid from Rhodes Island and Elite Operator Misery, and fought through the Londinium crisis. Now serving Rhodes Island as a Fortress Defender wielding a heavy shield and mortar-cannon, she stands beside Bagpipe and Saileach to fight for the ordinary people Victoria's nobility betrayed."
+  },
+  "spriteLabels": {
+    "default": "Victorian military greatcoat over heavy tactical armor with shield and cannon",
+    "alternate": "Ceremonial Royal Guard dress uniform with cloak",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1,
+  "spriteOffsetY": 0,
+  "defaultMood": {
+    "mood": "focused",
+    "energy": 85,
+    "trust": 10,
+    "note": "Inspecting heavy artillery shells and reviewing Victorian tactical maps."
+  },
+  "preferredRestTime": {
+    "from": "22:30",
+    "to": "05:30"
+  },
+  "relationships": {
+    "bagpipe": {
+      "standing": "Sworn Comrade",
+      "affinity": 80,
+      "note": "Her surviving Tempest Platoon subordinate and closest emotional anchor at Rhodes Island."
+    },
+    "saileach": {
+      "standing": "Trusted Ally",
+      "affinity": 65,
+      "note": "Deeply respects Saileach's courage and shared resolve after the tragedy of County Hillock."
+    },
+    "misery": {
+      "standing": "Respected Benefactor",
+      "affinity": 55,
+      "note": "Grateful to the Elite Operator who helped pull her out of Londinium's shadow."
+    },
+    "siege": {
+      "standing": "Comrade in Arms",
+      "affinity": 50,
+      "note": "Recognizes Vina's quiet burden as a fellow fighter for Victoria's future."
+    }
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "06:00",
+      "to": "08:30",
+      "locationId": "training_room",
+      "base": "default",
+      "activityId": "practicing"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "09:00",
+      "to": "12:00",
+      "locationId": "meeting_lounge",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "12:00",
+      "to": "13:00",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Mon",
+        "Wed",
+        "Fri"
+      ],
+      "from": "14:00",
+      "to": "17:30",
+      "locationId": "command_corridor",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Tue",
+        "Thu"
+      ],
+      "from": "14:00",
+      "to": "17:30",
+      "locationId": "lower_deck",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "18:30",
+      "to": "20:30",
+      "locationId": "bar",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "07:00",
+      "to": "10:00",
+      "locationId": "training_room",
+      "base": "default",
+      "activityId": "practicing"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "11:00",
+      "to": "14:00",
+      "locationId": "greenhouse",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "15:00",
+      "to": "19:00",
+      "locationId": "upper_deck",
+      "base": "default",
+      "activityId": "watching"
+    }
+  ]
+}

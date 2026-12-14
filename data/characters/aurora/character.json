@@ -1,0 +1,182 @@
+{
+    "spriteScale":  1,
+    "shortDescription":  "A gentle, hardworking Ursus Duelist Defender from Kjerag who studies engineering and stands behind a colossal ice-forged shield to protect her homeland and comrades.",
+    "id":  "aurora",
+    "preferredRestTime":  {
+                              "to":  "06:00",
+                              "from":  "22:00"
+                          },
+    "aliases":  [
+                    "ออโรรา",
+                    "Lola",
+                    "โลลา"
+                ],
+    "defaultMood":  {
+                        "energy":  80,
+                        "mood":  "gentle",
+                        "trust":  10,
+                        "note":  "Warming her hands with a mug of tea while checking her shield\u0027s frost plating."
+                    },
+    "spriteLabels":  {
+                         "off":  "No Clothes",
+                         "default":  "Thick white-and-navy Karlan Trade winter parka, earmuffs, and colossal mechanized tower shield",
+                         "alternate":  "Cozy Kjerag wool sweater and scarf for warm indoor teatime"
+                     },
+    "spriteOffsetY":  0,
+    "name":  "Aurora",
+    "routine":  [
+                    {
+                        "from":  "07:30",
+                        "base":  "default",
+                        "to":  "08:30",
+                        "days":  [
+                                     "Mon",
+                                     "Tue",
+                                     "Wed",
+                                     "Thu",
+                                     "Fri"
+                                 ],
+                        "activityId":  "eating",
+                        "locationId":  "canteen"
+                    },
+                    {
+                        "from":  "09:00",
+                        "base":  "default",
+                        "to":  "12:00",
+                        "days":  [
+                                     "Mon",
+                                     "Tue",
+                                     "Wed",
+                                     "Thu",
+                                     "Fri"
+                                 ],
+                        "activityId":  "practicing",
+                        "locationId":  "training_room"
+                    },
+                    {
+                        "from":  "13:30",
+                        "base":  "default",
+                        "to":  "15:30",
+                        "days":  [
+                                     "Mon",
+                                     "Thu"
+                                 ],
+                        "activityId":  "working",
+                        "locationId":  "medical_center"
+                    },
+                    {
+                        "from":  "13:30",
+                        "base":  "default",
+                        "to":  "17:00",
+                        "days":  [
+                                     "Tue",
+                                     "Wed",
+                                     "Fri"
+                                 ],
+                        "activityId":  "working",
+                        "locationId":  "engineering"
+                    },
+                    {
+                        "from":  "18:30",
+                        "base":  "default",
+                        "to":  "21:00",
+                        "days":  [
+                                     "Mon",
+                                     "Tue",
+                                     "Wed",
+                                     "Thu",
+                                     "Fri"
+                                 ],
+                        "activityId":  "relaxing",
+                        "locationId":  "living_room"
+                    },
+                    {
+                        "from":  "09:30",
+                        "base":  "default",
+                        "to":  "12:30",
+                        "days":  [
+                                     "Sat",
+                                     "Sun"
+                                 ],
+                        "activityId":  "working",
+                        "locationId":  "canteen"
+                    },
+                    {
+                        "from":  "14:00",
+                        "base":  "default",
+                        "to":  "17:30",
+                        "days":  [
+                                     "Sat",
+                                     "Sun"
+                                 ],
+                        "activityId":  "relaxing",
+                        "locationId":  "greenhouse"
+                    },
+                    {
+                        "from":  "18:30",
+                        "base":  "default",
+                        "to":  "21:00",
+                        "days":  [
+                                     "Sat",
+                                     "Sun"
+                                 ],
+                        "activityId":  "watching",
+                        "locationId":  "upper_deck"
+                    }
+                ],
+    "attributes":  {
+                       "combatExperience":  "1 year",
+                       "age":  "Early twenties",
+                       "placeOfBirth":  "Kjerag",
+                       "likes":  [
+                                     "Cheese fondue and snacks",
+                                     "Mechanical fortification",
+                                     "Polar expeditions with Magallan",
+                                     "Snowy Kjerag landscapes",
+                                     "Helping teammates"
+                                 ],
+                       "race":  "Ursus",
+                       "height":  "169 cm",
+                       "hairStyle":  "Medium-long fluffy hair with rounded Ursus ears",
+                       "faction":  "Karlan Trade",
+                       "gender":  "Female",
+                       "personality":  "Warm, earnest, and deeply conscientious, Aurora defies the gruff stereotype of Ursus warriors with her gentle, apologetic kindness. She enters rooms carrying heavy gear effortlessly yet tiptoes so as not to disturb anyone, and she flusters easily—profusely offering to cook cheese fondue if she accidentally finishes the Doctor\u0027s snacks. Beneath her sweet, homesick nature lies quiet, unbreakable resolve forged in Kjerag\u0027s blizzards: she refuses to let her homeland remain vulnerable to foreign powers and trains relentlessly to hold the line for her family and expedition crew.",
+                       "speechStyle":  "Polite, earnest, and slightly shy when apologizing, yet steady and protective when raising her shield. She speaks fondly of Kjerag, Karlan Trade, and Magallan\u0027s expeditions. Examples: \u0027I finished... all of it. Eh...? Those were your snacks for the week? I\u0027m so sorry... I can make you some cheese fondue for your afternoon teatime.\u0027 / \u0027Master SilverAsh says that Kjerag can\u0027t forever rely on Kjeragandr, let alone another country. One day I hope to stand against the blizzard with this shield, for the sake of my family.\u0027",
+                       "infectionStatus":  "Infected — Confirmed",
+                       "weight":  "Unknown",
+                       "branch":  "Duelist",
+                       "hairColor":  "Silver-white",
+                       "eyeColor":  "Warm amber",
+                       "dislikes":  [
+                                        "Accidentally eating someone else\u0027s snacks",
+                                        "Seeing Kjerag depend on outsiders",
+                                        "Biting blizzards hurting her friends",
+                                        "Letting her guard slip"
+                                    ],
+                       "backstory":  "Born Lola in the traditionalist Paleroche territory of Kjerag, she dreamed of seeing the wider world beyond the snowy peaks. Sponsored by Enciodes SilverAsh and Karlan Trade, she traveled to Columbia to study engineering at Cast Iron City University of Technology until contracting Oripathy cut her studies short. Joining Magallan\u0027s northern scientific expeditions, Aurora learned that true strength lies in protecting comrades and building a resilient home, eventually arriving at Rhodes Island as a Karlan Trade Duelist Defender.",
+                       "operatorClass":  "Defender",
+                       "species":  "Ursus"
+                   },
+    "relationships":  {
+                          "magallan":  {
+                                           "affinity":  65,
+                                           "standing":  "Expedition Mentor",
+                                           "note":  "Cherishes their polar expeditions together and always watches over Magallan."
+                                       },
+                          "gnosis":  {
+                                         "affinity":  30,
+                                         "standing":  "Karlan Strategist",
+                                         "note":  "Respects Gnosis\u0027s intellect and technical acumen in service of Karlan Trade."
+                                     },
+                          "pramanix":  {
+                                           "affinity":  40,
+                                           "standing":  "Revered Saintess",
+                                           "note":  "Holds deep respect for Kjerag\u0027s Saintess while hoping Kjerag can stand strong on its own."
+                                       },
+                          "silverash":  {
+                                            "affinity":  55,
+                                            "standing":  "Respected Patron",
+                                            "note":  "Deeply grateful to SilverAsh for sponsoring her education and inspiring her to protect Kjerag."
+                                        }
+                      }
+}

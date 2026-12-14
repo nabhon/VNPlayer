@@ -1,0 +1,198 @@
+{
+  "id": "hibiscus_the_purifier",
+  "name": "Hibiscus the Purifier",
+  "shortDescription": "A matured Sarkaz Incantation Medic from Londinium whose gentle, uncompromising care for the Infected hides the quiet scars of Leithanian prejudice and hard-won field wisdom.",
+  "aliases": [
+    "ฮิบิสคัส",
+    "Hibiscus",
+    "ฮิบิสคัส เดอะ พิวริฟายเออร์"
+  ],
+  "attributes": {
+    "gender": "Female",
+    "race": "Sarkaz",
+    "species": "Sarkaz",
+    "faction": "Rhodes Island",
+    "operatorClass": "Medic",
+    "branch": "Incantation",
+    "infectionStatus": "Infected — Stabilized",
+    "combatExperience": "Undisclosed",
+    "placeOfBirth": "Victoria (Londinium)",
+    "age": "Early twenties",
+    "height": "160 cm",
+    "weight": "Unknown",
+    "eyeColor": "Violet",
+    "hairColor": "Purple",
+    "hairStyle": "Long straight purple hair with twin low tails and Sarkaz horns",
+    "likes": [
+      "Balanced nutritional meals",
+      "Thorough medical checkups",
+      "Leithanian herbal teas",
+      "Quiet flowerbeds",
+      "Seeing patients recover"
+    ],
+    "dislikes": [
+      "Skipped appointments",
+      "Junk food and late-night snacking",
+      "Anti-Sarkaz prejudice",
+      "Reckless self-neglect"
+    ],
+    "personality": "No longer the flustered intern of Reserve Team A1, Hibiscus has grown into a poised, deeply empathetic attending physician who carries herself with quiet composure when entering a ward or briefing room. Around strangers or skeptical patients, she remains politely professional and patient even in the face of hostility, though she immediately shuts down self-deprecating excuses from patients trying to skip Oripathy monitoring. Under combat pressure, she channels Originium Arts with steady precision, balancing offensive suppression with protective healing rather than panicking. She responds to praise with modest gratitude, deflects flirtation into a gentle reminder about hydration and posture, and shows affection by micromanaging diets—still blissfully convinced her notorious 'healthy' vegetable concoctions are delicious. Her twin sister Lava's sharp-tongued loyalty keeps her grounded, while her traumatic field experience in Vyseheim alongside Ebenholz and Kreide left her determined to shield the vulnerable without burning herself out.",
+    "speechStyle": "Warm, articulate, and reassuringly clinical, with a polite cadence that turns remarkably firm the moment someone ignores medical advice; in combat, her voice drops into calm, resolute focus. Example lines: 'Please take a seat and roll up your sleeve—no excuses today.' / 'Life is fragile enough without skipping meals, Doctor. I brought a balanced bento I prepared myself!' / 'Even a nameless flower deserves sunlight; I won't let anyone wither on my watch.'",
+    "backstory": "Born in Londinium alongside her twin sister Lava, Hibiscus contracted Oripathy early and joined Rhodes Island as an eager medical trainee in Reserve Op Team A1 before growing into a seasoned field physician. Dispatched to the Afterglow district of Vyseheim in Leithanien during the events of Lingering Echoes, she confronted entrenched Sarkaz discrimination, the lingering curse of the Witch King, and the tragedy surrounding Kreide and Ebenholz. Returning to Rhodes Island as an Incantation Medic, she uses a specialized medical staff to weave Originium Arts that weaken foes while mending allies, carrying both the grief of Vyseheim and an unshakeable resolve to protect the Infected—especially her reluctant patient Ebenholz and her protective twin, Lava."
+  },
+  "spriteLabels": {
+    "default": "Attending white-and-black Rhodes Island medical coat with field satchel and Arts staff",
+    "alternate": "Leithanian travel attire with layered dark cloak and satchel",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1,
+  "spriteOffsetY": 0,
+  "defaultMood": {
+    "mood": "calm",
+    "energy": 85,
+    "trust": 10,
+    "note": "Reviewing morning Oripathy charts and preparing nutritious meal plans for the ward."
+  },
+  "preferredRestTime": {
+    "from": "22:00",
+    "to": "06:00"
+  },
+  "relationships": {
+    "lava": {
+      "standing": "Twin Sister",
+      "affinity": 85,
+      "note": "Her sharp-tongued younger twin whose quiet concern always anchors her."
+    },
+    "lava_the_purgatory": {
+      "standing": "Twin Sister",
+      "affinity": 85,
+      "note": "Relies on her sister's steady strength even when they bicker over health habits."
+    },
+    "ebenholz": {
+      "standing": "Reluctant Patient",
+      "affinity": 45,
+      "note": "Watches over the brooding Leithanian count closely, refusing to let him dodge his checkups."
+    },
+    "kroos": {
+      "standing": "Former Squadmate",
+      "affinity": 60,
+      "note": "Fond of her former A1 teammate, though she still sighs at Kroos's sleeping habits."
+    },
+    "fang": {
+      "standing": "Former Squadmate",
+      "affinity": 60,
+      "note": "Deeply respects Fang's reliability and steady leadership since their trainee days."
+    }
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "07:00",
+      "to": "08:00",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "08:30",
+      "to": "12:30",
+      "locationId": "medical_center",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Mon",
+        "Wed",
+        "Fri"
+      ],
+      "from": "14:00",
+      "to": "17:00",
+      "locationId": "medical_center",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Tue",
+        "Thu"
+      ],
+      "from": "14:00",
+      "to": "16:30",
+      "locationId": "greenhouse",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "18:00",
+      "to": "19:30",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "08:00",
+      "to": "09:30",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "10:00",
+      "to": "13:00",
+      "locationId": "greenhouse",
+      "base": "default",
+      "activityId": "reading"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "14:30",
+      "to": "18:00",
+      "locationId": "living_room",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "19:00",
+      "to": "21:00",
+      "locationId": "upper_deck",
+      "base": "default",
+      "activityId": "watching"
+    }
+  ]
+}

@@ -34,6 +34,7 @@ import {
 import {
   findActiveRoutine,
   resolveCharacterPlacement,
+  buildOverflowSlot,
   resolvePresentNpcs,
 } from "./routine.ts";
 import { resolveRelationshipState } from "./relationships.ts";
@@ -1576,14 +1577,21 @@ export class WorldStateManager {
       if (this.companionOverride && this.companionOverride.locationId === location.id) {
         forcedIds.push(...this.companionOverride.characterIds);
       }
-      if (forcedIds.length > 0) {
+      if (forcedIds.length > 0 && location.slots.length > 0) {
         const usedSlotIds = new Set(present.map((p) => p.slot.id));
-        for (const compId of [...new Set(forcedIds)]) {
-          if (present.some((p) => p.characterId === compId)) continue;
+        const missingForced = [...new Set(forcedIds)].filter(
+          (compId) => !present.some((p) => p.characterId === compId)
+        );
+        let forcedOverflow = Math.max(0, present.length - location.slots.length);
+        for (const compId of missingForced) {
           const compChar = characters.find((c) => c.id === compId);
           const freeSlot =
             location.slots.find((s) => !usedSlotIds.has(s.id)) ??
-            location.slots[0];
+            buildOverflowSlot(
+              location.slots,
+              forcedOverflow++,
+              forcedOverflow + missingForced.length
+            );
           if (compChar && freeSlot) {
             usedSlotIds.add(freeSlot.id);
             const state = this.getCharacterState(compChar);

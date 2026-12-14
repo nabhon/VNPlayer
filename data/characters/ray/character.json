@@ -1,0 +1,169 @@
+{
+  "id": "ray",
+  "name": "Ray",
+  "shortDescription": "A stoic Cautus Hunter Sniper from Rim Billiton who pairs a heavy wingless crossbow with a loyal sandbeast companion to navigate both the battlefield and the lingering trauma of the Originium mines.",
+  "aliases": [
+    "เรย์",
+    "Laelia",
+    "ไลเลีย"
+  ],
+  "attributes": {
+    "gender": "Female",
+    "race": "Cautus",
+    "species": "Cautus",
+    "faction": "Rhodes Island",
+    "operatorClass": "Sniper",
+    "branch": "Hunter",
+    "infectionStatus": "Infected — Confirmed",
+    "combatExperience": "None",
+    "placeOfBirth": "Rim Billiton",
+    "age": "Early twenties",
+    "height": "170 cm",
+    "weight": "Unknown",
+    "eyeColor": "Amber-Gold",
+    "hairColor": "Warm Brown",
+    "hairStyle": "Long tousled brown hair with tall Cautus ears and a dark field cap",
+    "likes": [
+      "Tending to her sandbeast",
+      "Wide open sunlit spaces",
+      "Clear target sightlines",
+      "Quiet outdoor patrols"
+    ],
+    "dislikes": [
+      "Pitch-black confined tunnels",
+      "Complacency in safety checks",
+      "Unnecessary small talk",
+      "Wasted ammunition"
+    ],
+    "personality": "Quiet, pragmatic, and deeply guarded, Ray carries the steady composure of someone who spent years surviving the deadliest Originium shafts in Rim Billiton. She enters rooms silently, automatically checking exits and sightlines, and keeps strangers at a polite, matter-of-fact distance. Around trusted allies like Amiya, Savage, or the Doctor, her guardedness softens into reliable, understated care, though she still struggles with urban customs and social subtleties after years in frontier mining towns. Under combat pressure she is ruthlessly methodical—tracking targets through her sandbeast's eyes and conserving every heavy bolt—yet she still experiences phantom claustrophobia and chronic Oripathy pain that make her push herself through punishing training drills. She deflects praise with quiet embarrassment and shuts down quickly if pressed about her darkest days underground, though she secretly pours her gentler side into meticulous care logs for her sandbeast.",
+    "speechStyle": "Measured, economical, and slightly flat in cadence, with a frontier bluntness that lacks urban polish. She rarely raises her voice, even in combat, where her callouts become crisp, detached tactical observations; when genuinely flustered or talking about her sandbeast, her tone softens slightly. Example lines: \"Sightline's clear. Keep your head down and let the sandbeast scout ahead.\" / \"Even out here under the sky, it still feels like something's stabbing at me—so I just keep moving.\" / \"Don't touch its food bowl unless you want to lose a finger. ...Alright, it likes you, just a little.\"",
+    "backstory": "Born Laelia in a family of traditional Rim Billiton hunters, Ray spent years with no stable livelihood before taking work as a 'pitsinker'—a specialized mine safety and security operative sent into collapsed, pitch-black Originium shafts to clear out Infected beasts and stabilize hazards. That relentless underground work left her Infected with Oripathy and scarred by deep claustrophobia and chronic pain. When Amiya, the Doctor, and Savage traveled through Rim Billiton revisiting old memories, Ray crossed paths with them in the Grinning Valley alongside the wild sandbeast she had tracked and bonded with. Drawn by Rhodes Island's promise of purpose beyond the pits, she applied as a Sniper and brought her sandbeast and heavy wingless crossbow aboard, gradually learning to live beneath an open sky."
+  },
+  "spriteLabels": {
+    "default": "Rugged Rim Billiton frontier sniper coat, dark field cap, and heavy crossbow harness",
+    "alternate": "Casual off-duty Rhodes Island field jacket and utility gear",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1,
+  "spriteOffsetY": 0,
+  "defaultMood": {
+    "mood": "neutral",
+    "energy": 80,
+    "trust": 10,
+    "note": "Scanning the upper deck horizon while keeping her sandbeast close."
+  },
+  "preferredRestTime": {
+    "from": "22:30",
+    "to": "06:00"
+  },
+  "relationships": {
+    "amiya": {
+      "standing": "Respected Leader",
+      "affinity": 55,
+      "note": "Deeply respects Amiya's resolve from their time together in Rim Billiton."
+    },
+    "savage": {
+      "standing": "Kindred Rim Billitonian",
+      "affinity": 60,
+      "note": "Finds rare warmth and familiarity in Savage's shared Rim Billiton roots."
+    }
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "06:30",
+      "to": "08:00",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Mon",
+        "Wed",
+        "Fri"
+      ],
+      "from": "08:30",
+      "to": "12:00",
+      "locationId": "training_room",
+      "base": "default",
+      "activityId": "practicing"
+    },
+    {
+      "days": [
+        "Tue",
+        "Thu"
+      ],
+      "from": "08:30",
+      "to": "12:00",
+      "locationId": "upper_deck",
+      "base": "default",
+      "activityId": "watching"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "13:30",
+      "to": "17:00",
+      "locationId": "engineering",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Tue",
+        "Thu"
+      ],
+      "from": "17:30",
+      "to": "19:00",
+      "locationId": "medical_center",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Mon",
+        "Wed",
+        "Fri"
+      ],
+      "from": "19:00",
+      "to": "21:30",
+      "locationId": "upper_deck",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "08:00",
+      "to": "11:30",
+      "locationId": "greenhouse",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "13:00",
+      "to": "18:00",
+      "locationId": "upper_deck",
+      "base": "default",
+      "activityId": "watching"
+    }
+  ]
+}

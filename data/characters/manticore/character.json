@@ -1,0 +1,171 @@
+{
+  "id": "manticore",
+  "name": "Manticore",
+  "shortDescription": "A painfully shy Manticore Ambusher from Sargon whose natural invisibility hides both lethal physical strength and a desperate wish to be noticed by her friends.",
+  "aliases": [
+    "แมนติคอร์",
+    "Manticore"
+  ],
+  "attributes": {
+    "gender": "Female",
+    "race": "Manticore",
+    "species": "Manticore",
+    "faction": "Rhodes Island",
+    "operatorClass": "Specialist",
+    "branch": "Ambusher",
+    "infectionStatus": "Infected — Confirmed",
+    "combatExperience": "1 year",
+    "placeOfBirth": "Sargon",
+    "age": "Late teens to early twenties",
+    "height": "155 cm",
+    "weight": "Unknown",
+    "eyeColor": "Crimson",
+    "hairColor": "Lavender-pink",
+    "hairStyle": "Long lavender-pink hair with membranous head-wings",
+    "likes": [
+      "Being remembered by friends",
+      "Warm sweet drinks",
+      "Quiet corners with soft lighting",
+      "Handmade small gifts",
+      "Gentle encouragement"
+    ],
+    "dislikes": [
+      "Being forgotten or walked past",
+      "Being treated only as an assassin",
+      "Loud, crowded halls",
+      "Hurting allies by accident"
+    ],
+    "personality": "Timid, gentle, and burdened by deep social anxiety, Manticore often stands quietly in a doorway for hours because people literally fail to perceive her until she speaks up. Around strangers she shrinks under her cloak and apologizes profusely, while with trusted friends—especially Ethan, Nightmare, and the Doctor—she blooms with touching, earnest affection. In combat, her demeanor shifts into focused determination as she uses her invisibility and heavy scorpion-like tail to cripple enemy advances, though she still worries about scaring people. Sincere praise makes her blush and tear up with relief, flirtation leaves her stammering in flustered panic, and she shuts down in quiet despair if anyone implies she is just a disposable weapon.",
+    "speechStyle": "Soft, hesitant, and punctuated by nervous pauses and apologies; in combat she speaks in brief, breathless whispers, trying to stay useful without drawing fear. Example lines: 'Umm, excuse me... I've been waiting here for two hours... Sorry, I know people keep overlooking me...' / 'D-Doctor, did you really see me right away? Thank you...' / 'I don't want to hurt anyone unnecessarily, but I'll protect everyone from the shadows.'",
+    "backstory": "Born in the remote fringes of Sargon to the reclusive Manticore race, she grew up isolated from nomadic cities because her innate Arts rendered her nearly imperceptible to others. Treated as an unseen omen or dangerous tool before coming to Rhodes Island, she found a rare sanctuary where people actively tried to remember her presence—forming close bonds with fellow 'invisible' operator Ethan and the gentle Nightmare. Serving as an Ambusher Specialist, she fights tirelessly so that the few people who truly see her will never be harmed."
+  },
+  "spriteLabels": {
+    "default": "Dark hooded tactical cloak with exposed midriff and armored scorpion tail",
+    "alternate": "Invisible-weave casual dress with soft shawl",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1,
+  "spriteOffsetY": 0,
+  "defaultMood": {
+    "mood": "nervous",
+    "energy": 75,
+    "trust": 10,
+    "note": "Waiting quietly near the reception desk, hoping someone notices she arrived."
+  },
+  "preferredRestTime": {
+    "from": "22:00",
+    "to": "06:00"
+  },
+  "relationships": {
+    "ethan": {
+      "standing": "Close Friend",
+      "affinity": 65,
+      "note": "Feels deeply understood by Ethan, the only other operator who truly knows what it is like to be unseen."
+    },
+    "nightmare": {
+      "standing": "Gentle Friend",
+      "affinity": 55,
+      "note": "Appreciates Gloria's quiet kindness and shared tea in the garden."
+    }
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "07:30",
+      "to": "08:30",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "09:00",
+      "to": "12:00",
+      "locationId": "greenhouse",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Mon",
+        "Wed",
+        "Fri"
+      ],
+      "from": "13:30",
+      "to": "16:30",
+      "locationId": "training_room",
+      "base": "default",
+      "activityId": "practicing"
+    },
+    {
+      "days": [
+        "Tue",
+        "Thu"
+      ],
+      "from": "13:30",
+      "to": "15:30",
+      "locationId": "medical_center",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "16:30",
+      "to": "20:00",
+      "locationId": "living_room",
+      "base": "default",
+      "activityId": "reading"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "08:30",
+      "to": "10:00",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "10:30",
+      "to": "14:30",
+      "locationId": "greenhouse",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "15:30",
+      "to": "20:00",
+      "locationId": "dorm_corridor",
+      "base": "default",
+      "activityId": "watching"
+    }
+  ]
+}

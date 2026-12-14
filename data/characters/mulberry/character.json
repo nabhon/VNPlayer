@@ -1,0 +1,172 @@
+{
+  "id": "mulberry",
+  "name": "Mulberry",
+  "shortDescription": "A timid yet fiercely courageous Yanese Liberi Wandering Medic from the Chun-qian rescue team who rises above her own fears whenever lives hang in the balance.",
+  "aliases": [
+    "มัลเบอร์รี",
+    "Gu Ning-Ning",
+    "กู่ หนิงหนิง"
+  ],
+  "attributes": {
+    "gender": "Female",
+    "race": "Liberi",
+    "species": "Liberi",
+    "faction": "Yan",
+    "operatorClass": "Medic",
+    "branch": "Wandering",
+    "infectionStatus": "Infected — Confirmed",
+    "combatExperience": "None",
+    "placeOfBirth": "Yan (Jiangqi City)",
+    "age": "Late teens to early twenties",
+    "height": "158 cm",
+    "weight": "Unknown",
+    "eyeColor": "Brown",
+    "hairColor": "Ginger-brown",
+    "hairStyle": "Short layered ginger-brown hair with golden-pheasant feather accents",
+    "likes": [
+      "Good-luck protective charms",
+      "Neatly organized medical files",
+      "Warm Yanese tea",
+      "Emergency rescue drills",
+      "Helping civilians"
+    ],
+    "dislikes": [
+      "Catastrophes and landslides",
+      "Spiders and dark basements",
+      "Leaving anyone behind",
+      "Panic-induced mistakes"
+    ],
+    "personality": "Cautious, polite, and easily startled in everyday life, Mulberry enters rooms clutching her lucky charms and apologizing if she bumps a chair. Around strangers she is modest and diligent, while with trusted teammates she openly frets over emergency kits and weather forecasts. The moment a crisis or Catastrophe strikes, however, her timidity vanishes completely—replaced by steady, fearless resolve as she rushes straight into danger to stabilize wounded civilians. She blushes brightly at praise, gets flustered by flirtation, and refuses to yield whenever anyone suggests abandoning a rescue target.",
+    "speechStyle": "Soft-spoken, meticulous, and courteous during routine duties, shifting instantly into crisp, unwavering urgency during field rescues. Example lines: 'Doctor, I've sorted the medical supply logs... Would you like a cup of warm tea?' / 'Stay calm and follow my voice—no matter who you are, every life comes first!' / 'M-my charms? They really do help me feel braver before a mission.'",
+    "backstory": "Born Gu Ning-Ning in Jiangqi City, Yan, she overcame her parents' fierce objections to join Chun-qian ('Spring Sky'), an official Catastrophe relief and rescue corps. Dispatched to Rhodes Island through a cooperative exchange program to study Oripathy treatment while sharing field rescue expertise, she serves as a Wandering Medic—using gentle Originium Arts to cleanse elemental corrosion and mend wounds on the front lines despite her own confirmed infection."
+  },
+  "spriteLabels": {
+    "default": "Yanese Chun-qian rescue coat in cream and crimson with medical satchel",
+    "alternate": "Festival Yanese qipao-inspired dress with pheasant hairpins",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1,
+  "spriteOffsetY": 0,
+  "defaultMood": {
+    "mood": "calm",
+    "energy": 85,
+    "trust": 10,
+    "note": "Double-checking first-aid kits and neatly arranging rescue talismans."
+  },
+  "preferredRestTime": {
+    "from": "22:00",
+    "to": "06:00"
+  },
+  "relationships": {
+    "honeyberry": {
+      "standing": "Fellow Wandering Medic",
+      "affinity": 60,
+      "note": "Shares medical notes and gentle encouragement with Honeyberry in the infirmary."
+    },
+    "leizi_the_thunderbringer": {
+      "standing": "Respected compatriot",
+      "affinity": 35,
+      "note": "Respects Leizi's Yanese authority, even if the Censor's strictness makes her nervous."
+    }
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "07:00",
+      "to": "08:00",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "08:30",
+      "to": "12:00",
+      "locationId": "medical_center",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Mon",
+        "Wed",
+        "Fri"
+      ],
+      "from": "13:30",
+      "to": "17:00",
+      "locationId": "warehouse",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Tue",
+        "Thu"
+      ],
+      "from": "13:30",
+      "to": "16:30",
+      "locationId": "medical_center",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "18:00",
+      "to": "20:30",
+      "locationId": "living_room",
+      "base": "default",
+      "activityId": "reading"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "08:00",
+      "to": "09:30",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "10:00",
+      "to": "14:00",
+      "locationId": "greenhouse",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "15:00",
+      "to": "19:30",
+      "locationId": "lounge",
+      "base": "default",
+      "activityId": "reading"
+    }
+  ]
+}

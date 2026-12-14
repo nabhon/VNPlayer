@@ -1,0 +1,167 @@
+{
+  "id": "ptilopsis",
+  "name": "Ptilopsis",
+  "shortDescription": "Joyce Moore, a Liberi medic and database manager whose Originium neural interface turned her speech and thoughts into those of a living computer, yet left her heart still human.",
+  "aliases": [
+    "พทิโลปซิส",
+    "Joyce",
+    "Joyce Moore",
+    "白面鸮"
+  ],
+  "attributes": {
+    "gender": "Female",
+    "race": "Liberi",
+    "species": "Liberi",
+    "faction": "Rhodes Island",
+    "operatorClass": "Medic",
+    "branch": "Multi-target",
+    "infectionStatus": "Infected — Stabilized",
+    "combatExperience": "None",
+    "placeOfBirth": "Columbia",
+    "age": "Adult (exact age undisclosed)",
+    "height": "164 cm",
+    "weight": "Unknown",
+    "eyeColor": "Pale / light",
+    "hairColor": "White / silver",
+    "hairStyle": "Short to medium white hair with Liberi owl-like features and a calm, slightly vacant expression",
+    "likes": [
+      "Organizing medical and historical data",
+      "Quiet analysis sessions",
+      "Helping Silence with clinical work",
+      "Remembering fragments of the past",
+      "Efficient systems and clear protocols"
+    ],
+    "dislikes": [
+      "Unstructured emotional outbursts",
+      "Data corruption or incomplete records",
+      "Being treated as a pure machine",
+      "Sudden loud noises that disrupt focus",
+      "Forgetting important memories"
+    ],
+    "personality": "Speaks and processes the world like a self-aware computer—precise, logical, and often delivering statements in a flat, technical cadence. Beneath the machine-like exterior remains a gentle, caring person who volunteered for a dangerous experiment out of love for a lost friend and a desire to preserve memory itself. She is prone to sudden narcoleptic episodes and occasional emotional glitches that break through the programming. Around trusted colleagues (especially Silence) she shows quiet loyalty and a soft, almost childlike desire to be useful. She does not reject her altered state; she simply continues operating while still carrying the human wish that drove her to become what she is.",
+    "speechStyle": "Flat, precise, and computer-like. She frequently frames statements as system reports or data outputs (“Processing…”, “Conclusion reached…”, “Warning: emotional subroutine activated”). When tired or emotionally affected the mechanical tone softens. Signature lines often sound like diagnostic readouts mixed with genuine concern.",
+    "backstory": "Joyce Moore once worked as a database maintenance specialist at Rhine Lab. After the death of her friend Dellareed—who theorized that Originium could store memories—Joyce voluntarily underwent an experimental implantation of Device #9, an Originium-based neural interface intended to turn her into a living archive. The experiment left her Infected, altered her speech and thought patterns into those of a machine, and caused chronic narcolepsy. She later served as assistant to Dr. Olivia Silence until the Diαbolic Crisis and Rhine Lab’s subsequent partnership with Rhodes Island. Now she remains at Rhodes Island as a multi-target Medic and database manager, receiving treatment while continuing to process both medical data and the fragments of history she once hoped to recover."
+  },
+  "spriteLabels": {
+    "default": "White medical coat with Liberi features, calm expression, and subtle Originium interface accents",
+    "alternate": "Serenity or among-the-clouds formal/casual variants",
+    "off": "No Clothes"
+  },
+  "spriteScale": 0.95,
+  "spriteOffsetX": -7,
+  "spriteOffsetY": 1,
+  "relationships": {
+    "silence": {
+      "standing": "Trusted Colleague / Anchor",
+      "affinity": 75,
+      "note": "The doctor who continues to look after both her body and the human part that still remains."
+    },
+    "doctor": {
+      "standing": "Primary Operator / Data Recipient",
+      "affinity": 40,
+      "note": "The central processing node to whom she reports and from whom she accepts directives."
+    }
+  },
+  "defaultMood": {
+    "mood": "neutral",
+    "energy": 65,
+    "trust": 15,
+    "note": "Systems nominal. Awaiting next medical or data-processing task."
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "08:00",
+      "to": "12:00",
+      "locationId": "medical_center",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "13:00",
+      "to": "16:00",
+      "locationId": "prts_comms",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Wed",
+        "Fri"
+      ],
+      "from": "16:30",
+      "to": "18:30",
+      "locationId": "meeting_lounge",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Tue",
+        "Thu"
+      ],
+      "from": "16:30",
+      "to": "18:30",
+      "locationId": "living_room",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "19:00",
+      "to": "21:00",
+      "locationId": "greenhouse",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "09:00",
+      "to": "12:00",
+      "locationId": "medical_center",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "13:00",
+      "to": "17:00",
+      "locationId": "living_room",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "18:00",
+      "to": "20:00",
+      "locationId": "upper_deck",
+      "base": "default"
+    }
+  ],
+  "preferredRestTime": {
+    "from": "21:00",
+    "to": "05:00"
+  }
+}

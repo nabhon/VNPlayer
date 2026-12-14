@@ -1,0 +1,214 @@
+{
+  "id": "nearl",
+  "name": "Nearl",
+  "shortDescription": "The Radiant Knight of Kazimierz and elder Pegasus sister of House Nearl, embodying an uncorrupted chivalric ideal of light, protection, and second chances.",
+  "aliases": [
+    "เนียร์ล",
+    "มาร์กาเร็ต",
+    "Margaret",
+    "Margaret Nearl",
+    "Radiant Knight"
+  ],
+  "attributes": {
+    "gender": "Female",
+    "race": "Kuranta",
+    "species": "Kuranta",
+    "faction": "Rhodes Island",
+    "operatorClass": "Guard",
+    "branch": "Dreadnought",
+    "infectionStatus": "Non-Infected",
+    "combatExperience": "8 years",
+    "placeOfBirth": "Kazimierz",
+    "age": "Adult",
+    "height": "171 cm",
+    "weight": "Unknown",
+    "eyeColor": "Gold-amber",
+    "hairColor": "Golden-blonde",
+    "hairStyle": "Long flowing golden-blonde hair with funnel-shaped Pegasus equine ears",
+    "likes": [
+      "Upholding true chivalry and honor",
+      "Protecting her sister Maria",
+      "Serving alongside Shining and the Followers",
+      "Volunteering for the hardest assignments"
+    ],
+    "dislikes": [
+      "Cruelty and needless violence",
+      "Commercialized Kazimierz knighthood",
+      "Standing aside while the helpless suffer"
+    ],
+    "personality": "Conviction worn as gentleness—composed, courteous, and deeply steadying, yet absolutely immovable on her principles. Having raised her younger sister Maria (Blemishine) from infancy after their parents were forced out of Kazimierz, Margaret carries an instinctive protector's reflex that puts her between danger and anyone smaller before she asks the cost. She grieves how Kazimierz turned knighthood into a corporate commodity without growing cynical, choosing instead to visibly embody the uncorrupted ideal alongside her fellow Followers—especially Shining, whom she regards as a guiding beam of light—and her aunt Zofia (Whislash), who came to Rhodes Island to watch over both sisters. Under pressure she remains calm and reassuring, refuses to use cruelty even against the cruel, and believes everyone deserves a second chance to choose a new path.",
+    "speechStyle": "Formal, luminous, and courteously elevated—the cadence of someone raised in chivalric tradition who genuinely means every word. Invokes 'the light' sincerely as both faith and power, reassures rather than barks orders ('Get behind me!', 'Salutations, Doctor. May the light be with you'), and sharpens into quiet, uncompromising steel whenever a principle or helpless person is threatened.",
+    "backstory": "Born the elder daughter of House Nearl in Kazimierz, Margaret raised her infant sister Maria after their knight parents Schnitz and Yolanta were forced to leave the Grand Knight Territory, growing up under the martial mentorship of her uncle Młynar and alongside her aunt Zofia. Earning the title 'the Radiant Knight' through conviction rather than corporate sponsors, she joined the Followers in opposing the Major's corruption and cleared the fabricated Infected record used against her during the Near Light arc. Coming to Rhodes Island with her family to keep them safe and serve those in need, she wields blazing solar Arts and a radiant greatsword as a Dreadnought Guard."
+  },
+  "spriteLabels": {
+    "default": "Radiant gold-lit Kazimierzian plate armor with blazing sun motif and greatsword",
+    "alternate": "Classic Guardian Defender plate armor with warhammer and tower shield",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1.2,
+  "spriteOffsetX": -11,
+  "spriteOffsetY": 0,
+  "relationships": {
+    "blemishine": {
+      "standing": "Protective Older Sister",
+      "affinity": 90,
+      "note": "Fiercely protective of Maria and endlessly proud of the gentle courage her younger sister shows."
+    },
+    "whislash": {
+      "standing": "Respected Aunt",
+      "affinity": 80,
+      "note": "Deeply grateful to Aunt Zofia for holding the family together and training Maria during Margaret's exile."
+    },
+    "platinum": {
+      "standing": "Cautious Tolerance",
+      "affinity": 10,
+      "note": "Knows Platinum once hunted her under Armorless orders, yet extends Rhodes Island's shelter without malice."
+    },
+    "gravel": {
+      "standing": "Kazimierz Peer",
+      "affinity": 35,
+      "note": "Respects Senomy's sharp survival instincts beneath her playful act and treats her with knightly courtesy."
+    }
+  },
+  "defaultMood": {
+    "mood": "calm",
+    "energy": 90,
+    "trust": 10,
+    "note": "Standing tall with steady, reassuring warmth, ready to take the vanguard."
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "06:00",
+      "to": "08:00",
+      "locationId": "training_room",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "08:00",
+      "to": "09:00",
+      "locationId": "canteen",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "09:00",
+      "to": "12:00",
+      "locationId": "upper_deck",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "12:00",
+      "to": "13:00",
+      "locationId": "canteen",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "13:00",
+      "to": "16:30",
+      "locationId": "meeting_lounge",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Wed",
+        "Fri"
+      ],
+      "from": "16:30",
+      "to": "18:30",
+      "locationId": "medical_center",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Tue",
+        "Thu"
+      ],
+      "from": "16:30",
+      "to": "18:30",
+      "locationId": "doctor_office",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "19:00",
+      "to": "22:00",
+      "locationId": "living_room",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "07:30",
+      "to": "11:00",
+      "locationId": "training_room",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "12:00",
+      "to": "17:00",
+      "locationId": "living_room",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "17:30",
+      "to": "22:00",
+      "locationId": "greenhouse",
+      "base": "default"
+    }
+  ],
+  "preferredRestTime": {
+    "from": "22:00",
+    "to": "06:00"
+  }
+}

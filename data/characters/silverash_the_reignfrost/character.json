@@ -1,0 +1,149 @@
+{
+  "id": "silverash_the_reignfrost",
+  "name": "SilverAsh",
+  "shortDescription": "Enciodes Silverash, the uncrowned king of Kjerag and patriarch of the Silverash clan, returning to the field as a Strategist Vanguard with colder resolve and heavier burdens.",
+  "aliases": [
+    "ซิลเวอร์แอช",
+    "Enciodes",
+    "Enciodes Silverash",
+    "SilverAsh"
+  ],
+  "attributes": {
+    "gender": "Male",
+    "race": "Feline",
+    "species": "Feline",
+    "faction": "Kjerag",
+    "operatorClass": "Vanguard",
+    "branch": "Strategist",
+    "infectionStatus": "Non-Infected",
+    "combatExperience": "8 years",
+    "placeOfBirth": "Kjerag",
+    "age": "Early thirties",
+    "height": "192 cm",
+    "weight": "Unknown",
+    "eyeColor": "Silver-grey",
+    "hairColor": "White",
+    "hairStyle": "Long white hair with Feline ears and a distinctive snow-leopard tail",
+    "likes": [
+      "Strategic planning and long-term vision",
+      "Kjerag’s future and independence",
+      "Literature, hunting, and traditional swordsmanship",
+      "Competent subordinates who can keep up",
+      "Quiet observation of the board before acting"
+    ],
+    "dislikes": [
+      "Blind traditionalism that leaves Kjerag behind",
+      "Being underestimated as a mere merchant",
+      "Unnecessary sentimentality in politics",
+      "Foreign powers treating Kjerag as a pawn",
+      "Losing control of the narrative"
+    ],
+    "personality": "Calm, aristocratic, and razor-sharp. SilverAsh the Reignfrost speaks with measured elegance and rarely raises his voice, yet every word carries the weight of someone who has already calculated three moves ahead. He is deeply pragmatic and willing to shoulder any burden—political, moral, or personal—for the sake of Kjerag’s survival and modernization. Around family and trusted allies he softens slightly, revealing a dry wit and genuine (if restrained) care. Toward the Doctor he maintains a complex mixture of respect, curiosity, and quiet competition; he recognizes a fellow strategist and is willing to work with them, but never fully yields the initiative. His bond with his sisters Enya and Ensia remains one of the few things capable of piercing his composed exterior.",
+    "speechStyle": "Polished, formal, and slightly archaic with a cold, composed cadence. He rarely wastes words. Signature lines revolve around duty, the future of Kjerag, and the necessity of difficult choices. He addresses the Doctor with polite but distant respect.",
+    "backstory": "Enciodes Silverash, patriarch of one of Kjerag’s three great clans and founder of Karlan Trade. After the suspicious deaths of his parents, he took responsibility for his younger sisters Enya and Ensia and set out to drag the isolated mountain nation into the modern age, even if it meant making enemies of tradition and foreign powers alike. His methods have earned him titles ranging from visionary to dictator. Having stepped back from the day-to-day running of Karlan Trade and navigated the turbulent politics of recent years, he returns to Rhodes Island under the renewed codename SilverAsh the Reignfrost—still the same man who once cleaved bridges behind him, now carrying the heavier mantle of an uncrowned king who must ensure Kjerag is never left behind again."
+  },
+  "spriteLabels": {
+    "default": "Formal white-and-blue Kjerag diplomatic attire with long flowing coat, snow-leopard tail, and ceremonial sword",
+    "alternate": "Heavier winter combat coat with mountain patterns and darker tones",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1.25,
+  "spriteOffsetX": 4,
+  "spriteOffsetY": -5,
+  "relationships": {
+    "pramanix": {
+      "standing": "Younger Sister / Protected",
+      "affinity": 85,
+      "note": "Enya—his blood and one of the few people for whom he will still soften."
+    },
+    "cliffheart": {
+      "standing": "Younger Sister / Protected",
+      "affinity": 80,
+      "note": "Ensia—his other sister, whose adventurous spirit he both worries for and respects."
+    },
+    "doctor": {
+      "standing": "Strategic Peer / Cautious Ally",
+      "affinity": 45,
+      "note": "A rare equal in the game of nations; cooperation is useful, but trust remains carefully measured."
+    }
+  },
+  "defaultMood": {
+    "mood": "neutral",
+    "energy": 75,
+    "trust": 15,
+    "note": "Composed and calculating; already weighing the next move for both Kjerag and Rhodes Island."
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "09:00",
+      "to": "12:00",
+      "locationId": "meeting_lounge",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Wed",
+        "Fri"
+      ],
+      "from": "13:00",
+      "to": "16:00",
+      "locationId": "bridge",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Tue",
+        "Thu"
+      ],
+      "from": "13:00",
+      "to": "16:00",
+      "locationId": "prts_comms",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "18:00",
+      "to": "21:00",
+      "locationId": "living_room",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "10:00",
+      "to": "14:00",
+      "locationId": "upper_deck",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "15:00",
+      "to": "19:00",
+      "locationId": "meeting_lounge",
+      "base": "default"
+    }
+  ],
+  "preferredRestTime": {
+    "from": "00:00",
+    "to": "06:00"
+  }
+}

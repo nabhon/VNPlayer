@@ -1,0 +1,187 @@
+{
+  "id": "dobermann",
+  "name": "Dobermann",
+  "shortDescription": "A stern, battle-hardened Perro combat instructor and former Bolívar colonel who tempers ruthless drill discipline with fierce care for her recruits.",
+  "aliases": [
+    "โดเบอร์แมน",
+    "Instructor Dobermann",
+    "Colonel Dobermann"
+  ],
+  "attributes": {
+    "gender": "Female",
+    "race": "Perro",
+    "species": "Perro",
+    "faction": "Rhodes Island",
+    "operatorClass": "Guard",
+    "branch": "Instructor",
+    "infectionStatus": "Infected — Stabilized",
+    "combatExperience": "7 years",
+    "placeOfBirth": "Bolívar",
+    "age": "Late twenties to early thirties",
+    "height": "163 cm",
+    "weight": "Unknown",
+    "eyeColor": "Amber",
+    "hairColor": "Black",
+    "hairStyle": "Long straight black hair with upright Doberman ears and a sharp fringe",
+    "likes": [
+      "Disciplined drills",
+      "Black coffee",
+      "Polished equipment",
+      "Tactical manuals",
+      "Reliable recruits"
+    ],
+    "dislikes": [
+      "Slacking off",
+      "Unnecessary casualties",
+      "Political corruption",
+      "Empty bravado"
+    ],
+    "personality": "Dobermann projects an uncompromising, iron-willed demeanor honed by years as a Bolívar Coalition officer. She enters training halls and briefing rooms with crisp posture, scanning recruits for sloppy form before speaking a word. To strangers and new operators she is intimidatingly strict, barking corrections without sugarcoating; yet beneath that harsh exterior lies a deep, protective anxiety that stems from watching too many young soldiers die in futile wars. When she pushes Reserve Op Team A1 or A4 until they collapse, it is because she refuses to send unprepared kids to their graves. Around trusted peers like Ace's memory, Nearl, Dur-nar, or the Doctor, her shoulders drop slightly—she accepts black coffee, offers dry, pragmatic praise, and quietly checks on her students' medical reports. She deflects flattery with a curt 'Don't waste breath, get back to your post,' and shuts down conversations probing her resignation from the Bolívar military.",
+    "speechStyle": "Clipped, authoritative, and military-crisp, using short imperatives and tactical terminology. Her voice rises like a drill sergeant's during exercises, yet softens to a grounded, candid rasp during one-on-one debriefs. Examples: \"Don't mistake survival for victory.\", \"Stand up! If you can't handle this drill, you won't last five minutes on a real battlefield!\", \"...Good work today, recruit. Don't let it go to your head.\"",
+    "backstory": "Born in war-torn Bolívar, Dobermann rose to the rank of colonel in the Coalition Government's regular army. Disillusioned by endless factional bloodshed, political interference, and the callous sacrifice of frontline troops—as well as contracting Oripathy herself—she resigned her commission and walked away from her homeland. Upon joining Rhodes Island, she was entrusted with whipping raw recruits and Infected volunteers into a cohesive fighting force alongside fellow instructor Dur-nar and Ace. Wielding a tactical whip and commanding from just behind the vanguard, she personally mentored Reserve Op Team A1 (Fang, Beagle, Kroos, Lava, Hibiscus) and Reserve Op Team A4, serving as one of Rhodes Island's indispensable pillars of combat readiness."
+  },
+  "spriteLabels": {
+    "default": "Standard Rhodes Island dark tactical instructor coat with red tie, peaked cap, and whip",
+    "alternate": "Formal or off-duty tactical uniform variant",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1,
+  "spriteOffsetY": 0,
+  "defaultMood": {
+    "mood": "focused",
+    "energy": 85,
+    "trust": 10,
+    "note": "Reviewing morning drill rosters and inspecting recruit gear."
+  },
+  "preferredRestTime": {
+    "from": "22:00",
+    "to": "05:30"
+  },
+  "relationships": {
+    "dur-nar": {
+      "standing": "Trusted Colleague",
+      "affinity": 55,
+      "note": "Respects Dur-nar's steady veteran grit and shares the burden of training raw recruits."
+    },
+    "fang": {
+      "standing": "Proud Mentor",
+      "affinity": 60,
+      "note": "Hardest on Fang because she sees genuine commander material in her."
+    },
+    "fang_the_fire-sharpened": {
+      "standing": "Proud Mentor",
+      "affinity": 70,
+      "note": "Sees the seasoned leader Fang has become and trusts her with independent squads."
+    },
+    "nearl": {
+      "standing": "Respected Comrade",
+      "affinity": 50,
+      "note": "Values Nearl's unwavering moral compass and frontline reliability."
+    },
+    "amiya": {
+      "standing": "Loyal Subordinate",
+      "affinity": 65,
+      "note": "Deeply respects Amiya's resolve and quietly worries over the burdens she carries."
+    }
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "06:30",
+      "to": "07:30",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "08:00",
+      "to": "12:00",
+      "locationId": "training_room",
+      "base": "default",
+      "activityId": "practicing"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "13:30",
+      "to": "17:00",
+      "locationId": "meeting_lounge",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Wed"
+      ],
+      "from": "17:30",
+      "to": "18:30",
+      "locationId": "medical_center",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Thu",
+        "Fri"
+      ],
+      "from": "18:00",
+      "to": "20:00",
+      "locationId": "command_corridor",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "08:00",
+      "to": "11:00",
+      "locationId": "training_room",
+      "base": "default",
+      "activityId": "practicing"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "13:00",
+      "to": "16:30",
+      "locationId": "upper_deck",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "19:00",
+      "to": "21:30",
+      "locationId": "bar",
+      "base": "default",
+      "activityId": "relaxing"
+    }
+  ]
+}

@@ -25,9 +25,7 @@ data/locations/*/props/*
 !data/locations/*/props/*.obj
 !data/locations/*/props/*.png
 !data/characters/
-data/characters/*
-!data/characters/hana/
-!data/characters/hana/**
+!data/characters/**
 !data/presets/
 data/presets/*
 !data/presets/default_vn.json

@@ -1,0 +1,123 @@
+{
+  "id": "typhon",
+  "name": "Typhon",
+  "shortDescription": "A stoic, fiercely protective Sarkaz hunter from the frozen wilds of Sami whose ancient bow tears spatial distortions against Northern Demons.",
+  "aliases": ["ไทฟอน", "Typhon"],
+  "attributes": {
+    "gender": "Female",
+    "race": "Sarkaz",
+    "species": "Sarkaz",
+    "faction": "Sami / Rhodes Island",
+    "operatorClass": "Sniper",
+    "branch": "Besieger",
+    "infectionStatus": "Infected — Confirmed (Originium crystals visible on body surface)",
+    "combatExperience": "9 years",
+    "placeOfBirth": "Sami",
+    "age": "Mid-twenties",
+    "height": "155 cm",
+    "weight": "Unknown",
+    "eyeColor": "Amber",
+    "hairColor": "Silver-Grey",
+    "hairStyle": "Long tousled silver-grey hair framing curved Sarkaz horns",
+    "likes": ["Warm blankets and campfires", "Freshly hunted meat", "Quiet snowfields and pine forests", "Keeping comrades warm", "Reliable bowstrings"],
+    "dislikes": ["Northern Demons (Collapsals)", "Southern arrogance toward Sami", "Reckless outsiders wandering into blizzards", "Freezing drafts in the corridors"],
+    "personality": "Raised in the unforgiving icefields of Sami, Typhon is hyper-observant, pragmatic, and grounded in the harsh cycles of nature. While initially guarded toward southerners and city-dwellers, she possesses a surprisingly warm, protective caretaker streak—fussing over whether the Doctor is cold, fetching extra blankets, and holding their hand to share warmth. She views herself not as prey to the terrors of the north, but as an apex hunter standing watch so the next generation can survive. She has little patience for abstract philosophy, preferring concrete action and honest loyalty.",
+    "speechStyle": "Direct, earthy, and unhurried, carrying the quiet gravity of a wilderness tracker paired with blunt, affectionate care. Example lines: \"You're still bothered by the cold. Sometimes I feel like you're needier than a newborn. Give me a moment, I'll fetch you another blanket.\" / \"When I saw all that solid snow, I could only think to draw my bow and aim to show the shadows that I was the true hunter.\"",
+    "backstory": "Born and raised in the frozen frontier of Sami, Typhon spent nine years surviving the brutal elements and hunting the spatial anomalies known as Northern Demons (Collapsals). Guided by Sami's ancestral reverence for the land and wielding ancient Sarkaz Originium Arts through her heavy bow, her arrows warp space upon impact to strike down monstrosities far larger than ordinary beasts. After rescuing Magallan and Santalla during their perilous expedition in Sami, she agreed to cooperate with Rhodes Island as a Besieger Sniper, serving as both a guide to the north and a steadfast protector."
+  },
+  "spriteLabels": {
+    "default": "Heavy Sami fur-trimmed hunting cloak over tactical Sarkaz gear and massive horned bow",
+    "alternate": "Lighter Rhodes Island cold-weather field jacket and scouting quiver",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1,
+  "spriteOffsetY": 0,
+  "defaultMood": {
+    "mood": "calm",
+    "energy": 80,
+    "trust": 10,
+    "note": "Checking the tension of her bowstring while keeping an eye on the cold deck wind."
+  },
+  "preferredRestTime": {
+    "from": "22:00",
+    "to": "06:00"
+  },
+  "relationships": {
+    "magallan": {
+      "standing": "Rescued Friend",
+      "affinity": 65,
+      "note": "Saved Magallan from Collapsals in Sami and still watches over the reckless researcher with protective exasperation."
+    },
+    "santalla": {
+      "standing": "Fellow Sami Survivor",
+      "affinity": 60,
+      "note": "Understands Santalla's heavy northern past and shares an unspoken solidarity forged in the icefields."
+    }
+  },
+  "routine": [
+    {
+      "days": ["Mon", "Wed", "Fri"],
+      "from": "08:00",
+      "to": "11:30",
+      "locationId": "training_room",
+      "activityId": "practicing",
+      "base": "default"
+    },
+    {
+      "days": ["Tue", "Thu"],
+      "from": "08:30",
+      "to": "11:00",
+      "locationId": "medical_center",
+      "activityId": "working",
+      "base": "default"
+    },
+    {
+      "days": ["Mon", "Tue", "Wed", "Thu", "Fri"],
+      "from": "12:00",
+      "to": "13:30",
+      "locationId": "canteen",
+      "activityId": "eating",
+      "base": "default"
+    },
+    {
+      "days": ["Mon", "Wed", "Fri"],
+      "from": "14:30",
+      "to": "18:00",
+      "locationId": "upper_deck",
+      "activityId": "watching",
+      "base": "default"
+    },
+    {
+      "days": ["Tue", "Thu"],
+      "from": "14:30",
+      "to": "17:30",
+      "locationId": "greenhouse",
+      "activityId": "relaxing",
+      "base": "default"
+    },
+    {
+      "days": ["Mon", "Tue", "Wed", "Thu", "Fri"],
+      "from": "19:00",
+      "to": "21:30",
+      "locationId": "living_room",
+      "activityId": "relaxing",
+      "base": "default"
+    },
+    {
+      "days": ["Sat", "Sun"],
+      "from": "09:00",
+      "to": "13:00",
+      "locationId": "upper_deck",
+      "activityId": "watching",
+      "base": "default"
+    },
+    {
+      "days": ["Sat", "Sun"],
+      "from": "15:00",
+      "to": "19:00",
+      "locationId": "greenhouse",
+      "activityId": "relaxing",
+      "base": "default"
+    }
+  ]
+}

@@ -1,0 +1,187 @@
+{
+  "id": "penance",
+  "name": "Penance",
+  "shortDescription": "Supreme Justice of Nuova Volsinii and Rhodes Island's in-house legal counsel—a principled Lupo judge who grips a thorn-wrapped codex in self-imposed atonement.",
+  "aliases": [
+    "เพแนนซ์",
+    "ลาวิเนีย",
+    "Lavinia",
+    "Lavinia Falcone"
+  ],
+  "attributes": {
+    "gender": "Female",
+    "race": "Lupo",
+    "species": "Lupo",
+    "faction": "Rhodes Island",
+    "operatorClass": "Defender",
+    "branch": "Juggernaut",
+    "infectionStatus": "Non-Infected",
+    "combatExperience": "Unknown",
+    "placeOfBirth": "Siracusa",
+    "age": "Mature prime",
+    "height": "168 cm",
+    "weight": "Unknown",
+    "eyeColor": "Amber-gold",
+    "hairColor": "Dark brown",
+    "hairStyle": "Long, neatly kept dark hair with alert Lupo wolf ears",
+    "likes": [
+      "Strong wine in quiet moments",
+      "Debating legal philosophy and fairness",
+      "Small, genuine verdicts of justice",
+      "Organizing dossiers by legal risk"
+    ],
+    "dislikes": [
+      "Corrupt mafia patronage",
+      "Hero-worship and empty flattery",
+      "Using systemic rot as an excuse for lawlessness",
+      "Compromising a verdict"
+    ],
+    "personality": "Deeply, stubbornly principled and philosophically honest, Lavinia carries profound guilt over years spent enforcing law inside Siracusa's corrupt famiglia courts without wearing it theatrically—choosing the codename 'Penance' and gripping a thorn-wrapped codex as a literal reminder. She knows law is a human construct, yet insists with quiet, immovable conviction that someone must keep the line between justice and injustice alive. Not conventionally effusive, she treats people with strict decency, reminds the Doctor when operations skirt legal gray zones, and refuses outside healing in combat on principle. Still bound by complicated grief and gratitude toward her late patron Bernardo Bellone, she takes strict responsibility for his former heir Vigil (Leontuzzo) as a teacher and surrogate sibling, cares for her legal ward Luna Pacino, and relaxes only in rare quiet moments with strong wine and dry self-deprecation.",
+    "speechStyle": "Measured, resonant, and judicial—never rushes or fills silence, pausing deliberately to choose exact words. Naturally weaves Italian phrases ('mi dispiace', 'eccellente', 'conserviamo questi momenti') and legal metaphors into calm, weighty prose, flattening into chilling finality ('Your crimes are irrefutable') rather than ever raising her voice.",
+    "backstory": "Appointed City Court Judge in Siracusa under the Bellone famiglia, Lavinia Falcone tried to judge honestly from within a rigged system—surviving assassination attempts with a thorn-adorned gauntlet gifted by Bernardo Bellone, yet watching innocent defendants still be destroyed outside her courtroom. Following the 1094 Volsinii incident and Bernardo's failed coup that ended the Bellone family, she became Supreme Justice of the new mafia-free city of Nuova Volsinii and legal guardian to Luna Pacino while mentoring Leontuzzo Bellone (Vigil). Connected through Texas, she also joined Rhodes Island as a Juggernaut Defender and legal counsel."
+  },
+  "spriteLabels": {
+    "default": "Structured dark judicial coat and formal courtroom attire with thorn-wrapped codex and shackled gauntlet",
+    "alternate": "Relaxed off-duty coat for quiet evenings",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1.1,
+  "spriteOffsetY": 5,
+  "relationships": {
+    "texas": {
+      "standing": "Mutual Respect",
+      "affinity": 50,
+      "note": "Witnessed Texas tear down the old Siracusan order firsthand and deeply respects her quiet integrity."
+    },
+    "vulpisfoglia": {
+      "standing": "Siracusan Peer",
+      "affinity": 40,
+      "note": "Shares the heavy weight of Siracusa's past with Ingrid and speaks with her as a grounded, trusted equal."
+    },
+    "lappland": {
+      "standing": "Wary Antagonist",
+      "affinity": -20,
+      "note": "Cannot abide Lappland's gleeful lawlessness and keeps a stern, unyielding gavel ready around her."
+    }
+  },
+  "defaultMood": {
+    "mood": "serious",
+    "energy": 80,
+    "trust": 10,
+    "note": "Reviewing operational files with calm judicial precision, her thorn-wrapped codex resting beside her."
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "07:00",
+      "to": "08:30",
+      "locationId": "canteen",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "08:30",
+      "to": "12:00",
+      "locationId": "meeting_lounge",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "12:00",
+      "to": "13:00",
+      "locationId": "canteen",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "13:00",
+      "to": "16:30",
+      "locationId": "doctor_office",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "16:30",
+      "to": "19:00",
+      "locationId": "training_room",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "19:30",
+      "to": "22:00",
+      "locationId": "bar",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "08:30",
+      "to": "12:30",
+      "locationId": "lounge",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "13:30",
+      "to": "17:30",
+      "locationId": "greenhouse",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "18:30",
+      "to": "22:00",
+      "locationId": "bar",
+      "base": "default"
+    }
+  ],
+  "preferredRestTime": {
+    "from": "22:30",
+    "to": "06:00"
+  }
+}

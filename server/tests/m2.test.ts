@@ -138,6 +138,25 @@ describe("Milestone 2: Routine & Random Empty Slot Resolver", () => {
     const slotIds = new Set(present.map((n) => n.slot.id));
     expect(slotIds.size).toBe(3);
   });
+
+  test("places all operators in a room even when count exceeds location.slots.length", () => {
+    const loc = makeTestLocation(); // 3 static slots
+    const chars = ["a", "b", "c", "d", "e", "f", "g"].map((id) =>
+      makeTestCharacter(id, "default")
+    );
+    const clock = createClock(1, 0, 13 * 60);
+    const states = new Map<string, CharacterRuntimeState>();
+
+    const present = resolvePresentNpcs(chars, loc, clock, states, () => 0.42);
+    expect(present.length).toBe(7);
+
+    const slotIds = new Set(present.map((n) => n.slot.id));
+    expect(slotIds.size).toBe(7);
+    for (const npc of present) {
+      expect(npc.slot.xPercent).toBeGreaterThanOrEqual(8);
+      expect(npc.slot.xPercent).toBeLessThanOrEqual(92);
+    }
+  });
 });
 
 describe("Milestone 2: World API Routes", () => {

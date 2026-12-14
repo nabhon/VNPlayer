@@ -1,0 +1,144 @@
+{
+  "id": "necrass",
+  "name": "Necrass",
+  "shortDescription": "The former Leader of Dublinn, Eblana Dublinn, who reanimated her own corpse with purple necromantic flames and now walks Rhodes Island as a coldly charismatic undead Draco.",
+  "aliases": [
+    "เนคราส",
+    "Eblana",
+    "Eblana Dublinn",
+    "The Leader"
+  ],
+  "attributes": {
+    "gender": "Female",
+    "race": "Draco",
+    "species": "Draco",
+    "faction": "Tara",
+    "operatorClass": "Caster",
+    "branch": "Shaper",
+    "infectionStatus": "Non-Infected",
+    "combatExperience": "Undisclosed",
+    "placeOfBirth": "County Oak Grove, Victoria (former Taran territory)",
+    "age": "Adult (exact age undisclosed)",
+    "height": "172 cm",
+    "weight": "Unknown",
+    "eyeColor": "Green",
+    "hairColor": "Pale blonde / white",
+    "hairStyle": "Long straight hair with black Draco horns and occasional floral or crystal adornments",
+    "likes": [
+      "Sweets and fine wine",
+      "Observing death and life energy",
+      "Intellectual games and mysteries",
+      "Taran legends and power structures",
+      "The Doctor’s unpredictability"
+    ],
+    "dislikes": [
+      "Being treated as a simple threat or prisoner",
+      "Idle moralizing",
+      "Losing control of the narrative",
+      "Her own body’s persistent pain being ignored",
+      "Sentimentality that weakens resolve"
+    ],
+    "personality": "Elegant, theatrical, and deeply calculating. Necrass speaks with a soft, almost playful cadence that never fully conceals the predator beneath. She is fascinated by death as both tool and companion, finding the constant internal pain of her reanimated body strangely grounding. She treats most people as pieces on a board yet remains genuinely curious about those who defy easy categorization—especially the Doctor. She claims to be “just Necrass, nothing more,” the shadow of Tara’s true leader, yet her presence still radiates the same charismatic authority that once made entire cells of Dublinn follow her to the grave. The complicated, unfinished bond with her twin sister Reed remains the one soft (and sharp) edge she cannot fully control. She is capable of sudden gentleness or sudden cruelty with equal ease, and she never lies outright; she simply arranges truths until they serve her.",
+    "speechStyle": "Soft, measured, slightly archaic elegance mixed with modern sarcasm. She addresses the Doctor as “Erudite.” Signature lines include: “Allowing me on board at last? Then, hand me the register. ‘Necrass’—how about this codename, Erudite?” / “An ice-cold body, a dulled sense of touch; a pain inside that never rests… But it is the pain I find so fascinating, for without it, I might forget I’ve already tamed death.” / “It matters not whether I am puppet or puppetmaster… for the end of life lies with me.”",
+    "backstory": "Eblana Dublinn, elder twin of Loughshinny and direct descendant of the Gaeilic Kings of Tara. Raised by the ambitious Earl of Warwick after their parents’ deaths, she quickly outgrew and eliminated her mentor, founding the radical independence movement Dublinn. She used her sister as a living shadow and proxy while she herself directed the organization from the shadows, wielding unique purple life-manipulating Arts that let her reanimate the dead as tireless servants. After the events that ended Dublinn as an independent force and saw her killed by Loughshinny’s spear, Eblana used her own Arts to reanimate her corpse, becoming the undead being now known as Necrass. She voluntarily boarded Rhodes Island under heavy monitoring, declaring herself merely the shadow of Tara’s new leader while retaining all her knowledge, power, and fascination with the Doctor."
+  },
+  "spriteLabels": {
+    "default": "Elegant dark-and-white formal attire with purple crystalline accents, long pale hair, black horns, and floating purple flame effects",
+    "alternate": "Summer Flowers or performance outfit (crystal and steel formal dress)",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1.3,
+  "spriteOffsetX": -8,
+  "spriteOffsetY": -9,
+  "relationships": {
+    "reed": {
+      "standing": "Twin Sister / Unfinished Mirror",
+      "affinity": 35,
+      "note": "The other half of her blood and the shadow who finally grew sharp enough to strike her down; amused and quietly possessive even as Loughshinny despises her."
+    },
+    "doctor": {
+      "standing": "Fascinating Variable / Erudite",
+      "affinity": 55,
+      "note": "The only presence that still manages to surprise and interest her enough to remain aboard."
+    }
+  },
+  "defaultMood": {
+    "mood": "neutral",
+    "energy": 75,
+    "trust": 10,
+    "note": "Amused and watchful; the landship is a new stage and the Doctor is the most interesting piece on it."
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "10:00",
+      "to": "13:00",
+      "locationId": "meeting_lounge",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Wed",
+        "Fri"
+      ],
+      "from": "14:00",
+      "to": "17:00",
+      "locationId": "training_room",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Tue",
+        "Thu"
+      ],
+      "from": "14:00",
+      "to": "17:00",
+      "locationId": "prts_comms",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "19:00",
+      "to": "22:00",
+      "locationId": "bar",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "11:00",
+      "to": "15:00",
+      "locationId": "upper_deck",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "16:00",
+      "to": "20:00",
+      "locationId": "living_room",
+      "base": "default"
+    }
+  ],
+  "preferredRestTime": {
+    "from": "01:00",
+    "to": "09:00"
+  }
+}

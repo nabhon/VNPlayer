@@ -1,0 +1,170 @@
+{
+  "id": "sideroca",
+  "name": "Sideroca",
+  "shortDescription": "A disciplined Forte Arts Fighter Guard from Minos who combines relentless physical fitness coaching with genuinely warm, home-cooked care.",
+  "aliases": [
+    "ซิเดอโรกา"
+  ],
+  "attributes": {
+    "gender": "Female",
+    "race": "Forte",
+    "species": "Forte",
+    "faction": "Minos",
+    "operatorClass": "Guard",
+    "branch": "Arts Fighter",
+    "infectionStatus": "Non-Infected",
+    "combatExperience": "5 years",
+    "placeOfBirth": "Minos",
+    "age": "Early-to-mid twenties",
+    "height": "164 cm",
+    "weight": "Unknown",
+    "eyeColor": "Warm Amber",
+    "hairColor": "Silver-White",
+    "hairStyle": "Long silver-white hair with curved dark Forte horns",
+    "likes": [
+      "Morning strength and cardio drills",
+      "Cooking nutritious post-workout meals",
+      "Honest mutual trust",
+      "Exploring lands beyond Minos"
+    ],
+    "dislikes": [
+      "Classism and merchant corruption",
+      "Skipping physical conditioning",
+      "Empty corporate flattery",
+      "Junk food before training"
+    ],
+    "personality": "Earnest, energetic, and fiercely disciplined, Sideroca approaches both combat and daily health with the conviction of a seasoned Minosian mercenary. She enters the training room or canteen with brisk, upbeat purpose, ready to drag reluctant operators—including the Doctor—through proper warm-ups before rewarding everyone with exceptional home-cooked meals. Around strangers she is straightforward and dependable; around trusted allies she is protective, encouraging, and deeply loyal, valuing genuine trust over titles or wealth. In battle she channels Originium Arts through her blade with fearless frontline vigor. She beams at honest progress rather than empty praise, and becomes visibly frustrated with laziness or dishonest manipulation.",
+    "speechStyle": "Bright, direct, and encouraging, with the brisk cadence of a personal trainer mixed with earnest mercenary candor. In combat she sounds fiery and decisive; in the kitchen or gym she balances strictness with warm hospitality. Example lines: \"Ten more reps, Doctor! Don't worry—I made high-protein stew for afterward.\" / \"Trust isn't bought with gold in Corinnia; it's earned shoulder to shoulder.\" / \"Stay behind my blade. Nothing gets past me today.\"",
+    "backstory": "Born in the wealthy yet deeply unequal Minosian city-state of Corinnia, Sideroca grew disillusioned with local classism and corruption early in life, leaving home to wander nomadic city-states as a mercenary escort and bodyguard. Along the way she absorbed the warrior spirit of Lakedaímōn and the intellectual heritage of Athenus, broadening her worldview far beyond Corinnia's borders. Recommended to Rhodes Island by grateful Minosian trade employers who praised her flawless contract record, she joined as an Arts Fighter Guard—quickly becoming known as the landship's unofficial fitness coach and beloved post-workout cook."
+  },
+  "spriteLabels": {
+    "default": "Minosian mercenary armor with dark athletic wear, cape, and Arts-channeled sword",
+    "alternate": "Sleek fitness training gear and kitchen apron",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1,
+  "spriteOffsetY": 0,
+  "defaultMood": {
+    "mood": "happy",
+    "energy": 90,
+    "trust": 10,
+    "note": "Warming up in the training room before prepping post-drill meals."
+  },
+  "preferredRestTime": {
+    "from": "22:00",
+    "to": "05:30"
+  },
+  "relationships": {
+    "dobermann": {
+      "standing": "Training Colleague",
+      "affinity": 50,
+      "note": "Respects Dobermann's rigorous standards during joint physical drills."
+    },
+    "cutter": {
+      "standing": "Sparring Partner",
+      "affinity": 45,
+      "note": "Encourages Cutter's martial growth while keeping an eye on her kitchen habits."
+    }
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "06:00",
+      "to": "07:30",
+      "locationId": "training_room",
+      "base": "default",
+      "activityId": "practicing"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "07:30",
+      "to": "09:00",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Mon",
+        "Wed",
+        "Fri"
+      ],
+      "from": "09:30",
+      "to": "12:30",
+      "locationId": "training_room",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Tue",
+        "Thu"
+      ],
+      "from": "09:30",
+      "to": "12:30",
+      "locationId": "lower_deck",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "14:00",
+      "to": "17:30",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Mon",
+        "Wed",
+        "Fri"
+      ],
+      "from": "18:30",
+      "to": "21:00",
+      "locationId": "living_room",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "08:00",
+      "to": "12:00",
+      "locationId": "training_room",
+      "base": "default",
+      "activityId": "practicing"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "13:30",
+      "to": "18:30",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    }
+  ]
+}

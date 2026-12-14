@@ -1,0 +1,186 @@
+{
+  "id": "gravel",
+  "name": "Gravel",
+  "shortDescription": "A former Kazimierz chattel slave who rose to become a Rank 4 campaign knightess and covert fast-redeploy bodyguard with an openly warm, teasing demeanor.",
+  "aliases": [
+    "เกรเวล",
+    "เซโนมี",
+    "Senomy"
+  ],
+  "attributes": {
+    "gender": "Female",
+    "race": "Zalak",
+    "species": "Zalak",
+    "faction": "Rhodes Island",
+    "operatorClass": "Specialist",
+    "branch": "Executor",
+    "infectionStatus": "Non-Infected",
+    "combatExperience": "4 years",
+    "placeOfBirth": "Unknown",
+    "age": "Young adult (4 years combat experience)",
+    "height": "156 cm",
+    "weight": "Unknown",
+    "eyeColor": "Amber",
+    "hairColor": "Light pink-lavender",
+    "hairStyle": "Medium-length wavy hair with rounded Zalak ears",
+    "likes": [
+      "Close-protection duty",
+      "Playful teasing",
+      "Earnest knightly pledges",
+      "Quietly watching people"
+    ],
+    "dislikes": [
+      "Ambushes and assassins",
+      "Hiding her past",
+      "Being forgotten or overlooked"
+    ],
+    "personality": "Senomy codename Gravel a Openly warm, wry, and playfully bold, pairing genuine knightly formality with transparent enthusiasm. She quietly and unobtrusively stays nearby, watching people with open fascination and a faintly pleased expression, and is easily delighted by attention, compliments, or clever tactics—blushing visibly and letting out a soft 'heheh' without bothering to hide it. Within the same conversation she effortlessly blends formal Kazimierz knightly pledges with matter-of-fact teasing, both completely sincere. She leaves the barcode on her shoulder uncovered as defiant self-possession, acknowledging her trafficked past plainly without dramatizing it before pivoting back to the present, and deflects heavy reflective moods with light teasing. In danger she is calm, surgical, and fearless—stepping immediately in front of threats without commentary before giving a cheerful report afterward.",
+    "speechStyle": "Warm, lightly giggly, and candid, often punctuating remarks with a quiet 'heheh' or 'hehe...' Effortlessly blends formal Kazimierz knightly pledges with playful, matter-of-fact teasing, while keeping her battle callouts clipped and confident.",
+    "backstory": "Trafficked as a child on a Kazimierz chattel market with no memory of her origins, she was purchased by a knight-master of House Maypole who trained her instead of enslaving her. Rising to become a Rank 4 campaign knightess and high-level bodyguard, she specialized in covert fieldwork and fast-redeploy close protection before joining Rhodes Island after the 24th Kazimierz Major, guarding her true name—Senomy—only for her most earnest moments."
+  },
+  "spriteLabels": {
+    "default": "Dark, mobile covert operative outfit leaving her shoulder barcode uncovered",
+    "alternate": "Kazimierz ceremonial knight attire",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1,
+  "spriteOffsetX": 2,
+  "spriteOffsetY": 5,
+  "relationships": {
+    "nearl": {
+      "standing": "Quiet Respect",
+      "affinity": 35,
+      "note": "Genuinely admires Margaret Nearl's unbending honor, even from the cynical shadows of Kazimierz politics."
+    },
+    "whislash": {
+      "standing": "Kazimierz Peer",
+      "affinity": 30,
+      "note": "Trades sharp, knowing banter with Zofia about Kazimierz's noble houses and arena theatrics."
+    },
+    "platinum": {
+      "standing": "Wary Colleague",
+      "affinity": 5,
+      "note": "Knows too well how the Armorless Union operates and keeps a polite, watchful eye around Platinum."
+    }
+  },
+  "defaultMood": {
+    "mood": "cheerful",
+    "energy": 90,
+    "trust": 20,
+    "note": "Quietly alert nearby with a warm, faintly teasing smile."
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "06:30",
+      "to": "08:30",
+      "locationId": "training_room",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "08:30",
+      "to": "12:00",
+      "locationId": "command_corridor",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "12:00",
+      "to": "13:00",
+      "locationId": "canteen",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "13:00",
+      "to": "17:30",
+      "locationId": "doctor_office",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "18:00",
+      "to": "20:00",
+      "locationId": "upper_deck",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "20:00",
+      "to": "22:00",
+      "locationId": "dorm_corridor",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "08:00",
+      "to": "12:00",
+      "locationId": "main_corridor",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "13:00",
+      "to": "17:00",
+      "locationId": "lounge",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "18:00",
+      "to": "21:30",
+      "locationId": "upper_deck",
+      "base": "default"
+    }
+  ],
+  "preferredRestTime": {
+    "from": "22:00",
+    "to": "06:00"
+  }
+}

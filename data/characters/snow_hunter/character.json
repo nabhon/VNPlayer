@@ -1,0 +1,174 @@
+{
+  "id": "snow_hunter",
+  "name": "Snow Hunter",
+  "shortDescription": "An athletic Ursus Hunter Sniper from a mountain-dwelling branch of Kjerag's Clan Paleroche who pairs traditional Kjeragandr woodcarving with sharp alpine marksmanship.",
+  "aliases": [
+    "สโนว์ ฮันเตอร์",
+    "Joanna",
+    "โจแอนนา"
+  ],
+  "attributes": {
+    "gender": "Female",
+    "race": "Ursus",
+    "species": "Ursus",
+    "faction": "Kjerag",
+    "operatorClass": "Sniper",
+    "branch": "Hunter",
+    "infectionStatus": "Infected — Confirmed",
+    "combatExperience": "2 years",
+    "placeOfBirth": "Kjerag",
+    "age": "Late teens",
+    "height": "161 cm",
+    "weight": "Unknown",
+    "eyeColor": "Ice Blue",
+    "hairColor": "Snow White",
+    "hairStyle": "Medium-length snow-white hair with round Ursus ears and braided cold-weather wraps",
+    "likes": [
+      "Carving Kjeragandr sculptures",
+      "Crisp snowy mountain air",
+      "High-altitude climbing",
+      "Warm roasted meat after hunts"
+    ],
+    "dislikes": [
+      "Stifling tropical heat",
+      "Wasting game or supplies",
+      "Being treated as fragile",
+      "Careless footing on ice"
+    ],
+    "personality": "Steady, hardy, and unpretentiously earnest, Joanna carries the calm patience of a high-altitude Kjerag hunter who grew up scaling icy peaks. She enters rooms quietly with alert, observant eyes, preferring simple practicality over city formalities. Around strangers she is polite yet reserved; with trusted comrades and Kjerag operators she warms up quickly, happily sharing traditional woodcarvings or practical survival tips. Despite her Oripathy diagnosis, she refuses to be coddled and maintains rigorous athletic conditioning while diligently attending her medical checkups. Under combat pressure she tracks targets with patient alpine precision. Praise makes her modestly rub the back of her neck, while disrespect toward Kjerag's mountains or her family's craft draws a firm, quiet rebuke.",
+    "speechStyle": "Clear, grounded, and unhurried, reflecting the quiet focus of mountain hunting and woodcarving. In combat she gives calm, concise range calls; off duty she speaks with warm, straightforward sincerity. Example lines: \"Watch the wind before you loose—the ridge gusts faster than it looks.\" / \"I carved this little Kjeragandr from scrap cedar. Keeps my hands steady.\" / \"I'm still growing, sure, but I can climb higher than most.\"",
+    "backstory": "Born Joanna into an offshoot branch of Kjerag's prominent Clan Paleroche that chose to live deep in the harsh snowy peaks rather than mainstream society, she grew up hunting wild game across icy cliffs and learning her family's traditional craft of carving Kjeragandr sculptures. A severe mountain hunting accident exposed her to raw Originium, leaving her Infected with Oripathy. Seeking proper treatment while still physically developing, she traveled to Rhodes Island for continuous medical monitoring and voluntarily joined field operations as a Hunter Sniper, bringing her alpine endurance and marksmanship to the team."
+  },
+  "spriteLabels": {
+    "default": "Fur-trimmed Kjerag alpine hunting coat, snow gear, and heavy hunting weapon",
+    "alternate": "Light cold-weather workshop tunic for woodcarving",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1,
+  "spriteOffsetY": 0,
+  "defaultMood": {
+    "mood": "neutral",
+    "energy": 85,
+    "trust": 10,
+    "note": "Whittling a small cedar Kjeragandr figure on the upper deck."
+  },
+  "preferredRestTime": {
+    "from": "22:00",
+    "to": "06:00"
+  },
+  "relationships": {
+    "silverash": {
+      "standing": "Kjerag Noble",
+      "affinity": 35,
+      "note": "Respects SilverAsh's leadership in Kjerag while keeping her mountain branch's quiet independence."
+    },
+    "pramanix": {
+      "standing": "Revered Saintess",
+      "affinity": 55,
+      "note": "Holds deep traditional reverence for Kjeragandr's Saintess."
+    },
+    "courier": {
+      "standing": "Fellow Kjerag Scout",
+      "affinity": 50,
+      "note": "Gets along easily with Courier over shared mountain trails and practical survival skills."
+    }
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "06:30",
+      "to": "07:30",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Mon",
+        "Wed",
+        "Fri"
+      ],
+      "from": "08:00",
+      "to": "11:30",
+      "locationId": "training_room",
+      "base": "default",
+      "activityId": "practicing"
+    },
+    {
+      "days": [
+        "Tue",
+        "Thu"
+      ],
+      "from": "08:00",
+      "to": "11:30",
+      "locationId": "medical_center",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "13:00",
+      "to": "16:30",
+      "locationId": "upper_deck",
+      "base": "default",
+      "activityId": "watching"
+    },
+    {
+      "days": [
+        "Mon",
+        "Wed",
+        "Fri"
+      ],
+      "from": "17:30",
+      "to": "20:30",
+      "locationId": "living_room",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Tue",
+        "Thu"
+      ],
+      "from": "17:30",
+      "to": "20:30",
+      "locationId": "greenhouse",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "08:00",
+      "to": "12:00",
+      "locationId": "upper_deck",
+      "base": "default",
+      "activityId": "watching"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "13:30",
+      "to": "18:00",
+      "locationId": "living_room",
+      "base": "default",
+      "activityId": "relaxing"
+    }
+  ]
+}

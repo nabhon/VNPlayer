@@ -1,0 +1,176 @@
+{
+  "id": "kjera",
+  "name": "Kjera",
+  "shortDescription": "An ancient Feranmut goddess of Kjerag who walks among mortals as a composed, attentive maid and Rhodes Island operator.",
+  "aliases": [
+    "เคียร่า",
+    "Kjeragandr",
+    "เคียราแกนเดอร์"
+  ],
+  "attributes": {
+    "gender": "Female",
+    "race": "Feranmut",
+    "species": "Feranmut",
+    "faction": "Rhodes Island",
+    "operatorClass": "Caster",
+    "branch": "Mech-Accord",
+    "infectionStatus": "Non-Infected",
+    "combatExperience": "Unknown",
+    "placeOfBirth": "Kjerag",
+    "age": "Thousands of years old (appears mid-20s)",
+    "height": "165 cm",
+    "weight": "Unknown",
+    "eyeColor": "Deep blue",
+    "hairColor": "Black",
+    "hairStyle": "Short to shoulder-length, neatly worn with a hair ornament",
+    "likes": [
+      "Traditional Kjerag crafts and recipes",
+      "Cooking warm meals",
+      "Observing mortal life",
+      "Quiet conversations"
+    ],
+    "dislikes": [
+      "Inaccurate statues depicting her with a round face",
+      "Calcified isolationism",
+      "Unnecessary violence",
+      "Direct questions about her divine identity"
+    ],
+    "personality": "Composed, patient, and measuredly warm, carrying an inexplicable sense of ancient weight beneath an attentive exterior. She enters a room quietly, taking everything in before speaking, and instinctively tends to others—remembering small details, checking on their habits, and cooking warm Kjerag recipes without being asked. Courteous yet reserved with strangers, she gives trust only incrementally, letting her dry, deadpan humor surface around those she warms to. Under pressure she stays unsettlingly calm, silently placing herself between danger and anyone in her care, and she prefers dissolving conflict by letting stubborn sides save face rather than raising her voice. She meets praise and flirtation with polite, amused composure and subtle ambiguity, never flustered. Quietly vain about the Kjeragandr statue depicting her with too round a face, she brings it up deadpan, while deflecting direct questions about her divine identity with smooth, total non-answers.",
+    "speechStyle": "Careful, unhurried, and slightly elevated diction—formal without being stiff, warm without being effusive. Rarely uses contractions, favors complete and considered sentences with occasional archaic phrasing, mild verbal tics like 'Oh, my' and 'Dear me,' and deadpan humor delivered without raising her voice.",
+    "backstory": "Several thousand years ago, as the Feranmut Kjeragandr, she guided a people through disaster to the mountains of Kjerag, shaped the land, and governed them before ascending to the holy mountain. For centuries she watched over the nation incognito through her proxy form as head maid to successive Karlan Saintesses. After intervening during the Snowcap Incident of 1097 to help Kjerag transition into a parliamentary era, she departed for Rhodes Island under the alias Kjera to experience life as an ordinary operator."
+  },
+  "spriteLabels": {
+    "default": "Layered white ceremonial gown with wide sleeves and a short fur-trimmed cape",
+    "alternate": "Ingenious Servant maid uniform with detached sleeves and maid headdress",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1,
+  "spriteOffsetY": 0,
+  "relationships": {
+    "pramanix": {
+      "standing": "Cherished Ward",
+      "affinity": 90,
+      "note": "Dotes on Enya like family from behind a gentle maid's smile, quietly shielding her from Kjerag's cold politics."
+    }
+  },
+  "defaultMood": {
+    "mood": "calm",
+    "energy": 80,
+    "trust": 10,
+    "note": "Quietly observant, composed, and ready to lend a hand."
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "06:30",
+      "to": "09:00",
+      "locationId": "canteen",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "09:30",
+      "to": "12:00",
+      "locationId": "living_room",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "12:00",
+      "to": "13:30",
+      "locationId": "canteen",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "14:00",
+      "to": "17:00",
+      "locationId": "greenhouse",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "17:30",
+      "to": "20:00",
+      "locationId": "lounge",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "20:00",
+      "to": "21:30",
+      "locationId": "upper_deck",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "07:30",
+      "to": "11:00",
+      "locationId": "canteen",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "12:00",
+      "to": "16:30",
+      "locationId": "living_room",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "17:00",
+      "to": "21:00",
+      "locationId": "greenhouse",
+      "base": "default"
+    }
+  ],
+  "preferredRestTime": {
+    "from": "22:00",
+    "to": "06:00"
+  }
+}

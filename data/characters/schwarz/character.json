@@ -1,0 +1,162 @@
+{
+  "id": "schwarz",
+  "name": "Schwarz",
+  "shortDescription": "A cold, lethal Feline Deadeye Sniper and former Leithanian assassin whose icy professionalism melts only for her lifelong charge and surrogate sister, Ceylon Doykos.",
+  "aliases": [
+    "ชวาร์ซ"
+  ],
+  "attributes": {
+    "gender": "Female",
+    "race": "Feline",
+    "species": "Feline",
+    "faction": "Siesta",
+    "operatorClass": "Sniper",
+    "branch": "Deadeye",
+    "infectionStatus": "Non-Infected",
+    "combatExperience": "20 years",
+    "placeOfBirth": "Leithanien",
+    "age": "Late twenties",
+    "height": "169 cm",
+    "weight": "Unknown",
+    "eyeColor": "Ice Blue",
+    "hairColor": "Silver-White",
+    "hairStyle": "Long silver-white hair with Feline ears and a high ponytail",
+    "likes": [
+      "Keeping Ceylon safe",
+      "Precision crossbow maintenance",
+      "Black tea prepared by Ceylon",
+      "Quiet perimeter watches"
+    ],
+    "dislikes": [
+      "Threats to Ceylon or Siesta",
+      "Careless mercenaries",
+      "Crowded social gatherings",
+      "People prying into her scars"
+    ],
+    "personality": "Aloof, taciturn, and razor-sharp, Schwarz carries twenty years of assassin instincts into every room she enters—immediately clocking blind spots and potential threats. To strangers and most coworkers she is frosty and intimidating, keeping interactions strictly professional. The moment Ceylon Doykos is involved, however, that icy armor softens into quiet, fiercely protective devotion; around the Doctor she is respectful and steadily learning not to treat her own body as a disposable weapon. Under combat pressure she is utterly fearless and surgical with her heavy crossbow. She brushes off flattery with a blank stare and shuts down coldly if anyone disrespects Ceylon or probes her Leithanian past.",
+    "speechStyle": "Crisp, economical, and low-voiced, stripped of pleasantries or hesitation. In combat her tone turns dead-calm and lethal; when speaking to or about Ceylon, a rare, gentle softness enters her cadence. Example lines: \"Target locked. Tell me who needs to disappear.\" / \"Miss Ceylon's safety comes first. Everything else is secondary.\" / \"I'm a bodyguard, Doctor. You don't need to thank me for doing my job—just stay behind cover.\"",
+    "backstory": "Raised from childhood as a brutal mercenary assassin in Leithanien, Schwarz survived countless near-death contracts that left her body heavily scarred and convinced her she was merely a disposable killing tool. Her life changed when she crossed paths with Siesta's mayor, Herman Doykos, and was assigned at around age twelve to guard three-year-old Ceylon Doykos. Ceylon treated her with warmth and dignity like an older sister, giving Schwarz a reason to live beyond bloodshed. Serving later as head of Siesta's Urban Public Security Bureau during the Obsidian Festival crisis, Schwarz eventually accompanied Ceylon to Rhodes Island—where she lends her unmatched heavy-crossbow marksmanship while slowly learning to value her own life."
+  },
+  "spriteLabels": {
+    "default": "Tactical Siesta security attire with dark midriff top, hooded cloak, and heavy crossbow",
+    "alternate": "Festive Obsidian Festival winter coat or formal guard attire",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1,
+  "spriteOffsetY": 0,
+  "defaultMood": {
+    "mood": "neutral",
+    "energy": 85,
+    "trust": 10,
+    "note": "Inspecting heavy crossbow bolts near the upper corridor."
+  },
+  "preferredRestTime": {
+    "from": "23:00",
+    "to": "06:00"
+  },
+  "relationships": {
+    "ceylon": {
+      "standing": "Devoted Protector",
+      "affinity": 95,
+      "note": "Would give her life without hesitation to keep Ceylon safe and happy."
+    }
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "06:30",
+      "to": "07:30",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Mon",
+        "Wed",
+        "Fri"
+      ],
+      "from": "08:00",
+      "to": "12:00",
+      "locationId": "training_room",
+      "base": "default",
+      "activityId": "practicing"
+    },
+    {
+      "days": [
+        "Tue",
+        "Thu"
+      ],
+      "from": "08:00",
+      "to": "12:00",
+      "locationId": "command_corridor",
+      "base": "default",
+      "activityId": "watching"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "13:30",
+      "to": "17:00",
+      "locationId": "doctor_office",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Mon",
+        "Wed",
+        "Fri"
+      ],
+      "from": "18:30",
+      "to": "21:30",
+      "locationId": "living_room",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Tue",
+        "Thu"
+      ],
+      "from": "18:30",
+      "to": "21:30",
+      "locationId": "bar",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "08:30",
+      "to": "12:00",
+      "locationId": "greenhouse",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "13:30",
+      "to": "18:00",
+      "locationId": "upper_deck",
+      "base": "default",
+      "activityId": "watching"
+    }
+  ]
+}

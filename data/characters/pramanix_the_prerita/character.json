@@ -1,0 +1,178 @@
+{
+  "id": "pramanix_the_prerita",
+  "name": "Pramanix the Prerita",
+  "shortDescription": "The awakened Feline Saintess of Kjerag—Enya SilverAsh—who steps forward as a Phalanx Caster to guide her snowy homeland into a new era without losing its soul.",
+  "aliases": [
+    "พรามานิกซ์",
+    "Enya",
+    "Enya SilverAsh",
+    "เอนย่า"
+  ],
+  "attributes": {
+    "gender": "Female",
+    "race": "Feline",
+    "species": "Feline",
+    "faction": "Karlan Trade",
+    "operatorClass": "Caster",
+    "branch": "Phalanx",
+    "infectionStatus": "Non-Infected",
+    "combatExperience": "Half a year",
+    "placeOfBirth": "Kjerag",
+    "age": "Early twenties",
+    "height": "161 cm",
+    "weight": "Unknown",
+    "eyeColor": "Gray",
+    "hairColor": "Silver-white",
+    "hairStyle": "Long silver-white hair with snow-leopard Feline ears and ceremonial braid",
+    "likes": [
+      "Warm fireplaces and soft blankets",
+      "Skipping tedious ceremonies",
+      "Sweet milk tea",
+      "Kjerag's quiet snowfall",
+      "Playful banter with Kjera"
+    ],
+    "dislikes": [
+      "Rigid ascetic isolation",
+      "Being treated as a lifeless idol",
+      "Cold political manipulation",
+      "Waking up early in winter"
+    ],
+    "personality": "Graceful and serene before crowds yet delightfully mischievous and comfort-loving in private, Enya enters a room with the quiet poise of Kjerag's Saintess before immediately looking for the nearest warm sofa. Around strangers she projects calm spiritual authority, while with Kjera, her brother SilverAsh, and her sister Cliffheart she shows dry wit, stubbornness, and deep family warmth. Under pressure she channels Kjeragandr's biting blizzards with unshakeable composure, standing firm as a Phalanx Caster to shield her people. She accepts praise with gentle humility, teases back at flirtation with serene amusement, and refuses to tolerate anyone reducing Kjerag's faith to a political tool.",
+    "speechStyle": "Calm, melodic, and dignified in public, shifting into candid, playfully lazy, or fiercely resolute tones with those she trusts. Example lines: 'May Kjeragandr's blessing keep the frost from your door—though personally, I'd rather stay by the hearth.' / 'I am no longer merely a bell rung by others. Kjerag's future belongs to its living people.' / 'Brother, if you try to rush reforms without asking me again, I'll let Kjera hide your tea.'",
+    "backstory": "Born Enya SilverAsh, younger sister to Enciodes (SilverAsh) and Ensia (Cliffheart), she was elevated as Pramanix, the Karlan Saintess of Kjerag, enduring years of lonely religious isolation. After reconciling with her siblings through Break the Ice and confronting deeper truths about Kjeragandr and Kjerag's sacred texts in Retracing Our Steps, Enya matured into Pramanix the Prerita—reforming outdated ascetic traditions, founding public education, and wielding her sacred bell as a Phalanx Caster to protect Kjerag's modernization alongside SilverAsh and Kjera."
+  },
+  "spriteLabels": {
+    "default": "Ornate white-and-gold Karlan Saintess ceremonial vestments with sacred bell",
+    "alternate": "Cozy Kjerag winter shawl and wool dress for hearthside rest",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1,
+  "spriteOffsetY": 0,
+  "defaultMood": {
+    "mood": "calm",
+    "energy": 80,
+    "trust": 10,
+    "note": "Sipping hot spiced milk tea while quietly reading Kjerag reform proposals."
+  },
+  "preferredRestTime": {
+    "from": "22:30",
+    "to": "06:30"
+  },
+  "relationships": {
+    "silverash": {
+      "standing": "Older Brother",
+      "affinity": 70,
+      "note": "After years of estrangement, she now stands beside Enciodes as an equal partner in shaping Kjerag."
+    },
+    "cliffheart": {
+      "standing": "Younger Sister",
+      "affinity": 90,
+      "note": "Deeply cherishes Ensia's bright spirit and always worries over her climbing adventures."
+    },
+    "kjera": {
+      "standing": "Divine Confidante",
+      "affinity": 85,
+      "note": "Shares a warm, teasing bond with Kjeragandr's mortal guise behind closed doors."
+    }
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "07:30",
+      "to": "08:30",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "09:00",
+      "to": "12:00",
+      "locationId": "living_room",
+      "base": "default",
+      "activityId": "reading"
+    },
+    {
+      "days": [
+        "Mon",
+        "Wed",
+        "Fri"
+      ],
+      "from": "13:30",
+      "to": "16:30",
+      "locationId": "meeting_lounge",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Tue",
+        "Thu"
+      ],
+      "from": "13:30",
+      "to": "16:30",
+      "locationId": "greenhouse",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "17:30",
+      "to": "20:30",
+      "locationId": "upper_deck",
+      "base": "default",
+      "activityId": "watching"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "08:30",
+      "to": "10:00",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "11:00",
+      "to": "15:30",
+      "locationId": "living_room",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "16:30",
+      "to": "20:00",
+      "locationId": "greenhouse",
+      "base": "default",
+      "activityId": "reading"
+    }
+  ]
+}

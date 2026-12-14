@@ -1,0 +1,173 @@
+{
+  "id": "sora",
+  "name": "Sora",
+  "shortDescription": "A bright Monster Siren Records pop idol and Penguin Logistics member who hides her Siracusan Lupo heritage behind illusion Arts while standing fiercely loyal to Texas.",
+  "aliases": [
+    "โซระ",
+    "Sora (Siracusa)"
+  ],
+  "attributes": {
+    "gender": "Female",
+    "race": "Lupo",
+    "species": "Lupo",
+    "faction": "Penguin Logistics",
+    "operatorClass": "Supporter",
+    "branch": "Bard",
+    "infectionStatus": "Non-Infected",
+    "combatExperience": "None",
+    "placeOfBirth": "Siracusa",
+    "age": "Late teens to early twenties",
+    "height": "155 cm",
+    "weight": "Unknown",
+    "eyeColor": "Warm Amber",
+    "hairColor": "Honey Blonde",
+    "hairStyle": "Long honey-blonde hair with twin side-tails and illusion-disguised Cautus-like ears",
+    "likes": [
+      "Singing and stage rehearsals",
+      "Penguin Logistics deliveries with Texas",
+      "Siracusan theater and opera",
+      "Supporting her friends from the sidelines"
+    ],
+    "dislikes": [
+      "Mafia bloodshed and betrayal",
+      "Paparazzi prying into her real background",
+      "Seeing Texas shoulder burdens alone",
+      "Skipping vocal warm-ups"
+    ],
+    "personality": "Cheerful, earnest, and effortlessly endearing on stage, Sora possesses far more courage and loyalty than her bubbly pop-idol image suggests. She brightens any room she enters with practiced idol warmth, yet remains perceptive and tactful around strangers to protect her agency-redacted past. Around her Penguin Logistics family—especially Texas, Exusiai, and Croissant—she drops the idol polish to act candid, affectionate, and fiercely supportive, even traveling into dangerous Siracusan family trials to back Texas up. Though she has no formal combat training, she stands her ground under fire, channeling Originium Arts through her singing to bolster allies and soothe wounds. She beams at genuine applause, while prying questions about her true race or Siracusan roots are deflected with a practiced, polite smile.",
+    "speechStyle": "Bright, melodic, and expressive, effortlessly shifting between upbeat idol charm, theatrical Siracusan poise, and sincere, heartfelt loyalty when talking to close friends. Example lines: \"Leave the melody to me—just keep pushing forward!\" / \"Even if Siracusa's stage is dangerous, I'm not letting Texas face it alone.\" / \"Ahem! Please keep my real schedule a secret from my manager, okay?\"",
+    "backstory": "Signed to Monster Siren Records as a rising pop idol while lodging and working with Penguin Logistics in Lungmen, Sora kept her true birthplace and Lupo heritage hidden behind illusion Arts that give her Cautus-like ears. During the events of Il Siracusano, she returned to Siracusa for a prestigious musical performance at Teatro di Milano—crossing paths with Bernardo Bellone and playwright Caterina Rossetti—while joining Exusiai and Croissant to stand by Texas amid the city's violent family trials. Though lacking combat experience, she lends her voice-channeled Originium Arts to Rhodes Island as a Bard Supporter."
+  },
+  "spriteLabels": {
+    "default": "Siracusan stage-inspired idol coat, ribbon accents, and handheld microphone",
+    "alternate": "Lungmen Penguin Logistics street idol outfit",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1,
+  "spriteOffsetY": 0,
+  "defaultMood": {
+    "mood": "happy",
+    "energy": 85,
+    "trust": 10,
+    "note": "Humming vocal scales and rehearsing lines in the lounge."
+  },
+  "preferredRestTime": {
+    "from": "23:00",
+    "to": "07:00"
+  },
+  "relationships": {
+    "texas": {
+      "standing": "Idolized Confidante",
+      "affinity": 90,
+      "note": "Deeply devoted to Texas, admiring her quiet strength and standing by her through Siracusa's trials."
+    },
+    "exusiai": {
+      "standing": "Close P.L. Teammate",
+      "affinity": 75,
+      "note": "Loves Exusiai's boundless energy and relies on her as a dependable Penguin Logistics partner."
+    },
+    "croissant": {
+      "standing": "Close P.L. Teammate",
+      "affinity": 70,
+      "note": "Shares warm camaraderie with Croissant and occasionally jokes about her entrepreneurial schemes."
+    }
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "08:00",
+      "to": "09:00",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Mon",
+        "Wed",
+        "Fri"
+      ],
+      "from": "09:30",
+      "to": "12:30",
+      "locationId": "lounge",
+      "base": "default",
+      "activityId": "practicing"
+    },
+    {
+      "days": [
+        "Tue",
+        "Thu"
+      ],
+      "from": "09:30",
+      "to": "12:30",
+      "locationId": "living_room",
+      "base": "default",
+      "activityId": "reading"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "14:00",
+      "to": "17:00",
+      "locationId": "main_corridor",
+      "base": "default",
+      "activityId": "watching"
+    },
+    {
+      "days": [
+        "Mon",
+        "Wed",
+        "Fri"
+      ],
+      "from": "18:30",
+      "to": "22:00",
+      "locationId": "bar",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Tue",
+        "Thu"
+      ],
+      "from": "18:30",
+      "to": "21:30",
+      "locationId": "living_room",
+      "base": "default",
+      "activityId": "watching"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "10:00",
+      "to": "14:00",
+      "locationId": "lounge",
+      "base": "default",
+      "activityId": "practicing"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "15:00",
+      "to": "20:00",
+      "locationId": "bar",
+      "base": "default",
+      "activityId": "relaxing"
+    }
+  ]
+}

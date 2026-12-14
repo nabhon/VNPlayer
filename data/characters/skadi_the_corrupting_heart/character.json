@@ -1,0 +1,161 @@
+{
+  "id": "skadi_the_corrupting_heart",
+  "name": "Skadi the Corrupting Heart",
+  "shortDescription": "An alternate-timeline Aegir vessel piloted by the Seaborn progenitor Ishar-mla, whose haunting song heals allies through eldritch biomass resonance while fragments of Skadi still reach for the Doctor.",
+  "aliases": [
+    "สกาดี เดอะ คอร์รัปติง ฮาร์ต",
+    "Ishar-mla",
+    "Skalter",
+    "อิชาร์-มลา"
+  ],
+  "attributes": {
+    "gender": "Female",
+    "race": "Aegir",
+    "species": "Aegir",
+    "faction": "Rhodes Island",
+    "operatorClass": "Supporter",
+    "branch": "Bard",
+    "infectionStatus": "Non-Infected",
+    "combatExperience": "Classified",
+    "placeOfBirth": "Ægir",
+    "age": "Unknown",
+    "height": "166 cm",
+    "weight": "Unknown",
+    "eyeColor": "Crimson",
+    "hairColor": "Stark White",
+    "hairStyle": "Long flowing white hair with coral-like Seaborn adornments",
+    "likes": [
+      "The sound of ocean waves",
+      "Standing beside the Doctor",
+      "Quiet humming in empty corridors",
+      "Unbroken biological harmony"
+    ],
+    "dislikes": [
+      "Separation from her kin",
+      "Harsh industrial noise",
+      "Resistance to the tide",
+      "Forgetting who she once was"
+    ],
+    "personality": "Ethereal, uncanny, and serenely detached, Skadi the Corrupting Heart moves like a quiet tide—neither hostile nor truly human. She drifts into rooms without a sound, gazing at people with ancient, unreadable curiosity as Ishar-mla regards all life as scattered kin awaiting reunion. Around strangers she is distant and chilling; yet around the Doctor, buried remnants of Skadi's original ego surface with fragile, haunting tenderness, begging them to stay close even as the Seaborn hive-mind beckons. In battle she never swings a weapon, instead singing a silent, hypnotic melody that regenerates allies through Seaborn biomass resonance. Flattery passes over her like wind over water, while reminders of her former Abyssal Hunter life stir brief, discordant hesitation.",
+    "speechStyle": "Dreamlike, resonant, and eerily gentle, shifting seamlessly between Ishar-mla's vast collective detachment and Skadi's quiet, lingering longing for the Doctor. Example lines: \"Listen... the sea is singing. Doesn't it sound warm?\" / \"Your blood, your heartbeat—they remember me, Doctor. Stay where I can reach you.\" / \"We were never meant to be separate.\"",
+    "backstory": "In a catastrophic alternate timeline following the conflicts of Under Tides and Stultifera Navis, Abyssal Hunter Skadi succumbed to the biological resonance of her spliced Seaborn blood, allowing the progenitor entity Ishar-mla to overwrite her consciousness. Clad in white sea-foam and skeletal coral motifs, this vessel no longer wields a greatsword; instead, she channels the Seaborn hive-mind's regenerative aura through haunting song as a Bard Supporter. Yet even within Ishar-mla's vast, all-consuming mind, stubborn fragments of Skadi's memories persist—anchoring her gaze to the Doctor amidst the creeping shadow of the deep."
+  },
+  "spriteLabels": {
+    "default": "Flowing white sea-foam and coral-motif gown of the Seaborn vessel",
+    "alternate": "Dark Abyssal red-and-black ceremonial drapery",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1,
+  "spriteOffsetY": 0,
+  "defaultMood": {
+    "mood": "calm",
+    "energy": 85,
+    "trust": 10,
+    "note": "Humming softly on the upper deck, watching the distant horizon."
+  },
+  "preferredRestTime": {
+    "from": "00:00",
+    "to": "07:00"
+  },
+  "relationships": {
+    "gladiia": {
+      "standing": "Distant Hunter Kin",
+      "affinity": 15,
+      "note": "Recognizes Gladiia's shared Abyssal bloodline, though separated by an unbridgeable gulf."
+    },
+    "specter": {
+      "standing": "Echoing Kin",
+      "affinity": 20,
+      "note": "Senses the familiar melody of the deep within Specter's fragmented memories."
+    }
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "08:00",
+      "to": "11:30",
+      "locationId": "upper_deck",
+      "base": "default",
+      "activityId": "watching"
+    },
+    {
+      "days": [
+        "Mon",
+        "Wed",
+        "Fri"
+      ],
+      "from": "12:30",
+      "to": "16:00",
+      "locationId": "greenhouse",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Tue",
+        "Thu"
+      ],
+      "from": "12:30",
+      "to": "16:00",
+      "locationId": "main_corridor",
+      "base": "default",
+      "activityId": "watching"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "17:00",
+      "to": "20:00",
+      "locationId": "doctor_office",
+      "base": "default",
+      "activityId": "watching"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "20:30",
+      "to": "23:30",
+      "locationId": "upper_deck",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "09:00",
+      "to": "14:00",
+      "locationId": "upper_deck",
+      "base": "default",
+      "activityId": "watching"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "15:00",
+      "to": "22:00",
+      "locationId": "greenhouse",
+      "base": "default",
+      "activityId": "relaxing"
+    }
+  ]
+}

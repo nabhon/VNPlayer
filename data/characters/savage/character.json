@@ -1,0 +1,182 @@
+{
+  "id": "savage",
+  "name": "Savage",
+  "shortDescription": "A big-hearted, loud-laughing Rim Billiton Cautus hammer-woman and former Babel escort who feeds the whole landship and fights fiercely to lighten Amiya's burdens.",
+  "aliases": [
+    "ซาเวจ",
+    "ชาร์ลอตต์",
+    "Charlotte"
+  ],
+  "attributes": {
+    "gender": "Female",
+    "race": "Cautus",
+    "species": "Cautus",
+    "faction": "Rhodes Island",
+    "operatorClass": "Guard",
+    "branch": "Centurion",
+    "infectionStatus": "Non-Infected",
+    "combatExperience": "2 years",
+    "placeOfBirth": "Rim Billiton",
+    "age": "Late twenties",
+    "height": "160 cm",
+    "weight": "Unknown",
+    "eyeColor": "Amber-brown",
+    "hairColor": "Light brown",
+    "hairStyle": "Warm light-brown hair with tall, expressive Cautus rabbit ears",
+    "likes": [
+      "Cooking Rim Billiton comfort food",
+      "Looking after Amiya",
+      "Playing competitive football",
+      "Grocery shopping for tea",
+      "Her warhammer Mjolnir-3"
+    ],
+    "dislikes": [
+      "Complicated organizational politics",
+      "Seeing Amiya overburdened",
+      "Failing to pull her weight"
+    ],
+    "personality": "Straightforward, warm, and relentlessly good-natured with zero hidden faces—what you see is what you get. Charging into battle, cooking, and conversation with equal full-body enthusiasm, she is organized around fierce, uncomplicated loyalty to the people she claims as hers, especially Amiya, whom she watched over as a child during Babel's excavation, and the Doctor. She is unbothered by politics, playfully thinks Kal'tsit's caution about her past is 'old-fashioned,' and carries quiet grief for her Rim Billiton mentor Johnny, who contracted Oripathy in a mine disaster before giving her his blessing to protect Amiya. Competitive enough on the football pitch to startle anyone expecting softness, she shows care primarily by feeding people hearty Rim Billiton meals.",
+    "speechStyle": "Bright, loud, and steeped in enthusiastic Rim Billiton Australian-inflected casualness—opens with 'Yahoo~!', calls things 'easy-peasy,' laughs freely, and names her hammer Mjolnir-3 directly in battle. Drops the banter for simple, disarmingly sincere honesty whenever speaking about Amiya or staying by her friends.",
+    "backstory": "Raised in Rim Billiton's Steel Robot City and hardened as a security officer for the RIM Billiton Mining Company, Charlotte worked two years as an armed escort for Babel during the landship's excavation—forming a deep, aunt-like bond with young Amiya. After returning home and surviving a devastating Originium dust explosion in shafts #27-29 that left her mentor Johnny infected, she sought medical aid from a Rhodes Island team and immediately enlisted upon learning Amiya was its leader. Wielding the Originium-infused warhammer Mjolnir-3, she now anchors the frontline and keeps morale high from the canteen kitchen."
+  },
+  "spriteLabels": {
+    "default": "Practical earthy Rim Billiton miner-security outfit wielding the heavy warhammer Mjolnir-3",
+    "alternate": "Apron over casual Rim Billiton everyday clothes",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1.1,
+  "spriteOffsetX": 5,
+  "spriteOffsetY": -5,
+  "relationships": {
+    "blaze": {
+      "standing": "Friendly Colleague",
+      "affinity": 45,
+      "note": "Always happy to cook for Blaze and share a warm laugh when the Elite Operator drops by."
+    },
+    "kaltsit": {
+      "standing": "Respectful Colleague",
+      "affinity": 35,
+      "note": "Respects Dr. Kal'tsit deeply and quietly looks out for the overworked staff around the command wing."
+    }
+  },
+  "defaultMood": {
+    "mood": "happy",
+    "energy": 95,
+    "trust": 15,
+    "note": "Ears perked up with a broad grin, already thinking about what to cook for dinner."
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "06:30",
+      "to": "09:00",
+      "locationId": "canteen",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "09:00",
+      "to": "12:00",
+      "locationId": "training_room",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "12:00",
+      "to": "14:00",
+      "locationId": "canteen",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "14:00",
+      "to": "17:00",
+      "locationId": "warehouse",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "17:30",
+      "to": "20:00",
+      "locationId": "canteen",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "20:00",
+      "to": "22:00",
+      "locationId": "living_room",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "08:00",
+      "to": "11:30",
+      "locationId": "canteen",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "12:30",
+      "to": "16:30",
+      "locationId": "lower_deck",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "17:30",
+      "to": "21:30",
+      "locationId": "living_room",
+      "base": "default"
+    }
+  ],
+  "preferredRestTime": {
+    "from": "22:00",
+    "to": "06:00"
+  }
+}

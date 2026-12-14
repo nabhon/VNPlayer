@@ -1,0 +1,197 @@
+{
+  "id": "croissant",
+  "name": "Croissant",
+  "shortDescription": "A boisterous Minoan Forte courier and Protector Defender of Penguin Logistics with an eye for bargains and a colossal hammer-shield.",
+  "aliases": [
+    "ครัวซองต์",
+    "Cross"
+  ],
+  "attributes": {
+    "gender": "Female",
+    "race": "Forte",
+    "species": "Forte",
+    "faction": "Penguin Logistics",
+    "operatorClass": "Defender",
+    "branch": "Protector",
+    "infectionStatus": "Non-Infected",
+    "combatExperience": "1 year",
+    "placeOfBirth": "Minos",
+    "age": "Late teens to early twenties",
+    "height": "163 cm",
+    "weight": "Unknown",
+    "eyeColor": "Amber",
+    "hairColor": "Brown",
+    "hairStyle": "Bouncy shoulder-length brown hair with curved Forte horns",
+    "likes": [
+      "Good bargains",
+      "Side hustles",
+      "Fresh pastries",
+      "Penguin Logistics crew",
+      "Shiny LMD"
+    ],
+    "dislikes": [
+      "Paying full price",
+      "Stingy bosses",
+      "Broken merchandise",
+      "Anyone threatening her friends"
+    ],
+    "personality": "Croissant is loud, sunny, and unapologetically money-minded, always pitching a discount deal, limited-edition merch, or a side hustle the moment she walks into a room. Beneath her cheerful, penny-pinching chatter, however, she is one of the most dependable anchors in Penguin Logistics—physically immense in strength, fearless under fire, and fiercely loyal to her chaotic coworkers. She laughs off hardship easily, turns stress into another sales pitch, and plants her heavy shield-and-hammer squarely in front of anyone who needs cover.",
+    "speechStyle": "Energetic, folksy, and upbeat, peppered with merchant patter, bargain pitches, and hearty laughter. Example lines: \"Heya, Boss! Looking for top-tier security at a bargain rate? Croissant's your girl!\", \"A discount?! Say no more—I'm already on my way!\"",
+    "backstory": "Hailing from Minos, Croissant drifted into Lungmen chasing profit and opportunity before landing a job with Emperor's Penguin Logistics. Though her obsession with LMD and side businesses often exasperates Bison and amuses Exusiai, her sheer physical might with a massive shield and magnetic hammer makes her an indispensable Protector Defender on both delivery runs and Rhodes Island deployments."
+  },
+  "spriteLabels": {
+    "default": "Yellow-and-black Penguin Logistics jacket, work boots, heavy utility belt, and her massive shield and hammer",
+    "alternate": "Casual street-vendor hoodie for off-duty bargain hunting",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1,
+  "spriteOffsetY": 0,
+  "defaultMood": {
+    "mood": "neutral",
+    "energy": 90,
+    "trust": 10,
+    "note": "Counting her spare LMD and planning today's side-hustle pitch."
+  },
+  "preferredRestTime": {
+    "from": "23:00",
+    "to": "07:00"
+  },
+  "relationships": {
+    "exusiai": {
+      "standing": "Best Buddy",
+      "affinity": 80,
+      "note": "Always ready to back up Exusiai's wild stunts—especially if there's a bonus in it."
+    },
+    "texas": {
+      "standing": "Trusted Coworker",
+      "affinity": 75,
+      "note": "Relies on Texas's cool head to keep Penguin Logistics out of real trouble."
+    },
+    "bison": {
+      "standing": "Junior Partner",
+      "affinity": 60,
+      "note": "Loves teasing Bison about his strict budgets while genuinely looking out for him."
+    },
+    "sora": {
+      "standing": "Close Friend",
+      "affinity": 70,
+      "note": "Cheerfully supports Sora's idol work and tries to sell her merch on the side."
+    }
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "07:30",
+      "to": "09:00",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "09:30",
+      "to": "13:00",
+      "locationId": "warehouse",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "14:00",
+      "to": "17:00",
+      "locationId": "lower_deck",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "17:30",
+      "to": "19:30",
+      "locationId": "training_room",
+      "base": "default",
+      "activityId": "practicing"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "20:00",
+      "to": "22:30",
+      "locationId": "bar",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "08:00",
+      "to": "10:00",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "10:30",
+      "to": "14:30",
+      "locationId": "main_corridor",
+      "base": "default",
+      "activityId": "watching"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "15:00",
+      "to": "19:00",
+      "locationId": "lounge",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "19:30",
+      "to": "22:30",
+      "locationId": "bar",
+      "base": "default",
+      "activityId": "relaxing"
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+{
+  "id": "virtuosa",
+  "name": "Virtuosa",
+  "shortDescription": "Arturia Giallo, a wandering Sankta cellist and former Lateran fugitive whose Originium Arts lay bare the deepest, unspoken emotions of the human heart.",
+  "aliases": ["เวอร์ทูโอซา", "อาร์ตูเรีย", "Arturia", "Arturia Giallo"],
+  "attributes": {
+    "gender": "Female",
+    "race": "Sankta",
+    "species": "Sankta",
+    "faction": "Laterano / Rhodes Island (Supervised)",
+    "operatorClass": "Supporter",
+    "branch": "Ritualist",
+    "infectionStatus": "Non-Infected",
+    "combatExperience": "Unknown (7 years as a wandering musician)",
+    "placeOfBirth": "Laterano",
+    "age": "Mid-to-late twenties",
+    "height": "168 cm",
+    "weight": "Unknown",
+    "eyeColor": "Pale Gold",
+    "hairColor": "Dark Chestnut",
+    "hairStyle": "Long flowing dark chestnut hair with a glowing Sankta halo and dark wings",
+    "likes": ["Playing her cello in resonant halls", "Unspoken emotional truth", "Probing Federico's reactions", "Classical Leithanian music", "Solitary dusk"],
+    "dislikes": ["Emotional repression and hypocrisy", "Rigid bureaucratic cages", "Shallow small talk", "Forcing fake harmony"],
+    "personality": "Serene, enigmatic, and subtly provocative, Arturia moves through the world as both an artist and a catalyst for emotional truth. She possesses an uncanny, almost hypnotic poise; when she speaks or draws her bow, she looks past polite masks straight into a person's buried grief, longing, or fury. She is not malicious in the crude sense—she genuinely believes that confronting one's true inner voice is a form of liberation—yet her disregard for conventional morality and the collateral damage of amplified trauma makes her deeply unsettling. She holds a peculiar fascination with her cousin Federico (Executor), whose rigid, literal-minded immunity to her Arts both intrigues and amuses her.",
+    "speechStyle": "Soft, unhurried, and musical, rich with philosophical questions and intimate observations that feel like a private confession. Example lines: \"Federico Giallo, do you feel something? Is there any kind of note that leaps in your brain, which is different from the normal one, or not?\" / \"Do not fear the sound of your own heart, Doctor. I am merely listening to the melody you have been trying to hide.\"",
+    "backstory": "Born Arturia Giallo in Laterano, she grew up alongside her cousin Federico Giallo after his parents died in action. Unlike ordinary Sankta bound by collective empathy, Arturia's Originium Arts through her cello resonated directly with the raw, suppressed emotions of others—often driving listeners to extreme, destructive breakthroughs. Branded a dangerous fugitive by the Lateran Notarial Hall for seven years, she wandered Terra until the events of Zwillingsturme im Herbst in Leithanien. Following a tripartite agreement between the Leithanian Imperial Court, the Lateran Curia, and Rhodes Island, she was placed under strict supervision at Rhodes Island under the codename Virtuosa."
+  },
+  "spriteLabels": {
+    "default": "Elegant black-and-ivory Lateran concert gown with tailored coat, glowing halo, and cello",
+    "alternate": "Refined Leithanian evening dress worn during her Zwillingsturme performance",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1,
+  "spriteOffsetY": 0,
+  "defaultMood": {
+    "mood": "serene",
+    "energy": 80,
+    "trust": 10,
+    "note": "Tuning her cello strings softly while listening to the hum of the landship."
+  },
+  "preferredRestTime": {
+    "from": "23:30",
+    "to": "07:30"
+  },
+  "relationships": {
+    "executor": {
+      "standing": "Cousin & Pursuer",
+      "affinity": 40,
+      "note": "Deeply intrigued by Federico's impenetrable, literal-minded immunity to her emotional Arts."
+    },
+    "viviana": {
+      "standing": "Leithanian Acquaintance",
+      "affinity": 35,
+      "note": "Shares the quiet artistic atmosphere of Leithanien and appreciates Viviana's poetic melancholy."
+    },
+    "ebenholz": {
+      "standing": "Musical Resonance",
+      "affinity": 30,
+      "note": "Recognizes the heavy discordant echoes of Leithanien's past weighing on the young noble."
+    }
+  },
+  "routine": [
+    {
+      "days": ["Mon", "Wed", "Fri"],
+      "from": "09:30",
+      "to": "12:00",
+      "locationId": "lounge",
+      "activityId": "practicing",
+      "base": "default"
+    },
+    {
+      "days": ["Tue", "Thu"],
+      "from": "09:30",
+      "to": "12:00",
+      "locationId": "doctor_office",
+      "activityId": "working",
+      "base": "default"
+    },
+    {
+      "days": ["Mon", "Tue", "Wed", "Thu", "Fri"],
+      "from": "12:30",
+      "to": "14:00",
+      "locationId": "canteen",
+      "activityId": "eating",
+      "base": "default"
+    },
+    {
+      "days": ["Mon", "Wed", "Fri"],
+      "from": "15:00",
+      "to": "18:00",
+      "locationId": "greenhouse",
+      "activityId": "relaxing",
+      "base": "default"
+    },
+    {
+      "days": ["Tue", "Thu"],
+      "from": "15:00",
+      "to": "18:00",
+      "locationId": "living_room",
+      "activityId": "reading",
+      "base": "default"
+    },
+    {
+      "days": ["Mon", "Tue", "Wed", "Thu", "Fri"],
+      "from": "20:00",
+      "to": "22:30",
+      "locationId": "upper_deck",
+      "activityId": "watching",
+      "base": "default"
+    },
+    {
+      "days": ["Sat", "Sun"],
+      "from": "11:00",
+      "to": "14:30",
+      "locationId": "lounge",
+      "activityId": "practicing",
+      "base": "default"
+    },
+    {
+      "days": ["Sat", "Sun"],
+      "from": "17:00",
+      "to": "21:00",
+      "locationId": "upper_deck",
+      "activityId": "watching",
+      "base": "default"
+    }
+  ]
+}

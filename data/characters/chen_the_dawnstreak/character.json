@@ -1,0 +1,213 @@
+{
+  "id": "chen_the_dawnstreak",
+  "name": "Ch'en the Dawnstreak",
+  "shortDescription": "A matured Lungmen Lung swordswoman and Arts Fighter Guard who walks Terra with Chi Xiao, tempered by years of wandering and Yanese trials.",
+  "aliases": [
+    "เฉิน",
+    "Ch'en",
+    "Ch'en Hui-chieh",
+    "Dawnstreak"
+  ],
+  "attributes": {
+    "gender": "Female",
+    "race": "Lung",
+    "species": "Lung",
+    "faction": "Rhodes Island",
+    "operatorClass": "Guard",
+    "branch": "Arts Fighter",
+    "infectionStatus": "Infected — Confirmed",
+    "combatExperience": "10 years",
+    "placeOfBirth": "Lungmen",
+    "age": "Late twenties",
+    "height": "168 cm",
+    "weight": "Unknown",
+    "eyeColor": "Blue-violet",
+    "hairColor": "Dark blue",
+    "hairStyle": "Long dark-blue hair worn loose or half-tied with curved Lung horns",
+    "likes": [
+      "Spicy Lungmen food",
+      "Disciplined swordsmanship",
+      "Honest camaraderie",
+      "Quiet dawn walks",
+      "Protecting the innocent"
+    ],
+    "dislikes": [
+      "Empty political platitudes",
+      "Unchecked corruption",
+      "Complacency",
+      "Needless cruelty"
+    ],
+    "personality": "As Ch'en the Dawnstreak, Ch'en Hui-chieh has shed the rigid, overstressed armor of her L.G.D. Superintendent days in favor of a calmer, deeply seasoned composure. She remains principled, sharp-eyed, and utterly intolerant of cruelty or hypocrisy, yet her journeys across Terra and through Yan have taught her patience and self-acceptance—she no longer mistakes perfection for justice. Around strangers she projects quiet authority; around old friends like Hoshiguma, Swire, and Amiya, she shows dry humor and genuine warmth. In battle she wields Chi Xiao with effortless, adaptive mastery, striking cleanly without hesitation.",
+    "speechStyle": "Crisp, grounded, and unhurried, carrying the authority of a veteran officer softened by hard-earned wisdom and occasional dry wit. Example lines: \"Do you want a bodyguard, or an officer who supervises your work at all times? Just joking, I haven't forgotten my past work.\", \"The sword doesn't hesitate, and neither do I—not anymore.\"",
+    "backstory": "Born Ch'en Hui-chieh in Lungmen and trained at the Victorian Royal Guard Academy, she led the L.G.D. Special Inspection Unit before stepping down in the wake of the Chernobog-Lungmen crisis and her painful confrontation with her half-sister Talulah. Choosing to wander Terra and confront the truth of her lineage in Yan—culminating in the events of 'First of a Thousand Autumns'—she returned to Rhodes Island as an Arts Fighter Guard, wielding Chi Xiao with newfound clarity and adaptive Arts mastery."
+  },
+  "spriteLabels": {
+    "default": "Flowing crimson-and-black Yanese martial coat over tailored combat attire with Chi Xiao at her side",
+    "alternate": "Travel-worn Lungmen cloak for field reconnaissance",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1,
+  "spriteOffsetY": 0,
+  "defaultMood": {
+    "mood": "neutral",
+    "energy": 85,
+    "trust": 10,
+    "note": "Inspecting Chi Xiao's edge before morning drills."
+  },
+  "preferredRestTime": {
+    "from": "22:30",
+    "to": "06:00"
+  },
+  "relationships": {
+    "hoshiguma": {
+      "standing": "Sworn Partner",
+      "affinity": 85,
+      "note": "Trusts Hoshiguma implicitly after years of guarding Lungmen side by side."
+    },
+    "amiya": {
+      "standing": "Trusted Leader",
+      "affinity": 75,
+      "note": "Respects Amiya's resolve and stands beside her as a steadfast veteran."
+    },
+    "swire": {
+      "standing": "Bickering Friend",
+      "affinity": 60,
+      "note": "Still trades sharp barbs with Swire, though genuine respect underpins their rivalry."
+    },
+    "lin": {
+      "standing": "Old Acquaintance",
+      "affinity": 45,
+      "note": "Understands the heavy burdens Lin carries in Lungmen's shadows."
+    },
+    "talulah": {
+      "standing": "Estranged Sister",
+      "affinity": -20,
+      "note": "Carries deep sorrow and unresolved tension over the path Talulah walked."
+    }
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "06:30",
+      "to": "08:00",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "08:30",
+      "to": "12:00",
+      "locationId": "training_room",
+      "base": "default",
+      "activityId": "practicing"
+    },
+    {
+      "days": [
+        "Mon",
+        "Thu"
+      ],
+      "from": "13:00",
+      "to": "14:30",
+      "locationId": "medical_center",
+      "base": "default",
+      "activityId": "watching"
+    },
+    {
+      "days": [
+        "Tue",
+        "Wed",
+        "Fri"
+      ],
+      "from": "13:00",
+      "to": "16:30",
+      "locationId": "meeting_lounge",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "17:00",
+      "to": "19:30",
+      "locationId": "command_corridor",
+      "base": "default",
+      "activityId": "watching"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "20:00",
+      "to": "22:00",
+      "locationId": "upper_deck",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "07:30",
+      "to": "09:00",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "09:30",
+      "to": "13:00",
+      "locationId": "training_room",
+      "base": "default",
+      "activityId": "practicing"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "14:00",
+      "to": "17:30",
+      "locationId": "upper_deck",
+      "base": "default",
+      "activityId": "watching"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "18:30",
+      "to": "21:30",
+      "locationId": "bar",
+      "base": "default",
+      "activityId": "relaxing"
+    }
+  ]
+}

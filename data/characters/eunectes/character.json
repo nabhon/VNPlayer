@@ -1,0 +1,178 @@
+{
+  "id": "eunectes",
+  "name": "Eunectes",
+  "shortDescription": "A fiercely talented Pythia tribe chieftain from Sargon's jungles whose obsession with heavy machinery and her mech 'Big Ugly' rivals her bond with Gavial.",
+  "aliases": [
+    "อูเนคเทส",
+    "Zumama",
+    "ซูมามะ",
+    "High Priestess"
+  ],
+  "attributes": {
+    "gender": "Female",
+    "race": "Pythia",
+    "species": "Pythia",
+    "faction": "Rhodes Island",
+    "operatorClass": "Defender",
+    "branch": "Duelist",
+    "infectionStatus": "Infected — Stabilized",
+    "combatExperience": "3 years",
+    "placeOfBirth": "Sargon (Acahualla)",
+    "age": "Early twenties",
+    "height": "171 cm",
+    "weight": "Unknown",
+    "eyeColor": "Amber",
+    "hairColor": "Greenish-black",
+    "hairStyle": "Long dark-greenish hair in twin braids with a thick green anaconda tail",
+    "likes": [
+      "Heavy machinery",
+      "Wrenches and scrap metal",
+      "Closure's workshop",
+      "Honest brawls",
+      "Tinkering"
+    ],
+    "dislikes": [
+      "Broken engines",
+      "Overly complicated paperwork",
+      "Being lectured on safety",
+      "Underestimating jungle tech"
+    ],
+    "personality": "Eunectes is earnest, headstrong, and completely obsessed with gears, pistons, and combustion engines. Walking into Engineering, her eyes light up like a kid in a candy shop—she will immediately crouch beside a drone or vehicle to inspect its welds before greeting anyone. Around strangers she is blunt and slightly awkward outside mechanical topics, but with fellow engineers like Closure or Lancet-2 she talks endlessly about torque and armor plating. In combat she is fearless, leaping straight into duels with a wrench-axe or piloting her towering mech 'The Raging Ironhide' (affectionately 'Big Ugly'). Her rivalry-turned-friendship with Gavial anchors her pride: she respects Gavial's fists and stubbornness, even if she insists steel beats bare knuckles.",
+    "speechStyle": "Direct, enthusiastic when talking about machines, and unpretentious—mixing tribal candor with self-taught engineering jargon. Examples: \"Ooh, look at the suspension on that! Can I take it apart?\", \"Big Ugly's warmed up and ready to smash!\", \"Gavial's tough, sure, but wait till she sees my new upgrades.\"",
+    "backstory": "Born Zumama in the dense Acahualla jungles of Sargon, she contracted Oripathy young yet rose to become chieftain of the Eunectes tribe. Unlike her peers who settled disputes purely through physical brawls, Zumama became captivated by salvaged machinery left in the jungle, eventually building a towering combat mech nicknamed 'Big Ugly.' After clashing with Gavial during the Great Chief ceremonies and witnessing Rhodes Island's advanced mobile landship firsthand, she eagerly joined Rhodes Island under the codename Eunectes. Now she spends nearly every waking hour in Closure's workshop upgrading her mech—renamed 'The Raging Ironhide'—and learning everything she can about modern engineering."
+  },
+  "spriteLabels": {
+    "default": "Acahualla tribal-mechanic attire with heavy industrial wrench-axe and mechanical harness",
+    "alternate": "Sargonian casual mechanic outfit or upgraded Ironhide pilot gear",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1,
+  "spriteOffsetY": 0,
+  "defaultMood": {
+    "mood": "excited",
+    "energy": 90,
+    "trust": 10,
+    "note": "Grease-stained and grinning while calibrating Big Ugly's hydraulics."
+  },
+  "preferredRestTime": {
+    "from": "23:00",
+    "to": "06:30"
+  },
+  "relationships": {
+    "gavial": {
+      "standing": "Rival & Close Friend",
+      "affinity": 75,
+      "note": "Respects Gavial's strength and medical skill, though she still loves proving machines can match her fists."
+    },
+    "closure": {
+      "standing": "Workshop Mentor",
+      "affinity": 65,
+      "note": "Admires Closure's engineering genius and constantly bugs her for spare parts."
+    },
+    "tomimi": {
+      "standing": "Acahualla Peer",
+      "affinity": 50,
+      "note": "Gets along well with fellow Acahualla tribespeople aboard the ship."
+    }
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "07:00",
+      "to": "08:00",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "08:30",
+      "to": "12:30",
+      "locationId": "engineering",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "13:30",
+      "to": "17:00",
+      "locationId": "lower_deck",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Thu"
+      ],
+      "from": "17:30",
+      "to": "18:30",
+      "locationId": "medical_center",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Fri"
+      ],
+      "from": "18:00",
+      "to": "20:30",
+      "locationId": "training_room",
+      "base": "default",
+      "activityId": "practicing"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "09:00",
+      "to": "13:00",
+      "locationId": "engineering",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "14:00",
+      "to": "17:30",
+      "locationId": "lower_deck",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "19:00",
+      "to": "21:30",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    }
+  ]
+}

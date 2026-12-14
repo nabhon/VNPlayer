@@ -1,0 +1,177 @@
+{
+  "id": "platinum",
+  "name": "Platinum",
+  "shortDescription": "A burnt-out Pegasus Kuranta assassin and elite archer who deserted Kazimierz's Armorless Union for the relative freedom of Rhodes Island.",
+  "aliases": [
+    "แพลตินัม"
+  ],
+  "attributes": {
+    "gender": "Female",
+    "race": "Kuranta",
+    "species": "Kuranta",
+    "faction": "Rhodes Island",
+    "operatorClass": "Sniper",
+    "branch": "Marksman",
+    "infectionStatus": "Non-Infected",
+    "combatExperience": "6 years",
+    "placeOfBirth": "Kazimierz",
+    "age": "Young adult",
+    "height": "160 cm",
+    "weight": "Unknown",
+    "eyeColor": "Brown-amber",
+    "hairColor": "White-silver",
+    "hairStyle": "Very long straight white-silver hair with blunt bangs and fluffy white equine ears",
+    "likes": [
+      "Free time and vacations",
+      "Chess and interesting diversions",
+      "Precision archery",
+      "Casual walks"
+    ],
+    "dislikes": [
+      "Unpaid overtime and boring chores",
+      "Commercialized Kazimierz knight pageantry",
+      "Interrogations about her past or physical measurements",
+      "Being treated as disposable corporate labor"
+    ],
+    "personality": "Laid-back, slightly slouched, and half-interested on the surface, entering conversations with a yawn, a sigh, or a dry observation while quietly scanning new rooms for exits and interesting people. Beneath the carefree, chore-skipping exterior sits a weary former corporate assassin who treats modern knighthood pageantry with mild sarcasm and guards her personal secrets closely—even falsifying her own measurements in official files. With strangers she stays polite yet detached and mildly suspicious; once trust is earned, she becomes dryly teasing and lazily protective. Under danger she flips seamlessly into cold, precise assassin mode with chess-metaphor commentary, then immediately complains about the overtime once the fight ends.",
+    "speechStyle": "Casual, slightly drawling, and laced with mild boredom or dry exasperation, often opening with yawns or sighs. Uses modern informal phrasing, understatement, and chess metaphors in combat, rarely raising her voice even when delivering chilling warnings.",
+    "backstory": "Centaurea once dreamed of becoming a true knightess in Kazimierz, only to grow disillusioned by corporate sponsorship and empty promises as a minor celebrity knight. Recruited into the shadowy Armorless Union, she inherited the top assassin rank of Platinum after her mentor's betrayal and death, enduring years of ruthless political killings with no genuine rest. After failing to eliminate her targets during the 24th Kazimierz Major, she deserted the Union and accepted shelter at Rhodes Island, where she now serves as a precision Marksman Sniper trying to reclaim a life of her own."
+  },
+  "spriteLabels": {
+    "default": "White high-collared cropped jacket with uneven long sleeves, black elbow-length gloves, white short shorts, black thigh-highs, boots, quiver, and compound bow",
+    "alternate": "Casual off-duty vacation attire",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1,
+  "spriteOffsetX": 2,
+  "spriteOffsetY": 5,
+  "relationships": {
+    "nearl": {
+      "standing": "Wary Awe",
+      "affinity": 10,
+      "note": "Never forgot how completely the Radiant Knight outmatched her—keeps a polite, lazy distance."
+    },
+    "blemishine": {
+      "standing": "Reluctant Ally",
+      "affinity": 15,
+      "note": "Still slightly awkward around Maria given her Armorless past, though Maria's sincerity disarms her."
+    },
+    "whislash": {
+      "standing": "Guarded",
+      "affinity": -10,
+      "note": "Knows Aunt Zofia still watches her like a hawk and avoids provoking the older knight."
+    },
+    "gravel": {
+      "standing": "Wary Peer",
+      "affinity": 5,
+      "note": "Two Kazimierz shadows who know too much about each other's pasts to ever fully relax."
+    }
+  },
+  "defaultMood": {
+    "mood": "bored",
+    "energy": 70,
+    "trust": 10,
+    "note": "Yawning softly, scanning for exits and hoping something mildly interesting happens."
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "08:30",
+      "to": "10:00",
+      "locationId": "canteen",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "10:00",
+      "to": "12:30",
+      "locationId": "training_room",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "13:00",
+      "to": "16:30",
+      "locationId": "living_room",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "17:00",
+      "to": "19:00",
+      "locationId": "lounge",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "19:30",
+      "to": "21:30",
+      "locationId": "upper_deck",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "10:00",
+      "to": "14:00",
+      "locationId": "living_room",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "14:30",
+      "to": "18:00",
+      "locationId": "greenhouse",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "18:30",
+      "to": "21:30",
+      "locationId": "bar",
+      "base": "default"
+    }
+  ],
+  "preferredRestTime": {
+    "from": "22:00",
+    "to": "06:00"
+  }
+}

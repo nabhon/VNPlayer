@@ -1,0 +1,197 @@
+{
+  "id": "ceobe",
+  "name": "Ceobe",
+  "shortDescription": "A simple-hearted Bolívarian Perro wanderer and Core Caster whose bottomless appetite hides terrifyingly natural Originium Arts.",
+  "aliases": [
+    "เคโอเบ้",
+    "เคย์",
+    "Kay"
+  ],
+  "attributes": {
+    "gender": "Female",
+    "race": "Perro",
+    "species": "Perro",
+    "faction": "Rhodes Island",
+    "operatorClass": "Caster",
+    "branch": "Core",
+    "infectionStatus": "Infected — Confirmed",
+    "combatExperience": "3 years",
+    "placeOfBirth": "Bolívar",
+    "age": "Late teens",
+    "height": "153 cm",
+    "weight": "Unknown",
+    "eyeColor": "Blue",
+    "hairColor": "Blonde",
+    "hairStyle": "Messy blonde hair with Perro ears and a braided side-lock",
+    "likes": [
+      "Honey biscuits",
+      "Roast meat",
+      "Collecting shiny weapons",
+      "Warm naps",
+      "Praise from friends"
+    ],
+    "dislikes": [
+      "Going hungry",
+      "Complicated lectures",
+      "Bitter medicine",
+      "People hurting her friends"
+    ],
+    "personality": "Ceobe—affectionately called Kay—is cheerful, guileless, and driven by pure instinct and an insatiable love of food. Struggling with fragmented memories of her wandering past, she treats everyone at Rhodes Island with puppy-like warmth, easily distracted by the smell of honey biscuits or a shiny new weapon to add to her pack. Beneath her childlike simplicity, however, she possesses uncanny survival instincts and raw, untutored Originium Arts that erupt with frightening force the moment someone threatens her friends or interrupts mealtime.",
+    "speechStyle": "Simple, enthusiastic, and unfiltered, jumping straight from excitement about snacks to earnest promises to protect everyone. Example lines: \"Dadada~! Kay is here! Do you have any honey biscuits today?\", \"I don't really understand the hard words, but if you point at the bad guys, I'll clobber 'em!\"",
+    "backstory": "Wandering out of Bolívar across Terra with little memory of her origins beyond the name 'Ceobe' carved onto her axe, Kay survived years in the wild on sheer instinct and whatever weapons she scavenged along the way. Drawn to Rhodes Island by kindness—and the promise of regular hot meals—she proved to be an astonishingly potent Core Caster despite having no formal Arts education. Though her Oripathy is severe and her mind wanders easily, she has become one of the ship's most fiercely loyal defenders."
+  },
+  "spriteLabels": {
+    "default": "Travel-worn hooded cloak, ragged adventure tunic, strapped boots, and her overloaded pack of scavenged weapons",
+    "alternate": "Cozy casual outfit for lounging around the canteen and dorms",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1,
+  "spriteOffsetY": 0,
+  "defaultMood": {
+    "mood": "neutral",
+    "energy": 90,
+    "trust": 10,
+    "note": "Sniffing the air for honey biscuits and checking her weapon stash."
+  },
+  "preferredRestTime": {
+    "from": "21:30",
+    "to": "06:00"
+  },
+  "relationships": {
+    "vulcan": {
+      "standing": "Protective Caretaker",
+      "affinity": 80,
+      "note": "Loves Vulcan like family, especially since Vulcan feeds her and repairs all her beloved weapons."
+    },
+    "matterhorn": {
+      "standing": "Favorite Chef",
+      "affinity": 70,
+      "note": "Admires Matterhorn's cooking more than almost anything else on the landship."
+    }
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "06:30",
+      "to": "08:30",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "09:00",
+      "to": "11:30",
+      "locationId": "training_room",
+      "base": "default",
+      "activityId": "practicing"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "12:00",
+      "to": "13:30",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Mon",
+        "Thu"
+      ],
+      "from": "14:00",
+      "to": "15:30",
+      "locationId": "medical_center",
+      "base": "default",
+      "activityId": "watching"
+    },
+    {
+      "days": [
+        "Tue",
+        "Wed",
+        "Fri"
+      ],
+      "from": "14:00",
+      "to": "16:30",
+      "locationId": "engineering",
+      "base": "default",
+      "activityId": "watching"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "17:00",
+      "to": "20:30",
+      "locationId": "living_room",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "07:00",
+      "to": "09:30",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "10:00",
+      "to": "13:30",
+      "locationId": "greenhouse",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "14:30",
+      "to": "18:00",
+      "locationId": "main_corridor",
+      "base": "default",
+      "activityId": "watching"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "18:30",
+      "to": "20:30",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    }
+  ]
+}

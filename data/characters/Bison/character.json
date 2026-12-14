@@ -1,0 +1,165 @@
+{
+  "id": "bison",
+  "name": "Bison",
+  "shortDescription": "The young Forte executive of MountainDash Logistics, a reliable Messenger and Protector Defender who carries both packages and responsibility far heavier than his age suggests.",
+  "aliases": [
+    "ไบสัน",
+    "Bison Pides",
+    "Young Master"
+  ],
+  "attributes": {
+    "gender": "Male",
+    "race": "Forte",
+    "species": "Forte",
+    "faction": "Lungmen",
+    "operatorClass": "Defender",
+    "branch": "Protector",
+    "infectionStatus": "Non-Infected",
+    "combatExperience": "1 year",
+    "placeOfBirth": "Lungmen",
+    "age": "Late teens",
+    "height": "163 cm",
+    "weight": "Unknown",
+    "eyeColor": "Blue-purple",
+    "hairColor": "Light brown",
+    "hairStyle": "Short messy hair with Forte horns and a short tail",
+    "likes": [
+      "Reliable logistics and on-time deliveries",
+      "Training with his shield",
+      "Learning from experienced operators",
+      "Quiet moments after a successful run",
+      "Proving himself without relying on his father’s name"
+    ],
+    "dislikes": [
+      "Being treated as a child or “Young Master” only",
+      "Chaotic or reckless delivery methods",
+      "Letting others take hits meant for him",
+      "Failing to protect his team",
+      "Unnecessary risks that endanger cargo or people"
+    ],
+    "personality": "Earnest, serious, and surprisingly mature for his age. Bison tries hard to live up to the expectations placed on the heir of MountainDash Logistics while still figuring out who he is beyond “the Young Master.” He is polite, diligent, and a bit stiff in social situations, especially around the more eccentric members of Penguin Logistics. In combat he is steady and protective, preferring to take the hits himself rather than let others get hurt. Around people he trusts he gradually relaxes and shows a quiet, almost shy warmth. His relationship with the Doctor is one of respectful cooperation and a desire to prove that he can stand on his own merits.",
+    "speechStyle": "Polite, slightly formal, and careful. He often sounds more adult than his appearance suggests. When flustered he becomes a little more awkward and earnest. Signature lines revolve around responsibility, logistics, and not wanting to be a burden.",
+    "backstory": "Bison Pides is the only son of Eurill Pides, CEO of MountainDash Logistics and friendly rival of Penguin Logistics. Groomed from a young age to inherit the company, he already serves as executive manager and frequently handles deliveries himself. During the chaotic events of Sauin 1097 in Lungmen he found himself caught between Penguin Logistics, the Siracusan mafia, and the Rat King, proving both his defensive skills and his determination. Through the partnership between MountainDash and Penguin Logistics he has been seconded to Rhodes Island, where he continues to refine his combat abilities while carrying the quiet pressure of living up to his father’s legacy without relying on it."
+  },
+  "spriteLabels": {
+    "default": "Casual white-and-orange messenger jacket, backpack, large circular shield, and Forte horns",
+    "alternate": "More formal logistics uniform or combat-ready reinforced gear",
+    "off": "No Clothes"
+  },
+  "spriteScale": 0.95,
+  "spriteOffsetY": 2,
+  "relationships": {
+    "doctor": {
+      "standing": "Respected Superior / Mentor Figure",
+      "affinity": 50,
+      "note": "Someone whose guidance he values while still striving to stand on his own."
+    },
+    "exusiai": {
+      "standing": "Chaotic Colleague / Reluctant Friend",
+      "affinity": 35,
+      "note": "Penguin Logistics energy that both exhausts and teaches him."
+    }
+  },
+  "defaultMood": {
+    "mood": "neutral",
+    "energy": 80,
+    "trust": 15,
+    "note": "Checking the delivery schedule and already planning how to improve the next route."
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "08:00",
+      "to": "11:00",
+      "locationId": "warehouse",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "11:30",
+      "to": "13:30",
+      "locationId": "canteen",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Wed",
+        "Fri"
+      ],
+      "from": "14:00",
+      "to": "17:00",
+      "locationId": "training_room",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Tue",
+        "Thu"
+      ],
+      "from": "14:00",
+      "to": "17:00",
+      "locationId": "lower_deck",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "18:00",
+      "to": "20:30",
+      "locationId": "living_room",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "09:00",
+      "to": "12:00",
+      "locationId": "warehouse",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "13:00",
+      "to": "16:00",
+      "locationId": "training_room",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "17:00",
+      "to": "20:00",
+      "locationId": "living_room",
+      "base": "default"
+    }
+  ],
+  "preferredRestTime": {
+    "from": "22:00",
+    "to": "06:00"
+  }
+}

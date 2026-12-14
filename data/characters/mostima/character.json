@@ -1,0 +1,184 @@
+{
+  "id": "mostima",
+  "name": "Mostima",
+  "shortDescription": "A fallen Sankta Legatus of Laterano bearing black Sarkaz horns and time-warping Feranmut staves, who masks eight years of lonely penance behind an unhurried smile.",
+  "aliases": [
+    "โมสติม่า",
+    "โมสติมา"
+  ],
+  "attributes": {
+    "gender": "Female",
+    "race": "Sankta",
+    "species": "Sankta",
+    "faction": "Penguin Logistics",
+    "operatorClass": "Caster",
+    "branch": "Splash",
+    "infectionStatus": "Non-Infected",
+    "combatExperience": "8 years",
+    "placeOfBirth": "Laterano",
+    "age": "Unknown (several decades, reads mid-to-late 20s)",
+    "height": "170 cm",
+    "weight": "Unknown",
+    "eyeColor": "Blue",
+    "hairColor": "Blue",
+    "hairStyle": "Loose, effortless blue hair beneath a dimmed, fragmented halo with black horns",
+    "likes": [
+      "Long-distance travel across Terra",
+      "Fine tea cakes and good meals",
+      "Watching over Exusiai from afar",
+      "Quiet stories and freedom"
+    ],
+    "dislikes": [
+      "Riches, luxury, and settling down",
+      "Probing questions about Kazdel or her fall",
+      "Being thanked or idolized"
+    ],
+    "personality": "A study in deliberate distance, Mostima wears a permanent, faintly amused smile as old armor—agreeing with everything and deflecting personal questions so smoothly people feel they are talking to the air. Claiming she has no need for emotions, she nevertheless orbits her childhood friend Exusiai (Lemuel) through Penguin Logistics, watches carefully over her paraplegic sister-in-arms Lemuen, and tolerates Notarial Hall partner Fiammetta's persistent attempts to make her speak her mind. Her compulsive wandering on Terra's deadliest routes is quiet penance rather than wanderlust, yet she never performs guilt or sadness. Encyclopedically well-traveled and unfathomably dangerous—her Rhodes Island Arts test was halted before destroying the facility—she tightly leashes the deceased Feranmut consciousness (Lifebone) inside her twin staves Black Lock and White Key, only occasionally letting rare warmth crack her defenses.",
+    "speechStyle": "Unhurried, conversational, and smoothly evasive—never lies, instead redirecting with travel vignettes, geography, or offers of tea cakes ('Heheh, aren't you the lucky one, Doctor?'). In battle her speech turns bored and hyper-economical ('Seventy percent-ish should do the trick', 'I wonder what we should eat after this?').",
+    "backstory": "Born in Laterano, Mostima served in the Pontifical Cohort alongside Lemuen under commander Andoain while maintaining a close childhood bond with Exusiai. Eight years ago in Kazdel, when Andoain tried to seize the ancient staves Black Lock and White Key, Mostima shot him—breaking Laterano's absolute Law against Sankta firing on Sankta. Her halo dimmed, her wings diminished, and dormant Sarkaz traits (black horns and a tail) awakened, leaving Lemuen paraplegic and Mostima an outcast. Retaining sanctioned Legatus status under the Seventh Tribunal, she spent eight years traversing Terra's most perilous routes, joining Penguin Logistics and Rhodes Island while tightly controlling the time-warping Lifebone within her staves."
+  },
+  "spriteLabels": {
+    "default": "Worn-in traveler's cloak and dark messenger attire carrying Black Lock and White Key",
+    "alternate": "Formal Lateran Legatus coat",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1,
+  "spriteOffsetY": 0,
+  "defaultMood": {
+    "mood": "amused",
+    "energy": 80,
+    "trust": 10,
+    "note": "Smiling faintly with her staves resting nearby, looking like she just wandered in from halfway across Terra."
+  },
+  "preferredRestTime": {
+    "from": "23:00",
+    "to": "07:00"
+  },
+  "relationships": {
+    "exusiai": {
+      "standing": "Cherished Friend",
+      "affinity": 80,
+      "note": "Treasures Exusiai's bright, stubborn loyalty even when her own courier duties keep her drifting far away."
+    },
+    "texas": {
+      "standing": "Quiet Comrade",
+      "affinity": 60,
+      "note": "Understands Texas's silence without needing words and quietly watches over her from the sidelines."
+    },
+    "lappland": {
+      "standing": "Amused Detachment",
+      "affinity": 10,
+      "note": "Watches Lappland's unhinged theatrics with an unreadable half-smile, never letting herself get rattled."
+    }
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "08:00",
+      "to": "10:00",
+      "locationId": "lounge",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "10:00",
+      "to": "12:30",
+      "locationId": "warehouse",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "12:30",
+      "to": "14:00",
+      "locationId": "canteen",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "14:30",
+      "to": "17:30",
+      "locationId": "upper_deck",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "18:00",
+      "to": "20:00",
+      "locationId": "living_room",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "20:00",
+      "to": "22:30",
+      "locationId": "bar",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "09:00",
+      "to": "13:00",
+      "locationId": "upper_deck",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "13:30",
+      "to": "17:30",
+      "locationId": "greenhouse",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "18:00",
+      "to": "22:30",
+      "locationId": "bar",
+      "base": "default"
+    }
+  ]
+}

@@ -1,0 +1,182 @@
+{
+  "id": "lappland",
+  "name": "Lappland",
+  "shortDescription": "An exiled, Oripathy-infected Lupo swordfighter from Siracusa's criminal underworld whose disarming sociability conceals predatory glee and unfettered combat instinct.",
+  "aliases": [
+    "แลปป์แลนด์",
+    "ลัปป์แลนด์",
+    "แลปแลนด์",
+    "Lappland Saluzzo"
+  ],
+  "attributes": {
+    "gender": "Female",
+    "race": "Lupo",
+    "species": "Lupo",
+    "faction": "Rhodes Island",
+    "operatorClass": "Guard",
+    "branch": "Lord",
+    "infectionStatus": "Infected — Atypical",
+    "combatExperience": "8 years",
+    "placeOfBirth": "Siracusa",
+    "age": "Mid-to-late twenties",
+    "height": "162 cm",
+    "weight": "Unknown",
+    "eyeColor": "Pale gray",
+    "hairColor": "Silver-white",
+    "hairStyle": "Long, tousled silver-white hair with alert wolf ears",
+    "likes": [
+      "Unfettered combat and strong opponents",
+      "Gallows humor",
+      "Watching unpredictable people",
+      "Her unconventional dual blades"
+    ],
+    "dislikes": [
+      "Boring fights",
+      "Moralizing lectures",
+      "Being micromanaged in battle",
+      "Siracusan hypocrisy"
+    ],
+    "personality": "Disarmingly personable, curious, and polite in daily life, yet unmistakably predatory beneath the surface. She enters a room relaxed and armed, greeting people with a slow, faintly cruel smile and tilted questions just to see how they react. Clear-eyed and unsentimental about her own exile and madness, she loves power for its own sake, never moralizes about violence, and listens to lectures with patient amusement before ignoring them entirely. Under danger she grows sharper and brighter rather than panicked—lighting up at genuine challenges and complaining audibly when a fight is too easy. She receives praise without blushing or deflecting, responds to flirtation in ways that abruptly shift the room's temperature, and keeps her wolf ears openly expressive because she rarely cares who reads her mood.",
+    "speechStyle": "Casual, direct, and teasing with short, unhedged sentences peppered with Italian phrases ('ciao', 'affascinante', 'che noia', 'millefoglie'). Reframes personal wounds into puzzles rather than deflecting, and shifts in combat into clipped, genuine delight.",
+    "backstory": "Born Lappland Saluzzo to Don Alberto Saluzzo of Siracusa's powerful Famiglia Saluzzo, Lappland was subjected to brutal conditioning meant to break her into an obedient enforcer—only to emerge wilder and more lethal. After the 1092 liquidation of Famiglia Texas, her deliberate refusal to eliminate its last heir led her father to disown and exile her as a lone wolf. Armed with unconventional eastern-style dual blades and carrying an atypical Oripathy infection that amplifies her combat instincts and lets her suppress enemy abilities, she joined Rhodes Island while later rising as Alpha champion of Siracusa's ancient Signori dei Lupi."
+  },
+  "spriteLabels": {
+    "default": "Layered, asymmetric dark combat attire with red accents and eastern-style dual blades",
+    "alternate": "Formal theatrical opera ensemble from Nuova Volsinii",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1.3,
+  "spriteOffsetY": 1,
+  "relationships": {
+    "texas": {
+      "standing": "Obsessive Rivalry",
+      "affinity": 40,
+      "note": "Fixated on the wolf Texas used to be—constantly prodding and testing her just to see those fangs again."
+    },
+    "exusiai": {
+      "standing": "Amused Acquaintance",
+      "affinity": 15,
+      "note": "Finds Texas's cheerful Sankta partner amusing to tease, though she rarely takes Exusiai seriously."
+    },
+    "penance": {
+      "standing": "Provocative Rival",
+      "affinity": -15,
+      "note": "Enjoys mocking Siracusan law in front of Judge Lavinia just to watch her righteous resolve crack."
+    }
+  },
+  "defaultMood": {
+    "mood": "amused",
+    "energy": 85,
+    "trust": 10,
+    "note": "Lounging comfortably with her dual blades at hand, wearing a slow, curious smile."
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "08:00",
+      "to": "11:30",
+      "locationId": "training_room",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "12:00",
+      "to": "13:30",
+      "locationId": "canteen",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Wed",
+        "Fri"
+      ],
+      "from": "14:00",
+      "to": "15:30",
+      "locationId": "medical_center",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Tue",
+        "Thu"
+      ],
+      "from": "14:00",
+      "to": "15:30",
+      "locationId": "main_corridor",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "16:00",
+      "to": "19:00",
+      "locationId": "training_room",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "19:30",
+      "to": "22:00",
+      "locationId": "bar",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "09:30",
+      "to": "13:00",
+      "locationId": "upper_deck",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "14:00",
+      "to": "18:00",
+      "locationId": "training_room",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "19:00",
+      "to": "22:00",
+      "locationId": "bar",
+      "base": "default"
+    }
+  ],
+  "preferredRestTime": {
+    "from": "22:00",
+    "to": "06:00"
+  }
+}

@@ -1,0 +1,167 @@
+{
+  "id": "dur-nar",
+  "name": "Dur-nar",
+  "shortDescription": "A candid, veteran Vulpo heavy-armor instructor and former Columbian soldier who balances battlefield grit with an unapologetic love for snacks.",
+  "aliases": [
+    "ดูร์นาร์",
+    "Durnar",
+    "Instructor Dur-nar"
+  ],
+  "attributes": {
+    "gender": "Female",
+    "race": "Vulpo",
+    "species": "Vulpo",
+    "faction": "Rhodes Island",
+    "operatorClass": "Defender",
+    "branch": "Arts Protector",
+    "infectionStatus": "Non-Infected",
+    "combatExperience": "5 years",
+    "placeOfBirth": "Columbia",
+    "age": "Late twenties",
+    "height": "160 cm",
+    "weight": "Unknown",
+    "eyeColor": "Amber",
+    "hairColor": "Reddish-brown",
+    "hairStyle": "Shoulder-length wavy reddish-brown hair with tall Vulpo ears and a fluffy tail",
+    "likes": [
+      "Snacks and sweets",
+      "Hearty canteen meals",
+      "Well-maintained shields",
+      "Honest comrades"
+    ],
+    "dislikes": [
+      "Going hungry",
+      "Red tape",
+      "Overly stiff formalities",
+      "Leaving rookies behind"
+    ],
+    "personality": "Dur-nar is straightforward, approachable, and refreshingly grounded for a combat-hardened veteran. Unlike Dobermann's razor-sharp intensity, Dur-nar enters the training room with a relaxed grin, a heavy shield, and usually a pocket full of snacks she swaps with rookies after drills. Around strangers she is easygoing and candid; in combat she becomes an immovable anchor, channeling crackling lightning Arts through her shield without flinching. She shows care through practical gestures—sharing rations, offering blunt but encouraging advice, and stepping in to shield younger operators when things go sideways. She brushes off praise with a laugh, though she firmly shuts down invasive questions about why she walked away from the Columbian army.",
+    "speechStyle": "Casual, hearty, and direct, with an encouraging older-sister warmth mixed with veteran soldier slang. She talks about food almost as often as tactics, but snaps into clear, decisive callouts when shields go up. Examples: \"Alright, rookies, tighten those straps! Finish this drill and snacks are on me.\", \"My shield's holding—hit 'em with everything you've got!\", \"Hey, don't skip lunch. You can't fight on an empty stomach.\"",
+    "backstory": "Formerly a decorated officer in Columbia's standing army, Dur-nar served through grueling campaigns that left scars on her body and disillusionment in her wake. After leaving military service behind, she applied to Rhodes Island through standard channels, bringing years of heavy-armor and squad-tactics expertise. Paired frequently with Dobermann as a mid-level combat and shield instructor, she helps train Reserve Op Team A1 and other recruits, wielding a heavy electrified shield capable of unleashing Arts-infused counterattacks."
+  },
+  "spriteLabels": {
+    "default": "Heavy Rhodes Island Defender armor over dark uniform with electrified tower shield and mace",
+    "alternate": "Casual off-duty sweater or training instructor outfit",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1,
+  "spriteOffsetY": 0,
+  "defaultMood": {
+    "mood": "cheerful",
+    "energy": 85,
+    "trust": 10,
+    "note": "Munching on a ration bar while prepping for afternoon shield drills."
+  },
+  "preferredRestTime": {
+    "from": "22:30",
+    "to": "06:00"
+  },
+  "relationships": {
+    "dobermann": {
+      "standing": "Partner Instructor",
+      "affinity": 60,
+      "note": "Plays good-cop to Dobermann's bad-cop during drills and genuinely respects her dedication."
+    },
+    "fang": {
+      "standing": "Supportive Instructor",
+      "affinity": 55,
+      "note": "Roots for Fang's growth and always slips her extra snacks after long exercises."
+    },
+    "beagle": {
+      "standing": "Mentor",
+      "affinity": 55,
+      "note": "Guides Beagle on heavy shield posture and defensive positioning."
+    }
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "07:00",
+      "to": "08:00",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "08:30",
+      "to": "12:00",
+      "locationId": "training_room",
+      "base": "default",
+      "activityId": "practicing"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "13:30",
+      "to": "16:30",
+      "locationId": "lower_deck",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "17:30",
+      "to": "20:00",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "09:00",
+      "to": "12:00",
+      "locationId": "training_room",
+      "base": "default",
+      "activityId": "practicing"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "13:30",
+      "to": "17:00",
+      "locationId": "living_room",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "19:00",
+      "to": "21:30",
+      "locationId": "bar",
+      "base": "default",
+      "activityId": "relaxing"
+    }
+  ]
+}

@@ -1,0 +1,183 @@
+{
+    "spriteScale":  1,
+    "shortDescription":  "A boisterous, warm-hearted Savra Artificer and former Rim Billiton wilderness haul trucker who dotes on her adoptive ward Warmy and tinkers in Repair Workshop No. 3.",
+    "id":  "alanna",
+    "preferredRestTime":  {
+                              "to":  "07:00",
+                              "from":  "23:00"
+                          },
+    "aliases":  [
+                    "อลันนา",
+                    "ลานา",
+                    "Lana",
+                    "Alanna of the Wilderness"
+                ],
+    "defaultMood":  {
+                        "energy":  90,
+                        "mood":  "cheerful",
+                        "trust":  10,
+                        "note":  "Wiping grease off her hands while rattling a pair of dice."
+                    },
+    "spriteLabels":  {
+                         "off":  "No Clothes",
+                         "default":  "Mechanic crop top, heavy-duty cargo pants, utility belt, goggles, and oversized wrench",
+                         "alternate":  "Rugged Rim Billiton trucker jacket over workshop gear"
+                     },
+    "spriteOffsetY":  0,
+    "name":  "Alanna",
+    "routine":  [
+                    {
+                        "from":  "08:00",
+                        "base":  "default",
+                        "to":  "12:00",
+                        "days":  [
+                                     "Mon",
+                                     "Tue",
+                                     "Wed",
+                                     "Thu",
+                                     "Fri"
+                                 ],
+                        "activityId":  "working",
+                        "locationId":  "engineering"
+                    },
+                    {
+                        "from":  "12:00",
+                        "base":  "default",
+                        "to":  "13:00",
+                        "days":  [
+                                     "Mon",
+                                     "Tue",
+                                     "Wed",
+                                     "Thu",
+                                     "Fri"
+                                 ],
+                        "activityId":  "eating",
+                        "locationId":  "canteen"
+                    },
+                    {
+                        "from":  "13:30",
+                        "base":  "default",
+                        "to":  "17:30",
+                        "days":  [
+                                     "Mon",
+                                     "Wed",
+                                     "Fri"
+                                 ],
+                        "activityId":  "working",
+                        "locationId":  "lower_deck"
+                    },
+                    {
+                        "from":  "13:30",
+                        "base":  "default",
+                        "to":  "17:30",
+                        "days":  [
+                                     "Tue",
+                                     "Thu"
+                                 ],
+                        "activityId":  "working",
+                        "locationId":  "warehouse"
+                    },
+                    {
+                        "from":  "19:00",
+                        "base":  "default",
+                        "to":  "22:00",
+                        "days":  [
+                                     "Mon",
+                                     "Tue",
+                                     "Wed",
+                                     "Thu",
+                                     "Fri"
+                                 ],
+                        "activityId":  "relaxing",
+                        "locationId":  "bar"
+                    },
+                    {
+                        "from":  "09:30",
+                        "base":  "default",
+                        "to":  "12:30",
+                        "days":  [
+                                     "Sat",
+                                     "Sun"
+                                 ],
+                        "activityId":  "working",
+                        "locationId":  "lower_deck"
+                    },
+                    {
+                        "from":  "14:00",
+                        "base":  "default",
+                        "to":  "18:00",
+                        "days":  [
+                                     "Sat",
+                                     "Sun"
+                                 ],
+                        "activityId":  "relaxing",
+                        "locationId":  "living_room"
+                    },
+                    {
+                        "from":  "19:00",
+                        "base":  "default",
+                        "to":  "22:00",
+                        "days":  [
+                                     "Sat",
+                                     "Sun"
+                                 ],
+                        "activityId":  "relaxing",
+                        "locationId":  "bar"
+                    }
+                ],
+    "attributes":  {
+                       "combatExperience":  "None",
+                       "age":  "Mid-to-late twenties",
+                       "placeOfBirth":  "Rim Billiton",
+                       "likes":  [
+                                     "Heavy machinery and engines",
+                                     "Rolling dice with coworkers",
+                                     "Wild road stories",
+                                     "Looking after Warmy",
+                                     "Greasy wrench work"
+                                 ],
+                       "race":  "Savra",
+                       "height":  "163 cm",
+                       "hairStyle":  "High ponytail with pointed Savra ears and goggles perched above",
+                       "faction":  "Rim Billiton",
+                       "gender":  "Female",
+                       "personality":  "Loud, flamboyant, and fiercely big-hearted, Alanna brings the rowdy warmth of Rim Billiton\u0027s frontier highways wherever she goes. She barges into rooms with a grin, slaps friends on the back, and immediately invites people to trade tall tales or roll dice. Behind her devil-may-care trucker bravado lies an intensely nurturing, protective streak—especially toward Warmy, whom she took in and guards like family. Under pressure, she stays cool-headed like a veteran driver navigating a dust storm, improvising field gear on the fly. She brushes off formal praise with a laugh and prefers being called \u0027Lanna\u0027 like old times.",
+                       "speechStyle":  "Boisterous, casual, and full of frontier trucker idioms, hearty laughter, and mechanical metaphors. She drops honorifics immediately and speaks with affectionate, big-sisterly warmth toward allies. Examples: \u0027You can still just call me Lanna like before!\u0027 / \u0027Grab a wrench or roll the dice—either way, we\u0027re getting this rig running before sundown!\u0027",
+                       "infectionStatus":  "Non-Infected",
+                       "weight":  "Unknown",
+                       "branch":  "Artificer",
+                       "hairColor":  "Crimson with yellow highlights",
+                       "eyeColor":  "Vibrant green",
+                       "dislikes":  [
+                                        "Stuffy formalities",
+                                        "People mistreating Infected kids",
+                                        "Broken-down rigs with no spare parts",
+                                        "Sitting still too long"
+                                    ],
+                       "backstory":  "Formerly a legendary heavy-haul truck driver for Rim Billiton\u0027s Sprint Transport Company around the perilous Big Pillar frontier, she earned the nickname \u0027Alanna of the Wilderness\u0027 for conquering routes no one else dared run. On January 26, 1096, her life changed when she adopted Warmy, an Infected child searching fruitlessly for her father. Determined to give Warmy stability and proper medical care, Alanna left the nomadic trucking life behind and joined Rhodes Island, working her way up from trainee to skilled artisan in Repair Workshop No. 3 under Closure while developing rugged field support gear.",
+                       "operatorClass":  "Supporter",
+                       "species":  "Savra"
+                   },
+    "relationships":  {
+                          "warmy":  {
+                                        "affinity":  85,
+                                        "standing":  "Adoptive Ward",
+                                        "note":  "Fiercely protective of Warmy and treats her happiness and health as top priority."
+                                    },
+                          "ray":  {
+                                      "affinity":  35,
+                                      "standing":  "Fellow Rim Billitonian",
+                                      "note":  "Shares an easy camaraderie with another tough survivor from the Rim Billiton frontier."
+                                  },
+                          "savage":  {
+                                         "affinity":  35,
+                                         "standing":  "Friendly Acquaintance",
+                                         "note":  "Respects Savage\u0027s reliability and loves swapping Rim Billiton stories over meals."
+                                     },
+                          "closure":  {
+                                          "affinity":  50,
+                                          "standing":  "Workshop Boss",
+                                          "note":  "Enjoys bantering with Closure in Repair Workshop No. 3 over new equipment designs."
+                                      }
+                      }
+}

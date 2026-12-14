@@ -1,0 +1,173 @@
+{
+  "id": "dorothy",
+  "name": "Dorothy",
+  "shortDescription": "A gentle, idealistic Zalak scientist and Director of Rhine Lab's Originium Arts Section whose utopian dream masks a willingness to cross dangerous ethical lines.",
+  "aliases": [
+    "โดโรธี",
+    "Dorothy Franks",
+    "Director Franks"
+  ],
+  "attributes": {
+    "gender": "Female",
+    "race": "Zalak",
+    "species": "Zalak",
+    "faction": "Rhine Lab",
+    "operatorClass": "Specialist",
+    "branch": "Trapmaster",
+    "infectionStatus": "Non-Infected",
+    "combatExperience": "No combat experience",
+    "placeOfBirth": "Columbia",
+    "age": "Late twenties",
+    "height": "170 cm",
+    "weight": "Unknown",
+    "eyeColor": "Blue",
+    "hairColor": "Blonde",
+    "hairStyle": "Long wavy blonde hair with large jerboa-like Zalak ears",
+    "likes": [
+      "Hot cocoa",
+      "Quiet laboratories",
+      "Cooperative research",
+      "Pioneering stories",
+      "Warm sweaters"
+    ],
+    "dislikes": [
+      "Discrimination",
+      "Senseless suffering",
+      "Cold bureaucracy",
+      "Seeing test subjects hurt"
+    ],
+    "personality": "Dorothy is soft-spoken, empathetic, and radiates an almost maternal warmth that immediately puts anxious people at ease. She enters a room gently, often carrying a mug or notes, and remembers small personal details about everyone she meets. Yet this genuine kindness coexists with a terrifyingly single-minded idealism: having seen too much poverty, Oripathy stigma, and grief on the Columbian frontier, she believes human suffering can be engineered away—even if it requires deceiving others 'for their own good.' Under pressure, she rarely panics or raises her voice; instead, she becomes eerily calm and apologetic while refusing to back down from her convictions. Around Rhine Lab colleagues like Silence, Saria, Muelsyse, and Ifrit—or the Doctor—she is sincere and eager to collaborate, though she carries quiet guilt over the 'Awaken' incident and still struggles to accept that paradise cannot be forced.",
+    "speechStyle": "Warm, polite, and soothingly persuasive, like a gentle older sister or patient academic. She rarely uses harsh words even when cornered, instead framing dangerous ideas in hopeful, comforting language. Examples: \"Don't worry, nobody has to feel pain anymore.\", \"If everyone could share the same dream, wouldn't the world be a little kinder?\", \"I'm sorry... I truly thought I was helping them.\"",
+    "backstory": "Born to a Columbian frontier pioneer family with Sargonian roots, Dorothy Franks lost her mother to a Catastrophe and watched her father sink into despair. Determined to eradicate such sorrow, she became a brilliant Originium Arts researcher and one of the founding directors of Rhine Lab, heading its Originium Arts Section. At Site 359, she spearheaded the secret 'Awaken' project—linking test subjects' minds into a shared, painless dreamscape using Resonance Arts. When the experiment spiraled out of control during the events of Dorothy's Vision, the fallout forced her to confront the cost of stripping away people's agency. Joining Rhodes Island as a Rhine Lab liaison and project lead, she deploys tactical Originium Resonance Traps on the field while seeking a more ethical path forward."
+  },
+  "spriteLabels": {
+    "default": "White Rhine Lab director coat over a dark dress, with golden-trimmed Originium Arts apparatus",
+    "alternate": "Casual or formal Rhine Lab research attire",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1,
+  "spriteOffsetY": 0,
+  "defaultMood": {
+    "mood": "calm",
+    "energy": 75,
+    "trust": 10,
+    "note": "Reviewing Originium Arts resonance data with a quiet smile."
+  },
+  "preferredRestTime": {
+    "from": "23:00",
+    "to": "07:00"
+  },
+  "relationships": {
+    "silence": {
+      "standing": "Colleague",
+      "affinity": 35,
+      "note": "Respects Silence's medical integrity even though their scientific ethics have clashed."
+    },
+    "muelsyse": {
+      "standing": "Fellow Director",
+      "affinity": 45,
+      "note": "Shares the complicated history of Rhine Lab's founding directors."
+    },
+    "saria": {
+      "standing": "Former Colleague",
+      "affinity": 20,
+      "note": "Wary of Saria's uncompromising judgment, though she understands why Saria opposed her."
+    },
+    "ifrit": {
+      "standing": "Protective Concern",
+      "affinity": 40,
+      "note": "Hopes Ifrit can grow up free from the shadow of Rhine Lab's past experiments."
+    }
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "08:00",
+      "to": "09:00",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "09:30",
+      "to": "13:00",
+      "locationId": "engineering",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "14:00",
+      "to": "17:30",
+      "locationId": "prts_comms",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "18:30",
+      "to": "21:00",
+      "locationId": "greenhouse",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "09:00",
+      "to": "12:00",
+      "locationId": "living_room",
+      "base": "default",
+      "activityId": "reading"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "14:00",
+      "to": "18:00",
+      "locationId": "greenhouse",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "19:00",
+      "to": "22:00",
+      "locationId": "lounge",
+      "base": "default",
+      "activityId": "relaxing"
+    }
+  ]
+}

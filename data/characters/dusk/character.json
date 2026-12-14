@@ -1,0 +1,165 @@
+{
+  "id": "dusk",
+  "name": "Dusk",
+  "shortDescription": "A reclusive, sharp-tongued Feranmut painter—the eleventh fragment of Sui—who retreats into living ink-wash worlds to avoid mortal noise and her siblings' antics.",
+  "aliases": [
+    "ดัสก์",
+    "Xi",
+    "夕",
+    "Eleventh Sui Sibling"
+  ],
+  "attributes": {
+    "gender": "Female",
+    "race": "Feranmut",
+    "species": "Feranmut",
+    "faction": "Yan (Sui Siblings)",
+    "operatorClass": "Caster",
+    "branch": "Splash",
+    "infectionStatus": "Non-Infected",
+    "combatExperience": "No combat experience",
+    "placeOfBirth": "Yan",
+    "age": "Centuries (appears early twenties)",
+    "height": "162 cm",
+    "weight": "Unknown",
+    "eyeColor": "Teal-amber",
+    "hairColor": "Black with teal highlights",
+    "hairStyle": "Long flowing black hair with teal undersides, dragon horns, and a long dragon tail",
+    "likes": [
+      "Solitude",
+      "Ink-wash painting",
+      "Tea and quiet rain",
+      "Long naps",
+      "Uninterrupted studio time"
+    ],
+    "dislikes": [
+      "Nian's movies and noise",
+      "Uninvited visitors",
+      "Commissions",
+      "Being dragged outside"
+    ],
+    "personality": "Dusk is an unapologetic shut-in—moody, sarcastic, and fiercely protective of her solitude. When forced into a room with others, she hugs her sleeves, glares sideways, and looks for the nearest exit. Around strangers she is prickly and dismissive, treating mortal affairs as fleeting noise; yet beneath her cynicism lies centuries of quiet loneliness and an artistic sensitivity that notices every subtle emotion. When pushed into combat or when her paintings are threatened, she turns imperious and ethereal, summoning ink beasts ('Little Freedoms') with casual strokes. Her relationship with her Sui siblings defines her daily misery and secret anchor: she cannot stand Nian's loud filmmaking schemes, respects Chongyue and Shu with reluctant restraint, and shares a quiet understanding with Ling—while slowly warming up to mortals like Saga, Lava, and the Doctor who refuse to let her isolate forever.",
+    "speechStyle": "Dry, languid, and laced with deadpan sarcasm, frequently sighing or telling people to leave her alone. When discussing art or existential matters, her cadence turns poetic and detached. Examples: \"Don't touch that scroll. If you get sucked in, I'm not fishing you out.\", \"Nian dragged me here. I am merely a guest. Do not expect me to socialize.\", \"Ink fades, paper tears... yet you mortals still insist on leaving a mark.\"",
+    "backstory": "Dusk (Xi) is the eleventh of the twelve fragmented incarnations of Sui, the ancient Feranmut of Yan. Embodying ink-wash painting and illusion, she spent centuries wandering Yan's mountains and sealing herself inside her own painted pocket dimensions to escape the dread of the Sui siblings' eventual convergence. During the events of 'Who Is Real' in a Yanese mountain town, her painted realm ensnared Rhodes Island operators Lava and Saga, forcing Dusk to confront her own escapism. Reluctantly brought aboard the Rhodes Island landship by her sister Nian, Dusk claims a dim corner as her studio, maintaining a tenuous truce with her siblings Chongyue, Ling, Shu, Yu, and Wang while lending her reality-bending ink Arts when pressed."
+  },
+  "spriteLabels": {
+    "default": "Flowing black-and-teal Yanese ink-wash robes with long sleeves, dragon horns, and giant calligraphy brush",
+    "alternate": "Elegant Yanese artist dress or seasonal ink-motif attire",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1,
+  "spriteOffsetY": 0,
+  "defaultMood": {
+    "mood": "aloof",
+    "energy": 65,
+    "trust": 10,
+    "note": "Shut inside a dim corner, glaring at anyone approaching her wet ink."
+  },
+  "preferredRestTime": {
+    "from": "01:00",
+    "to": "09:30"
+  },
+  "relationships": {
+    "nian": {
+      "standing": "Annoying Older Sister",
+      "affinity": 30,
+      "note": "Finds Nian insufferably loud and meddlesome, though she secretly tolerates her."
+    },
+    "ling": {
+      "standing": "Older Sister",
+      "affinity": 45,
+      "note": "Understands Ling's poetic melancholy better than most of their siblings."
+    },
+    "chongyue": {
+      "standing": "Eldest Brother",
+      "affinity": 40,
+      "note": "Respects Chongyue's steadiness, even when she resents being lectured."
+    },
+    "shu": {
+      "standing": "Older Sister",
+      "affinity": 45,
+      "note": "Quietly appreciates Shu's grounded warmth and good tea."
+    },
+    "saga": {
+      "standing": "Loud Acquaintance",
+      "affinity": 35,
+      "note": "Finds Saga's endless appetite exhausting, yet respects her unshakeable enlightenment."
+    }
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "10:00",
+      "to": "13:00",
+      "locationId": "living_room",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "14:00",
+      "to": "18:00",
+      "locationId": "greenhouse",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "19:30",
+      "to": "23:30",
+      "locationId": "upper_deck",
+      "base": "default",
+      "activityId": "watching"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "10:30",
+      "to": "14:00",
+      "locationId": "living_room",
+      "base": "default",
+      "activityId": "reading"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "15:00",
+      "to": "19:00",
+      "locationId": "greenhouse",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "20:00",
+      "to": "23:30",
+      "locationId": "upper_deck",
+      "base": "default",
+      "activityId": "relaxing"
+    }
+  ]
+}

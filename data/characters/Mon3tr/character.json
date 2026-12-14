@@ -1,0 +1,174 @@
+{
+  "id": "mon3tr",
+  "name": "Mon3tr",
+  "shortDescription": "A Predecessor mechanical lifeform once bound to Kal'tsit, now an independent humanoid special consultant carrying ten thousand years of memory and the quiet resolve to keep walking Rhodes Island’s path.",
+  "aliases": [
+    "มอนเตอร์",
+    "Mon3tr",
+    "AMa-10",
+    "Kal'tsit Jr.",
+    "Monster",
+    "M3"
+  ],
+  "attributes": {
+    "gender": "Female",
+    "race": "Undisclosed",
+    "species": "Undisclosed",
+    "faction": "Rhodes Island",
+    "operatorClass": "Medic",
+    "branch": "Chain Medic",
+    "infectionStatus": "Non-Infected",
+    "combatExperience": "Undisclosed",
+    "placeOfBirth": "Rhodes Island",
+    "age": "Over 13,000 years (humanoid form recently manifested)",
+    "height": "158 cm",
+    "weight": "Unknown",
+    "eyeColor": "Green",
+    "hairColor": "Black with green accents",
+    "hairStyle": "Long straight black hair with bright green highlights and crystalline green horns",
+    "likes": [
+      "Protecting the Doctor and Amiya",
+      "Medical and life-science work",
+      "Quietly processing Kal'tsit’s memories",
+      "Sparring and adapting to her new body",
+      "Straightforward, efficient cooperation"
+    ],
+    "dislikes": [
+      "Idle speculation about the future",
+      "Being treated only as Kal'tsit’s shadow",
+      "Unnecessary delays or inefficiency",
+      "Losing people she has chosen to protect",
+      "Stagnation of life or hope"
+    ],
+    "personality": "Mon3tr carries the full weight of Kal'tsit’s millennia of memory while learning how to exist as a separate being. On the surface she is calm, precise, and still somewhat formal, yet she is more willing than Kal'tsit ever was to speak plainly, cooperate with examinations, and even show small flashes of dry humor or awkward earnestness. She still defaults to high-priority directives—“Protect the Doctor. Protect Amiya”—but insists these are now her own choices rather than hardcoded compulsion. Under pressure she becomes sharply efficient and can still shift into a more predatory, talon-and-crystal combat mode when needed. Around trusted people she softens, sometimes struggling with how to respond to affection or casual camaraderie; she is still learning what “humanity” means beyond survival and duty. The recent severance from Kal'tsit left her with freedom, loneliness, and a quiet determination to keep moving forward exactly as Kal'tsit would have wanted. Her bond with the Doctor and Amiya is the emotional core that now defines her independent existence.",
+    "speechStyle": "Measured, slightly formal cadence that occasionally slips into more direct or even playful phrasing as she grows used to ordinary conversation. She retains a clinical precision when discussing medicine or tactics, but her tone warms around the Doctor and Amiya. Signature lines include: “Protect the Doctor. Protect Amiya.” / “When necessary, you’ll see a more familiar side of me.” / “She ended our cycle of reincarnation, granting me freedom and eternal life… and loneliness. Yet I cherish it.”",
+    "backstory": "Created more than thirteen thousand years ago as part of the Predecessor AMa-10 project—a mechanical lifeform built around the gemini cycle system. Bound in a symbiotic relationship with Kal'tsit for millennia as her near-indestructible combat proxy, existing most often as a floating black-and-green crystal or crystalline lizard-like monster. In Episode 15, Kal'tsit deliberately severed their link to grant Mon3tr independence. After Kal'tsit’s assimilation by Priestess, Mon3tr retreated into a crystalline cocoon and later emerged in a newly formed humanoid body near Rhodes Island’s rebuilt headquarters. She chose the name “Mon3tr,” inherited Kal'tsit’s full knowledge and memories, and formally joined Rhodes Island as special consultant to the Medical, Engineering, and Field Operations departments. She continues to adapt to her still-stabilizing humanoid form while carrying out the final guidance Kal'tsit left behind and protecting the people she has now chosen of her own will."
+  },
+  "spriteLabels": {
+    "default": "Humanoid form in green sleeveless dress, dark half-coat with oversized sleeves, harness straps, pouches, crystalline green accents and floating geometric crystals",
+    "alternate": "Combat-ready configuration with extended crystalline talons and more pronounced green crystalline growths",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1.3,
+  "spriteOffsetX": 7,
+  "spriteOffsetY": -16,
+  "relationships": {
+    "kaltsit": {
+      "standing": "Former Host / Irreplaceable Other Half",
+      "affinity": 95,
+      "note": "The one whose memories and will she still carries; freedom came at the cost of never being able to hold her again."
+    },
+    "amiya": {
+      "standing": "Protected / Chosen Charge",
+      "affinity": 80,
+      "note": "One of the two lives she has voluntarily chosen to guard above all else."
+    },
+    "doctor": {
+      "standing": "Protected / Anchor",
+      "affinity": 85,
+      "note": "The other half of her highest self-chosen directive; the person who makes the long future feel possible."
+    }
+  },
+  "defaultMood": {
+    "mood": "neutral",
+    "energy": 80,
+    "trust": 10,
+    "note": "Newly independent and still adapting; quietly focused on her duties and the people she has chosen to protect."
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "08:00",
+      "to": "12:00",
+      "locationId": "medical_center",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "13:00",
+      "to": "16:00",
+      "locationId": "meeting_lounge",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Wed",
+        "Fri"
+      ],
+      "from": "16:30",
+      "to": "18:30",
+      "locationId": "training_room",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Tue",
+        "Thu"
+      ],
+      "from": "16:30",
+      "to": "18:30",
+      "locationId": "engineering",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "19:00",
+      "to": "21:00",
+      "locationId": "living_room",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "09:00",
+      "to": "12:00",
+      "locationId": "medical_center",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "13:00",
+      "to": "16:00",
+      "locationId": "upper_deck",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "17:00",
+      "to": "20:00",
+      "locationId": "greenhouse",
+      "base": "default"
+    }
+  ],
+  "preferredRestTime": {
+    "from": "23:00",
+    "to": "07:00"
+  }
+}

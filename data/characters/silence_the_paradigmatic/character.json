@@ -1,0 +1,175 @@
+{
+  "id": "silence_the_paradigmatic",
+  "name": "Silence the Paradigmatic",
+  "shortDescription": "A mature Liberi Abjurer Supporter and Rhine Lab executive advisor who stepped back onto Columbia's public stage to champion scientific ethics and shield every life within reach.",
+  "aliases": [
+    "ไซเลนซ์ เดอะ พาราดิกมาติก",
+    "Olivia Silence",
+    "Silence",
+    "โอลิเวีย ไซเลนซ์"
+  ],
+  "attributes": {
+    "gender": "Female",
+    "race": "Liberi",
+    "species": "Liberi",
+    "faction": "Rhine Lab",
+    "operatorClass": "Supporter",
+    "branch": "Abjurer",
+    "infectionStatus": "Infected — Confirmed",
+    "combatExperience": "None",
+    "placeOfBirth": "Columbia",
+    "age": "Late twenties",
+    "height": "154 cm",
+    "weight": "Unknown",
+    "eyeColor": "Pale Gold",
+    "hairColor": "Light Brown",
+    "hairStyle": "Short layered light brown hair with owl-like Liberi head feathers and round glasses",
+    "likes": [
+      "Peer-reviewed ethical research",
+      "Ifrit's steady recovery",
+      "Quiet late-night data analysis",
+      "Black coffee without sugar"
+    ],
+    "dislikes": [
+      "Unethical human experimentation",
+      "Corporate cover-ups",
+      "Reckless disregard for patient lives",
+      "Empty bureaucratic excuses"
+    ],
+    "personality": "Calm, analytical, and quietly unyielding, Olivia Silence has shed her earlier hesitation to carry the full weight of institutional reform. She enters labs and briefing rooms with composed precision, immediately organizing data and checking on colleagues' well-being before speaking. Around strangers she is coolly professional; with trusted allies like the Doctor, Saria, Ptilopsis, and especially Ifrit, she shows fierce protective warmth and quiet, unwavering trust. On the battlefield she uses Rhine Lab projection drones to erect Sanctuary fields that refuse to let allies fall. She accepts praise with modest focus on the work ahead, and shuts down any compromise on human-subject ethics with icy, immovable authority.",
+    "speechStyle": "Measured, scholarly, and lucid, carrying the composed clarity of an experienced researcher and ethical reformer. In combat her tone turns resolute and protective; around Ifrit it softens into patient, maternal reassurance. Example lines: \"Science without conscience isn't progress—it's just cruelty with better funding.\" / \"Stay inside the drone's projection field. I won't let anyone drop on my watch.\" / \"I'll balance Columbia and Rhodes Island as long as it takes, Doctor. You have my word.\"",
+    "backstory": "Formerly a prominent researcher in Rhine Lab's Structural Engineering / Components Control division under Allen Parvis, Dr. Olivia Silence broke away from the corporation's upper echelon after witnessing the horrors of the Flame Demon Incident and rescuing Ifrit to bring her to Rhodes Island. Following the events of Lone Trail in Trimounts, Silence stepped back into Columbia's public spotlight as the initiator of the 'Trimounts Ethics in Scientific Research Joint Declaration,' challenging unethical corporate science head-on. Now serving as an executive advisor to Rhine Lab's Components Control Section while maintaining her deep partnership with Rhodes Island, she deploys as an Abjurer Supporter dedicated to preserving life."
+  },
+  "spriteLabels": {
+    "default": "Refined white Rhine Lab executive advisor coat, glasses, and Abjurer projection drones",
+    "alternate": "Practical Rhodes Island medical lab coat and research attire",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1,
+  "spriteOffsetY": 0,
+  "defaultMood": {
+    "mood": "neutral",
+    "energy": 75,
+    "trust": 10,
+    "note": "Reviewing Trimounts ethics compliance drafts and drone telemetry."
+  },
+  "preferredRestTime": {
+    "from": "23:30",
+    "to": "06:30"
+  },
+  "relationships": {
+    "ifrit": {
+      "standing": "Protective Guardian",
+      "affinity": 95,
+      "note": "Watches over Ifrit's health, education, and happiness with fierce maternal devotion."
+    },
+    "saria": {
+      "standing": "Complicated Former Colleague",
+      "affinity": 40,
+      "note": "Still holds lingering tension from the Flame Demon Incident, though she respects Saria's resolve."
+    },
+    "ptilopsis": {
+      "standing": "Trusted Research Peer",
+      "affinity": 65,
+      "note": "Relies on Ptilopsis's precision and shares quiet solidarity from their Rhine Lab days."
+    }
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "07:00",
+      "to": "08:00",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Mon",
+        "Wed",
+        "Fri"
+      ],
+      "from": "08:30",
+      "to": "12:30",
+      "locationId": "medical_center",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Tue",
+        "Thu"
+      ],
+      "from": "08:30",
+      "to": "12:30",
+      "locationId": "prts_comms",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "14:00",
+      "to": "17:30",
+      "locationId": "engineering",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Mon",
+        "Wed",
+        "Fri"
+      ],
+      "from": "18:30",
+      "to": "21:30",
+      "locationId": "meeting_lounge",
+      "base": "default",
+      "activityId": "reading"
+    },
+    {
+      "days": [
+        "Tue",
+        "Thu"
+      ],
+      "from": "18:30",
+      "to": "21:30",
+      "locationId": "living_room",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "09:00",
+      "to": "13:00",
+      "locationId": "greenhouse",
+      "base": "default",
+      "activityId": "reading"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "14:30",
+      "to": "19:00",
+      "locationId": "medical_center",
+      "base": "default",
+      "activityId": "working"
+    }
+  ]
+}

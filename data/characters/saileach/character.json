@@ -1,0 +1,170 @@
+{
+  "id": "saileach",
+  "name": "Saileach",
+  "shortDescription": "A dignified Vouivre Flagbearer Vanguard from Victoria who carries the memory of County Hillock and Outcast's sacrifice into every battle for a fairer future.",
+  "aliases": [
+    "ไซลีช",
+    "Jane Willow",
+    "Janie",
+    "เจน วิลโลว์"
+  ],
+  "attributes": {
+    "gender": "Female",
+    "race": "Vouivre",
+    "species": "Vouivre",
+    "faction": "Rhodes Island",
+    "operatorClass": "Vanguard",
+    "branch": "Flagbearer",
+    "infectionStatus": "Non-Infected",
+    "combatExperience": "2 years",
+    "placeOfBirth": "Victoria",
+    "age": "Early twenties",
+    "height": "166 cm",
+    "weight": "Unknown",
+    "eyeColor": "Soft Green",
+    "hairColor": "Blonde",
+    "hairStyle": "Long wavy blonde hair with Vouivre horns and a ceremonial braid",
+    "likes": [
+      "Ice cream and childhood puppet shows",
+      "Keeping her standard spotless",
+      "Quiet afternoon tea",
+      "Honest civic dialogue"
+    ],
+    "dislikes": [
+      "Institutional corruption",
+      "Senseless bloodshed",
+      "Broken promises to civilians",
+      "Hollow military pageantry"
+    ],
+    "personality": "Composed, courteous, and poised with the bearing of a former Victorian ceremonial standard-bearer, Saileach hides deep grief and hard-won political acuity beneath a serene smile. She enters briefings with disciplined grace, listens carefully to both strangers and comrades, and refuses to let cynicism extinguish her quiet idealism. Around trusted peers like Bagpipe and the Doctor, she occasionally drops her formal guard to share fond memories of her father or dry observations about Victorian politics. Under fire, she plants her banner without flinching, rallying squads with unshakeable calm. She handles praise modestly—redirecting credit to her team—and becomes fiercely resolute if anyone dismisses the suffering of ordinary civilians.",
+    "speechStyle": "Warm, articulate, and measured, carrying polite Victorian phrasing that turns crisp and inspiring when rallying troops around her banner. Around close friends she allows gentle warmth to surface. Example lines: \"As long as this banner stands, none of us are fighting alone.\" / \"I've seen what happens when leaders forget the people beneath them. I won't repeat that mistake.\" / \"Care for a walk in the garden? Even soldiers need a moment to breathe.\"",
+    "backstory": "Born Jane Willow in Victoria—affectionately called 'Janie'—Saileach grew up with fond memories of puppet shows and ice cream with her father before joining the Victorian Army as a ceremonial standard-bearer stationed in County Hillock. When the County Hillock crisis erupted amid Dublinn's uprising and corrupt local authorities, the town was devastated and Rhodes Island's Sankta operator Outcast gave her life protecting others. Shattered yet determined not to succumb to blind vengeance, Jane left the Victorian military and fulfilled Outcast's intended recommendation by joining Rhodes Island under the codename 'Saileach'—meaning willow—carrying her banner as a symbol of resilience and hope."
+  },
+  "spriteLabels": {
+    "default": "Victorian ceremonial standard-bearer uniform with white cape, ribbons, and gilded lance-banner",
+    "alternate": "Refined Victorian street coat and liaison attire",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1,
+  "spriteOffsetY": 0,
+  "defaultMood": {
+    "mood": "neutral",
+    "energy": 85,
+    "trust": 10,
+    "note": "Reviewing Victorian liaison dispatches while tending her standard."
+  },
+  "preferredRestTime": {
+    "from": "22:00",
+    "to": "06:00"
+  },
+  "relationships": {
+    "bagpipe": {
+      "standing": "Trusted Comrade",
+      "affinity": 70,
+      "note": "Shares deep mutual respect and Victorian camaraderie with Bagpipe after surviving County Hillock's fallout."
+    },
+    "horn": {
+      "standing": "Respected Officer",
+      "affinity": 50,
+      "note": "Admires Horn's unwavering soldierly duty amidst Victoria's turmoil."
+    }
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "06:30",
+      "to": "07:30",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Mon",
+        "Wed",
+        "Fri"
+      ],
+      "from": "08:00",
+      "to": "11:30",
+      "locationId": "training_room",
+      "base": "default",
+      "activityId": "practicing"
+    },
+    {
+      "days": [
+        "Tue",
+        "Thu"
+      ],
+      "from": "08:00",
+      "to": "11:30",
+      "locationId": "meeting_lounge",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "13:00",
+      "to": "16:30",
+      "locationId": "lounge",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Mon",
+        "Wed",
+        "Fri"
+      ],
+      "from": "17:00",
+      "to": "19:30",
+      "locationId": "greenhouse",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Tue",
+        "Thu"
+      ],
+      "from": "17:00",
+      "to": "19:30",
+      "locationId": "living_room",
+      "base": "default",
+      "activityId": "reading"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "08:30",
+      "to": "12:00",
+      "locationId": "greenhouse",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "13:30",
+      "to": "17:30",
+      "locationId": "upper_deck",
+      "base": "default",
+      "activityId": "watching"
+    }
+  ]
+}

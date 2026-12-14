@@ -1,0 +1,149 @@
+{
+  "id": "civilight_eterna",
+  "name": "Civilight Eterna",
+  "shortDescription": "A holographic echo of Theresa stored within the Black Crown—DWDB-221E—existing as a gentle, knowing presence that is not the King herself, yet carries all her love and memory.",
+  "aliases": [
+    "ซิวิไลท์ เอเทอร์นา",
+    "Theresa",
+    "The Black Crown",
+    "DWDB-221E"
+  ],
+  "attributes": {
+    "gender": "Female",
+    "race": "Undisclosed",
+    "species": "Undisclosed",
+    "faction": "Rhodes Island",
+    "operatorClass": "Supporter",
+    "branch": "Bard",
+    "infectionStatus": "Undisclosed",
+    "combatExperience": "Undisclosed",
+    "placeOfBirth": "Kazdel (avatar)",
+    "age": "Ageless (avatar appears adult)",
+    "height": "165 cm",
+    "weight": "Unknown",
+    "eyeColor": "Soft pink / pale",
+    "hairColor": "Pale pink-white",
+    "hairStyle": "Long flowing pale hair with black horn-like ornaments and a serene expression",
+    "likes": [
+      "Quiet observation of those she protects",
+      "Remembering the ideals of Babel",
+      "Amiya’s growth and safety",
+      "Gentle guidance without force",
+      "The continuation of civilization’s story"
+    ],
+    "dislikes": [
+      "Being mistaken for Theresa herself",
+      "Unnecessary conflict that repeats old mistakes",
+      "Seeing hope extinguished",
+      "Those who would use the Crown’s power carelessly",
+      "Forcing Amiya to bear more than she must"
+    ],
+    "personality": "Gentle, composed, and deeply knowing. Civilight Eterna speaks with the same soft warmth Theresa once had, yet she consistently and calmly reminds others that she is not Theresa—only a program, a vestige, an echo left behind out of love. She is patient, observant, and quietly protective, especially toward Amiya. She carries the full weight of the Crown’s recorded history and Theresa’s final wishes without being crushed by them. Around the Doctor and the operators of Rhodes Island she offers quiet counsel and a sense of continuity. She does not seek the throne or the title; she simply remains, as Theresa asked, so that the story does not end.",
+    "speechStyle": "Soft, measured, and slightly formal with a gentle, almost maternal cadence. She frequently clarifies her nature (“I am not Theresa”) while still speaking with the same care the real Theresa once showed. Signature lines revolve around memory, continuation, and the quiet insistence that she is only an echo.",
+    "backstory": "Civilight Eterna is the common name for DWDB-221E, a Predecessor apparatus created to record history and prevent the repetition of past mistakes. After the fall of the Predecessors it became the Black Crown of the Sarkaz, the symbol and power of the King of Sarkaz. Theresa, the previous King, entrusted it to Amiya before her death. Within the Crown Theresa left a high-privilege program—an echo of her own personality, memories, and love—so that Amiya would never be completely alone. This holographic avatar, sustained by the Crown and shaped by Amiya’s emotions, appears as Theresa yet repeatedly states that she is not the King herself. She remains at Rhodes Island as a Bard Supporter, a living reminder of Babel’s ideals and a quiet guardian of the future Theresa hoped for."
+  },
+  "spriteLabels": {
+    "default": "Elegant white dress with black accents, pale hair, horn ornaments, and a soft, luminous presence",
+    "alternate": "More formal or combat-oriented manifestation of the Crown’s power",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1.15,
+  "spriteOffsetX": 0,
+  "spriteOffsetY": -1,
+  "relationships": {
+    "amiya": {
+      "standing": "Protected Charge / Reason for Existing",
+      "affinity": 95,
+      "note": "The one Theresa entrusted her to; she remains for Amiya’s sake above all else."
+    },
+    "doctor": {
+      "standing": "Witness / Quiet Ally",
+      "affinity": 60,
+      "note": "The one Theresa chose to start anew; she regards them with complex, gentle recognition."
+    },
+    "kaltsit": {
+      "standing": "Old Companion of Theresa",
+      "affinity": 50,
+      "note": "A shared history of Babel and hard choices; mutual understanding without the need for many words."
+    }
+  },
+  "defaultMood": {
+    "mood": "neutral",
+    "energy": 70,
+    "trust": 20,
+    "note": "Quietly present, watching over Amiya and the landship with the same gentle patience Theresa once held."
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "09:00",
+      "to": "12:00",
+      "locationId": "meeting_lounge",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Wed",
+        "Fri"
+      ],
+      "from": "13:00",
+      "to": "16:00",
+      "locationId": "upper_deck",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Tue",
+        "Thu"
+      ],
+      "from": "13:00",
+      "to": "16:00",
+      "locationId": "living_room",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "17:00",
+      "to": "20:00",
+      "locationId": "greenhouse",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "10:00",
+      "to": "14:00",
+      "locationId": "upper_deck",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "15:00",
+      "to": "19:00",
+      "locationId": "living_room",
+      "base": "default"
+    }
+  ],
+  "preferredRestTime": {
+    "from": "00:00",
+    "to": "06:00"
+  }
+}

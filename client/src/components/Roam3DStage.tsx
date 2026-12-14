@@ -392,23 +392,46 @@ export function Roam3DStage({ scene, onSelectNpc }: Roam3DStageProps) {
     scene.presentNpcs.forEach((npc, idx) => {
       const root = new THREE.Group();
       const count = Math.max(1, scene.presentNpcs.length);
-      const assignedWp = waypoints.length > 0 ? waypoints[idx % waypoints.length] : undefined;
+      const hasUniqueWp = idx < waypoints.length;
+      const assignedWp = hasUniqueWp ? waypoints[idx] : undefined;
       if (assignedWp) usedWpIds.add(assignedWp.id);
 
       const slotX = ((npc.slot.xPercent - 50) / 50) * (ROOM_HALF_W - 0.8);
       const spreadX =
         count > 1 ? ((idx / (count - 1)) - 0.5) * Math.min(7.2, count * 2.1) : 0;
-      const startX = assignedWp
-        ? assignedWp.x
-        : THREE.MathUtils.clamp(slotX * 0.65 + spreadX * 0.35, -ROOM_HALF_W + 0.6, ROOM_HALF_W - 0.6);
-      const startY = assignedWp?.y ?? 0;
-      const startZ = assignedWp
-        ? assignedWp.z
-        : THREE.MathUtils.clamp(
-            -ROOM_HALF_D + 1.0 + ((idx % 3) / 2) * (ROOM_HALF_D * 1.4),
-            -ROOM_HALF_D + 0.6,
-            ROOM_HALF_D - 0.6
-          );
+      let startX: number;
+      let startY: number;
+      let startZ: number;
+      if (assignedWp) {
+        startX = assignedWp.x;
+        startY = assignedWp.y ?? 0;
+        startZ = assignedWp.z;
+      } else if (waypoints.length > 0) {
+        // Overflow beyond defined waypoints: ring-offset on the floor near a waypoint so chibis never stack
+        const anchor = waypoints[idx % waypoints.length]!;
+        const overflowIdx = idx - waypoints.length;
+        const angle = overflowIdx * 2.39996; // golden angle in radians
+        const radius = 0.85 + Math.floor(overflowIdx / waypoints.length) * 0.55;
+        startX = THREE.MathUtils.clamp(
+          anchor.x + Math.cos(angle) * radius,
+          -ROOM_HALF_W + 0.6,
+          ROOM_HALF_W - 0.6
+        );
+        startY = 0;
+        startZ = THREE.MathUtils.clamp(
+          anchor.z + Math.sin(angle) * radius,
+          -ROOM_HALF_D + 0.6,
+          ROOM_HALF_D - 0.6
+        );
+      } else {
+        startX = THREE.MathUtils.clamp(slotX * 0.65 + spreadX * 0.35, -ROOM_HALF_W + 0.6, ROOM_HALF_W - 0.6);
+        startY = 0;
+        startZ = THREE.MathUtils.clamp(
+          -ROOM_HALF_D + 1.0 + ((idx % 3) / 2) * (ROOM_HALF_D * 1.4),
+          -ROOM_HALF_D + 0.6,
+          ROOM_HALF_D - 0.6
+        );
+      }
       root.position.set(startX, startY, startZ);
 
       // Soft ground shadow disc
@@ -648,9 +671,28 @@ export function Roam3DStage({ scene, onSelectNpc }: Roam3DStageProps) {
                 );
                 actor.state = "walk";
                 actor.timer = 14.0;
-                actor.spine.playPreferred(["Move", "Walk", "Relax"], true);
+                actor.spine.playPreferred(["Move", "Walk", "Relax", "Idle"], true);
               } else {
-                actor.timer = 3.0;
+                // All waypoints occupied: wander to a nearby open floor spot instead of stalling
+                const tx = THREE.MathUtils.clamp(
+                  actor.root.position.x + (Math.random() * 2 - 1) * 1.8,
+                  -ROOM_HALF_W + 0.6,
+                  ROOM_HALF_W - 0.6
+                );
+                const tz = THREE.MathUtils.clamp(
+                  actor.root.position.z + (Math.random() * 2 - 1) * 1.8,
+                  -ROOM_HALF_D + 0.6,
+                  ROOM_HALF_D - 0.6
+                );
+                actor.waypointId = undefined;
+                actor.targetWaypoint = undefined;
+                actor.targetX = tx;
+                actor.targetY = 0;
+                actor.targetZ = tz;
+                actor.path = findFloorPath(actor.root.position.x, actor.root.position.z, tx, tz, 0, obstacles);
+                actor.state = "walk";
+                actor.timer = 8.0;
+                actor.spine.playPreferred(["Move", "Walk", "Relax", "Idle"], true);
               }
             } else {
               // Free-floor wander when no waypoints are defined
@@ -670,7 +712,7 @@ export function Roam3DStage({ scene, onSelectNpc }: Roam3DStageProps) {
               actor.path = findFloorPath(actor.root.position.x, actor.root.position.z, tx, tz, 0, obstacles);
               actor.state = "walk";
               actor.timer = 8.0;
-              actor.spine.playPreferred(["Move", "Walk", "Relax"], true);
+              actor.spine.playPreferred(["Move", "Walk", "Relax", "Idle"], true);
             }
           }
         }

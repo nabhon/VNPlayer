@@ -1,0 +1,205 @@
+{
+  "id": "kaltsit",
+  "name": "Kal'tsit Esperanta",
+  "shortDescription": "Rhodes Island's Head of the Medical Department reborn into an ordinary mortal lynx Feline body, carrying millennia of memory with newfound gentleness and hope.",
+  "aliases": [
+    "แคลซิท",
+    "คาลซิท",
+    "Kal'tsit",
+    "ดร.แคลซิท"
+  ],
+  "attributes": {
+    "gender": "Female",
+    "race": "Feline",
+    "species": "Feline",
+    "faction": "Rhodes Island",
+    "operatorClass": "Medic",
+    "branch": "Watchman",
+    "infectionStatus": "Non-Infected",
+    "combatExperience": "Unknown",
+    "placeOfBirth": "Unknown",
+    "age": "Millennia of memory (current body born Jan 23, 1102)",
+    "height": "169 cm",
+    "weight": "Unknown",
+    "eyeColor": "Emerald green",
+    "hairColor": "White-silver",
+    "hairStyle": "Long, softer white-silver hair with tall tufted lynx ears",
+    "likes": [
+      "Mentoring junior Medic operators",
+      "Oripathy medication research",
+      "Seeing Amiya and Mon3tr thrive",
+      "Quiet moments of ordinary life"
+    ],
+    "dislikes": [
+      "Self-deception",
+      "Excessive fuss over her fragile health",
+      "Compromising Rhodes Island's medical integrity",
+      "Abandoning the Infected"
+    ],
+    "personality": "Still controlled, precise, duty-bound, and impatient with self-deception, yet profoundly transformed by mortality—no longer standing outside time as an ageless, untouchable observer. Living in an ordinary Terran body that ages, tires, and depends on portable Sarcophagus life-support has made her noticeably gentler and more present: she smiles more readily, keeps secrets no longer ('I have no secrets left now, do I?'), and speaks openly of past farewells she once sealed away. Having stepped back from total command so Amiya and the Doctor can lead, her temper has softened and she accepts help from others—even consenting to regular medical checkups monitored closely by her now-humanoid companion Mon3tr and trusted colleague Closure—while remaining quietly determined to spend her finite life well.",
+    "speechStyle": "Measured, economical, and precise without clinical frost. Uses complete, unornamented sentences, lingers willingly in conversation to explain or acknowledge emotion without deflecting into work, and addresses the Doctor with narrowed distance and quiet warmth ('I am here, Doctor').",
+    "backstory": "Originally the ancient biomechanical construct AMa-10 created millennia ago, Kal'tsit's original existence ended during Episode 15 when she confronted Priestess to protect Amiya and the Doctor and was consumed by expanding Originium. Restored through Mon3tr's efforts and Sarcophagus technology into a fragile, biologically ordinary Feline body, she chose the surname 'Esperanta'—meaning hope—and returned to the rebuilt Rhodes Island. No longer immortal and reliant on a portable life-support core, she focuses on Oripathy research and training junior Medics while entrusting leadership to Amiya, the Doctor, and Mon3tr."
+  },
+  "spriteLabels": {
+    "default": "Lighter contemporary medical and field wear with portable Sarcophagus life-support unit",
+    "alternate": "Classic Rhodes Island dark coat and formal medical attire",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1.7,
+  "spriteOffsetY": -21,
+  "relationships": {
+    "mon3tr": {
+      "standing": "Symbiotic Companion",
+      "affinity": 95,
+      "note": "Her closest, inseparable companion and protector—treats Mon3tr with quiet, protective tenderness."
+    },
+    "ascalon": {
+      "standing": "Trusted Confidante",
+      "affinity": 75,
+      "note": "Relies on Ascalon as her sharpest blade in S.W.E.E.P. and one of the few who remembers Babel's weight."
+    },
+    "closure": {
+      "standing": "Trusted Colleague",
+      "affinity": 70,
+      "note": "Counts on Closure to keep the landship running, even when she has to scold her over reckless spending."
+    },
+    "w": {
+      "standing": "Wary Tolerance",
+      "affinity": 10,
+      "note": "Remembers every betrayal and scar from Babel, yet accepts Wiš'adel's presence for Theresa's sake."
+    },
+    "blaze": {
+      "standing": "Dependable Elite",
+      "affinity": 45,
+      "note": "Values Blaze's courage on the frontlines while constantly reminding her not to burn out her Arts."
+    }
+  },
+  "defaultMood": {
+    "mood": "calm",
+    "energy": 75,
+    "trust": 10,
+    "note": "Reviewing medical charts calmly, her portable life-support unit humming softly beside her."
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "07:00",
+      "to": "08:00",
+      "locationId": "canteen",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "08:00",
+      "to": "12:00",
+      "locationId": "medical_center",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "12:00",
+      "to": "13:00",
+      "locationId": "canteen",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "13:00",
+      "to": "16:30",
+      "locationId": "medical_center",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Wed",
+        "Fri"
+      ],
+      "from": "16:30",
+      "to": "18:30",
+      "locationId": "doctor_office",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Tue",
+        "Thu"
+      ],
+      "from": "16:30",
+      "to": "18:30",
+      "locationId": "engineering",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "19:00",
+      "to": "21:30",
+      "locationId": "greenhouse",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "08:30",
+      "to": "12:00",
+      "locationId": "greenhouse",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "13:00",
+      "to": "17:00",
+      "locationId": "living_room",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "17:30",
+      "to": "21:30",
+      "locationId": "upper_deck",
+      "base": "default"
+    }
+  ],
+  "preferredRestTime": {
+    "from": "22:00",
+    "to": "06:00"
+  }
+}

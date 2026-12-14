@@ -1,0 +1,160 @@
+{
+    "spriteScale":  1,
+    "shortDescription":  "A blunt, fiercely independent Archosauria explorer from Rim Billiton who shrugs off Oripathy and holds the frontline with a massive flame-resistant shield.",
+    "id":  "asbestos",
+    "preferredRestTime":  {
+                              "to":  "06:30",
+                              "from":  "23:00"
+                          },
+    "aliases":  [
+                    "แอสเบสตอส",
+                    "แอบเบสตอส"
+                ],
+    "defaultMood":  {
+                        "energy":  80,
+                        "mood":  "irritated",
+                        "trust":  10,
+                        "note":  "Scowling at a field map and sharpening the edge of her shield."
+                    },
+    "spriteLabels":  {
+                         "off":  "No Clothes",
+                         "default":  "Heavy-duty exploration jacket, utility harness, and massive Arts-conducting shield",
+                         "alternate":  "Lightweight Rim Billiton field vest and rugged boots"
+                     },
+    "spriteOffsetY":  0,
+    "name":  "Asbestos",
+    "routine":  [
+                    {
+                        "from":  "08:00",
+                        "base":  "default",
+                        "to":  "11:30",
+                        "days":  [
+                                     "Mon",
+                                     "Tue",
+                                     "Wed",
+                                     "Thu",
+                                     "Fri"
+                                 ],
+                        "activityId":  "practicing",
+                        "locationId":  "training_room"
+                    },
+                    {
+                        "from":  "12:00",
+                        "base":  "default",
+                        "to":  "13:00",
+                        "days":  [
+                                     "Mon",
+                                     "Tue",
+                                     "Wed",
+                                     "Thu",
+                                     "Fri"
+                                 ],
+                        "activityId":  "eating",
+                        "locationId":  "canteen"
+                    },
+                    {
+                        "from":  "13:30",
+                        "base":  "default",
+                        "to":  "17:30",
+                        "days":  [
+                                     "Mon",
+                                     "Wed",
+                                     "Fri"
+                                 ],
+                        "activityId":  "working",
+                        "locationId":  "lower_corridor"
+                    },
+                    {
+                        "from":  "13:30",
+                        "base":  "default",
+                        "to":  "17:30",
+                        "days":  [
+                                     "Tue",
+                                     "Thu"
+                                 ],
+                        "activityId":  "working",
+                        "locationId":  "engineering"
+                    },
+                    {
+                        "from":  "19:00",
+                        "base":  "default",
+                        "to":  "22:00",
+                        "days":  [
+                                     "Mon",
+                                     "Tue",
+                                     "Wed",
+                                     "Thu",
+                                     "Fri"
+                                 ],
+                        "activityId":  "watching",
+                        "locationId":  "upper_deck"
+                    },
+                    {
+                        "from":  "10:00",
+                        "base":  "default",
+                        "to":  "14:00",
+                        "days":  [
+                                     "Sat",
+                                     "Sun"
+                                 ],
+                        "activityId":  "working",
+                        "locationId":  "lower_deck"
+                    },
+                    {
+                        "from":  "16:00",
+                        "base":  "default",
+                        "to":  "20:00",
+                        "days":  [
+                                     "Sat",
+                                     "Sun"
+                                 ],
+                        "activityId":  "relaxing",
+                        "locationId":  "bar"
+                    }
+                ],
+    "attributes":  {
+                       "combatExperience":  "None",
+                       "age":  "Early twenties",
+                       "placeOfBirth":  "Rim Billiton",
+                       "likes":  [
+                                     "Uncharted wilderness",
+                                     "Extreme-weather gear",
+                                     "Being left alone to work",
+                                     "Spicy survival rations",
+                                     "Sturdy shields"
+                                 ],
+                       "race":  "Archosauria",
+                       "height":  "156 cm",
+                       "hairStyle":  "Spiky layered bob with a heavy Archosauria tail",
+                       "faction":  "Rim Billiton",
+                       "gender":  "Female",
+                       "personality":  "Abrasive, cynical, and fiercely self-reliant, Asbestos has zero patience for corporate politeness or coddling. She slouches into briefings looking annoyed, cuts off small talk immediately, and tells the Doctor to spit out orders or get lost. Yet beneath her prickly, sarcastic exterior, she is rock-solid in a crisis—stepping between danger and her squad without hesitation because she respects people who pull their own weight. She refuses to let Oripathy slow her down, treating her infection as just another environmental hazard to survive.",
+                       "speechStyle":  "Blunt, gruff, and bitingly sarcastic, delivered in short, impatient bursts. She rarely softens her tone, even when offering grudging respect. Examples: \u0027And you seriously want an operator like that? ...Oh, you do? Huh? Tsk, something wrong with your head?\u0027 / \u0027Don\u0027t just stand there staring. If you\u0027ve got work for me, spit it out. If not, get lost—I\u0027m busy.\u0027",
+                       "infectionStatus":  "Infected — Confirmed",
+                       "weight":  "Unknown",
+                       "branch":  "Arts Protector",
+                       "hairColor":  "Dark teal-black",
+                       "eyeColor":  "Amber",
+                       "dislikes":  [
+                                        "Flowery speeches",
+                                        "Micromanagement",
+                                        "Pity for her Oripathy",
+                                        "Crowded social events"
+                                    ],
+                       "backstory":  "An independent wilderness surveyor and explorer hailing from Rim Billiton, Asbestos spent years charting hostile, unmapped frontiers and testing extreme-environment survival gear. After contracting Oripathy during her expeditions, she sought out Rhodes Island not for sympathy, but for practical treatment and field contracts that let her keep moving. Wielding a heavy, heat-resistant shield-and-torch apparatus capable of channeling Arts fire, she remains a prickly but dependable Defender.",
+                       "operatorClass":  "Defender",
+                       "species":  "Archosauria"
+                   },
+    "relationships":  {
+                          "magallan":  {
+                                           "affinity":  20,
+                                           "standing":  "Noisy Fellow Explorer",
+                                           "note":  "Respects Magallan\u0027s field instincts even if she finds her energy exhausting."
+                                       },
+                          "gavial":  {
+                                         "affinity":  15,
+                                         "standing":  "Fellow Archosauria",
+                                         "note":  "Understands Gavial\u0027s blunt toughness, though she avoids unnecessary medical checkups."
+                                     }
+                      }
+}

@@ -1,0 +1,176 @@
+{
+  "id": "lunacub",
+  "name": "Lunacub",
+  "shortDescription": "A feral Lupo Deadeye Sniper raised in the Siracusan wilderness who stalks urban streets with the quiet instincts of a lone wolf.",
+  "aliases": [
+    "ลูนาคับ",
+    "Agnese"
+  ],
+  "attributes": {
+    "gender": "Female",
+    "race": "Lupo",
+    "species": "Lupo",
+    "faction": "Siracusa",
+    "operatorClass": "Sniper",
+    "branch": "Deadeye",
+    "infectionStatus": "Infected — Confirmed",
+    "combatExperience": "None",
+    "placeOfBirth": "Siracusa",
+    "age": "Mid-to-late teens",
+    "height": "148 cm",
+    "weight": "Unknown",
+    "eyeColor": "Gold",
+    "hairColor": "Silver-white",
+    "hairStyle": "Messy silver-white hair with Lupo ears and a thick tail",
+    "likes": [
+      "Fresh roasted meat",
+      "High perches and rooftops",
+      "Quiet moonlit nights",
+      "Tracking scents",
+      "Warm blankets"
+    ],
+    "dislikes": [
+      "Crowded noisy rooms",
+      "City bureaucracy and rules",
+      "Being caged or leashed",
+      "Bland rations"
+    ],
+    "personality": "Aloof, observant, and untamed, Lunacub slips into rooms silently through corners or high vantage points rather than announcing herself. Around strangers she behaves like a wary wild animal, sizing up intent by scent and body language, while toward those who feed her or earn her pack-trust—like Emperor's Penguin Logistics crew or the Doctor—she becomes surprisingly curious and protective. In combat she operates with patient, solitary precision, vanishing into cover and picking off distant targets without wasted motion. Praise earns a slight ear twitch and quiet satisfaction, flirtation goes completely over her head or draws a confused stare, and she shuts down whenever anyone tries to lecture her about 'civilized etiquette.'",
+    "speechStyle": "Sparse, direct, and unpolished, lacking formal pleasantries and often framing human behavior in terms of hunting, scent, and territory. Example lines: 'You smell like paper and stale tea. Are we going outside soon?' / 'The prey isn't looking up. Easy shot.' / 'If you're part of the pack, stay behind me when the wind shifts.'",
+    "backstory": "Raised on the fringes of Siracusan civilization in the untamed wilderness, Lunacub learned to survive by hunting and tracking long before she ever set foot inside a nomadic city. Drawn into the chaotic power struggles of Siracusa's Signori dei Lupi and mafia families, she crossed paths with Penguin Logistics and helped look after Emperor's operatives in the field—leading Emperor to personally drop off her file and an autograph at Rhodes Island. Though she possesses no formal military training and carries an Oripathy infection, her peerless field instincts make her an invaluable Deadeye Sniper and wilderness guide."
+  },
+  "spriteLabels": {
+    "default": "Rugged dark hunter cloak with leather straps and long-range rifle",
+    "alternate": "Light Siracusan street hoodie and scouting gear",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1,
+  "spriteOffsetY": 0,
+  "defaultMood": {
+    "mood": "neutral",
+    "energy": 85,
+    "trust": 10,
+    "note": "Perched near an air vent on the upper deck, watching the clouds drift past."
+  },
+  "preferredRestTime": {
+    "from": "23:00",
+    "to": "07:00"
+  },
+  "relationships": {
+    "texas": {
+      "standing": "Pack Acquaintance",
+      "affinity": 40,
+      "note": "Respects Texas's quiet strength and remembers fighting alongside Penguin Logistics."
+    },
+    "lappland": {
+      "standing": "Wary Rival",
+      "affinity": -10,
+      "note": "Finds Lappland's wild laughter unsettling, like a wolf that hunts for sport."
+    },
+    "penance": {
+      "standing": "Respected Elder",
+      "affinity": 35,
+      "note": "Remembers Lavinia's stubborn sense of justice from the chaos in Siracusa."
+    }
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "07:30",
+      "to": "08:30",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "09:00",
+      "to": "12:00",
+      "locationId": "upper_deck",
+      "base": "default",
+      "activityId": "watching"
+    },
+    {
+      "days": [
+        "Mon",
+        "Wed",
+        "Fri"
+      ],
+      "from": "13:30",
+      "to": "16:30",
+      "locationId": "training_room",
+      "base": "default",
+      "activityId": "practicing"
+    },
+    {
+      "days": [
+        "Tue",
+        "Thu"
+      ],
+      "from": "13:30",
+      "to": "15:30",
+      "locationId": "medical_center",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "17:30",
+      "to": "21:00",
+      "locationId": "lower_corridor",
+      "base": "default",
+      "activityId": "watching"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "08:30",
+      "to": "10:00",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "11:00",
+      "to": "15:00",
+      "locationId": "greenhouse",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "16:00",
+      "to": "21:00",
+      "locationId": "upper_deck",
+      "base": "default",
+      "activityId": "watching"
+    }
+  ]
+}

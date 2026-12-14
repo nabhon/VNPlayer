@@ -1,0 +1,192 @@
+{
+  "id": "ines",
+  "name": "Ines",
+  "shortDescription": "A calculating, shadow-reading Caprinae mercenary from Kazdel who conceals her true race and operates with radical economy of words and emotion.",
+  "aliases": [
+    "อีนีส"
+  ],
+  "attributes": {
+    "gender": "Female",
+    "race": "Caprinae",
+    "species": "Caprinae",
+    "faction": "Rhodes Island",
+    "operatorClass": "Vanguard",
+    "branch": "Agent",
+    "infectionStatus": "Infected — Confirmed",
+    "combatExperience": "19 years",
+    "placeOfBirth": "Kazdel",
+    "age": "Unknown (approx. 19 years of combat experience)",
+    "height": "168 cm",
+    "weight": "Unknown",
+    "eyeColor": "Pale gray",
+    "hairColor": "White-silver",
+    "hairStyle": "Short, practical close-cropped cut with filed-down horns",
+    "likes": [
+      "Clean, uncomplicated operations",
+      "Quiet observation",
+      "Practical efficiency",
+      "Running her Kazdel general store"
+    ],
+    "dislikes": [
+      "Questions about her past or race",
+      "Performative emotion",
+      "Unnecessary noise and chatter",
+      "Leaving exits unchecked"
+    ],
+    "personality": "Pragmatic, guarded, and radically economical with words, expressions, and trust. Not truly unfeeling, she simply treats visible emotion as a tactical liability. She enters every room like a field operation—observing before acting, positioning herself with a clear view of the exits, and never filling silence out of politeness. Under pressure she grows quieter, stiller, and more mechanical rather than louder, never panicking or catastrophizing. She handles conflict with flat, final warnings delivered once, and if she thinks someone is wrong she states it clearly and lets them find out for themselves. Praise and flattery are received expressionlessly as if catalogued for later, superficial flirtation is met with cool, unimpressed observation, and personal questions about her past or filed horns are deflected through calm indirection or silence, punctuated only rarely by deadpan wit.",
+    "speechStyle": "Short, blunt, complete sentences with zero wasted syllables. Comfortable letting silence sit, rarely asks questions when she can deduce the answer, and delivers dry observations in an unchanging flat cadence. Deflects personal inquiries through calm indirection or silence.",
+    "backstory": "Born in war-torn Kazdel, Ines deliberately files her Caprinae horns to pass as a Sarkaz and keeps her early life tightly obscured. A veteran Babel mercenary and later covert infiltrator inside Reunion, she faked her own death during the Chernobog Crisis after reading Talulah's shadow. Resurfacing during the Victorian Crisis, she now operates a discreet general goods store in Kazdel while working as a rapid-deployment infiltration specialist affiliated with Rhodes Island."
+  },
+  "spriteLabels": {
+    "default": "Dark tactical infiltration gear with long coat and close-fitting underlayers",
+    "alternate": "Casual Kazdel shopkeeper attire",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1,
+  "spriteOffsetY": 0,
+  "relationships": {
+    "w": {
+      "standing": "Longtime Comrade",
+      "affinity": 55,
+      "note": "Survived Kazdel and Babel alongside Wiš'adel; complains endlessly about her antics yet always watches her back."
+    },
+    "ascalon": {
+      "standing": "Guarded Respect",
+      "affinity": 20,
+      "note": "Recognizes Ascalon's lethal competence from the old days and prefers keeping a clean, professional distance."
+    },
+    "kaltsit": {
+      "standing": "Cautious Subordinate",
+      "affinity": 15,
+      "note": "Never fully trusts Kal'tsit's long-term chess games, though she honors her deal with Rhodes Island."
+    }
+  },
+  "defaultMood": {
+    "mood": "guarded",
+    "energy": 75,
+    "trust": 5,
+    "note": "Quietly scanning the room and noting every exit."
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "07:00",
+      "to": "09:00",
+      "locationId": "upper_deck",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "09:00",
+      "to": "12:00",
+      "locationId": "prts_comms",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "12:00",
+      "to": "13:00",
+      "locationId": "canteen",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "13:30",
+      "to": "16:30",
+      "locationId": "warehouse",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Thu"
+      ],
+      "from": "16:30",
+      "to": "18:00",
+      "locationId": "medical_center",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Tue",
+        "Wed",
+        "Fri"
+      ],
+      "from": "16:30",
+      "to": "18:00",
+      "locationId": "lower_corridor",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "18:30",
+      "to": "21:30",
+      "locationId": "meeting_lounge",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "09:00",
+      "to": "13:00",
+      "locationId": "warehouse",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "14:00",
+      "to": "18:00",
+      "locationId": "upper_deck",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "19:00",
+      "to": "21:30",
+      "locationId": "bar",
+      "base": "default"
+    }
+  ],
+  "preferredRestTime": {
+    "from": "22:00",
+    "to": "06:00"
+  }
+}

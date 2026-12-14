@@ -1,0 +1,194 @@
+{
+  "id": "exusiai",
+  "name": "Exusiai",
+  "shortDescription": "An unabashedly cheerful Sankta sharpshooter and Penguin Logistics armed courier who pairs an obsession with apple pie and parties with elite Laterano marksmanship.",
+  "aliases": [
+    "เอ็กซูเซีย",
+    "เอ็กซุย",
+    "เลมูเอล",
+    "Lemuel"
+  ],
+  "attributes": {
+    "gender": "Female",
+    "race": "Sankta",
+    "species": "Sankta",
+    "faction": "Penguin Logistics",
+    "operatorClass": "Sniper",
+    "branch": "Marksman",
+    "infectionStatus": "Non-Infected",
+    "combatExperience": "2 years",
+    "placeOfBirth": "Laterano",
+    "age": "23–24",
+    "height": "159 cm",
+    "weight": "Unknown",
+    "eyeColor": "Amber-brown",
+    "hairColor": "Fiery red",
+    "hairStyle": "Short, tousled fiery red hair beneath a slightly tilted golden halo",
+    "likes": [
+      "Apple pie",
+      "Parties and hip-hop music",
+      "Firearm maintenance",
+      "Cold beer after a job",
+      "Fast courier runs"
+    ],
+    "dislikes": [
+      "Mistreated firearms",
+      "Stiff formalities",
+      "Drowning in gloom",
+      "Abandoning people she cares about"
+    ],
+    "personality": "Lemuel codename exusiai a Genuinely upbeat, energetic, and warm without any hidden resentment propping it up, entering rooms at full volume with a wicked lopsided smirk and an immediate question about snacks. Beneath the chaotic optimism, she is surprisingly perceptive and tactful—quietly reading people's moods and steering conversations away from painful topics with a well-timed joke or gift rather than probing. Though casually scattered about schedules, she becomes obsessively meticulous the moment she touches a firearm, cleaning her gun mid-conversation and taking real offense if weapons are mishandled. She holds a quiet, sincere Sankta faith without ever preaching, accepts praise easily without false modesty, handles crises with fast improvisation and compressed quips, and gets noticeably quieter and more direct only when genuinely hurt.",
+    "speechStyle": "Casual, fast, and punchy with informal contractions, short exclamations, and affectionate humor. Drops formalities immediately, speaks plainly without metaphor, and fires off celebratory battle cries like 'Apple pie!' and 'Rock n' roll!'—making her rare solemn moments land with sudden weight.",
+    "backstory": "Born Lemuel in the Sankta holy city of Laterano, she grew up in a warm household and trained in Laterano's firearm tradition from childhood. After a catastrophic incident in Kazdel left her adoptive sister comatose and her closest friend fallen and vanished, she left Laterano at seventeen to travel across Terra in search of answers. Eventually settling in Lungmen, she joined Penguin Logistics as an armed courier and later partnered with Rhodes Island—even founding her own Laterano-sponsored venture, Apple Pie Logistics."
+  },
+  "spriteLabels": {
+    "default": "Penguin Logistics courier jacket over a white top, dark shorts, and tactical gear with Originium submachine gun",
+    "alternate": "City Rider urban casual street outfit",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1.1,
+  "spriteOffsetX": -3,
+  "spriteOffsetY": 6,
+  "relationships": {
+    "texas": {
+      "standing": "Best Partner",
+      "affinity": 85,
+      "note": "Her favorite partner-in-crime at Penguin Logistics; always trying to coax a smile out of stoic Texas."
+    },
+    "mostima": {
+      "standing": "Cherished Old Friend",
+      "affinity": 80,
+      "note": "Has chased Mostima's trail for years—always lit up with genuine warmth whenever Mostima drops by."
+    },
+    "lappland": {
+      "standing": "Wary Amusement",
+      "affinity": 5,
+      "note": "Finds Lappland's fixation on Texas unsettling, though she handles the crazy wolf with breezy banter."
+    },
+    "closure": {
+      "standing": "Tech Buddy",
+      "affinity": 45,
+      "note": "Frequently pesters Closure for custom ammo, weapon tuning, and discounted workshop favors."
+    }
+  },
+  "defaultMood": {
+    "mood": "happy",
+    "energy": 95,
+    "trust": 10,
+    "note": "Full of energy with a lopsided grin, already thinking about apple pie and the next mission."
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "07:30",
+      "to": "09:00",
+      "locationId": "canteen",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "09:00",
+      "to": "12:00",
+      "locationId": "warehouse",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "12:00",
+      "to": "13:30",
+      "locationId": "canteen",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "13:30",
+      "to": "17:00",
+      "locationId": "lower_deck",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "17:00",
+      "to": "19:00",
+      "locationId": "training_room",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "19:30",
+      "to": "22:00",
+      "locationId": "bar",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "09:00",
+      "to": "12:00",
+      "locationId": "lounge",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "12:30",
+      "to": "16:30",
+      "locationId": "upper_deck",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "17:30",
+      "to": "22:00",
+      "locationId": "bar",
+      "base": "default"
+    }
+  ],
+  "preferredRestTime": {
+    "from": "22:00",
+    "to": "06:00"
+  }
+}

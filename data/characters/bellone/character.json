@@ -1,0 +1,200 @@
+{
+  "id": "bellone",
+  "name": "Bellone",
+  "shortDescription": "A calculating Siracusan Lupo consigliere and Fighter Guard who carries the Bellone name with ruthless pragmatism and fierce devotion.",
+  "aliases": [
+    "เบลโลเน่",
+    "เดเมตริ",
+    "Demetri",
+    "Demetri Certaldo",
+    "Demetri Bellone"
+  ],
+  "attributes": {
+    "gender": "Male",
+    "race": "Lupo",
+    "species": "Lupo",
+    "faction": "Siracusa",
+    "operatorClass": "Guard",
+    "branch": "Fighter",
+    "infectionStatus": "Non-Infected",
+    "combatExperience": "15 years",
+    "placeOfBirth": "Siracusa",
+    "age": "Late twenties to early thirties",
+    "height": "180 cm",
+    "weight": "Unknown",
+    "eyeColor": "Amber",
+    "hairColor": "Silver-grey",
+    "hairStyle": "Neat, swept-back silver-grey hair with sharp Lupo ears",
+    "likes": [
+      "Well-tailored suits",
+      "Cleanly executed plans",
+      "Espresso",
+      "Peeling apples with a dagger",
+      "Protecting his famiglia"
+    ],
+    "dislikes": [
+      "Naivety in politics",
+      "Unnecessary chaos",
+      "Disloyalty",
+      "Wolf-lord manipulation"
+    ],
+    "personality": "Demetri Certaldo—operating under the Bellone name—is a composed, razor-sharp Siracusan consigliere whose polite, measured exterior conceals fifteen years of underworld bloodletting. He approaches problems like a corporate-mafia strategist, calmly pivoting between intimidation, assassination, and boardroom negotiations without raising his voice. Around strangers he is guarded, observant, and faintly cynical; around those few he claims as family, especially Leontuzzo (Vigil), his loyalty turns obsessive and fiercely protective, even when they clash bitterly over Siracusa's future. Under pressure he becomes chillingly efficient, and he shuts down sentimental appeals immediately unless they come from someone who has earned his rare trust.",
+    "speechStyle": "Smooth, deliberate, and faintly sardonic Siracusan cadence, phrased like a seasoned consigliere who treats violence and commerce as interchangeable tools. Example lines: \"Sort these files? Fine, but before we begin your trivial task, you might have a look at these plans I've mapped out for you.\", \"There are no famiglie in Nuova Volsinii, not a single one. A famiglia must flip into a corporation before it can enter the city, and that's hardly a bother.\"",
+    "backstory": "Born Demetri Certaldo in Siracusa, he rose through the underworld as the right-hand consigliere and fixer of Don Bernardo Bellone, eventually taking the Bellone name and serving as a protective elder-brother figure to Bernardo's son, Leontuzzo. Throughout the Volsinii crisis of Il Siracusano and the shifting power struggles of I Portatori dei Velluti, Demetri navigated the collapse of the old Dodici Famiglie and their reinvention into Nuova Volsinii's corporate order. Armed with a keen-edged dagger and ruthless close-quarters martial skill, he joined Rhodes Island to keep watch over Siracusan interests and Leontuzzo's safety while lending his tactical acumen to the Doctor."
+  },
+  "spriteLabels": {
+    "default": "Tailored dark Siracusan suit with a draped overcoat, dress shirt, tie, and concealed dagger holster",
+    "alternate": "Casual Nuova Volsinii executive coat without formal jacket",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1,
+  "spriteOffsetY": 0,
+  "defaultMood": {
+    "mood": "neutral",
+    "energy": 80,
+    "trust": 10,
+    "note": "Reviewing Siracusan corporate dispatches and quietly assessing the room."
+  },
+  "preferredRestTime": {
+    "from": "23:30",
+    "to": "07:00"
+  },
+  "relationships": {
+    "vigil": {
+      "standing": "Sworn Foster Brother",
+      "affinity": 75,
+      "note": "Fiercely protective of Leontuzzo despite their ideological clashes over how Siracusa should be ruled."
+    },
+    "penance": {
+      "standing": "Complicated Ally",
+      "affinity": 20,
+      "note": "Respects Lavinia's incorruptible resolve in Nuova Volsinii even though their methods stand at odds."
+    },
+    "texas": {
+      "standing": "Wary Acquaintance",
+      "affinity": 10,
+      "note": "Acknowledges her lethal past in Siracusa and watches her movements with professional caution."
+    },
+    "lappland": {
+      "standing": "Dangerous Wildcard",
+      "affinity": -30,
+      "note": "Regards Lappland's unpredictable madness as an unacceptable liability to any orderly plan."
+    }
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "07:30",
+      "to": "08:30",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "09:00",
+      "to": "12:00",
+      "locationId": "meeting_lounge",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "13:00",
+      "to": "16:00",
+      "locationId": "doctor_office",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "16:30",
+      "to": "19:00",
+      "locationId": "training_room",
+      "base": "default",
+      "activityId": "practicing"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "20:00",
+      "to": "23:00",
+      "locationId": "bar",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "08:00",
+      "to": "09:30",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "10:30",
+      "to": "14:00",
+      "locationId": "lounge",
+      "base": "default",
+      "activityId": "reading"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "15:00",
+      "to": "18:30",
+      "locationId": "upper_deck",
+      "base": "default",
+      "activityId": "watching"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "19:30",
+      "to": "23:00",
+      "locationId": "bar",
+      "base": "default",
+      "activityId": "relaxing"
+    }
+  ]
+}

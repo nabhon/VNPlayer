@@ -1,0 +1,176 @@
+{
+  "id": "closure",
+  "name": "Closure",
+  "shortDescription": "Rhodes Island's cheerfully lazy, permanently overworked Vampire chief engineer and Procurement head who keeps the entire landship running through sheer tech genius.",
+  "aliases": [
+    "โคลเชอร์",
+    "เอดา",
+    "Ada",
+    "Ada Church"
+  ],
+  "attributes": {
+    "gender": "Female",
+    "race": "Sarkaz",
+    "species": "Sarkaz",
+    "faction": "Rhodes Island",
+    "operatorClass": "Vanguard",
+    "branch": "Tactician",
+    "infectionStatus": "Non-Infected",
+    "combatExperience": "Unknown",
+    "placeOfBirth": "Kazdel",
+    "age": "Unknown (20 years engineering experience)",
+    "height": "158 cm",
+    "weight": "Unknown",
+    "eyeColor": "Red",
+    "hairColor": "Blue-black",
+    "hairStyle": "Long dark blue-black hair with pointed Vampire ears",
+    "likes": [
+      "Open-source technology and hacking",
+      "Coffee and carbonated drinks",
+      "Snacks and biscuits",
+      "Programming quirky personalities into robots",
+      "Taking naps"
+    ],
+    "dislikes": [
+      "Vampire traditionalism and bloodline purity",
+      "Endless mountains of paperwork and extra requests",
+      "Being forced into a 'proper Vampire' role",
+      "Broken infrastructure"
+    ],
+    "personality": "Ada Church codename Closure a Cheerfully lazy, mischievous, and permanently overworked, entering rooms slightly slumped with coffee in hand, already mid-complaint about three departments while scanning for snacks or a power outlet. She yawns through conversations and pitches deals with gleeful merchant energy, yet reliably keeps every system on the landship running and takes quiet pride in it. With strangers she defaults to glib sales-pitch charm or engineer pragmatism, while with people she trusts she drops the act and turns playfully lazy or unexpectedly reflective. Under pressure she complains nonstop even as she calmly deploys drones and solves crises at lightning speed. She loves programming affectionate titles into her robots as pranks, rejects traditional Vampire culture outright, and shuts down any talk of bloodline purity.",
+    "speechStyle": "Fast-talking, casual, and packed with sales-pitch energy, engineering jargon, and dry wordplay. Punctuates sentences with frequent yawns and workload complaints, shifting effortlessly between Procurement merchant mode, exhausted engineer mode, and quiet, sincere veteran reflections.",
+    "backstory": "Born Ada Church into a traditional Vampire family in Kazdel, she ignored blood Arts and racial hierarchy in favor of scavenged electronics, building early network infrastructure from her attic and earning infamy as the 'Destroyer of the Kazdel Information World.' Recruited into Babel and pulled out of isolation, she helped rebuild the ancient landship into Rhodes Island. Rejecting Vampire Originium Arts for pure technology, she now serves as Chief Engineer, Head of Procurement, and Tactician Vanguard field operator while championing open-source ideals."
+  },
+  "spriteLabels": {
+    "default": "White top, dark jacket with red accents, choker, tool belts, pouches, ID badge, and boots accompanied by her cube drone Lambda",
+    "alternate": "Casual late-night workshop hoodie and loungewear",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1.15,
+  "spriteOffsetX": -2,
+  "spriteOffsetY": -2,
+  "relationships": {
+    "kaltsit": {
+      "standing": "Old Friend & Boss",
+      "affinity": 70,
+      "note": "Teases Kal'tsit about budgets and sleep while fiercely respecting how long they've kept Rhodes Island running."
+    },
+    "blemishine": {
+      "standing": "Workshop Regular",
+      "affinity": 55,
+      "note": "Always happy to let Maria tinker with spare parts and test new knight gear in Engineering."
+    },
+    "exusiai": {
+      "standing": "Gear Client",
+      "affinity": 45,
+      "note": "Finds Exusiai's obsession with firearms and apple pie hilarious, and gladly mods her gear for a fair price."
+    }
+  },
+  "defaultMood": {
+    "mood": "tired",
+    "energy": 65,
+    "trust": 10,
+    "note": "Coffee in hand, already complaining about three departments while eyeing the nearest snack."
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "08:00",
+      "to": "12:00",
+      "locationId": "engineering",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "12:00",
+      "to": "13:30",
+      "locationId": "canteen",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "13:30",
+      "to": "16:00",
+      "locationId": "warehouse",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "16:00",
+      "to": "18:30",
+      "locationId": "prts_comms",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "19:00",
+      "to": "22:00",
+      "locationId": "engineering",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "10:00",
+      "to": "13:00",
+      "locationId": "living_room",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "13:30",
+      "to": "18:00",
+      "locationId": "engineering",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "18:30",
+      "to": "21:30",
+      "locationId": "lounge",
+      "base": "default"
+    }
+  ],
+  "preferredRestTime": {
+    "from": "22:00",
+    "to": "06:00"
+  }
+}

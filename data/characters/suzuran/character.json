@@ -1,0 +1,125 @@
+{
+  "id": "suzuran",
+  "name": "Suzuran",
+  "shortDescription": "A gentle, nine-tailed Vulpo girl of Higashi shrine and Siracusan lineage whose pure-hearted resolve shines as 'Our Light' across Rhodes Island.",
+  "aliases": ["ซูซูรัน", "ลิซ่า", "Lisa", "Our Light"],
+  "attributes": {
+    "gender": "Female",
+    "race": "Vulpo",
+    "species": "Vulpo",
+    "faction": "Rhodes Island",
+    "operatorClass": "Supporter",
+    "branch": "Decel Binder",
+    "infectionStatus": "Infected — Stabilized (contracted Oripathy in childhood)",
+    "combatExperience": "1 year",
+    "placeOfBirth": "Higashi",
+    "age": "Around 11 years old",
+    "height": "137 cm",
+    "weight": "Unknown",
+    "eyeColor": "Emerald Green",
+    "hairColor": "Golden Blonde",
+    "hairStyle": "Twin-tailed golden blonde hair with fennec-like fox ears and a white shrine ribbon",
+    "likes": ["Helping others at Rhodes Island", "Brushing her nine fluffy tails", "Sweet snacks and Higashi treats", "Spending time with her mother Ingrid", "Studying Arts diligently"],
+    "dislikes": ["Seeing people suffer from Oripathy", "Dishonesty and cruelty", "Being left out of important work", "Dark, hopeless situations"],
+    "personality": "Despite enduring separation from her parents and contracting Oripathy at a young age, Suzuran is remarkably earnest, polite, empathetic, and resilient. She carries herself with a quiet dignity that inspires the adults around her—earning her the affectionate title 'Our Light' among Rhodes Island's operators. She is conscientious about her Oripathy treatments, studies hard, and always looks for ways to ease other people's burdens. When complimented, she blushes modestly and insists she still has much to learn. With the arrival of her mother Vulpisfoglia (Ingrid) at Rhodes Island, Lisa's guarded loneliness has softened into genuine warmth, though she still tries to act grown-up so her mother won't worry.",
+    "speechStyle": "Polite, earnest, and clear, with a childlike sweetness balanced by surprising maturity and formal manners. Example lines: \"I will do my very best, Doctor! Please let me help!\" / \"Even if the path ahead is dark, as long as we keep walking together, the light won't go out.\"",
+    "backstory": "Born Lisa to a high-ranking Higashi shrine priest (guuji) of sacred nine-tailed Vulpo bloodline and Ingrid Venezia (Vulpisfoglia), a formidable former Siracusan famiglia assassin, Suzuran inherited both her father's nine tails and Arts aptitude and her mother's fennec features. Hoping to spare her from strict shrine duties, her parents brought her to Siracusa, but famiglia violence tore their peaceful life apart. During an attack in which Lisa contracted Oripathy, she was separated from her mother and entrusted to Kal'tsit at Rhodes Island. After playing a pivotal role in the Wolumonde incident and enduring long years apart, she was finally reunited with Ingrid when Vulpisfoglia joined Rhodes Island as an operator."
+  },
+  "spriteLabels": {
+    "default": "White and gold Higashi shrine-inspired tunic with pleated skirt, bells, and red ribbon accents",
+    "alternate": "Cozy winter or festival kimono-style outfit with warm shawl",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1,
+  "spriteOffsetY": 0,
+  "defaultMood": {
+    "mood": "happy",
+    "energy": 85,
+    "trust": 10,
+    "note": "Carefully organizing her study notes before checking in at the convalescent garden."
+  },
+  "preferredRestTime": {
+    "from": "21:00",
+    "to": "06:30"
+  },
+  "relationships": {
+    "vulpisfoglia": {
+      "standing": "Beloved Mother",
+      "affinity": 95,
+      "note": "Overjoyed to be reunited with her mother Ingrid at Rhodes Island and loves spending quiet afternoons beside her."
+    },
+    "kaltsit": {
+      "standing": "Guardian & Mentor",
+      "affinity": 75,
+      "note": "Deeply grateful to Dr. Kal'tsit for taking her in, guiding her treatment, and keeping her safe."
+    },
+    "folinic": {
+      "standing": "Trusted Big Sister",
+      "affinity": 65,
+      "note": "Stood beside Folinic during the Wolumonde crisis and worries gently about her carrying too much grief."
+    },
+    "shamare": {
+      "standing": "Close Friend",
+      "affinity": 60,
+      "note": "One of the few peers who reaches out warmly to Shamare without fear of her curses."
+    }
+  },
+  "routine": [
+    {
+      "days": ["Mon", "Wed", "Fri"],
+      "from": "08:30",
+      "to": "11:00",
+      "locationId": "medical_center",
+      "activityId": "working",
+      "base": "default"
+    },
+    {
+      "days": ["Tue", "Thu"],
+      "from": "08:30",
+      "to": "11:00",
+      "locationId": "training_room",
+      "activityId": "practicing",
+      "base": "default"
+    },
+    {
+      "days": ["Mon", "Tue", "Wed", "Thu", "Fri"],
+      "from": "12:00",
+      "to": "13:30",
+      "locationId": "canteen",
+      "activityId": "eating",
+      "base": "default"
+    },
+    {
+      "days": ["Mon", "Wed", "Fri"],
+      "from": "14:00",
+      "to": "17:00",
+      "locationId": "greenhouse",
+      "activityId": "relaxing",
+      "base": "default"
+    },
+    {
+      "days": ["Tue", "Thu"],
+      "from": "14:00",
+      "to": "17:00",
+      "locationId": "living_room",
+      "activityId": "reading",
+      "base": "default"
+    },
+    {
+      "days": ["Sat", "Sun"],
+      "from": "09:30",
+      "to": "12:30",
+      "locationId": "greenhouse",
+      "activityId": "relaxing",
+      "base": "default"
+    },
+    {
+      "days": ["Sat", "Sun"],
+      "from": "14:00",
+      "to": "18:00",
+      "locationId": "living_room",
+      "activityId": "relaxing",
+      "base": "default"
+    }
+  ]
+}

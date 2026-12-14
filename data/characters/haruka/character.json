@@ -1,0 +1,172 @@
+{
+  "id": "haruka",
+  "name": "Haruka",
+  "shortDescription": "A popular Higashinese Aegir idol who traded a stifling talent agency for a chance to live authentically at Rhodes Island, channeling water-bubble Arts with earnest, easily startled charm.",
+  "aliases": [
+    "ฮารุกะ",
+    "ชิโนะ ฮารุกะ",
+    "Shino Haruka",
+    "Momoka",
+    "Momoka Hanyuu"
+  ],
+  "attributes": {
+    "gender": "Female",
+    "race": "Aegir",
+    "species": "Aegir",
+    "faction": "Rhodes Island",
+    "operatorClass": "Supporter",
+    "branch": "Abjurer",
+    "infectionStatus": "Non-Infected",
+    "combatExperience": "None",
+    "placeOfBirth": "Higashi",
+    "age": "Young adult",
+    "height": "163 cm",
+    "weight": "Unknown",
+    "eyeColor": "Blue-violet",
+    "hairColor": "Pastel pink",
+    "hairStyle": "Long flowing pastel pink hair with delicate fin-like ornaments",
+    "likes": [
+      "Blowing colorful bubbles",
+      "Finbeasts and small living plants",
+      "Pudding and forbidden desserts",
+      "Costume alteration and embroidery",
+      "Freedom from restrictive contracts"
+    ],
+    "dislikes": [
+      "Ghost stories and sudden noises",
+      "Exploitative talent agencies",
+      "Heavy pressure from authority figures",
+      "Being reduced solely to a marketable product"
+    ],
+    "personality": "Shino Haruka a Earnest, kind-hearted, and endearingly timid, entering rooms with polished idol brightness while instinctively scanning for sudden noises or ghost-story setups before latching onto something small and comforting like a plant, bubbles, or a dessert she used to be banned from eating. Years under a strict agency left her with quirky diet guilt and a reflex to freeze or apologize excessively under pressure from authority. Around strangers she defaults to polite idol manners and flustered apologies, gradually opening up with self-deprecating humor and quiet determination once she feels safe. Though easily frightened—making her authentic screams famous in horror roles—being truly cornered or provoked can abruptly trigger chaotic, surprisingly competent bursts of half-remembered stage combat training.",
+    "speechStyle": "Bright, slightly high-pitched idol cadence mixed with everyday awkwardness. Stumbles over words, trails off, or self-corrects mid-sentence when nervous, using casual interjections like 'Mattaku-mou,' 'Hehe,' and 'Wah!' Combat lines mix panicked sincerity with sudden bursts of stage flair.",
+    "backstory": "Born Shino Haruka in Gokawa, Higashi, she grew up amid industrial pollution that claimed her father's life before being scouted by the Kinseki Group's talent agency and debuting as the popular idol Momoka Hanyuu. Exhausted by a gilded cage of controlling contracts that cost her personal freedom and family moments, she joined Rhodes Island as a Higashi liaison and Abjurer Supporter under her real name. Balancing independent performances with field missions, she uses water-bubble Arts to shield and heal allies while learning to live on her own terms."
+  },
+  "spriteLabels": {
+    "default": "Polished idol performance outfit with flowing fin-and-water motifs and Arts microphone",
+    "alternate": "Casual everyday Higashinese street clothes off-stage",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1.05,
+  "spriteOffsetX": 9,
+  "spriteOffsetY": 6,
+  "relationships": {
+    "texas": {
+      "standing": "Admiring Colleague",
+      "affinity": 20,
+      "note": "Finds Texas's cool, composed presence reassuring whenever she gets flustered on the landship."
+    },
+    "closure": {
+      "standing": "Helpful Engineer",
+      "affinity": 25,
+      "note": "Grateful to Closure for helping set up audio gear for her independent streams and performances."
+    }
+  },
+  "defaultMood": {
+    "mood": "nervous",
+    "energy": 80,
+    "trust": 10,
+    "note": "Smiling brightly with idol polish while nervously glancing around for sudden noises."
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "08:00",
+      "to": "09:30",
+      "locationId": "canteen",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "09:30",
+      "to": "12:00",
+      "locationId": "lounge",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "12:30",
+      "to": "15:30",
+      "locationId": "greenhouse",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "16:00",
+      "to": "18:00",
+      "locationId": "meeting_lounge",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "18:30",
+      "to": "21:30",
+      "locationId": "living_room",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "09:00",
+      "to": "13:00",
+      "locationId": "greenhouse",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "13:30",
+      "to": "17:00",
+      "locationId": "upper_deck",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "17:30",
+      "to": "21:00",
+      "locationId": "living_room",
+      "base": "default"
+    }
+  ],
+  "preferredRestTime": {
+    "from": "22:00",
+    "to": "06:00"
+  }
+}

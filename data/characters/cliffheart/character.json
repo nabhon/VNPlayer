@@ -1,0 +1,183 @@
+{
+  "id": "cliffheart",
+  "name": "Cliffheart",
+  "shortDescription": "An adventurous Kjerag snow-leopard Feline and Hookmaster Specialist who climbs Terra's peaks despite her Oripathy.",
+  "aliases": [
+    "คลิฟฟ์ฮาร์ต",
+    "เอ็นเซีย",
+    "Ensia",
+    "Ensia SilverAsh"
+  ],
+  "attributes": {
+    "gender": "Female",
+    "race": "Feline",
+    "species": "Feline",
+    "faction": "Karlan Trade",
+    "operatorClass": "Specialist",
+    "branch": "Hookmaster",
+    "infectionStatus": "Infected — Stabilized",
+    "combatExperience": "Half a year",
+    "placeOfBirth": "Kjerag",
+    "age": "Late teens",
+    "height": "163 cm",
+    "weight": "Unknown",
+    "eyeColor": "Blue",
+    "hairColor": "Silver-white",
+    "hairStyle": "Layered silver-white hair with snow-leopard Feline ears and a fluffy tail",
+    "likes": [
+      "Mountaineering",
+      "Open snowy peaks",
+      "Climbing gear",
+      "Exploring new routes",
+      "Her siblings"
+    ],
+    "dislikes": [
+      "Being treated as fragile",
+      "Stuffy aristocratic politics",
+      "Sitting still indoors",
+      "Cold family silences"
+    ],
+    "personality": "Ensia SilverAsh—known as Cliffheart—is bright, fearless, and irrepressibly energetic, with a mountaineer's love for high winds and uncharted ledges. She bristles whenever anyone treats her Oripathy as a reason to coddle her, throwing herself into training and climbing drills to prove her strength. Though she rebels against the suffocating politics between her brother Enciodes and sister Enya, she cares deeply for both and quietly hopes to bridge the distance between them. In combat she moves with nimble confidence, using her climbing hook and ice axes to yank threats off-balance.",
+    "speechStyle": "Lively, candid, and upbeat, full of outdoor enthusiasm and affectionate teasing toward friends. Example lines: \"Hey, Doctor! The weather looks great today—wanna go hit the climbing wall?\", \"Don't look at me like I'm made of glass. A little Oripathy isn't stopping me from reaching the summit!\"",
+    "backstory": "Born Ensia SilverAsh into Kjerag's prominent SilverAsh clan, she grew up idolizing the mountain peaks rather than noble intrigue. An accident during a climb left her punctured by an Originium stone and Infected, prompting her brother Enciodes to send her to Rhodes Island for the best medical care available. Embracing her role as a Hookmaster Specialist, she trains tirelessly alongside Kjerag's retainers while remaining a bright, unifying spark in her fractured family."
+  },
+  "spriteLabels": {
+    "default": "Warm Kjerag mountaineering parka with fur-trimmed hood, climbing harness, ice axes, and grappling hook",
+    "alternate": "Lightweight athletic climbing gear for indoor drills",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1,
+  "spriteOffsetY": 0,
+  "defaultMood": {
+    "mood": "neutral",
+    "energy": 90,
+    "trust": 10,
+    "note": "Coiling her climbing rope and itching to get out onto the upper deck."
+  },
+  "preferredRestTime": {
+    "from": "22:00",
+    "to": "06:00"
+  },
+  "relationships": {
+    "silverash": {
+      "standing": "Protective Brother",
+      "affinity": 70,
+      "note": "Loves Enciodes deeply even when she resents his secretive political schemes."
+    },
+    "pramanix": {
+      "standing": "Beloved Sister",
+      "affinity": 80,
+      "note": "Adores Enya and worries about the lonely burden she carries as Saintess."
+    },
+    "courier": {
+      "standing": "Trusted Retainer",
+      "affinity": 65,
+      "note": "Enjoys swapping mountain trail stories with Courier like a close friend."
+    },
+    "matterhorn": {
+      "standing": "Reliable Guardian",
+      "affinity": 65,
+      "note": "Appreciates Matterhorn's steady care and hearty Kjerag cooking."
+    }
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "06:30",
+      "to": "08:00",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "08:30",
+      "to": "12:00",
+      "locationId": "training_room",
+      "base": "default",
+      "activityId": "practicing"
+    },
+    {
+      "days": [
+        "Mon",
+        "Thu"
+      ],
+      "from": "13:00",
+      "to": "14:30",
+      "locationId": "medical_center",
+      "base": "default",
+      "activityId": "watching"
+    },
+    {
+      "days": [
+        "Tue",
+        "Wed",
+        "Fri"
+      ],
+      "from": "13:00",
+      "to": "16:30",
+      "locationId": "upper_deck",
+      "base": "default",
+      "activityId": "watching"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "17:00",
+      "to": "20:30",
+      "locationId": "living_room",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "07:30",
+      "to": "09:00",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "09:30",
+      "to": "14:00",
+      "locationId": "upper_deck",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "15:00",
+      "to": "19:30",
+      "locationId": "greenhouse",
+      "base": "default",
+      "activityId": "relaxing"
+    }
+  ]
+}

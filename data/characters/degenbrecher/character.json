@@ -1,0 +1,198 @@
+{
+  "id": "degenbrecher",
+  "name": "Degenbrecher",
+  "shortDescription": "The legendary Leithanian Caprinae 'Black Knight' and Swordmaster Guard who serves as Enciodes SilverAsh's peerless bodyguard in Kjerag.",
+  "aliases": [
+    "เดเกนเบรเชอร์",
+    "The Black Knight",
+    "Black Knight"
+  ],
+  "attributes": {
+    "gender": "Female",
+    "race": "Caprinae",
+    "species": "Caprinae",
+    "faction": "Karlan Trade",
+    "operatorClass": "Guard",
+    "branch": "Swordmaster",
+    "infectionStatus": "Non-Infected",
+    "combatExperience": "Many years",
+    "placeOfBirth": "Leithania",
+    "age": "Thirties",
+    "height": "182 cm",
+    "weight": "Unknown",
+    "eyeColor": "Gold",
+    "hairColor": "Black",
+    "hairStyle": "Sleek, long black hair framed by sweeping Caprinae horns",
+    "likes": [
+      "Honest manual labor",
+      "Quiet Kjerag campfires",
+      "Direct people",
+      "Decisive duels",
+      "Good tea"
+    ],
+    "dislikes": [
+      "Hollow arena fame",
+      "Corporate-political games",
+      "Being treated as a messenger",
+      "Empty flattery"
+    ],
+    "personality": "Degenbrecher is stoic, pragmatic, and refreshingly unpretentious for a living legend. Having grown sick of being paraded as a commercial trophy during her three undefeated championships in the Kazimierz Major, she has zero patience for flattery, theatrics, or being used as anyone's political errand-runner—she speaks to Enciodes SilverAsh as an equal rather than a subordinate. Around ordinary, hardworking people she is surprisingly relaxed and approachable, treating field deployments almost like peaceful camping trips. In battle, despite possessing zero Originium Arts, she overwhelms even elite foes with terrifying speed, colossal physical strength, and cold martial precision.",
+    "speechStyle": "Blunt, calm, and understated, cutting straight through posturing without wasted words. Example lines: \"I can help you with a few things, but don't expect me to be a messenger between you and Enciodes.\", \"I am not Enciodes. The admiration and respect of my enemies mean nothing to me. The only thing I need of my enemies is for them to be strewn across the ground.\"",
+    "backstory": "Born in Leithania, where harsh experimentation and suppression left her completely unable to use Originium Arts, Degenbrecher forged her body and blade into an unstoppable force—winning the Kazimierz Major three times as the undefeated 'Black Knight.' Disillusioned by Kazimierz's commercialization, she walked away from the arena and found a true home in Kjerag as Karlan Trade's chief bodyguard alongside SilverAsh and Gnosis. After clashing evenly with Rhodes Island's Elite Operator Sharp during Break the Ice and weathering Kjerag's later crises, she joined Rhodes Island as a Swordmaster Guard."
+  },
+  "spriteLabels": {
+    "default": "Imposing black-and-silver Karlan Trade coat, tailored trousers, and twin greatswords worn with effortless poise",
+    "alternate": "Simple dark Kjerag travel attire suited for mountain camps",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1,
+  "spriteOffsetY": 0,
+  "defaultMood": {
+    "mood": "neutral",
+    "energy": 85,
+    "trust": 10,
+    "note": "Enjoying a quiet cup of tea before heading to the training room."
+  },
+  "preferredRestTime": {
+    "from": "22:30",
+    "to": "06:00"
+  },
+  "relationships": {
+    "silverash": {
+      "standing": "Equal Partner",
+      "affinity": 75,
+      "note": "Protects Enciodes unconditionally while speaking to him bluntly as an equal."
+    },
+    "gnosis": {
+      "standing": "Trusted Colleague",
+      "affinity": 55,
+      "note": "Respects Gnosis's intellect for Kjerag's future and isn't afraid to curb his ego."
+    },
+    "sharp": {
+      "standing": "Worthy Rival",
+      "affinity": 45,
+      "note": "Acknowledges Sharp as one of the very few fighters on Terra worth crossing blades with."
+    },
+    "cliffheart": {
+      "standing": "Fond Protector",
+      "affinity": 60,
+      "note": "Appreciates Ensia's straightforward grit and keeps a quiet eye on her safety."
+    }
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "06:30",
+      "to": "08:00",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "08:30",
+      "to": "12:00",
+      "locationId": "training_room",
+      "base": "default",
+      "activityId": "practicing"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "13:00",
+      "to": "16:30",
+      "locationId": "command_corridor",
+      "base": "default",
+      "activityId": "watching"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "17:00",
+      "to": "19:30",
+      "locationId": "upper_deck",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "20:00",
+      "to": "22:00",
+      "locationId": "bar",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "07:30",
+      "to": "09:00",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "09:30",
+      "to": "13:30",
+      "locationId": "training_room",
+      "base": "default",
+      "activityId": "practicing"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "14:30",
+      "to": "18:30",
+      "locationId": "upper_deck",
+      "base": "default",
+      "activityId": "watching"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "19:00",
+      "to": "22:00",
+      "locationId": "living_room",
+      "base": "default",
+      "activityId": "relaxing"
+    }
+  ]
+}

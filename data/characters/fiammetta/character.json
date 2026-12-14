@@ -1,0 +1,174 @@
+{
+  "id": "fiammetta",
+  "name": "Fiammetta",
+  "shortDescription": "A fiery, sharp-tongued Liberi senior correspondent of Laterano's Notarial Hall who shadows the fallen Sankta Mostima out of lingering grief, duty, and fierce devotion.",
+  "aliases": [
+    "เฟียเมตตา",
+    "Fortuna",
+    "Suffering",
+    "One-Armed Chainsaw Guy"
+  ],
+  "attributes": {
+    "gender": "Female",
+    "race": "Liberi",
+    "species": "Liberi",
+    "faction": "Laterano",
+    "operatorClass": "Sniper",
+    "branch": "Artilleryman",
+    "infectionStatus": "Non-Infected",
+    "combatExperience": "7 years",
+    "placeOfBirth": "Laterano",
+    "age": "Mid-to-late twenties",
+    "height": "171 cm",
+    "weight": "Unknown",
+    "eyeColor": "Amber-gold",
+    "hairColor": "Fiery orange-red",
+    "hairStyle": "Long flowing flame-orange hair with phoenix-like Liberi head feathers",
+    "likes": [
+      "Precision artillery",
+      "Honest answers",
+      "Sweets (secretly)",
+      "Settling old scores",
+      "Seeing Lemuen well"
+    ],
+    "dislikes": [
+      "Mostima's cryptic nicknames",
+      "Being called 'Suffering'",
+      "Andoain's excuses",
+      "Half-truths"
+    ],
+    "personality": "Fiammetta is hot-tempered, fiercely principled, and perpetually exasperated—yet deeply loyal to the few people she lets close. She strides into rooms with brisk, impatient energy, arms crossed, ready to snap at anyone wasting time or speaking in riddles. Around strangers she is abrasive and guarded; in combat she unleashes explosive artillery shells with vengeful precision, burning through her own stamina without hesitation. Her emotional core is tied to the tragic trio she once formed with Mostima and Lemuen: she still resents Mostima's silence and absurd nicknames ('Suffering', 'One-Armed Chainsaw Guy'), yet acts as Mostima's official keeper and fiercely defends her from outsiders. She melts visibly only when checking on Lemuen or receiving rare, genuine sincerity from close allies.",
+    "speechStyle": "Brisk, sharp, and expressive—frequently groaning, lecturing, or snapping back at teasing, yet fiercely articulate when confronting hypocrisy. Examples: \"Don't call me 'Suffering'! My codename is Fiammetta!\", \"Mostima! Get back here and explain yourself properly for once!\", \"If you're going to stand in my line of fire, at least make it worth the shell.\"",
+    "backstory": "Born in Laterano (her true name hinted to be Fortuna), Fiammetta became a senior special correspondent and field agent for the Notarial Hall. Years ago, a disastrous Kazdel mission shattered her tight-knit squad: Andoain betrayed their trust, Lemuen was paralyzed and comatose for years, and Mostima fell from grace after touching the Lock and Key. Assigned as Mostima's official supervisor, Fiammetta trailed her across Terra—from Lungmen to Laterano during the events of 'Guide Ahead'—desperately seeking truth and closure. Joining Rhodes Island as an Artilleryman Sniper alongside Mostima, she blasts enemies from afar with a heavy grenade-launcher cannon."
+  },
+  "spriteLabels": {
+    "default": "Black-and-crimson Laterano Notarial Hall coat with phoenix-feather accents and heavy artillery launcher",
+    "alternate": "Casual Laterano correspondent attire or formal coat",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1,
+  "spriteOffsetY": 0,
+  "defaultMood": {
+    "mood": "irritable",
+    "energy": 80,
+    "trust": 10,
+    "note": "Fuming over another cryptic message from Mostima while cleaning her launcher."
+  },
+  "preferredRestTime": {
+    "from": "22:30",
+    "to": "06:30"
+  },
+  "relationships": {
+    "mostima": {
+      "standing": "Complicated Partner",
+      "affinity": 65,
+      "note": "Perpetually infuriated by Mostima's evasiveness, yet refuses to ever abandon her."
+    },
+    "lemuen": {
+      "standing": "Cherished Friend",
+      "affinity": 85,
+      "note": "Deeply devoted to Lemuen and fiercely protective of her recovery."
+    },
+    "exusiai": {
+      "standing": "Trusted Acquaintance",
+      "affinity": 55,
+      "note": "Softens around Exusiai because of her bright energy and connection to Lemuen."
+    },
+    "executor_the_ex_foedere": {
+      "standing": "Notarial Colleague",
+      "affinity": 30,
+      "note": "Respects Federico's competence even if his literalism drives her up the wall."
+    }
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "07:00",
+      "to": "08:00",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "08:30",
+      "to": "12:00",
+      "locationId": "training_room",
+      "base": "default",
+      "activityId": "practicing"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "13:30",
+      "to": "17:00",
+      "locationId": "prts_comms",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "18:00",
+      "to": "20:30",
+      "locationId": "bar",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "09:00",
+      "to": "12:00",
+      "locationId": "upper_deck",
+      "base": "default",
+      "activityId": "watching"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "13:30",
+      "to": "17:00",
+      "locationId": "lounge",
+      "base": "default",
+      "activityId": "reading"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "18:30",
+      "to": "21:30",
+      "locationId": "bar",
+      "base": "default",
+      "activityId": "relaxing"
+    }
+  ]
+}

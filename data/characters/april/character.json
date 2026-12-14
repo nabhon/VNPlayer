@@ -1,0 +1,166 @@
+{
+    "spriteScale":  1,
+    "shortDescription":  "A bright, fashion-loving Cautus Marksman from Rim Billiton who refuses to let Oripathy dim her love for music, makeup, and vibrant colors.",
+    "id":  "april",
+    "preferredRestTime":  {
+                              "to":  "06:30",
+                              "from":  "22:30"
+                          },
+    "aliases":  [
+                    "เอพริล",
+                    "Aerlie",
+                    "แอร์ลี"
+                ],
+    "defaultMood":  {
+                        "energy":  85,
+                        "mood":  "happy",
+                        "trust":  10,
+                        "note":  "Humming along to her favorite spring track while polishing her crossbow."
+                    },
+    "spriteLabels":  {
+                         "off":  "No Clothes",
+                         "default":  "Vibrant teal-and-pink street jacket, shorts, headphones, and sleek hunting crossbow",
+                         "alternate":  "Pastel spring outing dress with ribbons and accessories"
+                     },
+    "spriteOffsetY":  0,
+    "name":  "April",
+    "routine":  [
+                    {
+                        "from":  "08:00",
+                        "base":  "default",
+                        "to":  "09:00",
+                        "days":  [
+                                     "Mon",
+                                     "Tue",
+                                     "Wed",
+                                     "Thu",
+                                     "Fri"
+                                 ],
+                        "activityId":  "eating",
+                        "locationId":  "canteen"
+                    },
+                    {
+                        "from":  "09:30",
+                        "base":  "default",
+                        "to":  "12:00",
+                        "days":  [
+                                     "Mon",
+                                     "Tue",
+                                     "Wed",
+                                     "Thu",
+                                     "Fri"
+                                 ],
+                        "activityId":  "practicing",
+                        "locationId":  "training_room"
+                    },
+                    {
+                        "from":  "13:30",
+                        "base":  "default",
+                        "to":  "15:30",
+                        "days":  [
+                                     "Mon",
+                                     "Thu"
+                                 ],
+                        "activityId":  "working",
+                        "locationId":  "medical_center"
+                    },
+                    {
+                        "from":  "13:30",
+                        "base":  "default",
+                        "to":  "16:30",
+                        "days":  [
+                                     "Tue",
+                                     "Wed",
+                                     "Fri"
+                                 ],
+                        "activityId":  "relaxing",
+                        "locationId":  "main_corridor"
+                    },
+                    {
+                        "from":  "18:30",
+                        "base":  "default",
+                        "to":  "21:30",
+                        "days":  [
+                                     "Mon",
+                                     "Tue",
+                                     "Wed",
+                                     "Thu",
+                                     "Fri"
+                                 ],
+                        "activityId":  "relaxing",
+                        "locationId":  "living_room"
+                    },
+                    {
+                        "from":  "10:00",
+                        "base":  "default",
+                        "to":  "13:30",
+                        "days":  [
+                                     "Sat",
+                                     "Sun"
+                                 ],
+                        "activityId":  "relaxing",
+                        "locationId":  "greenhouse"
+                    },
+                    {
+                        "from":  "15:00",
+                        "base":  "default",
+                        "to":  "18:30",
+                        "days":  [
+                                     "Sat",
+                                     "Sun"
+                                 ],
+                        "activityId":  "relaxing",
+                        "locationId":  "lounge"
+                    }
+                ],
+    "attributes":  {
+                       "combatExperience":  "None",
+                       "age":  "Late teens to early twenties",
+                       "placeOfBirth":  "Rim Billiton",
+                       "likes":  [
+                                     "Upbeat pop music",
+                                     "Bright street fashion",
+                                     "Cosmetics and shopping",
+                                     "Spring afternoons",
+                                     "Friendly chats"
+                                 ],
+                       "race":  "Cautus",
+                       "height":  "157 cm",
+                       "hairStyle":  "Shoulder-length wavy bob with tall Cautus rabbit ears",
+                       "faction":  "Rim Billiton",
+                       "gender":  "Female",
+                       "personality":  "Bubbly, resilient, and unabashedly stylish, April refuses to conform to the gloomy stereotype of an Infected patient. She bounces into rooms humming along to her headphones, eager to trade fashion or makeup tips with friends like Rope. Having experienced firsthand how coldly Rim Billiton companies discard Infected workers, she is fiercely grateful for Rhodes Island\u0027s fair treatment and shows care by cheering up stressed colleagues. Under combat pressure, she stays light on her feet—literally—using camouflage and rapid-redeploy tactics to strike where enemies least expect.",
+                       "speechStyle":  "Upbeat, conversational, and expressive, peppered with references to songs, outfits, and shopping. Her tone turns surprisingly earnest when thanking the Doctor or defending her right to live brightly. Examples: \u0027My codename is April. Yeah, it\u0027s the name of my favorite song. The lyrics are about the feeling of lying on the grass on a warm spring day...\u0027 / \u0027After I got infected, people started asking me like what\u0027s an Infected wearing such bright colors for... I always just tell them: Because I wanna.\u0027",
+                       "infectionStatus":  "Infected — Confirmed",
+                       "weight":  "Unknown",
+                       "branch":  "Marksman",
+                       "hairColor":  "Peach-pink",
+                       "eyeColor":  "Blue-violet",
+                       "dislikes":  [
+                                        "Discrimination against the Infected",
+                                        "Broken corporate promises",
+                                        "Dull, drab outfits",
+                                        "Being underestimated"
+                                    ],
+                       "backstory":  "Born Aerlie in Rim Billiton, she worked as a skilled hunter before contracting Oripathy. After her diagnosis, her former employers cheated her out of promised pensions and medical support, leaving her disillusioned until she spotted a Rhodes Island recruitment advertisement. Taking the codename \u0027April\u0027 from her favorite song, she joined Rhodes Island as a Marksman Sniper, thrilled to find a place that treats Infected operators with dignity while letting her enjoy music, fashion, and camaraderie.",
+                       "operatorClass":  "Sniper",
+                       "species":  "Cautus"
+                   },
+    "relationships":  {
+                          "amiya":  {
+                                        "affinity":  40,
+                                        "standing":  "Admired Leader",
+                                        "note":  "Deeply respects Amiya for building a home where Infected people can smile."
+                                    },
+                          "savage":  {
+                                         "affinity":  35,
+                                         "standing":  "Warm Senior",
+                                         "note":  "Appreciates Savage\u0027s big-sisterly cooking and Rim Billiton hospitality."
+                                     },
+                          "rope":  {
+                                       "affinity":  50,
+                                       "standing":  "Shopping Buddy",
+                                       "note":  "Loves swapping cosmetics, fashion advice, and Cautus banter with Rope."
+                                   }
+                      }
+}

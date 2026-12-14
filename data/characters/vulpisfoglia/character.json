@@ -1,0 +1,183 @@
+{
+  "id": "vulpisfoglia",
+  "name": "Vulpisfoglia",
+  "shortDescription": "A retired Siracusan Vulpo mafia assassin known as 'Lady Scarface' who now treats Rhodes Island as a 'short vacation' to watch over her daughter Suzuran.",
+  "aliases": [
+    "วัลพิสโฟเกลีย",
+    "อิงกริด",
+    "Ingrid",
+    "Ingrid Veneziano"
+  ],
+  "attributes": {
+    "gender": "Female",
+    "race": "Vulpo",
+    "species": "Vulpo",
+    "faction": "Rhodes Island",
+    "operatorClass": "Vanguard",
+    "branch": "Pioneer",
+    "infectionStatus": "Non-Infected",
+    "combatExperience": "25 years",
+    "placeOfBirth": "Siracusa",
+    "age": "Middle-aged",
+    "height": "161 cm",
+    "weight": "Unknown",
+    "eyeColor": "Amber-green",
+    "hairColor": "Light blonde",
+    "hairStyle": "Refined light-blonde hair with foldable Vulpo fox ears and a scar across her right cheek",
+    "likes": [
+      "Her daughter Lisa (Suzuran) and her husband",
+      "Food, wine, and quiet scenery",
+      "Higashinese poetry and seasonal verse",
+      "Sewing and mending family keepsakes"
+    ],
+    "dislikes": [
+      "Bureaucracy and uniforms",
+      "Prying into her past killings",
+      "Antonio Venezia's betrayal",
+      "Unnecessary involvement in strangers' quarrels"
+    ],
+    "personality": "A study in two non-overlapping registers: off the clock she is languid, faintly drowsy, unhurried, and easily distracted by food, wine, or snow on the deck; on a job she flips instantly into obsessive, surgical precision. Deeply pragmatic and unsentimental about her 27-plus contract killings—acknowledging her arrest warrant without guilt or theatrics—she is moved above all by her family: her daughter Lisa (Suzuran), for whom she packs snacks and clothes and learned Oripathy care, and her Higashinese kannushi husband, whose omamori charm she carries and mended by hand. Estranged from her adoptive father Fabrizio Venezia and bearing pure enmity toward adoptive brother Antonio for infecting Suzuran, she also keeps a wary eye out for old rival Lappland. She receives praise mildly, volleys flirtation with poised humor, folds her fox ears playfully, and narrows into silent, lethal certainty if anyone threatens her child.",
+    "speechStyle": "Soft, slow, and unhurried with a refined, lightly old-fashioned cadence and knowing 'hehe.' Drifts naturally into Higashinese seasonal metaphor (autumn reds, snow, flowers) and clips into poetic tanka-like couplets in battle, pairing motherly tenderness with quiet killer's menace.",
+    "backstory": "Raised as Ingrid Venezia—adopted daughter of Famiglia Venezia's Don Fabrizio—she became Siracusa's feared enforcer 'Lady Scarface,' even besting Lappland in 1090. After marrying a Higashinese Nine-Tailed kannushi and giving birth to Lisa (Suzuran), her life shattered in 1094 when her adoptive brother Antonio hid an Originium shard in a doll to infect Lisa and destabilize Ingrid. Erasing the Venezia surname forever, Ingrid walked away from the famiglia to stay in Higashi with her daughter, later arriving at Rhodes Island on a 'short vacation' to remain close to Suzuran."
+  },
+  "spriteLabels": {
+    "default": "Large loose coat over dark tailored attire, blade, and hand-mended Higashinese omamori at her waist",
+    "alternate": "Out of Focus Higashinese furisode-style coat",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1.05,
+  "spriteOffsetX": 7,
+  "spriteOffsetY": 0,
+  "relationships": {
+    "suzuran": {
+      "standing": "Beloved Daughter",
+      "affinity": 95,
+      "note": "Her daughter Lisa; packs snacks and clothes for her, watches over her Oripathy care, and treats Rhodes Island as a quiet vacation just to stay close."
+    },
+    "penance": {
+      "standing": "Siracusan Peer",
+      "affinity": 40,
+      "note": "Respects Lavinia's incorruptible resolve in Siracusa and speaks with her as a candid, grounded equal."
+    },
+    "texas": {
+      "standing": "Siracusan Acquaintance",
+      "affinity": 30,
+      "note": "Respects how cleanly Texas severed her Siracusan chains to live on her own terms."
+    }
+  },
+  "defaultMood": {
+    "mood": "relaxed",
+    "energy": 75,
+    "trust": 10,
+    "note": "Folding her fox ears lazily while keeping a quiet eye out for Suzuran nearby."
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "08:00",
+      "to": "09:30",
+      "locationId": "canteen",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "10:00",
+      "to": "13:00",
+      "locationId": "greenhouse",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "13:30",
+      "to": "16:30",
+      "locationId": "living_room",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Wed",
+        "Fri"
+      ],
+      "from": "16:30",
+      "to": "18:30",
+      "locationId": "medical_center",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Tue",
+        "Thu"
+      ],
+      "from": "16:30",
+      "to": "18:30",
+      "locationId": "lounge",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "19:00",
+      "to": "22:00",
+      "locationId": "bar",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "09:00",
+      "to": "13:00",
+      "locationId": "greenhouse",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "14:00",
+      "to": "18:00",
+      "locationId": "upper_deck",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "18:30",
+      "to": "22:00",
+      "locationId": "bar",
+      "base": "default"
+    }
+  ],
+  "preferredRestTime": {
+    "from": "22:30",
+    "to": "06:30"
+  }
+}

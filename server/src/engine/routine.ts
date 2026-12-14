@@ -234,8 +234,41 @@ function shuffleSlots(slots: readonly AnchorSlot[], rng: () => number): AnchorSl
 }
 
 /**
+ * Synthesizes a non-overlapping overflow AnchorSlot when more operators are
+ * present in a room than its static `location.slots` array defines.
+ */
+export function buildOverflowSlot(
+  baseSlots: readonly AnchorSlot[],
+  overflowIndex: number,
+  totalOverflow: number
+): AnchorSlot {
+  const template = baseSlots[overflowIndex % baseSlots.length]!;
+  // Distribute overflow operators evenly across [10%, 90%] with subtle depth stagger
+  const step = 80 / (totalOverflow + 1);
+  const rawX = 10 + step * (overflowIndex + 1);
+  // Nudge slightly if too close to any existing template slot's xPercent
+  let xPercent = rawX;
+  for (const s of baseSlots) {
+    if (Math.abs(xPercent - s.xPercent) < 4) {
+      xPercent = Math.min(92, Math.max(8, xPercent + (overflowIndex % 2 === 0 ? 5 : -5)));
+    }
+  }
+  const rowShift = overflowIndex % 2 === 0 ? -3 : 2;
+  const yPercent = Math.min(84, Math.max(44, template.yPercent + rowShift));
+  const scale = Number((template.scale * (overflowIndex % 2 === 0 ? 0.92 : 0.96)).toFixed(3));
+  const maxZ = baseSlots.reduce((m, s) => Math.max(m, s.zIndex), 0);
+  return {
+    id: `${template.id}_extra_${overflowIndex + 1}`,
+    xPercent: Number(xPercent.toFixed(1)),
+    yPercent: Number(yPercent.toFixed(1)),
+    scale,
+    zIndex: maxZ + overflowIndex + 1,
+  };
+}
+
+/**
  * Resolves all NPCs currently in `location` at `clock` (via routine or randomizer)
- * and places each into a random empty AnchorSlot without overlaps.
+ * and places each into a distinct AnchorSlot without dropping overflow operators.
  */
 export function resolvePresentNpcs(
   characters: readonly LoadedCharacter[],
@@ -252,13 +285,17 @@ export function resolvePresentNpcs(
 
   const locsForRandom = allLocations && allLocations.length > 0 ? allLocations : [location];
   const availableSlots = shuffleSlots(location.slots, rng);
-  const present: PresentNpc[] = [];
 
   const ordered = placements?.size ? [...characters].sort((a, b) =>
     Number(placements.has(b.id)) - Number(placements.has(a.id))) : characters;
-  for (const char of ordered) {
-    if (availableSlots.length === 0) break;
 
+  const matched: Array<{
+    char: LoadedCharacter;
+    runtime: CharacterRuntimeState | undefined;
+    base: BaseKey;
+  }> = [];
+
+  for (const char of ordered) {
     // Other characters can never spawn inside someone else's private room
     if (location.isPrivateRoom && location.ownerCharacterId !== char.id) {
       continue;
@@ -276,13 +313,23 @@ export function resolvePresentNpcs(
       continue;
     }
 
-    const slot = availableSlots.pop()!;
+    matched.push({ char, runtime, base: placement.base });
+  }
+
+  const totalOverflow = Math.max(0, matched.length - availableSlots.length);
+  let overflowIdx = 0;
+
+  const present: PresentNpc[] = matched.map(({ char, runtime, base }) => {
+    const slot =
+      availableSlots.length > 0
+        ? availableSlots.pop()!
+        : buildOverflowSlot(location.slots, overflowIdx++, totalOverflow);
     const requestedFace = runtime?.currentFace ?? "neutral";
 
-    present.push({
+    return {
       characterId: char.id,
       name: char.name,
-      base: placement.base,
+      base,
       face: resolveFaceSprite(char.availableFaces, requestedFace),
       availableBases: char.availableBases,
       availableFaces: char.availableFaces,
@@ -292,8 +339,8 @@ export function resolvePresentNpcs(
       spriteOffsetY: char.spriteOffsetY ?? 0,
       mood: runtime?.mood ?? char.defaultMood.mood,
       slot,
-    });
-  }
+    };
+  });
 
   return present.sort((a, b) => a.slot.zIndex - b.slot.zIndex);
 }

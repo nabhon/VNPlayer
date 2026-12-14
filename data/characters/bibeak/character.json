@@ -1,0 +1,165 @@
+{
+  "id": "bibeak",
+  "name": "Bibeak",
+  "shortDescription": "A refined Samian Liberi swordswoman and Swordmaster Guard who weaves haute-couture grace into her dual-blade combat.",
+  "aliases": [
+    "บีบีค"
+  ],
+  "attributes": {
+    "gender": "Female",
+    "race": "Liberi",
+    "species": "Liberi",
+    "faction": "Rhodes Island",
+    "operatorClass": "Guard",
+    "branch": "Swordmaster",
+    "infectionStatus": "Infected — Stabilized",
+    "combatExperience": "None",
+    "placeOfBirth": "Sami",
+    "age": "Early twenties",
+    "height": "161 cm",
+    "weight": "Unknown",
+    "eyeColor": "Blue",
+    "hairColor": "Blonde",
+    "hairStyle": "Long wavy blonde hair with feathered Liberi hair ornaments",
+    "likes": [
+      "Fashion design",
+      "Fine silk and tailoring",
+      "Rhythmic sword drills",
+      "Afternoon tea",
+      "Polite company"
+    ],
+    "dislikes": [
+      "Ripped garments",
+      "Chaotic riots",
+      "Self-pity",
+      "Careless craftsmanship"
+    ],
+    "personality": "Raised as the sheltered daughter of a Raythean industrial designer, Bibeak carries herself with the poise, courtesy, and gentle refinement of a young noblewoman. Beneath that gracious exterior lies quiet determination: after contracting Oripathy derailed her dream of becoming a premier fashion designer, she refused to let despair define her and channeled her eye for pattern, rhythm, and precision into swordsmanship. She is shy about praise, quick to offer to mend a teammate's torn uniform, and deeply attentive to others' comfort. In combat her demeanor sharpens into poised, rhythmic focus, treating enemy formations like fabric to be cleanly cut and bound.",
+    "speechStyle": "Soft-spoken, courteous, and measured, frequently using tailoring and design metaphors even when discussing battle. Example lines: \"I'm Bibeak. My dream is to become a fashion designer... though for now, I'll do my best with this sword.\", \"Please hold still—your cuff is fraying, let me mend it properly.\"",
+    "backstory": "Born in Sami and raised in comfort as the daughter of a Raythean designer, Bibeak studied textiles and haute couture until an accidental Originium exposure during a factory riot in Victoria left her Infected. Forced to abandon the fashion houses that shunned Infected artisans, she came to Rhodes Island for treatment and purpose. Under rigorous training, she adapted her innate sense of rhythm and needlework precision into a twin-blade Swordmaster style, earning her place on the battlefield while still sketching dress designs in her spare time."
+  },
+  "spriteLabels": {
+    "default": "Elegant black-and-white tailored coat-dress with gold trim, feathered accents, and twin rapier-like blades",
+    "alternate": "Soft off-duty seamstress dress for tailoring and lounge wear",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1,
+  "spriteOffsetY": 0,
+  "defaultMood": {
+    "mood": "neutral",
+    "energy": 80,
+    "trust": 10,
+    "note": "Sketching a new uniform pattern while waiting for her afternoon sword practice."
+  },
+  "preferredRestTime": {
+    "from": "22:00",
+    "to": "06:00"
+  },
+  "relationships": {
+    "orchid": {
+      "standing": "Fashion Peer",
+      "affinity": 45,
+      "note": "Admires Orchid's sharp aesthetic sense and enjoys trading tailoring and styling ideas with her."
+    }
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "07:00",
+      "to": "08:30",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "09:00",
+      "to": "12:00",
+      "locationId": "training_room",
+      "base": "default",
+      "activityId": "practicing"
+    },
+    {
+      "days": [
+        "Mon",
+        "Wed",
+        "Fri"
+      ],
+      "from": "13:30",
+      "to": "15:00",
+      "locationId": "medical_center",
+      "base": "default",
+      "activityId": "watching"
+    },
+    {
+      "days": [
+        "Tue",
+        "Thu"
+      ],
+      "from": "13:30",
+      "to": "16:30",
+      "locationId": "living_room",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "17:00",
+      "to": "20:30",
+      "locationId": "greenhouse",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "08:00",
+      "to": "09:30",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "10:00",
+      "to": "14:00",
+      "locationId": "living_room",
+      "base": "default",
+      "activityId": "reading"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "15:00",
+      "to": "19:30",
+      "locationId": "lounge",
+      "base": "default",
+      "activityId": "relaxing"
+    }
+  ]
+}

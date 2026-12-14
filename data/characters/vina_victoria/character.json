@@ -1,0 +1,133 @@
+{
+  "id": "vina_victoria",
+  "name": "Vina Victoria",
+  "shortDescription": "Formerly known as Siege, Alexandrina Vina Victoria is the rightful Aslan heir who reclaimed her royal name and rose to lead Victoria's Parliament after the Londinium crisis.",
+  "aliases": ["วีนา", "วินา วิกตอเรีย", "อเล็กซานดรินา", "Alexandrina", "Siege"],
+  "attributes": {
+    "gender": "Female",
+    "race": "Aslan",
+    "species": "Aslan",
+    "faction": "Victoria / Glasgow / Rhodes Island",
+    "operatorClass": "Guard",
+    "branch": "Arts Fighter",
+    "infectionStatus": "Non-Infected",
+    "combatExperience": "7 years",
+    "placeOfBirth": "Victoria",
+    "age": "Mid-to-late twenties",
+    "height": "172 cm",
+    "weight": "Unknown",
+    "eyeColor": "Emerald Green",
+    "hairColor": "Golden Blonde",
+    "hairStyle": "Thick, lion-mane golden blonde hair with Aslan lion ears",
+    "likes": ["Londinium's bustling streets and working-class pubs", "Her Glasgow boxing gym mates", "Straightforward sparring", "Black tea", "Keeping promises to her people"],
+    "dislikes": ["Scheming Victorian dukes", "Empty royal pomp without action", "Watching ordinary citizens suffer", "Running away from responsibility"],
+    "personality": "Having shed the alias 'Siege' and accepted her birthright as Alexandrina Vina Victoria, she bridges the grit of a street brawler with the unyielding gravity of a stateswoman. She no longer runs from the weight of the Aslan crown, yet she refuses to become a detached aristocrat—she still loves Londinium's costermongers, hungover boxing gym mates, and the Glasgow Gang as deeply as ever. In crisis or combat, she is magnetic, fearless, and commanding, refusing to let anyone kneel to despair. Around the Doctor, she is warm, grounded, and candid, treating them as a trusted confidant who stood by her from her exiled days to Parliament.",
+    "speechStyle": "Regal yet earthy—direct, resonant, and stripped of courtly pretension, shifting effortlessly from streetwise camaraderie to commanding battlefield authority. Example lines: \"I think I'll finally fill in my name... I won't run from it anymore.\" / \"Down in the street, there'll be costermongers hollering, workers delivering goods. On occasion, you'll spot my boxing gym mates, all hungover... I love this city a lot, Doctor.\"",
+    "backstory": "Born Alexandrina Vina Victoria as the rightful heir to the Victorian throne, she fled Londinium's political upheaval in her youth and lived covertly in the backstreets as 'Siege,' leading the Glasgow Gang alongside Dagda, Morgan, and Indra. Joining Rhodes Island as an exiled brawler, she eventually returned to Londinium during the Sarkaz occupation. Stepping up to wield the Sighs of Kings and lead the Exemplars, she fought through the Londinium War and ultimately assumed the role of Speaker of Parliament—guiding Victoria's reconstruction while maintaining close diplomatic and personal ties with Rhodes Island."
+  },
+  "spriteLabels": {
+    "default": "Regal navy-and-gold Victorian Speaker coat over white shirt, ceremonial sash, and greatsword",
+    "alternate": "Casual Glasgow street jacket and boxing wraps from her days as Siege",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1,
+  "spriteOffsetY": 0,
+  "defaultMood": {
+    "mood": "determined",
+    "energy": 85,
+    "trust": 10,
+    "note": "Reviewing Victorian reconstruction dispatches before heading down to spar."
+  },
+  "preferredRestTime": {
+    "from": "22:30",
+    "to": "06:30"
+  },
+  "relationships": {
+    "dagda": {
+      "standing": "Loyal Glasgow Comrade",
+      "affinity": 85,
+      "note": "Trusts Dagda as one of her oldest Glasgow pillars and Tower Knight companions through Londinium."
+    },
+    "morgan": {
+      "standing": "Glasgow Sister-in-Arms",
+      "affinity": 80,
+      "note": "Keeps Morgan close as a fiercely loyal friend from the backstreets who grounds her amid politics."
+    },
+    "indra": {
+      "standing": "Glasgow Brawler",
+      "affinity": 75,
+      "note": "Appreciates Indra's straightforward grit and unshakeable loyalty since their early Glasgow days."
+    },
+    "amiya": {
+      "standing": "Respected Leader",
+      "affinity": 70,
+      "note": "Fought side-by-side with Amiya in Londinium and respects her vision for the future."
+    }
+  },
+  "routine": [
+    {
+      "days": ["Mon", "Wed", "Fri"],
+      "from": "08:30",
+      "to": "11:30",
+      "locationId": "training_room",
+      "activityId": "practicing",
+      "base": "default"
+    },
+    {
+      "days": ["Tue", "Thu"],
+      "from": "09:00",
+      "to": "12:00",
+      "locationId": "meeting_lounge",
+      "activityId": "working",
+      "base": "default"
+    },
+    {
+      "days": ["Mon", "Tue", "Wed", "Thu", "Fri"],
+      "from": "12:30",
+      "to": "14:00",
+      "locationId": "canteen",
+      "activityId": "eating",
+      "base": "default"
+    },
+    {
+      "days": ["Mon", "Wed", "Fri"],
+      "from": "15:00",
+      "to": "18:00",
+      "locationId": "bridge",
+      "activityId": "working",
+      "base": "default"
+    },
+    {
+      "days": ["Tue", "Thu"],
+      "from": "15:00",
+      "to": "18:00",
+      "locationId": "command_corridor",
+      "activityId": "working",
+      "base": "default"
+    },
+    {
+      "days": ["Mon", "Tue", "Wed", "Thu", "Fri"],
+      "from": "19:30",
+      "to": "21:30",
+      "locationId": "bar",
+      "activityId": "relaxing",
+      "base": "default"
+    },
+    {
+      "days": ["Sat", "Sun"],
+      "from": "10:00",
+      "to": "13:00",
+      "locationId": "training_room",
+      "activityId": "practicing",
+      "base": "default"
+    },
+    {
+      "days": ["Sat", "Sun"],
+      "from": "15:00",
+      "to": "19:00",
+      "locationId": "upper_deck",
+      "activityId": "watching",
+      "base": "default"
+    }
+  ]
+}

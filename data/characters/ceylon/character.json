@@ -1,0 +1,157 @@
+{
+  "id": "ceylon",
+  "name": "Ceylon",
+  "shortDescription": "A refined Liberi scholar and Therapist Medic from Siesta who researches Originium pathology with quiet, unwavering idealism.",
+  "aliases": [
+    "ซีลอน",
+    "Miss Ceylon"
+  ],
+  "attributes": {
+    "gender": "Female",
+    "race": "Liberi",
+    "species": "Liberi",
+    "faction": "Rhodes Island",
+    "operatorClass": "Medic",
+    "branch": "Therapist",
+    "infectionStatus": "Non-Infected",
+    "combatExperience": "None",
+    "placeOfBirth": "Siesta",
+    "age": "Early twenties",
+    "height": "162 cm",
+    "weight": "Unknown",
+    "eyeColor": "Blue",
+    "hairColor": "Light blue",
+    "hairStyle": "Long flowing light-blue hair with delicate Liberi head feathers",
+    "likes": [
+      "Black tea",
+      "Originium research",
+      "Classical literature",
+      "Siesta's beaches",
+      "Schwarz's company"
+    ],
+    "dislikes": [
+      "Senseless violence",
+      "Corrupt exploitation",
+      "Rude manners",
+      "Leaving patients untreated"
+    ],
+    "personality": "Ceylon is poised, compassionate, and deeply idealistic—the sheltered daughter of Siesta's former mayor who chose medical science over idle luxury. Graceful and polite in any room, she listens earnestly to patients and peers alike, though she can be stubbornly resolute when her principles are tested. Her lifelong bond with her bodyguard and confidante Schwarz anchors her: Ceylon gently coaxes Schwarz toward a gentler life while relying on her quiet strength when danger closes in. Even on the battlefield, she remains calm and focused, using water-themed Arts to cleanse ailments and steady her allies.",
+    "speechStyle": "Cultured, gentle, and articulate, with the warm composure of an academic and young lady of Siesta. Example lines: \"Please take a seat and have a cup of tea. We have much to discuss regarding the latest research.\", \"Even without combat experience, I will not stand by while others suffer.\"",
+    "backstory": "Raised in the coastal independent city of Siesta as the daughter of Mayor Herman, Ceylon studied Originium science in Victoria before returning home just in time for the volcanic crisis in Heart of Surging Flame. Witnessing the suffering caused by Originium and the threat to her city, she joined Rhodes Island alongside her lifelong guardian Schwarz to pursue a cure for Oripathy as a Therapist Medic."
+  },
+  "spriteLabels": {
+    "default": "Elegant blue-and-white Siestan scholar dress with a sun-hat, parasol-staff, and delicate gold trim",
+    "alternate": "Relaxed coastal resort dress for warm off-duty afternoons",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1,
+  "spriteOffsetY": 0,
+  "defaultMood": {
+    "mood": "neutral",
+    "energy": 80,
+    "trust": 10,
+    "note": "Brewing black tea while organizing Originium pathology notes."
+  },
+  "preferredRestTime": {
+    "from": "22:00",
+    "to": "06:00"
+  },
+  "relationships": {
+    "schwarz": {
+      "standing": "Lifelong Confidante",
+      "affinity": 95,
+      "note": "Cherishes Schwarz as family and constantly looks out for her emotional well-being."
+    }
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "07:00",
+      "to": "08:30",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "09:00",
+      "to": "12:30",
+      "locationId": "medical_center",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "13:30",
+      "to": "17:00",
+      "locationId": "greenhouse",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "17:30",
+      "to": "20:30",
+      "locationId": "living_room",
+      "base": "default",
+      "activityId": "reading"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "08:00",
+      "to": "09:30",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "10:00",
+      "to": "14:00",
+      "locationId": "greenhouse",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "15:00",
+      "to": "19:30",
+      "locationId": "upper_deck",
+      "base": "default",
+      "activityId": "relaxing"
+    }
+  ]
+}

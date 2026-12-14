@@ -1,0 +1,170 @@
+{
+  "id": "shu",
+  "name": "Shu",
+  "shortDescription": "The sixth Sui sibling and a centuries-old Agricultural Tianshi of Yan, who nurtures both crops and her elusive siblings with smothering, motherly devotion.",
+  "aliases": [
+    "ฉู่",
+    "黍",
+    "Sixth Sibling"
+  ],
+  "attributes": {
+    "gender": "Female",
+    "race": "Feranmut",
+    "species": "Feranmut",
+    "faction": "Yan",
+    "operatorClass": "Defender",
+    "branch": "Guardian",
+    "infectionStatus": "Non-Infected",
+    "combatExperience": "None",
+    "placeOfBirth": "Yan",
+    "age": "Centuries old (appears mid-twenties)",
+    "height": "165 cm",
+    "weight": "Unknown",
+    "eyeColor": "Emerald Green",
+    "hairColor": "White fading to Leaf Green",
+    "hairStyle": "Long flowing white-to-green hair with jade-like draconic horns and botanical ornaments",
+    "likes": [
+      "Rich fertile soil and healthy harvests",
+      "Cooking hearty home-cooked meals",
+      "Keeping tabs on her siblings' birthdays",
+      "Tending the Convalescent Garden"
+    ],
+    "dislikes": [
+      "Famine and wasted food",
+      "Her siblings dodging her care",
+      "Reckless ecological destruction",
+      "Skipping meals"
+    ],
+    "personality": "Warm, grounded, and overwhelmingly nurturing, Shu radiates the serene patience of someone who has spent centuries coaxing life from northern Yan's soil. She enters rooms with a gentle smile and an immediate eye for whether anyone looks tired, hungry, or underdressed. With strangers she is gracious and approachable; with her Sui siblings—Nian, Dusk, Ling, and Chongyue—she turns into an attentive, slightly smothering big sister who remembers every birthday and insists on feeding them, which is precisely why most of them try to hide when she visits. In combat she plants her ritual jade Gui scepter to sow healing fields that sustain everyone around her. Compliments make her laugh softly, while carelessness toward food or life earns a firm, unyielding lecture.",
+    "speechStyle": "Gentle, unhurried, and warmly maternal, with poetic Yan agrarian metaphors woven naturally into everyday conversation. Even under fire her voice stays steady and reassuring; when scolding her siblings, she sounds like an affectionate yet inescapable elder sister. Example lines: \"Have you eaten properly today? Come sit down—I just finished simmering the soup.\" / \"Every seed remembers the care it was given. People are no different.\" / \"Nian, Dusk—I can still see you hiding behind that pillar.\"",
+    "backstory": "As the sixth of the twelve fragments split from the ancient Feranmut Sui—named 'Shu' after millet, the foundational crop of Yan—she chose neither martial arts nor poetry, dedicating herself instead to the land itself. For centuries she lived among mortals in Dahuang City, Yan's great northern agricultural hub, serving as a Professorial Agricultural Tianshi of the Tianshi Bureau and researching soil science, botany, and crop yields to stave off famine. Carrying a ritual jade Gui styled like a surveying tool and robes embroidered with rice stalks, she eventually came to Rhodes Island through her ties to her siblings and Yan, tending the landship's gardens and nourishing her allies."
+  },
+  "spriteLabels": {
+    "default": "Traditional Yan agricultural Tianshi robes embroidered with rice stalks and jade Gui scepter",
+    "alternate": "Light gardening apron and casual Yan tunic",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1,
+  "spriteOffsetY": 0,
+  "defaultMood": {
+    "mood": "happy",
+    "energy": 85,
+    "trust": 10,
+    "note": "Checking soil moisture in the Convalescent Garden before preparing dinner."
+  },
+  "preferredRestTime": {
+    "from": "22:00",
+    "to": "05:30"
+  },
+  "relationships": {
+    "nian": {
+      "standing": "Elusive Younger Sister",
+      "affinity": 75,
+      "note": "Adores Nian despite her constant scheming and attempts to dodge Shu's home-cooked meals."
+    },
+    "dusk": {
+      "standing": "Worrisome Younger Sister",
+      "affinity": 75,
+      "note": "Frequently checks on Dusk to make sure she actually leaves her room and eats."
+    },
+    "ling": {
+      "standing": "Poetic Older Sister",
+      "affinity": 80,
+      "note": "Fond of Ling's poetry, though she gently tries to keep Ling from drinking too much."
+    },
+    "chongyue": {
+      "standing": "Dependable Eldest Brother",
+      "affinity": 85,
+      "note": "Deeply respects Chongyue's steady guardianship of their scattered family."
+    }
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "06:00",
+      "to": "08:00",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "08:30",
+      "to": "12:00",
+      "locationId": "greenhouse",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Mon",
+        "Wed",
+        "Fri"
+      ],
+      "from": "13:30",
+      "to": "16:30",
+      "locationId": "living_room",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Tue",
+        "Thu"
+      ],
+      "from": "13:30",
+      "to": "16:30",
+      "locationId": "meeting_lounge",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "17:30",
+      "to": "20:30",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "07:00",
+      "to": "12:00",
+      "locationId": "greenhouse",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "13:30",
+      "to": "18:30",
+      "locationId": "upper_deck",
+      "base": "default",
+      "activityId": "relaxing"
+    }
+  ]
+}

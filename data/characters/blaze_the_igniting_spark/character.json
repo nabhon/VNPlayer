@@ -1,0 +1,208 @@
+{
+  "id": "blaze_the_igniting_spark",
+  "name": "Blaze the Igniting Spark",
+  "shortDescription": "A veteran Yanese Feline Elite Operator and Primal Caster who channels searing thermal Arts after embracing her true name, Gu Zhuhuang.",
+  "aliases": [
+    "เบลซ",
+    "กู่ จู๋หวง",
+    "Gu Zhuhuang",
+    "Blaze"
+  ],
+  "attributes": {
+    "gender": "Female",
+    "race": "Feline",
+    "species": "Feline",
+    "faction": "Rhodes Island",
+    "operatorClass": "Caster",
+    "branch": "Primal",
+    "infectionStatus": "Infected — Confirmed",
+    "combatExperience": "14 years",
+    "placeOfBirth": "Yan",
+    "age": "Late twenties to early thirties",
+    "height": "172 cm",
+    "weight": "Unknown",
+    "eyeColor": "Blue",
+    "hairColor": "Black",
+    "hairStyle": "Long, wild jet-black hair with tall Feline ears",
+    "likes": [
+      "Strong liquor",
+      "Tangyuan and Yanese cuisine",
+      "Frontline camaraderie",
+      "Pushing her limits",
+      "Protecting younger operators"
+    ],
+    "dislikes": [
+      "Cowardice",
+      "Leaving comrades behind",
+      "Strict medical bedrest",
+      "Cold bureaucracy"
+    ],
+    "personality": "Blaze—now openly standing by her Yanese name Gu Zhuhuang—retains all her loud, big-sister warmth and reckless courage, tempered by fourteen years of hard-won maturity as a Rhodes Island Elite Operator. She still laughs easily, throws an arm around the Doctor's shoulders, and charges toward Catastrophes without flinching, yet she carries the weight of old losses like Ace and the truths uncovered in Yan with deeper composure. Even as Oripathy takes a heavier toll on her body, she refuses to sit idle, unleashing devastating thermal combustion Arts from range while fiercely shielding the younger generation.",
+    "speechStyle": "Warm, boisterous, and candid, blending fearless frontline bravado with a seasoned veteran's grounded care and fond references to Yanese dishes like tangyuan. Example lines: \"Gu Zhuhuang—or Blaze, whichever you prefer. Let's turn up the heat and clear a path!\", \"Don't worry about the flames, Doctor. As long as I'm standing, none of our people get burned.\"",
+    "backstory": "Born Gu Zhuhuang in Yan, she concealed her origins for years while serving as one of Rhodes Island's most iconic Elite Operators under Ace's mentorship, earning fame for her chainsaw and superheated blood Arts. Following the events of 'Such is the Joy of Our Reunion' in Baizao alongside the Sui siblings such as Yu, she confronted her Yanese heritage and reclaimed her true name. Trading her reckless close-quarters chainsaw for wide-area Primal Caster thermal Arts as 'Blaze the Igniting Spark,' she continues to fight at the heart of Terra's worst crises despite her advancing Oripathy."
+  },
+  "spriteLabels": {
+    "default": "Scorched Elite Operator tactical coat with glowing thermal Arts conduits, Yanese motifs, and heavy combat gear",
+    "alternate": "Lighter Yanese-inspired travel attire worn in Baizao",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1,
+  "spriteOffsetY": 0,
+  "defaultMood": {
+    "mood": "neutral",
+    "energy": 85,
+    "trust": 10,
+    "note": "Warming up her thermal Arts and eyeing the canteen for something spicy."
+  },
+  "preferredRestTime": {
+    "from": "23:00",
+    "to": "06:30"
+  },
+  "relationships": {
+    "amiya": {
+      "standing": "Protective Senior",
+      "affinity": 85,
+      "note": "Guards Amiya like family and trusts her leadership without reservation."
+    },
+    "rosmontis": {
+      "standing": "Big Sister",
+      "affinity": 85,
+      "note": "Fiercely protective of Rosmontis, treating her with boundless warmth and patience."
+    },
+    "greythroat": {
+      "standing": "Trusted Comrade",
+      "affinity": 65,
+      "note": "Values how far GreyThroat has grown past old prejudices into a dependable ally."
+    },
+    "yu": {
+      "standing": "Baizao Acquaintance",
+      "affinity": 40,
+      "note": "Banters with Yu over Yanese cooking and respects his quiet depth beneath the sharp tongue."
+    }
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "07:00",
+      "to": "08:30",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "09:00",
+      "to": "12:30",
+      "locationId": "training_room",
+      "base": "default",
+      "activityId": "practicing"
+    },
+    {
+      "days": [
+        "Mon",
+        "Thu"
+      ],
+      "from": "13:30",
+      "to": "15:00",
+      "locationId": "medical_center",
+      "base": "default",
+      "activityId": "watching"
+    },
+    {
+      "days": [
+        "Tue",
+        "Wed",
+        "Fri"
+      ],
+      "from": "13:30",
+      "to": "16:30",
+      "locationId": "lower_deck",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "17:30",
+      "to": "20:00",
+      "locationId": "bridge",
+      "base": "default",
+      "activityId": "watching"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "20:30",
+      "to": "22:30",
+      "locationId": "bar",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "08:00",
+      "to": "10:00",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "10:30",
+      "to": "14:30",
+      "locationId": "upper_deck",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "15:30",
+      "to": "19:00",
+      "locationId": "living_room",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "19:30",
+      "to": "22:30",
+      "locationId": "bar",
+      "base": "default",
+      "activityId": "relaxing"
+    }
+  ]
+}

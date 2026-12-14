@@ -1,0 +1,178 @@
+{
+  "id": "mlynar",
+  "name": "Młynar",
+  "shortDescription": "A weary, disillusioned Kuranta Liberator Guard of the Nearl family who hides legendary golden swordsmanship behind a corporate suit and a morning newspaper.",
+  "aliases": [
+    "มลินาร์",
+    "Mlynar",
+    "Młynar Nearl",
+    "มลินาร์ เนียร์ล"
+  ],
+  "attributes": {
+    "gender": "Male",
+    "race": "Kuranta",
+    "species": "Kuranta",
+    "faction": "Kazimierz",
+    "operatorClass": "Guard",
+    "branch": "Liberator",
+    "infectionStatus": "Non-Infected",
+    "combatExperience": "17 years",
+    "placeOfBirth": "Kazimierz",
+    "age": "Forties",
+    "height": "191 cm",
+    "weight": "Unknown",
+    "eyeColor": "Golden",
+    "hairColor": "Silver-blonde",
+    "hairStyle": "Swept-back silver-blonde hair with Kuranta ears and tired stubble",
+    "likes": [
+      "Black coffee",
+      "Quiet morning newspapers",
+      "Punctual efficiency",
+      "Seeing his nieces safe",
+      "Rainy afternoons"
+    ],
+    "dislikes": [
+      "Commercialized knighthood",
+      "Corporate hypocrisy",
+      "Empty idealism",
+      "Overtime without purpose"
+    ],
+    "personality": "Cynical, austere, and bone-tired, Młynar enters a room silently with a folded newspaper under his arm, radiating the quiet gravity of a man who has endured decades of disappointment. Around strangers he is curt and unapproachable, while toward his nieces Margaret and Maria—and his peer Zofia—his harsh lectures mask fierce, unspoken protectiveness. In combat, he stands motionless until the decisive moment, then unleashes blinding golden Arts that cleave entire battlefields in seconds. He dismisses praise with dry realism, ignores flirtation completely, and shuts down naive speeches about 'chivalric glory' with cold reminders of what Kazimierz's arena truly costs.",
+    "speechStyle": "Low, gravelly, and deadpan, stripped of wasted words; even his rare moments of encouragement sound like tired, pragmatic warnings. Example lines: 'Head to work, finish the job, go home. That is all.' / 'Do not mistake patience for helplessness. Draw your weapon if you intend to stand in my way.' / 'Margaret... Maria... just stay alive. That is enough.'",
+    "backstory": "Młynar Nearl shouldered the ruins of House Nearl after his brother and sister-in-law vanished, abandoning his own knightly ambitions to work an exhausting corporate desk job in Kazimierz to keep the family afloat. Though he bitterly opposed Maria's entry into the Major and clashed with Margaret's stubborn idealism, he secretly moved in the shadows to shield them from corporate assassins and the Armorless Union. Following the upheaval of Near Light and Margaret's victory, Młynar finally stepped back onto the field—joining Rhodes Island as a Liberator Guard whose unspent golden brilliance rivals legends."
+  },
+  "spriteLabels": {
+    "default": "Charcoal Kazimierz corporate suit with trench coat, umbrella-sheathed sword, and newspaper",
+    "alternate": "Weathered traveling greatcoat of an errant Nearl knight",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1,
+  "spriteOffsetY": 0,
+  "defaultMood": {
+    "mood": "tired",
+    "energy": 70,
+    "trust": 10,
+    "note": "Reading the Kazimierz financial column with a cup of black coffee."
+  },
+  "preferredRestTime": {
+    "from": "22:30",
+    "to": "06:00"
+  },
+  "relationships": {
+    "nearl": {
+      "standing": "Niece (Radiant Knight)",
+      "affinity": 75,
+      "note": "Still worries over Margaret's reckless crusades, though he silently respects her unbreakable light."
+    },
+    "blemishine": {
+      "standing": "Niece",
+      "affinity": 80,
+      "note": "Harsh on the surface, yet endlessly protective of Maria's safety and happiness."
+    },
+    "whislash": {
+      "standing": "Family Peer",
+      "affinity": 65,
+      "note": "Shares Zofia's exhausted cynicism about Kazimierz and relies on her to watch over the girls."
+    }
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "07:00",
+      "to": "08:00",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "08:30",
+      "to": "12:00",
+      "locationId": "lounge",
+      "base": "default",
+      "activityId": "reading"
+    },
+    {
+      "days": [
+        "Mon",
+        "Wed",
+        "Fri"
+      ],
+      "from": "13:30",
+      "to": "16:30",
+      "locationId": "meeting_lounge",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Tue",
+        "Thu"
+      ],
+      "from": "13:30",
+      "to": "16:30",
+      "locationId": "training_room",
+      "base": "default",
+      "activityId": "practicing"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "17:30",
+      "to": "20:30",
+      "locationId": "bar",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "08:00",
+      "to": "10:30",
+      "locationId": "living_room",
+      "base": "default",
+      "activityId": "reading"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "12:00",
+      "to": "15:30",
+      "locationId": "upper_deck",
+      "base": "default",
+      "activityId": "watching"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "16:30",
+      "to": "20:00",
+      "locationId": "bar",
+      "base": "default",
+      "activityId": "relaxing"
+    }
+  ]
+}

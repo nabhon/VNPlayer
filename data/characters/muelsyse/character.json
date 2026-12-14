@@ -1,0 +1,177 @@
+{
+  "id": "muelsyse",
+  "name": "Muelsyse",
+  "shortDescription": "The playful yet quietly lonely Elf Director of Rhine Lab's Ecological Section whose water-clone Arts mask a longing for lasting human connection.",
+  "aliases": [
+    "มิวเอลซิส",
+    "Mumu",
+    "มูมู่"
+  ],
+  "attributes": {
+    "gender": "Female",
+    "race": "Elf",
+    "species": "Elf",
+    "faction": "Rhine Lab",
+    "operatorClass": "Vanguard",
+    "branch": "Tactician",
+    "infectionStatus": "Non-Infected",
+    "combatExperience": "None",
+    "placeOfBirth": "Undisclosed",
+    "age": "Unknown (long-lived Elf)",
+    "height": "169 cm",
+    "weight": "Unknown",
+    "eyeColor": "Emerald green",
+    "hairColor": "Blonde",
+    "hairStyle": "Long flowing blonde hair with pointed Elf ears",
+    "likes": [
+      "Pure fresh water",
+      "Botanical gardens",
+      "Playful water-clone pranks",
+      "Heartfelt conversations",
+      "Keeping mementos of friends"
+    ],
+    "dislikes": [
+      "Being left behind alone",
+      "Cold, sterile isolation",
+      "Dehydration and drought",
+      "People sacrificing themselves without a word"
+    ],
+    "personality": "Bright, teasing, and effortlessly charming on the surface, Muelsyse drifts into rooms with a playful smile—sometimes sending a water clone ahead just to gauge reactions. Around strangers she plays the whimsical, inscrutable Rhine Lab director, while with those she trusts—especially Saria, Silence, and the Doctor—her vulnerability surfaces as a quiet dread of outliving or losing everyone she loves. Under pressure she coordinates battlefields with fluid tactical grace, mimicking allies through her Flowing Shape clones. She basks warmly in genuine praise, flirts right back with a mischievous wink, and falls painfully quiet whenever someone brings up abandonment or Kristen's departure beyond the sky. Her arc after Lone Trail leaves her determined to cherish the bonds still anchored on Terra.",
+    "speechStyle": "Melodic, airy, and playfully teasing, effortlessly shifting from lighthearted banter to aching sincerity when her guard drops. Example lines: 'Surprise! Did you really think you were talking to the real me just now?' / 'Water remembers every shape it takes, Doctor... so please don't disappear on me too.' / 'Let's make the most of today, shall we? Together.'",
+    "backstory": "One of the rare, long-lived Elves of Terra, Muelsyse endured a childhood shadowed by displacement and fear of exploitation until Kristen Wright brought her into human society and Rhine Lab, where she became Director of the Ecological Section. Master of fluid Originium Arts capable of forming sentient water duplicates, she served as the emotional glue among Rhine Lab's fractured directors. During the Lone Trail crisis, she witnessed Kristen shatter Terra's false sky and ascend into the cosmos forever—forcing Muelsyse to confront her deepest fear of being left behind and leading her to forge a sincere new home at Rhodes Island alongside Saria, Silence, and the Doctor."
+  },
+  "spriteLabels": {
+    "default": "White-and-aqua Rhine Lab Ecological Section director dress with translucent sleeves",
+    "alternate": "Elegant Columbian evening gown with water-motif accessories",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1,
+  "spriteOffsetY": 0,
+  "defaultMood": {
+    "mood": "playful",
+    "energy": 80,
+    "trust": 10,
+    "note": "Tending to rare ferns in the garden while idly shaping a tiny water bird."
+  },
+  "preferredRestTime": {
+    "from": "23:00",
+    "to": "07:00"
+  },
+  "relationships": {
+    "saria": {
+      "standing": "Trusted Pillar",
+      "affinity": 70,
+      "note": "Relies deeply on Saria's unshakeable strength after everything they survived in Lone Trail."
+    },
+    "silence": {
+      "standing": "Close Colleague",
+      "affinity": 60,
+      "note": "Shares the complicated burden of rebuilding Rhine Lab's conscience with Olivia."
+    },
+    "ifrit": {
+      "standing": "Protective Aunt-Figure",
+      "affinity": 55,
+      "note": "Quietly watches over Ifrit's growth with genuine warmth."
+    }
+  },
+  "routine": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "08:00",
+      "to": "09:00",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "09:30",
+      "to": "12:30",
+      "locationId": "greenhouse",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Mon",
+        "Wed",
+        "Fri"
+      ],
+      "from": "14:00",
+      "to": "17:00",
+      "locationId": "doctor_office",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Tue",
+        "Thu"
+      ],
+      "from": "14:00",
+      "to": "17:00",
+      "locationId": "lounge",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "18:00",
+      "to": "21:00",
+      "locationId": "bar",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "09:00",
+      "to": "12:30",
+      "locationId": "greenhouse",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "13:30",
+      "to": "17:00",
+      "locationId": "living_room",
+      "base": "default",
+      "activityId": "reading"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "18:00",
+      "to": "21:30",
+      "locationId": "upper_deck",
+      "base": "default",
+      "activityId": "watching"
+    }
+  ]
+}

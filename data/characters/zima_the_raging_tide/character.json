@@ -1,0 +1,133 @@
+{
+  "id": "zima_the_raging_tide",
+  "name": "Zima the Raging Tide",
+  "shortDescription": "Sonya, the battle-hardened Ursus combat squad leader who forged her adolescent rage from the Chernobog tragedy into an unyielding Earthshaker vanguard.",
+  "aliases": ["ซิมา", "ซอนยา", "Sonya", "General Winter"],
+  "attributes": {
+    "gender": "Female",
+    "race": "Ursus",
+    "species": "Ursus",
+    "faction": "Ursus Student Self-Governing Group / Rhodes Island",
+    "operatorClass": "Guard",
+    "branch": "Earthshaker",
+    "infectionStatus": "Infected — Confirmed (stabilized under Rhodes Island care)",
+    "combatExperience": "5 years",
+    "placeOfBirth": "Chernobog, Ursus",
+    "age": "Early twenties",
+    "height": "162 cm",
+    "weight": "Unknown",
+    "eyeColor": "Amber",
+    "hairColor": "Light Brown",
+    "hairStyle": "Messy medium-length light brown hair with round Ursus bear ears",
+    "likes": ["Rock music and fight-club camaraderie", "Protecting her Ursus comrades", "Hearty Ursus stew and bread", "Heavy, decisive brawls", "Honest grit"],
+    "dislikes": ["Cowardice and aristocratic arrogance", "Being reminded of the worst days in Chernobog", "Bureaucratic stalling", "Seeing her friends hurt"],
+    "personality": "Having grown from a furious high-school delinquent into a seasoned combat squad leader for Rhodes Island's Grypherburg branch, Sonya ('Zima the Raging Tide') channels her raw survival instincts into steady, unshakeable leadership. She remains blunt, abrasive, and fiercely proud, rarely bothering with polite pleasantries—yet the chaotic self-destructive anger of her youth has matured into a protective wall for everyone behind her. She still carries the scars of the Chernobog school tragedy alongside Istina, Gummy, Leto, and Rosa, and refuses to let anyone in her squad fall again. When praised or shown genuine warmth by the Doctor or her friends, she scoffs and looks away, hiding her loyalty behind gruff practicality.",
+    "speechStyle": "Gruff, loud, and unapologetically direct, peppered with rough Ursus slang and rallying battle cries, softening only in quiet moments with her closest comrades. Example lines: \"Quit whining and stand behind me! As long as I'm swinging, nobody gets past this line!\" / \"Don't look at me like I'm still some kid throwing punches in the dark. We've got a future to hold now.\"",
+    "backstory": "Born Sonya Mikhailovna in Chernobog, she was the self-appointed leader of the Ursus Student Self-Governing Group before the Catastrophe trapped her and her classmates inside their school, leaving deep psychological scars. After escaping to Rhodes Island with Istina, Gummy, Leto, and Rosa, Sonya slowly grew beyond her trauma. Years later, as Zima the Raging Tide (featured in 'People, A People'), she has matured into a veteran combat squad leader who helped establish Rhodes Island's Grypherburg branch—trading her old Pioneer banner for a massive heavy hammer as an Earthshaker Guard who shatters enemy formations and rallies her Ursus peers."
+  },
+  "spriteLabels": {
+    "default": "Heavy weatherproof Ursus combat coat over dark tactical gear, furred collar, and massive hammer",
+    "alternate": "Refurbished Ursus Student Self-Governing Group varsity jacket and casual boots",
+    "off": "No Clothes"
+  },
+  "spriteScale": 1,
+  "spriteOffsetY": 0,
+  "defaultMood": {
+    "mood": "focused",
+    "energy": 85,
+    "trust": 10,
+    "note": "Checking the weight of her hammer before leading morning drills."
+  },
+  "preferredRestTime": {
+    "from": "22:30",
+    "to": "06:30"
+  },
+  "relationships": {
+    "istina": {
+      "standing": "Trusted Strategist & Friend",
+      "affinity": 85,
+      "note": "Relies on Anna's sharp mind and shares an unbreakable bond forged in Chernobog."
+    },
+    "gummy": {
+      "standing": "Cherished Squadmate",
+      "affinity": 85,
+      "note": "Deeply protective of Lada and genuinely grateful for her cooking and warmth."
+    },
+    "rosa": {
+      "standing": "Comrade-in-Arms",
+      "affinity": 75,
+      "note": "Moved past old noble-commoner friction to stand firmly beside Natalya as an equal."
+    },
+    "leto": {
+      "standing": "Rowdy Old Friend",
+      "affinity": 80,
+      "note": "Still trades loud banter and brawls with Rosalinda like old times."
+    }
+  },
+  "routine": [
+    {
+      "days": ["Mon", "Wed", "Fri"],
+      "from": "08:00",
+      "to": "12:00",
+      "locationId": "training_room",
+      "activityId": "practicing",
+      "base": "default"
+    },
+    {
+      "days": ["Tue", "Thu"],
+      "from": "08:30",
+      "to": "11:00",
+      "locationId": "medical_center",
+      "activityId": "working",
+      "base": "default"
+    },
+    {
+      "days": ["Mon", "Tue", "Wed", "Thu", "Fri"],
+      "from": "12:00",
+      "to": "13:30",
+      "locationId": "canteen",
+      "activityId": "eating",
+      "base": "default"
+    },
+    {
+      "days": ["Mon", "Wed", "Fri"],
+      "from": "14:30",
+      "to": "18:00",
+      "locationId": "lower_deck",
+      "activityId": "working",
+      "base": "default"
+    },
+    {
+      "days": ["Tue", "Thu"],
+      "from": "14:30",
+      "to": "17:30",
+      "locationId": "meeting_lounge",
+      "activityId": "working",
+      "base": "default"
+    },
+    {
+      "days": ["Mon", "Tue", "Wed", "Thu", "Fri"],
+      "from": "19:30",
+      "to": "22:00",
+      "locationId": "bar",
+      "activityId": "relaxing",
+      "base": "default"
+    },
+    {
+      "days": ["Sat", "Sun"],
+      "from": "10:00",
+      "to": "13:30",
+      "locationId": "training_room",
+      "activityId": "practicing",
+      "base": "default"
+    },
+    {
+      "days": ["Sat", "Sun"],
+      "from": "15:00",
+      "to": "19:00",
+      "locationId": "living_room",
+      "activityId": "relaxing",
+      "base": "default"
+    }
+  ]
+}
