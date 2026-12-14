@@ -26,7 +26,7 @@ Open `http://localhost:5173`. Vite proxies the API to port 3001. At `ff84f98`, a
 | --- | --- |
 | M1 · Roam · `4fb7a92` | Enter a public location alone with two visible, awake operators and Do Not Disturb off. Each eligible arrival has a 25% chance, with a 30-game-minute location cooldown even on misses. **Listen** generates once. Ignore and replay cost zero calls. Check saved relationship changes and **Join**. |
 | M2 · Atmosphere · `4bda14e` | In the location editor, use **Environment** and **Preview lighting**. Check day and night, sprite alignment during motion, and reduced motion. Existing sprites and routines still work. |
-| M3 · Talk · `ff84f98` | Test the `arknights` preset in Prompt Inspector before enabling AI timing hints. Check English and Thai. **Choices** generates replies and interactions together. Reopening unchanged options is free. Test group targeting, silent reactions, stopping follow-ups and continuity after travel. |
+| M3 · Talk · `ff84f98` | Test the `arknights` preset in Prompt Inspector before enabling AI timing hints. Check English and Thai. [Choices](docs/LIVING_WORLD_PLAN.md#m33--choose-an-interaction-first) opens a local menu. Select a category to generate options, switch categories and return to verify reuse. Test group targeting, silent reactions, stopping follow-ups and continuity after travel. |
 
 ## Next development task
 

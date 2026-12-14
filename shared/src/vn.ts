@@ -8,6 +8,11 @@ import type {
 } from "./world.ts";
 import type { ChatMessagePayload } from "./preset.ts";
 
+export const CHOICE_INTERACTIONS = [
+  "reply", "gesture", "observe", "comfort", "tease", "invite", "activity", "assist", "discuss",
+] as const;
+export type ChoiceInteraction = typeof CHOICE_INTERACTIONS[number];
+
 export type SpritePosition = "normal" | "close" | "very_close";
 export const SPRITE_POSITIONS: readonly SpritePosition[] = [
   "normal",

@@ -1,3 +1,4 @@
+import { InteractionChoices } from "./InteractionChoices.tsx";
 import { DialogueText } from "./DialogueText.tsx";
 import { Atmosphere } from "./Atmosphere.tsx";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -171,11 +172,8 @@ export function VNStage({
     useState<ComeOverSuggestion | null>(null);
   const [arriving, setArriving] = useState(false);
   const [arrivalBanner, setArrivalBanner] = useState<string | null>(null);
-  const [suggestedChoices, setSuggestedChoices] = useState<string[]>([]);
-  const [interactions, setInteractions] = useState<string[]>([]);
   const [target, setTarget] = useState("");
   const [chainId, setChainId] = useState("");
-  const choiceRequest = useRef<AbortController | null>(null);
   const [reaction, setReaction] = useState<VNBeat["reaction"]>();
   const previousLocation = useRef(location.id);
   useEffect(() => {
@@ -185,8 +183,6 @@ export function VNStage({
     const timer = window.setTimeout(() => setArrivalBanner(null), 3200);
     return () => window.clearTimeout(timer);
   }, [location.id, location.name]);
-  const [choicesOpen, setChoicesOpen] = useState(false);
-  const [loadingChoices, setLoadingChoices] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
@@ -499,88 +495,6 @@ export function VNStage({
       }
     }
   }, [inputLocked, showLog, showMemory, showInspector]);
-
-  // Never apply replies generated for an earlier roster, destination or turn.
-  useEffect(() => {
-    setChoicesOpen(false);
-    setSuggestedChoices([]);
-    setInteractions([]);
-    setLoadingChoices(false);
-    return () => {
-      choiceRequest.current?.abort();
-      choiceRequest.current = null;
-    };
-  }, [sending, beatQueue, target, participantIdsKey, location.id, language, activeScenario?.id, isRemoteCall]);
-
-  // Close choices overlay on Escape
-  useEffect(() => {
-    if (!choicesOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setChoicesOpen(false);
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [choicesOpen]);
-
-  const handleRequestChoices = useCallback(
-    async (forceRefresh = false) => {
-      if (inputLocked || loadingChoices || choiceRequest.current) return;
-      if (!forceRefresh && (suggestedChoices.length || interactions.length)) {
-        setChoicesOpen((prev) => !prev);
-        return;
-      }
-      const controller = new AbortController();
-      choiceRequest.current = controller;
-      setChoicesOpen(true);
-      setLoadingChoices(true);
-      setError(null);
-      try {
-        const res = await fetch("/api/chat/choices", {
-          signal: controller.signal,
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            characterId: activeSpeaker.characterId,
-            targetSpeakerId: target || undefined,
-            ...(isGroup
-              ? { participantIds: participants.map((p) => p.characterId) }
-              : {}),
-            ...(isRemoteCall ? { isRemoteCall: true } : {}),
-          }),
-        });
-        if (!res.ok) {
-          const errBody = (await res.json().catch(() => null)) as {
-            error?: string;
-          } | null;
-          throw new Error(errBody?.error ?? `Failed to generate choices (${res.status})`);
-        }
-        const data = (await res.json()) as { choices?: string[]; interactions?: string[] };
-        if (controller.signal.aborted) return;
-        setSuggestedChoices(data.choices ?? []);
-        setInteractions(data.interactions ?? []);
-      } catch (err) {
-        if (controller.signal.aborted) return;
-        setChoicesOpen(false);
-        setError(err instanceof Error ? err.message : "Failed to generate choices");
-      } finally {
-        if (choiceRequest.current === controller) {
-          choiceRequest.current = null;
-          setLoadingChoices(false);
-        }
-      }
-    },
-    [
-      inputLocked,
-      loadingChoices,
-      suggestedChoices.length,
-      target,
-      interactions.length,
-      activeSpeaker.characterId,
-      isGroup,
-      participants,
-      isRemoteCall,
-    ]
-  );
 
   const handleAdvanceBeat = useCallback(() => {
     if (!activeBeat) return;
@@ -1347,78 +1261,6 @@ export function VNStage({
           </div>
         )}
 
-      {/* Centered Arknights Dialogue Choice-Bar Overlay (On-Demand Player Options) */}
-      {choicesOpen &&
-        !isTyping &&
-        !hasMoreBeats &&
-        !sending &&
-        !pendingMove &&
-        !pendingComeOver && (
-          <>
-            <div
-              className="fixed inset-0 z-30 bg-black/35 backdrop-blur-[1px]"
-              onClick={() => setChoicesOpen(false)}
-            />
-            <div role="dialog" aria-label="Dialogue choices and interactions" className="fixed inset-x-0 top-1/2 z-40 -translate-y-1/2 flex max-h-[90dvh] overflow-y-auto flex-col items-center gap-3 px-4 py-4 sm:px-8">
-              {loadingChoices && <div role="status" className="ak-choice-bar w-full max-w-2xl p-4 text-center text-cyan-100">
-                {language === "th" ? "กำลังเตรียมตัวเลือก…" : "Preparing options…"}
-              </div>}
-              {!!suggestedChoices.length && <h3 className="font-mono text-xs tracking-[.24em] text-cyan-100">{language === "th" ? "ตอบ" : "REPLY"}</h3>}
-              {suggestedChoices.map((choice, idx) => (
-                <button
-                  disabled={loadingChoices}
-                  key={`${idx}-${choice.slice(0, 16)}`}
-                  type="button"
-                  onClick={() => {
-                    setChoicesOpen(false);
-                    setSuggestedChoices([]);
-                    sendMessageText(choice);
-                  }}
-                  className="ak-choice-bar w-full max-w-2xl px-6 py-3 sm:py-3.5 text-center text-sm sm:text-base font-normal tracking-wide text-white transition hover:bg-neutral-800/90 hover:border-white cursor-pointer"
-                >
-                  {choice}
-                </button>
-              ))}
-              {!!interactions.length && <h3 className="font-mono text-xs tracking-[.24em] text-cyan-100">{language === "th" ? "โต้ตอบ" : "INTERACT"}</h3>}
-              {interactions.map((line) => (
-                <div key={line} className="ak-choice-bar w-full max-w-2xl shrink-0 px-5 py-3 text-center text-sm leading-relaxed text-white sm:text-base">
-                  <p className="whitespace-normal break-words">{line}</p>
-                  <div className="mt-2 flex justify-center gap-5 text-xs text-cyan-100">
-                    <button type="button" disabled={loadingChoices} className="cursor-pointer px-3 py-1 hover:bg-white/15"
-                      onClick={() => {
-                        setInput((draft) => draft ? draft + " " + line : line);
-                        setChoicesOpen(false);
-                        inputRef.current?.focus();
-                      }}>{language === "th" ? "แก้ไข" : "EDIT"}</button>
-                    <button type="button" disabled={loadingChoices} className="cursor-pointer border border-cyan-100/40 px-3 py-1 hover:bg-white/15"
-                      onClick={() => { setChoicesOpen(false); void sendMessageText(line); }}>
-                      {language === "th" ? "ส่ง" : "SEND"}
-                    </button>
-                  </div>
-                </div>
-              ))}
-
-              <div className="mt-1 flex items-center gap-2">
-                <button
-                  type="button"
-                  disabled={loadingChoices}
-                  onClick={() => handleRequestChoices(true)}
-                  className="border border-white/20 bg-black/75 px-3 py-1 font-mono text-[10px] tracking-[0.18em] text-cyan-200 uppercase backdrop-blur-md transition hover:border-cyan-400 hover:bg-black/90 disabled:opacity-45 cursor-pointer"
-                >
-                  {loadingChoices ? "GENERATING..." : "↻ NEW OPTIONS"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setChoicesOpen(false)}
-                  className="border border-white/15 bg-black/75 px-3 py-1 font-mono text-[10px] tracking-[0.18em] text-neutral-300 uppercase backdrop-blur-md transition hover:border-white/50 hover:text-white cursor-pointer"
-                >
-                  TYPE OWN
-                </button>
-              </div>
-            </div>
-          </>
-        )}
-
       {/* Centered Arknights Choice-Bar Move Suggestion Overlay */}
       {pendingMove && !isTyping && !hasMoreBeats && !sending && (
         <div className="fixed inset-x-0 top-1/2 z-40 -translate-y-1/2 flex flex-col items-center gap-3 px-4 sm:px-8">
@@ -1609,41 +1451,21 @@ export function VNStage({
                     }
                     className="flex-1 min-w-0 bg-white/[0.05] border border-white/15 px-3 sm:px-4 py-1.5 sm:py-2 text-base sm:text-sm text-white placeholder-neutral-500 transition focus:border-cyan-400/80 focus:bg-white/[0.08] focus:outline-none disabled:opacity-50"
                   />
-                  <button
-                    type="button"
-                    disabled={inputLocked || loadingChoices}
-                    onClick={() => handleRequestChoices(false)}
-                    title={
-                      suggestedChoices.length > 0
-                        ? choicesOpen
-                          ? "Hide dialogue options"
-                          : "Show dialogue options"
-                        : "Generate Arknights dialogue choices"
-                    }
-                    aria-label="Dialogue Choices"
-                    className={`shrink-0 flex items-center justify-center border px-2.5 sm:px-3 py-1.5 sm:py-2 font-mono text-xs uppercase tracking-wider transition disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed ${
-                      choicesOpen
-                        ? "border-cyan-400 bg-cyan-500/20 text-cyan-200"
-                        : "border-white/20 bg-white/[0.06] text-neutral-200 hover:border-cyan-400/80 hover:bg-cyan-500/15 hover:text-cyan-200"
-                    }`}
-                  >
-                    {loadingChoices ? (
-                      <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-cyan-300/30 border-t-cyan-300" />
-                    ) : (
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.8"
-                        strokeLinecap="square"
-                        className="h-4 w-4"
-                      >
-                        <line x1="4" y1="6" x2="20" y2="6" />
-                        <line x1="4" y1="12" x2="20" y2="12" />
-                        <line x1="4" y1="18" x2="14" y2="18" />
-                      </svg>
-                    )}
-                  </button>
+                  <InteractionChoices
+                    key={JSON.stringify([sending, participantIdsKey, target, location.id, period, language, activeScenario?.id, isRemoteCall])}
+                    disabled={inputLocked || !!pendingMove || !!pendingComeOver}
+                    language={language}
+                    characterId={activeSpeaker.characterId}
+                    participantIds={isGroup ? participants.map((p) => p.characterId) : undefined}
+                    targetSpeakerId={target || undefined}
+                    targetName={participants.find((p) => p.characterId === target)?.name}
+                    isRemoteCall={isRemoteCall}
+                    onSend={sendMessageText}
+                    onEdit={(line) => {
+                      setInput((draft) => draft ? draft + " " + line : line);
+                      inputRef.current?.focus();
+                    }}
+                  />
                   <button
                     type="submit"
                     disabled={inputLocked || !input.trim()}

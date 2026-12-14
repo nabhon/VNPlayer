@@ -1,6 +1,6 @@
 # Living world plan for Roam and Talk
 
-**Status** — M1–M3 are implemented on `arknights`. See the [contributor handoff](../CONTRIBUTING.md) for main PC checks. Next are M4 appointments and goals, M5 selective memory and M6 autonomy. Only shared events and their integrations are deferred.
+**Status** — M1–M3 are implemented on `arknights`. This includes the [M3.3 Choices redesign](#m33--choose-an-interaction-first). See the [contributor handoff](../CONTRIBUTING.md) for main PC checks. Upcoming milestones are M4 appointments and goals, M5 selective memory and M6 autonomy. Shared events and their integrations are deferred.
 
 ## What the player should experience
 
@@ -22,7 +22,7 @@ At 11:50 the player enters the canteen. A small Roam HUD notice reads **Two oper
 | Motion, lighting, encounter rolls and replay | 0 | Local state only |
 | Listen to a new encounter | 1 | Two profiles, both relationship directions, scene and recent pair history |
 | Join an exchange | 0 on join | Quoted exchange on the next normal turn |
-| Choices and interactions | 1 per new combined set | Scene, cast, history and available activities |
+| Choices redesign | 0 to open, 1 per uncached category or explicit refresh | Selected interaction, recent dialogue, target, scene and activities |
 | Pauses and listener reactions | 0 beyond a normal turn | Optional response fields |
 | Goals, appointments, events, autonomy | 0 in simulation | Only relevant facts in a normal turn |
 
@@ -126,14 +126,49 @@ Use three nested wrappers. The outer layer owns slot placement, scale and proxim
 
 Use the current nod, hop and recoil effects when sufficient. Preview at all proximity levels and in group slots. Reduce amplitude on narrow screens. Skip full-body rotations, simulated joint bends, head turns and blinking unless there is matching art. Pause idle motion during cues, clean up on skip and honor reduced motion. No required sprite additions.
 
-### M3.3 — One Choices button and one interaction modal
+### M3.3 — Choose an interaction first
 
-- Keep **Choices** as the only entry point. Immediately show the existing centered overlay with its dimmed background and `ak-choice-bar` rows, including a loading state. No second Actions drawer. Keep Escape, backdrop dismissal and **New Options**. Use scrollable, wrapping rows on mobile.
-- Extend the single `POST /api/chat/choices` request in `server/src/routes/chat.ts`. It already includes location name, day/time, persona, cast, scenario, remote status and recent transcript. Add a short server-resolved location description, actual activities and relevant scene continuity from M3.6. Never fetch another generation for a category or an individual row.
-- Start with three spoken replies and two fuller interactions in one response. Display them under **Reply** and **Interact** in the same overlay. Interactions can combine a grounded physical action and a sentence. For example, in a canteen with a free chair, *I gesture toward the empty seat.* “Do you mind if I join you for lunch?” On a call, offer verbal actions only. Do not assume the other person's consent, invent props or execute a move.
-- Update both language instructions, the current 220-token budget, parser and three-result cap together. Trial a 500-token ceiling and measure Thai truncation. Keep the existing `choices: string[]` response for compatibility and add optional `interactions: string[]`. Accept a legacy flat array without automatic retries.
-- Preserve one-tap send for ordinary replies. For longer interactions, offer **Send** or **Edit** inline. Edit copies the selection into the input without losing an existing draft. Sending uses the normal chat request. Opening or dismissing the modal never changes history, relationships or world time.
-- Cache the combined set for the current context. Reopening it costs zero calls. Invalidate on new turn, change of location, roster, addressee, scenario, language or call mode. Deduplicate in-flight requests and discard late results after context changes. Explicit refresh costs one new generation.
+The player selects how to respond before spending a request. The nine active categories share the existing Choices endpoint.
+
+#### Player flow
+
+1. Press **Choices** to open a local interaction menu. Keep the dimmed stage, centered panel and existing `ak-choice-bar` styling. Show the current addressee in group Talk. Use a compact grid that wraps and scrolls on phones. Opening, browsing and canceling are free.
+2. Select a category. Close the menu immediately and show the standard choice rows in its place, with the category heading and a loading indicator. Never stack two dialogs. Generate only the selected category, or show its cached results immediately.
+3. Offer three distinct options grounded in the last exchange. **Reply** keeps one-tap sending. Other categories offer **Send** and **Edit**. Edit appends to the existing draft and returns focus to the input. Only Send or a one-tap reply submits a normal chat turn.
+4. **Change interaction** returns to the menu. **New Options** refreshes just this category. Escape or backdrop dismisses either view and restores focus to Choices. Preserve the draft. A late response must never reopen a dismissed view.
+
+#### Interaction menu
+
+| Category | What to generate |
+| --- | --- |
+| Reply | Answer the last question or continue the exchange in the player's voice. |
+| Gesture | Express a reaction through a small visible action, optionally with a line. Hide on voice calls. |
+| Observe | Notice something established in the scene or dialogue. Avoid invented props and private thoughts. |
+| Comfort | Acknowledge the specific concern and offer reassurance or space. |
+| Tease | Play off a recent remark with gentle humor that fits the relationship. |
+| Invite | Ask to spend time together or go somewhere. Leave acceptance, travel and scheduling to the normal conversation. |
+| Activity | Suggest something to do together here using a known activity or feature of this location. |
+| Assist | Offer concrete help with the task or problem just mentioned. |
+| Discuss | Explore the current topic through a follow-up question, opinion or alternative. |
+
+**Deferred option** — Intimate could offer affectionate words or ask for closeness in a receptive one-on-one exchange. Never assume consent.
+
+For example, after an operator in the canteen says “I spent all morning on that report and they sent it back,” selecting **Comfort** could produce these three rows.
+
+- “That’s a rough way to end a morning. Want to tell me what happened?”
+- *I give her a moment.* “We can just sit here for a bit if you like.”
+- “You put a lot into that report. One round of revisions doesn’t erase that.”
+
+Switching to **Assist** could instead offer “Want me to read through their comments with you?” These examples illustrate tone. Generate fresh text from the conversation.
+
+#### Implementation and checks
+
+- In `client/src/components/VNStage.tsx`, separate opening the menu from fetching choices. Track closed, menu, loading, results and error states. Support English and Thai labels, keyboard navigation and touch. Keep category IDs independent of translated labels.
+- Define the supported IDs in `shared/src/`. Extend `POST /api/chat/choices` in `server/src/routes/chat.ts` with an optional `interaction` field, for example `{"characterId":"siege","interaction":"comfort"}`. Reject unknown IDs and invalid targets before calling the provider. Preserve the existing combined response for older clients that omit the field.
+- For a selected category, ask for `{"choices":["…","…","…"]}` in one generation. Reuse `parseOptions` and the existing token budget. Give the model the category instruction, last six messages, persona, target, cast, mood, trust, scenario, language, location, time, activities and M3.6 continuity. Anchor each suggestion to the latest exchange and vary the approach. On calls, allow only actions possible remotely. Never speak for the operator.
+- Cache results in memory per category within the current conversation context. Clear on turn or regeneration, save, location, roster, addressee, scenario, language or call-mode changes. Coalesce duplicate clicks. Prevent stale responses from replacing another category. Offer manual retry on failure. Never prefetch other categories or retry automatically.
+- Use the counting providers in `server/tests/talk_continuity.test.ts` and `server/tests/encounters.test.ts`. Check the selected instruction and transcript, legacy requests, invalid input, group targets and remote calls. Confirm previews never consume pending travel context, update relationships, advance time or write chat history.
+- Verify on desktop and mobile in both languages. Expected cumulative choice generations for **Open → Comfort → Change interaction → Assist → Change interaction → Comfort → New Options → Edit** are **0 → 1 → 1 → 2 → 2 → 2 → 3 → 3**. Also test double taps, dismissal while loading and switching targets.
 
 ### M3.4 — Silent reactions only in group Talk
 
@@ -256,7 +291,7 @@ Follow M5 selective memory. M6 must work without shared event tables or template
 | --- | --- | --- |
 | M1 | Activities, Listen offers and saved operator interactions | One generation per new Listen, zero on ignore or replay |
 | M2 | Motion and environment profiles | Existing art stays aligned, neutral fallback |
-| M3 | Pacing, merged Choices, group reactions and continuity | One generation per choice set, no forced endings |
+| M3 | Pacing, Choices, group reactions and continuity | For the M3.3 revision, zero calls to open and one per new category set |
 | M4 | Appointment lifecycle, then goals | Save isolation and reliable clock transitions |
 | M5 | Selective memory | Recall respects knowledge, privacy and save boundaries |
 | M6 | Opt-in free-time autonomy | Stable schedules, no conflicting placements |

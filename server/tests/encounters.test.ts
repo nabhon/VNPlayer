@@ -25,6 +25,30 @@ async function seedPair(root: string) {
   }));
 }
 
+test("group choices address the selected participant within the current scene", async () => {
+  const root = await mkdtemp(join(tmpdir(), "group-choices-"));
+  const db = openDatabase(":memory:");
+  try {
+    await seedPair(root);
+    const provider = new TestStubProvider();
+    const prompts: string[] = [];
+    provider.summarize = async (messages) => {
+      prompts.push(messages[0].content);
+      return '["One", "Two", "Three"]';
+    };
+    const app = createApp({ db, dataRoot: root, provider, worldStateOptions: { initialLocationId: "canteen" } });
+    const response = await app.request("/api/chat/choices", { method: "POST", body: JSON.stringify({
+      participantIds: ["hana", "mei"], targetSpeakerId: "mei", interaction: "assist",
+    }) });
+    expect(response.status).toBe(200);
+    expect(prompts).toHaveLength(1);
+    for (const text of ["assist:", "Address: mei", "Canteen"]) expect(prompts[0]).toContain(text);
+  } finally {
+    db.close();
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
 test("group targeting overrides mentions and stop lets only the current speaker finish", async () => {
   const root = await mkdtemp(join(tmpdir(), "group-target-"));
   const db = openDatabase(":memory:");

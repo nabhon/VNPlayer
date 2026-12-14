@@ -1,6 +1,8 @@
 import { conversationContext, parseOptions } from "../engine/conversationContext.ts";
 import { Hono } from "hono";
 import {
+  CHOICE_INTERACTIONS,
+  type ChoiceInteraction,
   getPrivateRoomId,
   type CharacterRuntimeState,
   type ChatTurnResult,
@@ -1556,15 +1558,32 @@ export function createChatRoutes(
     return c.json(result);
   });
 
+  const instructions: Record<ChoiceInteraction, string> = {
+    reply: "Answer the latest remark naturally with spoken dialogue only.",
+    gesture: "Show a small visible gesture in *asterisks*, optionally followed by a line.",
+    observe: "Notice an established detail of the scene or conversation without reading minds.",
+    comfort: "Acknowledge the specific concern and offer reassurance or space.",
+    tease: "Playfully echo a recent remark. Keep the humor kind and appropriate to the relationship.",
+    invite: "Invite them to spend time together. Leave acceptance and scheduling open.",
+    activity: "Suggest something to do together here based on a known activity or feature of the location.",
+    assist: "Offer concrete help with the current task or problem.",
+    discuss: "Explore the current topic through a follow-up question, opinion or alternative.",
+  };
+
   // On-demand Arknights-style dialogue choice generator (never mutates history or clock)
   chat.post("/choices", async (c) => {
     const body = (await c.req.json().catch(() => null)) as {
+      interaction?: unknown;
       targetSpeakerId?: string;
       characterId?: string;
       participantIds?: string[];
       isRemoteCall?: boolean;
     } | null;
 
+    const interaction = CHOICE_INTERACTIONS.find((id) => id === body?.interaction);
+    if (body?.interaction !== undefined && !interaction) {
+      return c.json({ error: "Unknown interaction" }, 400);
+    }
     const data = await loadAllGameData(dataRoot);
     const ids =
       Array.isArray(body?.participantIds) && body.participantIds.length > 0
@@ -1577,7 +1596,7 @@ export function createChatRoutes(
       .map((id) => data.characters.find((ch) => ch.id === id))
       .filter((ch): ch is NonNullable<typeof ch> => Boolean(ch));
 
-    if (participants.length === 0) {
+    if (participants.length === 0 || participants.length !== ids.length || new Set(ids).size !== ids.length) {
       return c.json({ error: "Missing valid characterId or participantIds" }, 400);
     }
 
@@ -1620,18 +1639,31 @@ export function createChatRoutes(
       .join("; ");
 
     const target = participants.find((p) => p.id === body?.targetSpeakerId);
+    if (body?.targetSpeakerId !== undefined && !target) {
+      return c.json({ error: "Select a current participant" }, 400);
+    }
+    if (body?.isRemoteCall && interaction === "gesture") {
+      return c.json({ error: "Gestures require an in-person conversation" }, 400);
+    }
     const continuity = conversationContext(worldState, scene, participants, recentTranscript, isRemoteCall);
     const systemPrompt = [
       `Write player options for ${persona.name || "Doctor"} in ${responseLanguage === "th" ? "natural spoken Thai" : "natural English"}.`,
-      'Only return JSON {"choices":["...","...","..."],"interactions":["...","..."]}.',
-      "Offer 3 distinct, concise visual novel dialogue choices and two richer first-person interactions. Each interaction combines *an action* with a complete sentence. Vary tone and intent.",
+      ...(interaction ? [
+        'Only return JSON {"choices":["...","...","..."]}.',
+        "Write three distinct first-person player responses to the latest exchange. Vary the approach within this one category.",
+        interaction + ": " + instructions[interaction],
+        "Enclose any actions in *asterisks*. Never narrate another character's response or execute a command.",
+      ] : [
+        'Only return JSON {"choices":["...","...","..."],"interactions":["...","..."]}.',
+        "Offer 3 distinct, concise visual novel dialogue choices and two richer first-person interactions. Each interaction combines *an action* with a complete sentence. Vary tone and intent.",
+      ]),
       "Ground actions in the current scene. Never invent objects, assume agreement or decide another character's response.",
       isRemoteCall ? "Remote call. Use only verbal interactions or actions on the player's end. No physical contact." : "In person.",
       `Setting: ${scene.location.name} — ${scene.location.description}. Day ${scene.clock.day}, ${scene.clock.formattedTime}.`,
       `Cast: ${castDesc}. Address: ${target?.name ?? "everyone"}.`,
       ...participants.map((p) => {
         const state = worldState.getCharacterState(p);
-        return `${p.name}: mood ${state.mood}, trust ${state.trust}/200.`;
+        return `${p.name}: mood ${state.mood}, trust ${state.trust}/200.${interaction ? " Personality: " + p.attributes.personality : ""}`;
       }),
       activeScenario?.prompt, persona.personality, continuity,
     ].filter(Boolean).join("\n");
@@ -1642,10 +1674,10 @@ export function createChatRoutes(
         { role: "user", content: recentTranscript || "Suggest opening lines." },
       ], 500);
       const result = parseOptions(raw);
-      if (!result.choices.length && !result.interactions.length) {
+      if (!result.choices.length && (interaction || !result.interactions.length)) {
         return c.json({ error: "Model did not return usable choices" }, 502);
       }
-      return c.json(result);
+      return c.json(interaction ? { choices: result.choices } : result);
     } catch (err) {
       return c.json(
         { error: err instanceof Error ? err.message : "Failed to generate choices" },

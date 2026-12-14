@@ -52,6 +52,33 @@ test("Choices returns replies and interactions from one read-only generation", a
   expect(parseOptions('{"choices":null}').choices).toHaveLength(0);
 });
 
+test("interaction choices use recent dialogue and validate category, call mode and addressee before generation", async () => {
+  const provider = new TestStubProvider();
+  const prompts: string[] = [];
+  provider.summarize = async (messages) => {
+    prompts.push(messages.map((m) => m.content).join("\n"));
+    return JSON.stringify({ choices: ["One", "Two", "Three"], interactions: ["Unrelated"] });
+  };
+  const app = createApp({ dataRoot, provider });
+  const post = (path: string, body: object) => app.request("/api/chat/" + path, {
+    method: "POST", body: JSON.stringify({ characterId: "hana", ...body }),
+  });
+  expect((await post("turn", { message: "How was the report?" })).status).toBe(200);
+  for (const invalid of [
+    { interaction: "unknown" }, { interaction: "gesture", isRemoteCall: true },
+    { interaction: "invite", targetSpeakerId: "missing" },
+  ]) {
+    expect((await post("choices", invalid)).status).toBe(400);
+  }
+  expect(prompts).toHaveLength(0);
+  const response = await post("choices", { interaction: "comfort", isRemoteCall: true });
+  expect(await response.json()).toEqual({ choices: ["One", "Two", "Three"] });
+  expect(prompts).toHaveLength(1);
+  for (const text of ["comfort:", "How was the report?", "Remote call", "Classroom"]) {
+    expect(prompts[0]).toContain(text);
+  }
+});
+
 test("movement survives reload and previews, applies once, and regenerates with the same context", async () => {
   const db = openDatabase(":memory:");
   try {
@@ -64,7 +91,7 @@ test("movement survives reload and previews, applies once, and regenerates with 
     app = createApp({ dataRoot, provider, db });
     let captured = "";
     provider.summarize = async (messages) => { captured = messages[0].content; return '["Hello"]'; };
-    await post("chat/choices", msg);
+    await post("chat/choices", { ...msg, interaction: "observe" });
     expect(captured).toContain("Travelled together");
     for (const [path, expected] of [
       ["turn", true], ["regenerate", true], ["regenerate", true], ["turn", false],
