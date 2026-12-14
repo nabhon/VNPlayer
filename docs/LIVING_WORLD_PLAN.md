@@ -129,7 +129,7 @@ Use the current nod, hop and recoil effects when sufficient. Preview at all prox
 
 ### M3.3 — Choose an interaction first
 
-The player selects how to respond before spending a request. The nine active categories share the existing Choices endpoint.
+The player selects how to respond before spending a request. The ten categories share the existing Choices endpoint.
 
 #### Player flow
 
@@ -151,8 +151,7 @@ The player selects how to respond before spending a request. The nine active cat
 | Activity | Suggest something to do together here using a known activity or feature of this location. |
 | Assist | Offer concrete help with the task or problem just mentioned. |
 | Discuss | Explore the current topic through a follow-up question, opinion or alternative. |
-
-**Deferred option** — Intimate could offer affectionate words or ask for closeness in a receptive one-on-one exchange. Never assume consent.
+| Intimate | Offer affection or vulnerability suited to the relationship. Ask before physical closeness, stay discreet in public, protect privacy in groups and use words alone on calls. |
 
 For example, after an operator in the canteen says “I spent all morning on that report and they sent it back,” selecting **Comfort** could produce these three rows.
 

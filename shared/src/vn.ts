@@ -9,7 +9,7 @@ import type {
 import type { ChatMessagePayload } from "./preset.ts";
 
 export const CHOICE_INTERACTIONS = [
-  "reply", "gesture", "observe", "comfort", "tease", "invite", "activity", "assist", "discuss",
+  "reply", "gesture", "observe", "comfort", "tease", "invite", "activity", "assist", "discuss", "intimate",
 ] as const;
 export type ChoiceInteraction = typeof CHOICE_INTERACTIONS[number];
 

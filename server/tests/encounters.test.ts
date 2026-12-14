@@ -96,6 +96,12 @@ test("group choices address the selected participant within the current scene", 
     expect(response.status).toBe(200);
     expect(prompts).toHaveLength(1);
     for (const text of ["assist:", "Address: mei", "Canteen"]) expect(prompts[0]).toContain(text);
+    const intimate = await app.request("/api/chat/choices", { method: "POST", body: JSON.stringify({
+      participantIds: ["hana", "mei"], targetSpeakerId: "mei", interaction: "intimate",
+    }) });
+    expect(intimate.status).toBe(200);
+    expect(prompts).toHaveLength(2);
+    for (const text of ["intimate:", "Address: mei", "avoid private disclosures"]) expect(prompts[1]).toContain(text);
   } finally {
     db.close();
     await rm(root, { recursive: true, force: true });

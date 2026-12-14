@@ -11,6 +11,7 @@ const labels: Record<ChoiceInteraction, [string, string]> = {
   activity: ["Activity", "ทำกิจกรรม"],
   assist: ["Assist", "ช่วยเหลือ"],
   discuss: ["Discuss", "แลกเปลี่ยนความเห็น"],
+  intimate: ["Intimate", "ใกล้ชิด"],
 };
 
 interface Props {
@@ -111,7 +112,7 @@ export function InteractionChoices({ disabled, language, characterId, participan
           {participantIds && " · " + (targetName ?? (thai ? "ทุกคน" : "Everyone"))}
         </h3>
         {!selected ? (
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          <div className={isRemoteCall ? "grid grid-cols-2 gap-2 sm:grid-cols-3" : "grid grid-cols-2 gap-2 sm:grid-cols-5"}>
             {CHOICE_INTERACTIONS.filter((id) => !isRemoteCall || id !== "gesture").map((id) =>
               <button key={id} type="button" className={row} onClick={() => choose(id)}>{label(id)}</button>
             )}

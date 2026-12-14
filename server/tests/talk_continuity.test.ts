@@ -77,6 +77,14 @@ test("interaction choices use recent dialogue and validate category, call mode a
   for (const text of ["comfort:", "How was the report?", "Remote call", "Classroom"]) {
     expect(prompts[0]).toContain(text);
   }
+  for (const isRemoteCall of [false, true]) {
+    const intimate = await post("choices", { interaction: "intimate", isRemoteCall });
+    expect(await intimate.json()).toEqual({ choices: ["One", "Two", "Three"] });
+    const prompt = prompts.at(-1)!;
+    for (const text of ["intimate:", "How was the report?", "mood", "trust", "Personality:", "consent",
+      isRemoteCall ? "words alone" : "Public setting"]) expect(prompt).toContain(text);
+  }
+  expect(prompts).toHaveLength(3);
 });
 
 test("movement survives reload and previews, applies once, and regenerates with the same context", async () => {

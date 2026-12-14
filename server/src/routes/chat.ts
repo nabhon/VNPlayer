@@ -1575,6 +1575,7 @@ export function createChatRoutes(
     activity: "Suggest something to do together here based on a known activity or feature of the location.",
     assist: "Offer concrete help with the current task or problem.",
     discuss: "Explore the current topic through a follow-up question, opinion or alternative.",
+    intimate: "Express affection or vulnerability grounded in the latest exchange. Match the established relationship, personality, mood and trust. Never infer romance or consent from trust. Respect hesitation and ask before any physical closeness.",
   };
 
   // On-demand Arknights-style dialogue choice generator (never mutates history or clock)
@@ -1659,6 +1660,13 @@ export function createChatRoutes(
         'Only return JSON {"choices":["...","...","..."]}.',
         "Write three distinct first-person player responses to the latest exchange. Vary the approach within this one category.",
         interaction + ": " + instructions[interaction],
+        interaction !== "intimate" ? "" : isRemoteCall
+          ? "Use words alone to convey closeness over the call."
+          : isGroup
+            ? "Group conversation. Keep warmth appropriate for everyone present, respect the selected addressee and avoid private disclosures."
+            : scene.location.isPrivateRoom || scene.location.id === "doctor_quarters"
+              ? "Private conversation. Offer personal words or a gentle request for closeness if welcome."
+              : "Public setting. Keep affection discreet and avoid assuming privacy.",
         "Enclose any actions in *asterisks*. Never narrate another character's response or execute a command.",
       ] : [
         'Only return JSON {"choices":["...","...","..."],"interactions":["...","..."]}.',
