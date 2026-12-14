@@ -418,6 +418,9 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
   // across the entire static system prompt, character card, memory summary, and chat history.
   const dynamicParts: string[] = [];
   if (input.continuity) dynamicParts.push(input.continuity);
+  dynamicParts.push("Only when discussing concrete future plans, propose one public meeting for the player and current participants. Use game time, dayOffset 0–7, duration 5–180 minutes. Wait for calendar confirmation. " +
+    (preset.controlMode === "tools" ? "Use appointment with dayOffset, time, location, activity and duration."
+      : 'Optional format outside beats: <appointment dayOffset="1" time="12:00" location="venue_id" duration="30" activity="Lunch" />'));
   if (preset.timingHints) {
     dynamicParts.push("Optional delivery: speed slow, normal, fast or instant. Use a brief pause only for hesitation, 0–1200 milliseconds (" +
       (preset.controlMode === "tools" ? "pauseBeforeMs on a beat)." : 'e.g. <beat face="neutral" speed="slow" pause="450">...</beat>).'));

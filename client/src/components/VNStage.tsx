@@ -1,4 +1,5 @@
 import { InteractionChoices } from "./InteractionChoices.tsx";
+import { Calendar } from "./Calendar.tsx";
 import { DialogueText } from "./DialogueText.tsx";
 import { Atmosphere } from "./Atmosphere.tsx";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -1428,6 +1429,13 @@ export function VNStage({
                 />
 
                 {/* Integrated Player Input Directly Below Character Text */}
+                {!inputLocked && beatQueue.some((entry) => entry.beat.proposalId) && (
+                  <Calendar thai={language === "th"} proposalId={beatQueue.find((entry) => entry.beat.proposalId)?.beat.proposalId}
+                    onSuggest={(text) => {
+                      setInput((draft) => draft ? draft + " " + text : text);
+                      inputRef.current?.focus();
+                    }} />
+                )}
                 <form
                   onSubmit={handleSend}
                   className="flex items-center gap-2 border-t border-white/15 pt-2 sm:pt-3"

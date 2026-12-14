@@ -84,6 +84,7 @@ export function resolveCharacterPlacement(
   options: {
     roamingMode?: WorldRoamingMode;
     shuffleSeed?: number;
+    placements?: ReadonlyMap<string, string | null>;
     companionLocationId?: string | null;
   } = {}
 ): ResolvedCharacterPlacement {
@@ -93,9 +94,9 @@ export function resolveCharacterPlacement(
   const ownPrivateRoomId = getPrivateRoomId(character.id);
   const hasOwnPrivateRoom = allLocations.some((l) => l.id === ownPrivateRoomId);
 
-  if (options.companionLocationId) {
+  if (options.companionLocationId || options.placements?.has(character.id)) {
     return {
-      locationId: options.companionLocationId,
+      locationId: options.companionLocationId ?? options.placements?.get(character.id) ?? null,
       base: resolveBaseSprite(
         character.availableBases,
         runtimeState?.currentBase ?? "default"
@@ -244,7 +245,8 @@ export function resolvePresentNpcs(
   rng: () => number = Math.random,
   allLocations?: readonly LoadedLocation[],
   roamingMode: WorldRoamingMode = "routine",
-  shuffleSeed = 0
+  shuffleSeed = 0,
+  placements?: ReadonlyMap<string, string | null>
 ): PresentNpc[] {
   if (location.slots.length === 0) return [];
 
@@ -252,7 +254,9 @@ export function resolvePresentNpcs(
   const availableSlots = shuffleSlots(location.slots, rng);
   const present: PresentNpc[] = [];
 
-  for (const char of characters) {
+  const ordered = placements?.size ? [...characters].sort((a, b) =>
+    Number(placements.has(b.id)) - Number(placements.has(a.id))) : characters;
+  for (const char of ordered) {
     if (availableSlots.length === 0) break;
 
     // Other characters can never spawn inside someone else's private room
@@ -266,7 +270,7 @@ export function resolvePresentNpcs(
       locsForRandom,
       clock,
       runtime,
-      { roamingMode, shuffleSeed }
+      { roamingMode, shuffleSeed, placements }
     );
     if (placement.locationId !== location.id) {
       continue;

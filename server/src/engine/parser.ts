@@ -337,6 +337,20 @@ function fallbackPlainTextToBeats(
  * Parses XML-style <beat face="..." base="...">...</beat> and <state ... /> tags
  * into a validated VNTurnResponse with 1..maxBeats beats.
  */
+function meeting(value: unknown) {
+  if (!value || typeof value !== "object") return {};
+  const v = value as Record<string, unknown>;
+  const number = (n: unknown) => typeof n === "number" || (typeof n === "string" && /^\d+$/.test(n)) ? Number(n) : NaN;
+  const dayOffset = number(v.dayOffset ?? v.dayoffset);
+  const duration = number(v.duration);
+  const { time, location, activity } = v;
+  if (!Number.isInteger(dayOffset) || dayOffset < 0 || dayOffset > 7 ||
+      !Number.isInteger(duration) || duration < 5 || duration > 180 ||
+      typeof time !== "string" || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time) ||
+      typeof location !== "string" || typeof activity !== "string" || !activity.trim()) return {};
+  return { appointment: { dayOffset, duration, time, location, activity: activity.trim().slice(0, 100) } };
+}
+
 export function parseTagTurn(
   rawText: string,
   character: LoadedCharacter,
@@ -351,6 +365,8 @@ export function parseTagTurn(
 ): VNTurnResponse {
   const delivery = deliveryOptions(character, isRemoteCall, group);
   const safeMax = Math.max(1, Math.min(3, Math.floor(maxBeats)));
+  const proposal = meeting(parseAttributes(/<appointment\b([^>]*)>/i.exec(rawText)?.[1] ?? ""));
+  rawText = rawText.replace(/<\/?appointment\b[^>]*>/gi, "");
   const moodUpdate = parseStateTag(rawText);
   const moveSuggestion = parseMoveTag(
     rawText,
@@ -409,6 +425,7 @@ export function parseTagTurn(
       ...(moveSuggestion ? { moveSuggestion } : {}),
       ...(comeOverSuggestion ? { comeOverSuggestion } : {}),
       ...(relationshipUpdates ? { relationshipUpdates } : {}),
+      ...proposal,
       ...(nextSpeaker ? { nextSpeaker } : {}),
     };
   }
@@ -419,6 +436,7 @@ export function parseTagTurn(
     ...(moveSuggestion ? { moveSuggestion } : {}),
     ...(comeOverSuggestion ? { comeOverSuggestion } : {}),
     ...(relationshipUpdates ? { relationshipUpdates } : {}),
+    ...proposal,
     ...(nextSpeaker ? { nextSpeaker } : {}),
   };
 }
@@ -451,6 +469,7 @@ export function parseToolTurn(
     };
   }
 
+  const proposal = meeting((toolArgs as { appointment?: unknown }).appointment);
   const obj = toolArgs as {
     beats?: Array<{
       speed?: string;
@@ -595,6 +614,7 @@ export function parseToolTurn(
     ...(moveSuggestion ? { moveSuggestion } : {}),
     ...(comeOverSuggestion ? { comeOverSuggestion } : {}),
     ...(relationshipUpdates.length > 0 ? { relationshipUpdates } : {}),
+    ...proposal,
     ...(nextSpeaker ? { nextSpeaker } : {}),
   };
 }

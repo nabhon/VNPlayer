@@ -1,11 +1,23 @@
 import type { LoadedCharacter, RoamSceneState } from "@vnplayer/shared";
 import type { WorldStateManager } from "./worldState.ts";
 import { makeGroupKey } from "./groupTurn.ts";
+import { minute } from "./schedule.ts";
 
 export function conversationContext(world: WorldStateManager, scene: RoamSceneState,
   actors: LoadedCharacter[], message: string, remote = false, regenerateId?: number) {
   const roster = makeGroupKey(actors.map((a) => a.id));
   const facts: string[] = [];
+  const save = world.getActiveSaveId();
+  const now = minute(scene.clock);
+  const meeting = world.schedule?.list(save, true).find((a) => a.status === "confirmed" &&
+    actors.every((actor) => a.participants.includes(actor.id)));
+  if (meeting) {
+    facts.push("Confirmed meeting: " + meeting.activity + " at " + meeting.venue +
+      " on day " + (Math.floor(meeting.start / 1440) + 1) + " in " + Math.max(0, meeting.start - now) + " minutes.");
+  } else if (actors.length === 1) {
+    const goal = world.schedule?.goal(save, actors[0].id, now);
+    if (goal) facts.push("Personal goal for " + actors[0].name + ": " + goal + ". Mention only if relevant.");
+  }
   if (!remote) {
     const travel = world.getTransition(roster, scene.location.id, regenerateId);
     if (travel) facts.push(travel);

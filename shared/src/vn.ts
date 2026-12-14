@@ -44,6 +44,7 @@ export const BEAT_EFFECTS: readonly BeatEffect[] = [
 ];
 
 export interface VNBeat {
+  proposalId?: string;
   pauseBeforeMs?: number;
   speed?: "instant" | "slow" | "normal" | "fast";
   reaction?: { characterId: string; face?: FaceKey; fx?: BeatEffect };
@@ -82,7 +83,30 @@ export interface RelationshipUpdate {
   note?: string;
 }
 
+export interface MeetingProposal {
+  dayOffset: number;
+  time: string;
+  location: string;
+  duration: number;
+  activity: string;
+}
+
+export interface Appointment {
+  id: string;
+  start: number;
+  end: number;
+  locationId: string;
+  venue: string;
+  activity: string;
+  participants: string[];
+  names: string[];
+  travel: number;
+  status: "pending" | "confirmed" | "declined" | "canceled" | "attended" | "skipped" | "blocked" | "expired";
+  reason?: string;
+}
+
 export interface VNTurnResponse {
+  appointment?: MeetingProposal;
   beats: VNBeat[];
   moodUpdate?: MoodUpdate;
   moveSuggestion?: LocationMoveSuggestion;
@@ -210,6 +234,7 @@ export interface EncounterRecord extends OperatorEncounter {
 }
 
 export interface RoamSceneState {
+  reminder?: Appointment;
   operatorEncounter?: OperatorEncounter;
   responseLanguage?: "en" | "th";
   saveId?: string;

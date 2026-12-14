@@ -495,6 +495,7 @@ export function App() {
           />
         ) : (
           <RoamView
+            onChange={fetchScene}
             scene={scene}
             dnd={dndEnabled}
             onJoin={(record) => {

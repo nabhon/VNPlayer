@@ -42,7 +42,10 @@ import type { Encounters } from "./encounters.ts";
 import { activityFor } from "./routine.ts";
 import { makeGroupKey } from "./groupTurn.ts";
 
+import { minute, type Schedule, type TimeAction, type ScheduleContext } from "./schedule.ts";
+
 export interface WorldStateOptions {
+  schedule?: Schedule;
   encounters?: Encounters;
   getLanguage?: () => "en" | "th";
   repo?: DatabaseRepository;
@@ -94,6 +97,9 @@ export interface RemoteCallAttemptResult {
 }
 
 export class WorldStateManager {
+  readonly schedule?: Schedule;
+  private actors: readonly LoadedCharacter[] = [];
+  private places: readonly LoadedLocation[] = [];
   readonly encounters?: Encounters;
   private getLanguage?: WorldStateOptions["getLanguage"];
   private repo?: DatabaseRepository;
@@ -126,6 +132,7 @@ export class WorldStateManager {
   private cachedPresentNpcs: PresentNpc[] = [];
 
   constructor(options: WorldStateOptions = {}) {
+    this.schedule = options.schedule;
     this.encounters = options.encounters;
     this.getLanguage = options.getLanguage;
     this.repo = options.repo;
@@ -369,6 +376,7 @@ export class WorldStateManager {
 
     this.ensureCharacterStates(characters);
 
+    const previousClock = this.clock;
     // If targetTime < current time, schedule for the NEXT day
     if (targetMinute < this.clock.minuteOfDay) {
       this.clock = createClock(
@@ -417,6 +425,9 @@ export class WorldStateManager {
       locationId: targetLoc.id,
       characterIds: uniqueCharIds,
     };
+    const scenarioClock = this.clock;
+    this.clock = previousClock;
+    this.advanceTo(scenarioClock, "skip", characters, locations);
     this.persistActiveScenario();
     this.persistCompanionOverride();
     this.persistWorldToDb();
@@ -556,6 +567,45 @@ export class WorldStateManager {
       activeSaveId: this.activeSaveId,
       scene: this.getScene(characters, locations),
     };
+  }
+
+  scheduleContext(): ScheduleContext {
+    const pinned = new Map<string, string>();
+    for (const lock of [this.companionOverride, this.activeScenario]) {
+      if (lock) for (const id of lock.characterIds) pinned.set(id, lock.locationId);
+    }
+    return { save: this.activeSaveId, clock: this.clock, location: this.currentLocationId,
+      actors: this.actors, places: this.places, states: this.runtimeStates, pinned,
+      mode: this.resolveRoamingMode(), seed: this.shuffleSeed };
+  }
+
+  private advanceTo(next: WorldClock, action: TimeAction, actors = this.actors, places = this.places) {
+    const before = this.clock;
+    this.actors = actors;
+    this.places = places;
+    this.clock = next;
+    if (!this.schedule || (minute(next) === minute(before) && action !== "skip")) return;
+    const context = this.scheduleContext();
+    if (action === "sleep" || action === "wait" || action === "skip") {
+      context.pinned.clear();
+      const scenario = this.activeScenario;
+      if (scenario) for (const id of scenario.characterIds) context.pinned.set(id, scenario.locationId);
+    }
+    try {
+      this.schedule.db.transaction(() => {
+        this.schedule!.advance(context, before, action);
+        this.persistWorldToDb();
+      })();
+    } catch (error) {
+      this.clock = before;
+      throw error;
+    }
+  }
+
+  respondToMeeting(id: string, action: string) {
+    const item = this.schedule!.respond(this.scheduleContext(), id, action);
+    this.invalidateSceneCache();
+    return item;
   }
 
   private persistWorldToDb(): void {
@@ -779,7 +829,7 @@ export class WorldStateManager {
       }
     }
 
-    this.clock = advanceClock(this.clock, minutesPerTurn);
+    this.advanceTo(advanceClock(this.clock, minutesPerTurn), "talk");
 
     for (const beat of turn.beats) {
       state.currentFace = beat.face;
@@ -809,7 +859,7 @@ export class WorldStateManager {
     this.pinCharacterAtLocation(speaker.id, locationId);
 
     if (this.repo) {
-      this.repo.appendChatMessage({
+      const source = this.repo.appendChatMessage({
         saveId: this.activeSaveId,
         characterId: speaker.id,
         groupKey,
@@ -821,6 +871,9 @@ export class WorldStateManager {
         day: this.clock.day,
         minuteOfDay: this.clock.minuteOfDay,
       });
+      const proposal = this.schedule?.propose(this.scheduleContext(), source, groupKey.split("+"),
+        userDay, turn.appointment);
+      if (proposal && turn.beats.length) turn.beats[turn.beats.length - 1].proposalId = proposal.id;
       this.repo.upsertCharacterState(this.activeSaveId, state);
       this.persistWorldToDb();
     } else {
@@ -874,7 +927,7 @@ export class WorldStateManager {
     if (turn.moodUpdate?.note) state.statusNote = turn.moodUpdate.note;
 
     if (this.repo) {
-      this.repo.appendChatMessage({
+      const source = this.repo.appendChatMessage({
         replaces: last?.id,
         saveId: this.activeSaveId,
         characterId: speaker.id,
@@ -887,6 +940,9 @@ export class WorldStateManager {
         day: this.clock.day,
         minuteOfDay: this.clock.minuteOfDay,
       });
+      const proposal = this.schedule?.propose(this.scheduleContext(), source, groupKey.split("+"),
+        last?.day ?? this.clock.day, turn.appointment, last?.id);
+      if (proposal && turn.beats.length) turn.beats[turn.beats.length - 1].proposalId = proposal.id;
       this.repo.upsertCharacterState(this.activeSaveId, state);
     } else {
       const list = this.chatHistories.get(groupKey) ?? [];
@@ -1035,7 +1091,7 @@ export class WorldStateManager {
     }
 
     // Advance clock for the conversation turn
-    this.clock = advanceClock(this.clock, minutesPerTurn);
+    this.advanceTo(advanceClock(this.clock, minutesPerTurn), "talk");
 
     // Apply sprite updates from beats (last beat's face & any base switch)
     for (const beat of turn.beats) {
@@ -1067,7 +1123,7 @@ export class WorldStateManager {
     this.pinCharacterAtLocation(character.id, locationId);
 
     if (this.repo) {
-      this.repo.appendChatMessage({
+      const source = this.repo.appendChatMessage({
         saveId: this.activeSaveId,
         characterId: character.id,
         role: "assistant",
@@ -1077,6 +1133,9 @@ export class WorldStateManager {
         day: this.clock.day,
         minuteOfDay: this.clock.minuteOfDay,
       });
+      const proposal = this.schedule?.propose(this.scheduleContext(), source, [character.id],
+        userDay, turn.appointment);
+      if (proposal && turn.beats.length) turn.beats[turn.beats.length - 1].proposalId = proposal.id;
       this.repo.upsertCharacterState(this.activeSaveId, state);
       this.persistWorldToDb();
     } else {
@@ -1123,7 +1182,7 @@ export class WorldStateManager {
     this.pinCharacterAtLocation(character.id, locationId);
 
     if (this.repo) {
-      this.repo.appendChatMessage({
+      const source = this.repo.appendChatMessage({
         saveId: this.activeSaveId,
         characterId: character.id,
         role: "assistant",
@@ -1133,6 +1192,9 @@ export class WorldStateManager {
         day: this.clock.day,
         minuteOfDay: this.clock.minuteOfDay,
       });
+      const proposal = this.schedule?.propose(this.scheduleContext(), source, [character.id],
+        this.clock.day, turn.appointment);
+      if (proposal && turn.beats.length) turn.beats[turn.beats.length - 1].proposalId = proposal.id;
       this.repo.upsertCharacterState(this.activeSaveId, state);
       this.persistWorldToDb();
     } else {
@@ -1185,7 +1247,7 @@ export class WorldStateManager {
     if (turn.moodUpdate?.note) state.statusNote = turn.moodUpdate.note;
 
     if (this.repo) {
-      this.repo.appendChatMessage({
+      const source = this.repo.appendChatMessage({
         replaces: last?.id,
         saveId: this.activeSaveId,
         characterId: character.id,
@@ -1196,6 +1258,9 @@ export class WorldStateManager {
         day: this.clock.day,
         minuteOfDay: this.clock.minuteOfDay,
       });
+      const proposal = this.schedule?.propose(this.scheduleContext(), source, [character.id],
+        last?.day ?? this.clock.day, turn.appointment, last?.id);
+      if (proposal && turn.beats.length) turn.beats[turn.beats.length - 1].proposalId = proposal.id;
       this.repo.upsertCharacterState(this.activeSaveId, state);
     } else {
       const list = this.chatHistories.get(character.id) ?? [];
@@ -1223,6 +1288,7 @@ export class WorldStateManager {
     let deleted = 0;
     const last = history[history.length - 1]!;
     if (this.repo) {
+      this.schedule?.propose(this.scheduleContext(), 0, [], this.clock.day, undefined, last.id);
       this.repo.deleteMessageById(last.id);
       deleted++;
       const prev = history[history.length - 2];
@@ -1268,6 +1334,7 @@ export class WorldStateManager {
   ): CharacterDirectoryEntry[] {
     this.ensureCharacterStates(characters);
     const mode = this.resolveRoamingMode(roamingMode);
+    const placements = this.schedule?.placements(this.scheduleContext());
     const locationNameById = new Map(locations.map((l) => [l.id, l.name]));
 
     return characters.map((char) => {
@@ -1290,6 +1357,7 @@ export class WorldStateManager {
           roamingMode: mode,
           shuffleSeed: this.shuffleSeed,
           companionLocationId: pinnedLocationId,
+          placements,
         }
       );
 
@@ -1350,7 +1418,7 @@ export class WorldStateManager {
     if (!answered) {
       const nextMissed = priorMissed + 1;
       this.missedCallsByChar.set(character.id, nextMissed);
-      this.clock = advanceClock(this.clock, 2);
+      this.advanceTo(advanceClock(this.clock, 2), "call");
       this.syncMissedCallsNight();
       this.persistWorldToDb();
       this.invalidateSceneCache();
@@ -1398,6 +1466,7 @@ export class WorldStateManager {
         roamingMode: mode,
         shuffleSeed: this.shuffleSeed,
         companionLocationId: pinnedLocationId,
+        placements: this.schedule?.placements(this.scheduleContext()),
       }
     );
     const loc = placement.locationId
@@ -1442,7 +1511,7 @@ export class WorldStateManager {
 
     const safeTravel = Math.max(0, Math.min(120, Math.floor(travelMinutes)));
     if (safeTravel > 0) {
-      this.clock = advanceClock(this.clock, safeTravel);
+      this.advanceTo(advanceClock(this.clock, safeTravel), "travel", characters, locations);
       this.applyPassiveRestRecovery(safeTravel, characters, locations);
       this.syncMissedCallsNight();
     }
@@ -1467,6 +1536,8 @@ export class WorldStateManager {
   ): RoamSceneState {
     this.ensureCharacterStates(characters);
     const location = this.resolveCurrentLocation(locations);
+    this.actors = characters;
+    this.places = locations;
     const mode = this.resolveRoamingMode(roamingMode);
 
     const compKey = this.companionOverride
@@ -1477,6 +1548,7 @@ export class WorldStateManager {
       : "";
     const sceneKey = `${this.activeSaveId}:${location.id}:${this.clock.day}:${this.clock.minuteOfDay}:${mode}:${this.shuffleSeed}:${compKey}:${scenarioKey}:${characters.map((c) => c.id).join(",")}`;
     if (this.cachedSceneKey !== sceneKey) {
+      const placements = this.schedule?.placements(this.scheduleContext());
       const present = resolvePresentNpcs(
         characters,
         location,
@@ -1485,7 +1557,8 @@ export class WorldStateManager {
         this.rng,
         locations,
         mode,
-        this.shuffleSeed
+        this.shuffleSeed,
+        placements
       );
 
       // Ensure pinned companions & active scenario participants stay present in this scene
@@ -1531,7 +1604,11 @@ export class WorldStateManager {
     }
 
     const language = this.getLanguage?.() ?? "en";
+    const now = minute(this.clock);
+    const reminder = this.schedule?.list(this.activeSaveId, true).find((a) =>
+      a.status === "confirmed" && a.start <= now + 15 && a.end > now);
     const scene: RoamSceneState = {
+      reminder,
       saveId: this.activeSaveId,
       responseLanguage: language,
       clock: this.clock,
@@ -1630,7 +1707,7 @@ export class WorldStateManager {
       const roster = companionCharacterIds?.length ? makeGroupKey(companionCharacterIds) : undefined;
       this.repo?.setTransition(this.activeSaveId, roster, target.id,
         `Travelled together from ${current?.name ?? "the previous location"} to ${target.name} in ${effectiveTravel} minutes. Continue the previous topic without a new introduction.`);
-      this.clock = advanceClock(this.clock, effectiveTravel);
+      this.advanceTo(advanceClock(this.clock, effectiveTravel), "travel", characters, locations);
       this.applyPassiveRestRecovery(effectiveTravel, characters, locations);
       this.persistWorldToDb();
       this.invalidateSceneCache();
@@ -1762,7 +1839,7 @@ export class WorldStateManager {
     locations: readonly LoadedLocation[]
   ): RoamSceneState {
     const prevClock = this.clock;
-    this.clock = skipToPeriod(this.clock, targetPeriod);
+    this.advanceTo(skipToPeriod(this.clock, targetPeriod), "skip", characters, locations);
     this.companionOverride = null;
     this.persistCompanionOverride();
     this.privateRoomInvite = null;
@@ -1787,7 +1864,7 @@ export class WorldStateManager {
   ): RoamSceneState {
     const safeMinutes = Math.max(1, Math.min(1440, Math.floor(minutes)));
     const prevDay = this.clock.day;
-    this.clock = advanceClock(this.clock, safeMinutes);
+    this.advanceTo(advanceClock(this.clock, safeMinutes), "wait", characters, locations);
     this.companionOverride = null;
     this.persistCompanionOverride();
     this.privateRoomInvite = null;
@@ -1808,7 +1885,7 @@ export class WorldStateManager {
     characters: readonly LoadedCharacter[],
     locations: readonly LoadedLocation[]
   ): RoamSceneState {
-    this.clock = sleepUntilMorning(this.clock, 480);
+    this.advanceTo(sleepUntilMorning(this.clock, 480), "sleep", characters, locations);
     this.companionOverride = null;
     this.persistCompanionOverride();
     this.privateRoomInvite = null;

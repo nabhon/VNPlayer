@@ -121,6 +121,17 @@ export function buildDeliverVnTurnTool(
           ...(!isRemoteCall && listenerIds.length ? {
             nextSpeaker: { type: "string", enum: [...listenerIds, "user"] },
           } : {}),
+          appointment: {
+            type: "object",
+            properties: {
+              dayOffset: { type: "integer", minimum: 0, maximum: 7 },
+              time: { type: "string", description: "24-hour HH:MM" },
+              location: { type: "string", description: "Public venue ID" },
+              activity: { type: "string" },
+              duration: { type: "integer", minimum: 5, maximum: 180 },
+            },
+            required: ["dayOffset", "time", "location", "activity", "duration"],
+          },
           mood: { type: "string" },
           trustDelta: { type: "number" },
           moraleDelta: { type: "number" },

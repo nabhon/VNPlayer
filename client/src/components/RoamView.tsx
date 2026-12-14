@@ -2,12 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import type { PresentNpc, RoamSceneState } from "@vnplayer/shared";
 import { SpriteRenderer } from "./SpriteRenderer.tsx";
 import { EncounterPanel } from "./EncounterPanel.tsx";
+import { Calendar } from "./Calendar.tsx";
 import { Atmosphere } from "./Atmosphere.tsx";
 import type { EncounterRecord } from "@vnplayer/shared";
 import { LandshipMapModal } from "./LandshipMapModal.tsx";
 import { useAssetUrl } from "../hooks/useAssetPreloader.ts";
 
 export interface RoamViewProps {
+  onChange: () => void;
   dnd: boolean;
   onJoin: (record: EncounterRecord) => void;
   scene: RoamSceneState;
@@ -17,7 +19,7 @@ export interface RoamViewProps {
 }
 
 export function RoamView({
-  dnd, onJoin,
+  dnd, onJoin, onChange,
   scene,
   busy = false,
   onMove,
@@ -154,6 +156,10 @@ export function RoamView({
       )}
 
       {/* Multi-Deck Rhodes Island Landship Tactical Map Modal */}
+      {!navOpen && !busy && <div className="fixed bottom-24 right-4 z-30 max-w-[90vw]">
+        <Calendar key={scene.saveId} thai={scene.responseLanguage === "th"} reminder={scene.reminder}
+          onMove={onMove} onChange={onChange} />
+      </div>}
       {!navOpen && !dnd && <EncounterPanel key={scene.saveId + ":" + scene.location.id}
         scene={scene} disabled={busy} onJoin={onJoin} />}
       <LandshipMapModal

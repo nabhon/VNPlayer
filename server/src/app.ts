@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { Encounters } from "./engine/encounters.ts";
+import { Schedule } from "./engine/schedule.ts";
 import { imageVersion, imageVersions } from "./assets.ts";
 import { cors } from "hono/cors";
 import { resolve, sep } from "node:path";
@@ -36,6 +37,7 @@ export function createApp(options: AppOptions = {}) {
       : resolve(dataRoot, "saves", "vnplayer.sqlite");
   const db = options.db ?? openDatabase(options.dbPath ?? defaultDbPath);
   const repo = new DatabaseRepository(db);
+  const schedule = new Schedule(db);
 
   const configManager = new ConfigManager({
     dataRoot,
@@ -45,6 +47,7 @@ export function createApp(options: AppOptions = {}) {
   });
   const worldState = new WorldStateManager({
     ...options.worldStateOptions,
+    schedule,
     encounters: new Encounters(db, repo, options.worldStateOptions?.rng),
     getLanguage: () => configManager.getResponseLanguage(),
     repo,
@@ -69,6 +72,24 @@ export function createApp(options: AppOptions = {}) {
   });
 
   app.route("/api/world", createWorldRoutes(dataRoot, worldState, configManager));
+  app.get("/api/appointments", (c) => {
+    const saveId = worldState.getActiveSaveId();
+    return c.json({ saveId, appointments: schedule.list(saveId) });
+  });
+  app.post("/api/appointments/:id/:operation", async (c) => {
+    const body = await c.req.json().catch(() => null);
+    const data = await loadAllGameData(dataRoot);
+    const operation = c.req.param("operation");
+    if (body?.saveId !== worldState.getActiveSaveId()) return c.json({ error: "Save changed" }, 409);
+    if (operation !== "respond" && operation !== "cancel") return c.json({ error: "Invalid operation" }, 400);
+    worldState.getScene(data.characters, data.locations);
+    try {
+      const item = worldState.respondToMeeting(c.req.param("id"), operation === "cancel" ? "cancel" : body.action);
+      return c.json(item);
+    } catch (error) {
+      return c.json({ error: error instanceof Error ? error.message : "Meeting unavailable" }, 409);
+    }
+  });
   app.get("/api/encounters", (c) => c.json(worldState.encounters!.history(worldState.getActiveSaveId())));
   app.post("/api/encounters/:id/ignore", (c) => {
     worldState.encounters!.dismiss(worldState.getActiveSaveId(), c.req.param("id"));

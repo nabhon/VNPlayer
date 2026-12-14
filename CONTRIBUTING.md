@@ -2,7 +2,7 @@
 
 ## Resume work on another PC
 
-Use the `arknights` branch. The [Living World plan](docs/LIVING_WORLD_PLAN.md) has its own milestone numbers, separate from the original README roadmap. **M1–M3 are implemented. Next, verify them with the main PC’s preset and world pack.**
+Use the `arknights` branch. The [Living World plan](docs/LIVING_WORLD_PLAN.md) has its own milestone numbers, separate from the original README roadmap. Verify changes with the main PC’s preset and world pack.
 
 Stop VNPlayer and back up the local `data/` folder, including `saves/vnplayer.sqlite`, before starting the updated server. Git does not transfer personal characters, locations, presets, saves or provider settings. Keep API keys and private content out of commits.
 
@@ -30,8 +30,10 @@ Open `http://localhost:5173`. Vite proxies the API to port 3001. At `ff84f98`, a
 
 ## Next development task
 
-Start [M4 appointments](docs/LIVING_WORLD_PLAN.md#appointment-flow) before personal goals. Add save-scoped SQLite storage in `server/src/db/` and validate public venues and game time on the server. Cover duplicate acceptance, conflicting meetings, reloads, midnight and save isolation with temporary fixtures in `server/tests/`.
+Follow the [M4–M6 implementation checklist](docs/LIVING_WORLD_IMPLEMENTATION.md) for the build order, code locations and tests.
 
-After M4, implement **M5 selective memory** for completed encounters and appointments, then **M6 operator autonomy**. Only shared events and their integrations are deferred.
+M4 appointments and goals are implemented. The production build, type checks and 95 tests passed. On the main PC, try a meeting in both prompt modes, confirm it in Talk, then check Calendar after a save reload. Check a reminder 15 minutes before the start and compare attending with sleeping through it.
+
+Next, implement **M5 selective memory** for completed encounters and appointments, then **M6 operator autonomy**. Only shared events and their integrations are deferred.
 
 Keep shared types in `shared/src/` and UI changes in `client/src/`. Commit each milestone separately, for example `feat(world): persist appointments per save`. Update this handoff with test results and remaining checks before pushing.

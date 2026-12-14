@@ -45,6 +45,7 @@ export const ACTIVITIES = {
 export type ActivityId = keyof typeof ACTIVITIES;
 
 export interface RoutineBlock {
+  flexible?: boolean;
   activityId?: ActivityId;
   days: Weekday[];
   from: string; // "HH:MM"

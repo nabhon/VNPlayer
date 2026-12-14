@@ -90,6 +90,24 @@ CREATE TABLE IF NOT EXISTS app_settings (
   updated_at          TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+CREATE TABLE IF NOT EXISTS appointments (
+  save_id TEXT NOT NULL REFERENCES saves(id) ON DELETE CASCADE,
+  id TEXT NOT NULL, source_turn INTEGER NOT NULL, start INTEGER NOT NULL, end INTEGER NOT NULL,
+  status TEXT NOT NULL, payload TEXT NOT NULL,
+  PRIMARY KEY(save_id,id), UNIQUE(save_id,source_turn)
+);
+CREATE INDEX IF NOT EXISTS schedule_due ON appointments(save_id,status,start);
+CREATE TABLE IF NOT EXISTS appointment_members (
+  save_id TEXT NOT NULL, appointment_id TEXT NOT NULL, actor TEXT NOT NULL, arrived INTEGER,
+  PRIMARY KEY(save_id,appointment_id,actor),
+  FOREIGN KEY(save_id,appointment_id) REFERENCES appointments(save_id,id) ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS npc_goals (
+  save_id TEXT NOT NULL REFERENCES saves(id) ON DELETE CASCADE,
+  actor TEXT NOT NULL, kind TEXT NOT NULL, expires INTEGER NOT NULL,
+  PRIMARY KEY(save_id,actor)
+);
+
 CREATE TABLE IF NOT EXISTS scene_transitions (
   save_id TEXT PRIMARY KEY REFERENCES saves(id) ON DELETE CASCADE,
   roster TEXT NOT NULL,

@@ -275,6 +275,7 @@ export function createChatRoutes(
     });
 
     const maxBeats = preset.maxBeats || 3;
+    if (scene.saveId !== worldState.getActiveSaveId()) return c.json({ error: "Save changed" }, 409);
     const parsed = providerOutput.toolArgs
       ? parseToolTurn(
           providerOutput.toolArgs,
@@ -526,6 +527,7 @@ export function createChatRoutes(
     });
 
     const maxBeats = Math.min(2, preset.maxBeats || 3);
+    if (scene.saveId !== worldState.getActiveSaveId()) return c.json({ error: "Save changed" }, 409);
     const parsed = providerOutput.toolArgs
       ? parseToolTurn(
           providerOutput.toolArgs,
@@ -649,6 +651,7 @@ export function createChatRoutes(
     });
 
     const maxBeats = Math.min(2, preset.maxBeats || 3);
+    if (scene.saveId !== worldState.getActiveSaveId()) return c.json({ error: "Save changed" }, 409);
     const parsed = providerOutput.toolArgs
       ? parseToolTurn(
           providerOutput.toolArgs,
@@ -793,6 +796,7 @@ export function createChatRoutes(
     });
 
     const maxBeats = preset.maxBeats || 3;
+    if (scene.saveId !== worldState.getActiveSaveId()) return c.json({ error: "Save changed" }, 409);
     const parsed = providerOutput.toolArgs
       ? parseToolTurn(
           providerOutput.toolArgs,
@@ -1047,6 +1051,7 @@ export function createChatRoutes(
           messages: builtPrompt.messages,
         });
 
+        if (scene.saveId !== worldState.getActiveSaveId()) throw new Error("Save changed during group turn");
         const parsed = providerOutput.toolArgs
           ? parseToolTurn(
               providerOutput.toolArgs,
@@ -1315,6 +1320,7 @@ export function createChatRoutes(
     });
 
     const maxBeats = preset.maxBeats || 3;
+    if (scene.saveId !== worldState.getActiveSaveId()) return c.json({ error: "Save changed" }, 409);
     const parsed = providerOutput.toolArgs
       ? parseToolTurn(
           providerOutput.toolArgs,
@@ -1487,6 +1493,7 @@ export function createChatRoutes(
     });
 
     const maxBeats = preset.maxBeats || 3;
+    if (scene.saveId !== worldState.getActiveSaveId()) return c.json({ error: "Save changed" }, 409);
     const parsed = providerOutput.toolArgs
       ? parseToolTurn(
           providerOutput.toolArgs,
