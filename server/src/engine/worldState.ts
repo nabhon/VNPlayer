@@ -1637,12 +1637,31 @@ export class WorldStateManager {
     return scene;
   }
 
+  // Only explicit Roam actions can roll. Clock advancement also runs during Talk and calls.
+  private finishRoamAction(characters: readonly LoadedCharacter[], locations: readonly LoadedLocation[],
+    trigger: "move" | "skip" | "sleep" | "wait", before?: WorldClock) {
+    const scene = this.getScene(characters, locations);
+    if (!this.encounters || this.getDndEnabledFn?.() || scene.operatorEncounter || scene.incomingCall ||
+        scene.activeScenario || scene.location.isPrivateRoom || scene.location.id === "doctor_quarters") return scene;
+    if (trigger === "wait" && before && minute(scene.clock) - minute(before) < 30) {
+      const visible = new Set(scene.presentNpcs.filter((n) => !n.resting).map((n) => n.characterId));
+      if (visible.size < 2 || !this.schedule?.autonomy.hasLocalArrival(
+        this.activeSaveId, scene.location.id, minute(before), minute(scene.clock), visible
+      )) return scene;
+    }
+    const chance = trigger === "move" || trigger === "skip" ? 0.25 : 0.20;
+    this.encounters.roll(this.activeSaveId, scene, characters, this.relationships, chance);
+    scene.operatorEncounter = this.encounters.pending(this.activeSaveId, scene);
+    return scene;
+  }
+
   moveTo(
     targetLocationId: string,
     characters: readonly LoadedCharacter[],
     locations: readonly LoadedLocation[],
     travelMinutes?: number,
-    companionCharacterIds?: string[]
+    companionCharacterIds?: string[],
+    inConversation = false
   ): RoamSceneState {
     const target = locations.find((l) => l.id === targetLocationId);
     if (!target) {
@@ -1721,12 +1740,9 @@ export class WorldStateManager {
         this.maybeTriggerIncomingCall(characters, locations);
       }
     }
-    const scene = this.getScene(characters, locations);
-    if (arrived && this.encounters && !companionCharacterIds?.length && !this.getDndEnabledFn?.()) {
-      this.encounters.arrive(this.activeSaveId, scene, characters, this.relationships);
-      scene.operatorEncounter = this.encounters.pending(this.activeSaveId, scene);
-    }
-    return scene;
+    return arrived && !inConversation && !companionCharacterIds?.length
+      ? this.finishRoamAction(characters, locations, "move")
+      : this.getScene(characters, locations);
   }
 
   private applyPassiveRestRecovery(
@@ -1863,7 +1879,7 @@ export class WorldStateManager {
     this.persistWorldToDb();
     this.invalidateSceneCache();
     this.maybeTriggerIncomingCall(characters, locations);
-    return this.getScene(characters, locations);
+    return this.finishRoamAction(characters, locations, "skip");
   }
 
   wait(
@@ -1872,14 +1888,14 @@ export class WorldStateManager {
     locations: readonly LoadedLocation[]
   ): RoamSceneState {
     const safeMinutes = Math.max(1, Math.min(1440, Math.floor(minutes)));
-    const prevDay = this.clock.day;
+    const before = this.clock;
     this.advanceTo(advanceClock(this.clock, safeMinutes), "wait", characters, locations);
     this.companionOverride = null;
     this.persistCompanionOverride();
     this.privateRoomInvite = null;
     this.remoteMeetupInvite = null;
     this.syncMissedCallsNight();
-    if (this.clock.day > prevDay) {
+    if (this.clock.day > before.day) {
       this.applyOvernightRestRecovery(characters, locations);
     } else {
       this.applyPassiveRestRecovery(safeMinutes, characters, locations);
@@ -1887,7 +1903,7 @@ export class WorldStateManager {
     this.persistWorldToDb();
     this.invalidateSceneCache();
     this.maybeTriggerIncomingCall(characters, locations);
-    return this.getScene(characters, locations);
+    return this.finishRoamAction(characters, locations, "wait", before);
   }
 
   sleep(
@@ -1903,6 +1919,6 @@ export class WorldStateManager {
     this.applyOvernightRestRecovery(characters, locations);
     this.persistWorldToDb();
     this.invalidateSceneCache();
-    return this.getScene(characters, locations);
+    return this.finishRoamAction(characters, locations, "sleep");
   }
 }

@@ -50,9 +50,9 @@ export class Encounters {
       [save, id ?? null, id ?? null]);
   }
 
-  arrive(save: string, scene: RoamSceneState, characters: readonly LoadedCharacter[],
-    relationships: ReadonlyMap<string, CharacterRelationshipState>) {
-    if (!eligible(scene)) return;
+  roll(save: string, scene: RoamSceneState, characters: readonly LoadedCharacter[],
+    relationships: ReadonlyMap<string, CharacterRelationshipState>, chance: number) {
+    if (!eligible(scene) || scene.operatorEncounter) return;
     const local = scene.presentNpcs.filter((n) => !n.resting);
     if (local.length < 2) return;
     const minute = now(scene);
@@ -64,7 +64,7 @@ export class Encounters {
     const seen = new Set(rows.filter((r) => r.pair && r.minute >= dayStart).map((r) => r.pair));
     if (seen.size >= 3) return;
     let pair: string | null = null;
-    if (this.random() < 0.25) {
+    if (this.random() < chance) {
       // Weighted reservoir sampling, restricted to operators already in this scene.
       let weight = 0;
       const actors = local.map((n) => characters.find((c) => c.id === n.characterId)!);

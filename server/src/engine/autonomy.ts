@@ -91,6 +91,11 @@ export class Autonomy {
     return result;
   }
 
+  hasLocalArrival(save: string, location: string, since: number, now: number, visible: Set<string>) {
+    return this.trips(save).some((t) => t.to === location && visible.has(t.actor) &&
+      since < t.arrival && now >= t.arrival && now < t.leave && now < t.end);
+  }
+
   placements(c: ScheduleContext) {
     const positions = new Map<string, string | null>();
     const now = absolute(c.clock);

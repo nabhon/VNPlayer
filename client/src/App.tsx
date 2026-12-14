@@ -193,6 +193,7 @@ export function App() {
           body: JSON.stringify({
             targetLocationId,
             companionCharacterIds,
+            inConversation: true,
           }),
         });
         if (!res.ok) {

@@ -75,6 +75,7 @@ export function createWorldRoutes(
       travelMinutes?: number;
       companionCharacterId?: string;
       companionCharacterIds?: string[];
+      inConversation?: boolean;
     } | null;
 
     if (!body?.targetLocationId || typeof body.targetLocationId !== "string") {
@@ -94,7 +95,8 @@ export function createWorldRoutes(
         data.characters,
         data.locations,
         typeof body.travelMinutes === "number" ? body.travelMinutes : undefined,
-        companionIds
+        companionIds,
+        body.inConversation === true
       );
       return c.json(scene);
     } catch (err) {

@@ -25,6 +25,59 @@ async function seedPair(root: string) {
   }));
 }
 
+for (const trigger of ["wait", "skip", "sleep", "talk", "group", "call", "talkMove", "arrival", "talkArrival"] as const) {
+  test("encounter trigger: " + trigger, async () => {
+    const root = await mkdtemp(join(tmpdir(), "roam-roll-"));
+    const db = openDatabase(":memory:");
+    try {
+      await seedPair(root);
+      const trip = trigger === "arrival" || trigger === "talkArrival";
+      if (trip) {
+        const file = join(root, "characters/mei/character.json");
+        const mei = await Bun.file(file).json();
+        Object.assign(mei.routine[0], { flexible: true, locationId: "cafe" });
+        await writeFile(file, JSON.stringify(mei));
+      }
+      const app = createApp({ db, dataRoot: root, provider: new TestStubProvider(), worldStateOptions: {
+        initialLocationId: trigger === "talkMove" ? "cafe" : "canteen",
+        initialMinuteOfDay: 510, rng: () => trigger === "skip" ? 0.24 : 0.19,
+      } });
+      const post = async (path: string, body = {}) => {
+        const res = await app.request("/api/" + path, { method: "POST", body: JSON.stringify(body) });
+        expect(res.status).toBe(200);
+        return res.json();
+      };
+      const rolls = () => db.query("SELECT status FROM operator_encounters").all();
+      if (trip) {
+        db.run("INSERT INTO autonomy_settings VALUES('slot_default','normal')");
+        db.run("INSERT INTO npc_overrides VALUES('slot_default','mei',505,555,?)", [JSON.stringify({
+          actor: "mei", from: "cafe", to: "canteen", departure: 505, arrival: 515, leave: 545, end: 555,
+        })]);
+      }
+      await app.request("/api/world/scene");
+      expect(rolls()).toHaveLength(0);
+      if (trigger === "wait") {
+        await post("world/wait", { minutes: 15 });
+        expect(rolls()).toHaveLength(0);
+        await post("world/wait", { minutes: 30 });
+      } else if (trigger === "arrival") await post("world/wait", { minutes: 10 });
+      else if (trigger === "skip") await post("world/skip-period", { period: "evening" });
+      else if (trigger === "sleep") await post("world/sleep");
+      else if (trigger === "talkMove") await post("world/move", { targetLocationId: "canteen", inConversation: true });
+      else if (trigger === "group") await post("chat/group/turn", { participantIds: ["hana", "mei"], message: "Hi", autoChain: 0 });
+      else await post("chat/turn", { characterId: "hana", message: "Hi", isRemoteCall: trigger === "call" });
+      const scene = await (await app.request("/api/world/scene")).json() as RoamSceneState;
+      expect(scene.presentNpcs).toHaveLength(2);
+      const offered = ["wait", "arrival", "skip", "sleep"].includes(trigger);
+      expect(!!scene.operatorEncounter).toBe(offered);
+      expect(rolls()).toHaveLength(offered ? 1 : 0);
+    } finally {
+      db.close();
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+}
+
 test("group choices address the selected participant within the current scene", async () => {
   const root = await mkdtemp(join(tmpdir(), "group-choices-"));
   const db = openDatabase(":memory:");
