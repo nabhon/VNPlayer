@@ -1,5 +1,6 @@
 import {
   checkLocationAccess,
+  findLocationRoute,
   getMoraleStatusLabel,
   getPrivateRoomId,
   type ActiveScenario,
@@ -172,25 +173,31 @@ function formatAvailableLocations(
   allLocations: readonly LoadedLocation[] | undefined,
   currentLocation: LoadedLocation,
   minuteOfDay: number,
-  speakerCharacterId: string
-): string {
-  if (!allLocations || allLocations.length === 0) return "None";
+  speakerCharacterId: string,
+  isRemoteCall: boolean
+) {
+  const indirect: string[] = [];
+  if (!allLocations?.length) return { list: "None", indirect };
   const ownRoomId = getPrivateRoomId(speakerCharacterId);
   const reachable = allLocations.filter((l) => {
     if (l.id === currentLocation.id) return false;
     if (l.isPrivateRoom) {
       return l.id === ownRoomId && l.ownerCharacterId === speakerCharacterId;
     }
-    return checkLocationAccess(currentLocation, l, minuteOfDay).allowed;
+    if (checkLocationAccess(currentLocation, l, minuteOfDay).allowed) return true;
+    // The world resolves all hops in one move. Give the model the same final targets.
+    if (isRemoteCall || !findLocationRoute(currentLocation, l, allLocations, minuteOfDay)) return false;
+    indirect.push(`${l.id} (${l.name})`);
+    return true;
   });
-  if (reachable.length === 0) return "None";
-  return reachable
+  const list = reachable
     .map((l) =>
       l.isPrivateRoom
         ? `${l.id} (${l.name} — your private room, invite-only)`
         : `${l.id} (${l.name})`
     )
     .join(", ");
+  return { list: list || "None", indirect };
 }
 
 export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
@@ -228,6 +235,9 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
   };
 
   const effectiveUserName = userPersona?.name?.trim() || playerName;
+  const destinations = formatAvailableLocations(
+    allLocations, location, clock.minuteOfDay, character.id, isRemoteCall
+  );
 
   const vars: Record<string, string> = {
     char: character.name,
@@ -239,12 +249,7 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
     period: clock.period,
     locationName: location.name,
     locationDescription: location.description,
-    availableLocations: formatAvailableLocations(
-      allLocations,
-      location,
-      clock.minuteOfDay,
-      character.id
-    ),
+    availableLocations: destinations.list,
     nearbyNpcs: isRemoteCall
       ? "None (remote comms call)"
       : formatNearbyNpcs(nearbyNpcs, character.id, allCharacters),
@@ -312,6 +317,7 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
   const postHistory: ChatMessagePayload[] = [];
   let sawHistoryBlock = false;
   let presetUsedNearbyVar = false;
+  let presetUsedLocations = false;
   let presetUsedRecallVar = false;
   let presetUsedLoreVar = false;
 
@@ -334,6 +340,9 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
       continue;
     }
 
+    if (/\{\{\s*availableLocations\s*\}\}/.test(block.content)) {
+      presetUsedLocations = true;
+    }
     if (/\{\{\s*nearbyNpcs\s*\}\}/.test(block.content)) {
       presetUsedNearbyVar = true;
     }
@@ -407,6 +416,13 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
   // Keeping all per-turn mutating values after chat_history preserves LLM prefix cache hits
   // across the entire static system prompt, character card, memory summary, and chat history.
   const dynamicParts: string[] = [];
+  if (destinations.indirect.length) {
+    const field = preset.controlMode === "tools" ? "suggestMove.locationId" : "<move location=\"...\">";
+    dynamicParts.push(
+      `[Travel] Use the final destination ID in ${field}. The game handles all intermediate stops automatically.` +
+      (presetUsedLocations ? "" : ` Additional reachable destinations: ${destinations.indirect.join(", ")}.`)
+    );
+  }
 
   // Active Scenario Mode directive (staged custom scene)
   if (activeScenario?.prompt?.trim()) {

@@ -26,6 +26,9 @@ class PrivateRoomTestProvider implements LLMProvider {
   async generateTurn(ctx: ProviderTurnContext): Promise<ProviderTurnOutput> {
     this.lastCtx = ctx;
     const msg = ctx.playerMessage.toLowerCase();
+    if (msg.includes("my quarters")) {
+      return { rawText: '<beat face="happy">"Let’s go."</beat><move location="doctor_quarters" />' };
+    }
     if (msg.includes("visit hana")) {
       return {
         rawText: [
@@ -292,6 +295,55 @@ describe("Auto-Populated Private Rooms & Preferred Rest Time", () => {
         (c) => c.characterId === "amiya"
       );
       expect(amiyaRoutine?.currentLocationId).toBe("lounge");
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  test("a move to the player's quarters names the final destination and travels there in one action", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "vnplayer-quarters-"));
+    try {
+      await seedPrivateRoomWorld(dir);
+      for (const loc of [
+        { id: "office", connectedLocationIds: ["lounge"] },
+        { id: "lounge", connectedLocationIds: ["doctor_quarters", "locked"], travelMinutes: 6 },
+        { id: "doctor_quarters", connectedLocationIds: ["lounge"], isRestLocation: true, travelMinutes: 9 },
+        { id: "locked", accessHours: { from: "18:00", to: "20:00" } },
+        { id: "disconnected" },
+      ]) {
+        const folder = join(dir, "locations", loc.id);
+        await mkdir(folder, { recursive: true });
+        await writeFile(join(folder, "location.json"), JSON.stringify({
+          name: loc.id === "doctor_quarters" ? "Doctor's Room" : loc.id,
+          description: "Test sector", background: "test.webp",
+          slots: [{ id: "s1", xPercent: 50, yPercent: 64, scale: 1, zIndex: 1 }],
+          ...loc,
+        }));
+      }
+      const app = createApp({
+        dataRoot: dir, provider: new PrivateRoomTestProvider(),
+        worldStateOptions: { initialLocationId: "office", initialMinuteOfDay: 600 },
+      });
+      const post = (url: string, body: object) => app.request(url, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+      });
+      const response = await post("/api/chat/turn", { characterId: "hana", message: "Come to my quarters" });
+      expect(response.status).toBe(200);
+      const turn = await response.json() as ChatTurnResult;
+      const prompt = turn.debug!.messages.map((m) => m.content).join("\n");
+      expect(prompt).toContain("doctor_quarters (Doctor's Room)");
+      expect(prompt).not.toContain("locked (locked)");
+      expect(prompt).not.toContain("disconnected (disconnected)");
+      expect(prompt).not.toContain("room_amiya");
+      expect(turn.moveSuggestion?.locationId).toBe("doctor_quarters");
+      const move = await post("/api/world/move", {
+        targetLocationId: turn.moveSuggestion!.locationId, companionCharacterIds: ["hana"],
+      });
+      expect(move.status).toBe(200);
+      const scene = await move.json() as RoamSceneState;
+      expect(scene.location.id).toBe("doctor_quarters");
+      expect(scene.presentNpcs.some((npc) => npc.characterId === "hana")).toBe(true);
+      expect(scene.clock.minuteOfDay - turn.clock.minuteOfDay).toBe(15);
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
