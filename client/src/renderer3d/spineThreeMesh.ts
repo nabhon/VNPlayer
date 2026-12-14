@@ -231,6 +231,15 @@ export class SpineThreeMesh extends THREE.Group {
     this.rebuildGeometry();
   }
 
+  // Keep a shared color reference so sleeping actors and newly created batches
+  // follow the same light transition without changing Spine vertex colors.
+  private environmentTint = new THREE.Color(0xffffff);
+
+  setEnvironmentTint(tint: THREE.Color): void {
+    this.environmentTint = tint;
+    for (const material of this.materialCache.values()) material.color = tint;
+  }
+
   private getMaterial(texture: THREE.Texture, blendMode: spine.BlendMode): THREE.MeshBasicMaterial {
     const isAdditive = blendMode === spine.BlendMode.Additive;
     const key = `${texture.uuid}_${isAdditive ? "add" : "norm"}`;
@@ -245,6 +254,7 @@ export class SpineThreeMesh extends THREE.Group {
         vertexColors: true,
         blending: isAdditive ? THREE.AdditiveBlending : THREE.NormalBlending,
       });
+      mat.color = this.environmentTint;
       this.materialCache.set(key, mat);
     }
     return mat;

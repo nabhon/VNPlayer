@@ -1,5 +1,8 @@
+import { environmentFor } from "../environment";
+import { createLighting, lightingFor } from "../renderer3d/environmentLighting";
+import { RoomBackdrop } from "./RoomBackdrop";
 import { roomFloor } from "../renderer3d/roomFloor";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { furnitureLoader } from "../renderer3d/furniture";
 import type { Location3DWaypoint, PresentNpc, RoamSceneState } from "@vnplayer/shared";
@@ -132,25 +135,6 @@ function findFloorPath(
 const ROOM_HALF_W = 4.7;
 const ROOM_HALF_D = 4.7;
 
-function periodLighting(period: string): {
-  bg: number;
-  ambient: number;
-  ambientIntensity: number;
-  wallTint: number;
-} {
-  switch (period) {
-    case "morning":
-      return { bg: 0x0d121a, ambient: 0xfff3e0, ambientIntensity: 1.05, wallTint: 0xffffff };
-    case "afternoon":
-      return { bg: 0x0c1118, ambient: 0xffffff, ambientIntensity: 1.1, wallTint: 0xffffff };
-    case "evening":
-      return { bg: 0x120d14, ambient: 0xffc699, ambientIntensity: 0.9, wallTint: 0xffe0c8 };
-    case "night":
-    default:
-      return { bg: 0x070a10, ambient: 0x99b8e6, ambientIntensity: 0.65, wallTint: 0x8ea4c8 };
-  }
-}
-
 function createFloorGridTexture(): THREE.CanvasTexture {
   const size = 512;
   const canvas = document.createElement("canvas");
@@ -223,6 +207,12 @@ export function Roam3DStage({ scene, onSelectNpc }: Roam3DStageProps) {
   const [loadedCount, setLoadedCount] = useState(0);
   const [loadError, setLoadError] = useState<string | null>(null);
 
+  const profile = environmentFor(scene.location);
+  const period = scene.clock.period;
+  const target = useMemo(() => lightingFor(profile, period), [profile, period]);
+  const lightingRef = useRef(target);
+  lightingRef.current = target;
+
   const npcSignature = scene.presentNpcs
     .map((n) => `${n.characterId}:${n.resting ? 1 : 0}:${n.sdSpine?.skelUrl ?? "2d"}`)
     .join("|");
@@ -236,17 +226,15 @@ export function Roam3DStage({ scene, onSelectNpc }: Roam3DStageProps) {
     setLoadError(null);
     setHovered(null);
 
-    const lightPreset = periodLighting(scene.clock.period);
-
     const renderer = new THREE.WebGLRenderer({
       antialias: true,
-      alpha: false,
+      alpha: true,
       powerPreference: "high-performance",
     });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.setClearColor(lightPreset.bg, 1);
+    renderer.setClearColor(0, 0);
     container.appendChild(renderer.domElement);
 
     const threeScene = new THREE.Scene();
@@ -265,12 +253,7 @@ export function Roam3DStage({ scene, onSelectNpc }: Roam3DStageProps) {
     camera.position.set(11, 6.2, 11);
     camera.lookAt(0, 0.4, 0);
 
-    // Ambient + soft directional lighting for the 3D deck geometry
-    const ambientLight = new THREE.AmbientLight(lightPreset.ambient, lightPreset.ambientIntensity);
-    threeScene.add(ambientLight);
-    const dirLight = new THREE.DirectionalLight(0xe0f2fe, 0.85);
-    dirLight.position.set(5, 10, 6);
-    threeScene.add(dirLight);
+    const lighting = createLighting(threeScene, lightingRef.current);
 
     // --- Locked 45-deg Isometric Diamond Floor Slab (No Walls) ---
     const scene3d = scene.location.scene3d;
@@ -471,6 +454,7 @@ export function Roam3DStage({ scene, onSelectNpc }: Roam3DStageProps) {
               spineMesh.dispose();
               return;
             }
+            spineMesh.setEnvironmentTint(lighting.tint);
             spineMesh.setFacing(handle.facing);
             if (npc.resting) {
               spineMesh.playPreferred(["Sleep", "Sit", "Relax", "Default"], true);
@@ -507,6 +491,7 @@ export function Roam3DStage({ scene, onSelectNpc }: Roam3DStageProps) {
             depthWrite: false,
             side: THREE.DoubleSide,
           });
+          mat.color = lighting.tint;
           const plane = new THREE.Mesh(geom, mat);
           plane.position.set(0, 1.0, 0);
           root.add(plane);
@@ -596,6 +581,7 @@ export function Roam3DStage({ scene, onSelectNpc }: Roam3DStageProps) {
     const animate = () => {
       rafId = requestAnimationFrame(animate);
       const dt = Math.min(clock.getDelta(), 0.05);
+      lighting.update(lightingRef.current, performance.now());
 
       // Update each chibi's AI wander + Spine skeleton + Y-axis billboard toward camera
       for (const actor of actors) {
@@ -750,11 +736,12 @@ export function Roam3DStage({ scene, onSelectNpc }: Roam3DStageProps) {
         container.removeChild(dom);
       }
     };
-  }, [scene.location.id, scene.location.backgroundUrl, scene.clock.period, npcSignature]);
+  }, [scene.location.id, npcSignature]);
 
   return (
     <div className="relative h-full w-full overflow-hidden select-none">
-      <div ref={containerRef} className="h-full w-full" />
+      <RoomBackdrop location={scene.location} period={period} src={assetUrl(scene.location.backgroundUrl)} />
+      <div ref={containerRef} className="relative h-full w-full" />
 
       {/* Floating 3D Projected Operator Tooltip on Hover */}
       {hovered && (

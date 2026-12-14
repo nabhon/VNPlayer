@@ -1,4 +1,9 @@
 import * as THREE from "three";
+import { createElement } from "react";
+import { createRoot } from "react-dom/client";
+import { RoomBackdrop } from "../src/components/RoomBackdrop";
+import { environmentFor } from "../src/environment";
+import { createLighting, lightingFor } from "../src/renderer3d/environmentLighting";
 import { furnitureLoader } from "../src/renderer3d/furniture";
 import { roomFloor } from "../src/renderer3d/roomFloor";
 
@@ -6,7 +11,7 @@ import { roomFloor } from "../src/renderer3d/roomFloor";
 async function review() {
   const { files, rows } = (window as any).preview;
   const url = (key: string) => files[key] ?? files[key.split("/").pop()!];
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setSize(480, 258);
   const textureLoader = new THREE.TextureLoader();
   const canvas = document.createElement("canvas");
@@ -27,10 +32,8 @@ async function review() {
     caption.textContent = row.label;
     document.querySelector("main")!.append(figure);
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x101722);
-    const sun = new THREE.DirectionalLight(0xffffff,1);
-    sun.position.set(5,10,5);
-    scene.add(sun, new THREE.AmbientLight(0xffffff,2));
+    const location = { ...row, id: row.label };
+    createLighting(scene, lightingFor(environmentFor(location), row.period ?? "afternoon"));
     const resources: { dispose(): void }[] = [];
     const load = furnitureLoader(url, resource => resources.push(resource));
     const props = await Promise.all(row.props.map(load));
@@ -77,7 +80,17 @@ async function review() {
     target.width = 480;
     target.height = 258;
     target.getContext("2d")!.drawImage(renderer.domElement,0,0);
-    figure.append(target, caption);
+    if (row.background) {
+      const room = document.createElement("div");
+      room.className = "room";
+      const backdrop = document.createElement("div");
+      room.append(backdrop, target);
+      createRoot(backdrop).render(createElement(RoomBackdrop, {
+        location, period: row.period, src: url(row.background),
+      }));
+      caption.textContent += " · " + row.period;
+      figure.append(room, caption);
+    } else figure.append(target, caption);
     resources.forEach(r => r.dispose());
   }
   renderer.dispose();

@@ -18,6 +18,7 @@ def main():
     mode.add_argument('--models', help='Case-insensitive regex on theme or prefab id')
     mode.add_argument('--floors', action='store_true')
     parser.add_argument('--page', type=int, default=1, help='Model results, 60 at a time')
+    parser.add_argument('--lighting', nargs='+', metavar='ROOM', help='Compare four periods per room')
     args = parser.parse_args()
     files, rows = {}, []
 
@@ -49,11 +50,18 @@ def main():
                 rows.append(dict(label=floor['id'], floorTexture=add(root/floor['path']), props=[]))
     else:
         for path in sorted(LOCATIONS.glob('*/location.json')):
-            scene = json.loads(path.read_text('utf8'))['scene3d']
+            if args.lighting and path.parent.name not in args.lighting:
+                continue
+            location = json.loads(path.read_text('utf8'))
+            scene = location['scene3d']
             for url in scene_urls(scene):
                 src = path.parent/'props'/Path(url).name
                 files.setdefault(src.name, src)
-            rows.append(dict(label=path.parent.name, **scene))
+            background = path.parent/location['background']
+            files[background.name] = background
+            for period in (['morning','afternoon','evening','night'] if args.lighting else ['afternoon']):
+                rows.append(dict(label=path.parent.name, period=period, background=background.name,
+                                 environment=location.get('environment'), **scene))
         # Deduplicate repeated assets across rooms.
         for key, path in list(files.items()):
             files[key] = files.pop(add(path))
@@ -61,7 +69,8 @@ def main():
     if not rows:
         parser.error('No results on this page')
     bundle = subprocess.check_output(['bun', 'build', 'client/scripts/roam3d-preview.ts',
-                                      '--minify'], cwd=ROOT).decode()
+                                      '--minify', '--production'], cwd=ROOT).decode()
+    bundle = bundle.replace('</script', r'<\/script')
     data = json.dumps(dict(rows=rows, files=files)).replace('<', r'\u003c')
     args.output.write_text("""<!doctype html><meta charset="utf-8">
 <title>Roam 3D • Asset review</title>
@@ -70,6 +79,9 @@ body{background:#101722;color:#d8e9fa;font:13px system-ui;margin:0}
 main{display:grid;grid-template-columns:repeat(4,1fr)}
 figure{margin:0;text-align:center;min-width:0;border:1px solid #1c2836}
 canvas{display:block;width:100%}figcaption{padding:0 0 8px;overflow-wrap:anywhere}
+.room{position:relative;overflow:hidden;--room-blur:.3125vw}
+.room .absolute{position:absolute;inset:0}.room img{width:100%;height:100%;object-fit:cover}
+.room canvas{position:relative}
 </style><main></main><script>window.preview=""" + data + ';</script><script>' +
                            bundle + '</script>', 'utf8')
     print(args.output)
