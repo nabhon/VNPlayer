@@ -1,3 +1,4 @@
+import { DialogueText } from "./DialogueText.tsx";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type {
   ActiveScenario,
@@ -74,27 +75,6 @@ const SPRITE_FX_CLASS: Partial<Record<BeatEffect, string>> = {
   recoil: "ak-fx-recoil",
 };
 
-const GRAPHEME_SEGMENTER =
-  typeof Intl !== "undefined" && "Segmenter" in Intl
-    ? new Intl.Segmenter("th", { granularity: "grapheme" })
-    : null;
-
-function nextGraphemeStep(text: string, currentOffset: number, stepCount = 2): number {
-  if (currentOffset >= text.length) return text.length;
-  if (!GRAPHEME_SEGMENTER) {
-    return Math.min(text.length, currentOffset + stepCount);
-  }
-  const segments = GRAPHEME_SEGMENTER.segment(text.slice(currentOffset));
-  let consumed = 0;
-  let count = 0;
-  for (const seg of segments) {
-    consumed += seg.segment.length;
-    count += 1;
-    if (count >= stepCount) break;
-  }
-  return Math.min(text.length, currentOffset + Math.max(1, consumed));
-}
-
 export function VNStage({
   npc,
   initialParticipants,
@@ -164,7 +144,8 @@ export function VNStage({
   const [beatIndex, setBeatIndex] = useState(0);
   const assetUrl = useAssetUrl();
   useAssetPreloader(participants, beatQueue, beatIndex);
-  const [typedChars, setTypedChars] = useState(0);
+  const [revealed, setRevealed] = useState(false);
+  const finishTyping = useCallback(() => setRevealed(true), []);
 
   // Input & move state
   const [input, setInput] = useState("");
@@ -182,7 +163,6 @@ export function VNStage({
   const [loadingChoices, setLoadingChoices] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const dialogueScrollRef = useRef<HTMLDivElement | null>(null);
 
   const isGroup = !isRemoteCall && participants.length > 1;
   const activeSpeaker =
@@ -296,9 +276,6 @@ export function VNStage({
         if (data.mode === "resume") {
           const lastIdx = queued.length - 1;
           const lastBeat = queued[lastIdx]!.beat;
-          const fullLen = [lastBeat.action, lastBeat.dialogue]
-            .filter(Boolean)
-            .join("\n").length;
           setBeatIndex(lastIdx);
           setSpriteStates((prev) => ({
             ...prev,
@@ -308,10 +285,10 @@ export function VNStage({
               pos: !isRemoteCall && lastBeat.pos ? lastBeat.pos : (prev[npc.characterId]?.pos ?? "normal"),
             },
           }));
-          setTypedChars(fullLen);
+          setRevealed(true);
         } else {
           setBeatIndex(0);
-          setTypedChars(0);
+          setRevealed(false);
           await refreshHistory();
         }
       }
@@ -361,7 +338,7 @@ export function VNStage({
           if (queued.length > 0) {
             setBeatQueue(queued);
             setBeatIndex(0);
-            setTypedChars(0);
+            setRevealed(false);
             await refreshHistory();
           }
           return;
@@ -403,10 +380,7 @@ export function VNStage({
 
   const activeQueued = beatQueue[beatIndex] ?? null;
   const activeBeat = activeQueued?.beat ?? null;
-  const fullBeatText = activeBeat
-    ? [activeBeat.action, activeBeat.dialogue].filter(Boolean).join("\n")
-    : "";
-  const isTyping = activeBeat !== null && typedChars < fullBeatText.length;
+  const isTyping = !revealed && Boolean(activeBeat?.action || activeBeat?.dialogue);
   const hasMoreBeats = activeBeat !== null && beatIndex < beatQueue.length - 1;
   const inputLocked = sending || isTyping || hasMoreBeats;
 
@@ -464,21 +438,7 @@ export function VNStage({
     };
   }, [activeQueued, participants, isRemoteCall]);
 
-  // Typewriter timer (steps by grapheme clusters so Thai vowels/tone marks never detach)
-  useEffect(() => {
-    if (!activeBeat || !isTyping) return;
-    const timer = window.setTimeout(() => {
-      setTypedChars((prev) => nextGraphemeStep(fullBeatText, prev, 2));
-    }, 18);
-    return () => window.clearTimeout(timer);
-  }, [activeBeat, isTyping, typedChars, fullBeatText]);
 
-  // Keep scrolled to latest typed text on mobile when a beat exceeds max height
-  useEffect(() => {
-    const el = dialogueScrollRef.current;
-    if (!el) return;
-    el.scrollTop = el.scrollHeight;
-  }, [typedChars, beatIndex, sending]);
 
   // Auto-focus input ONLY on desktop (fine pointer) so mobile virtual keyboard doesn't block reading
   useEffect(() => {
@@ -563,14 +523,14 @@ export function VNStage({
   const handleAdvanceBeat = useCallback(() => {
     if (!activeBeat) return;
     if (isTyping) {
-      setTypedChars(fullBeatText.length);
+      setRevealed(true);
       return;
     }
     if (hasMoreBeats) {
       setBeatIndex((idx) => idx + 1);
-      setTypedChars(0);
+      setRevealed(false);
     }
-  }, [activeBeat, isTyping, fullBeatText.length, hasMoreBeats]);
+  }, [activeBeat, isTyping, hasMoreBeats]);
 
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
@@ -643,7 +603,7 @@ export function VNStage({
     onClockUpdate(result.clock);
     setBeatQueue(queued);
     setBeatIndex(0);
-    setTypedChars(0);
+    setRevealed(false);
   }
 
   async function sendMessageText(rawMessage: string) {
@@ -710,7 +670,7 @@ export function VNStage({
           }))
         );
         setBeatIndex(0);
-        setTypedChars(0);
+        setRevealed(false);
         await refreshHistory();
       }
     } catch (err) {
@@ -768,7 +728,7 @@ export function VNStage({
             }))
           );
           setBeatIndex(0);
-          setTypedChars(0);
+          setRevealed(false);
         }
         await refreshHistory();
       }
@@ -860,7 +820,7 @@ export function VNStage({
           }))
         );
         setBeatIndex(0);
-        setTypedChars(0);
+        setRevealed(false);
         await refreshHistory();
       }
     } catch (err) {
@@ -984,16 +944,6 @@ export function VNStage({
       setMemoryBusy(false);
     }
   }
-
-  // Split typedChars cleanly across action and dialogue
-  const actionLen = activeBeat?.action?.length ?? 0;
-  const visibleAction = activeBeat?.action
-    ? activeBeat.action.slice(0, Math.min(actionLen, typedChars))
-    : "";
-  const dialogueOffset = activeBeat?.action ? actionLen + 1 : 0;
-  const visibleDialogue = activeBeat?.dialogue
-    ? activeBeat.dialogue.slice(0, Math.max(0, typedChars - dialogueOffset))
-    : "";
 
   const activeState = charStates[activeSpeaker.characterId];
   const moodLabel = activeState?.mood ?? activeSpeaker.mood;
@@ -1512,46 +1462,16 @@ export function VNStage({
               {/* Main Column: Character Text + Integrated Input Directly Below */}
               <div className="flex-1 min-w-0 space-y-2 sm:space-y-3.5">
                 {/* Clickable Dialogue Text Area (capped & scrollable on mobile so sprite stays visible) */}
-                <div
-                  ref={dialogueScrollRef}
-                  onClick={handleAdvanceBeat}
-                  className={`min-h-[48px] max-h-[22dvh] sm:min-h-[90px] sm:max-h-none overflow-y-auto ak-scroll space-y-1 sm:space-y-1.5 leading-snug sm:leading-relaxed pr-1 sm:pr-0 ${
-                    isTyping || hasMoreBeats ? "cursor-pointer" : ""
-                  }`}
-                >
-                  {sending ? (
-                    <p className="italic text-neutral-400 text-[13.5px] sm:text-[15px] animate-pulse">
-                      {activeSpeaker.name} is thinking...
-                    </p>
-                  ) : activeBeat ? (
-                    <>
-                      {visibleAction && (
-                        <p className="italic text-neutral-400 text-[13.5px] sm:text-[15px] leading-snug sm:leading-relaxed">
-                          {visibleAction}
-                        </p>
-                      )}
-                      {visibleDialogue && (
-                        <p className="text-white font-normal text-[14.5px] sm:text-[17px] leading-snug sm:leading-relaxed">
-                          {visibleDialogue}
-                          {(isTyping || hasMoreBeats) && (
-                            <span className="ml-2 inline-block text-xs text-cyan-300 animate-pulse">
-                              ▼
-                            </span>
-                          )}
-                        </p>
-                      )}
-                      {!visibleDialogue && (isTyping || hasMoreBeats) && (
-                        <span className="inline-block text-xs text-cyan-300 animate-pulse">
-                          ▼
-                        </span>
-                      )}
-                    </>
-                  ) : (
-                    <p className="italic text-neutral-500 text-[13.5px] sm:text-[15px]">
-                      {activeSpeaker.name} looks toward you, waiting to hear what you say.
-                    </p>
-                  )}
-                </div>
+                <DialogueText
+                  key={beatIndex}
+                  activeBeat={activeBeat}
+                  speaker={activeSpeaker.name}
+                  sending={sending}
+                  isTyping={isTyping}
+                  hasMoreBeats={hasMoreBeats}
+                  onComplete={finishTyping}
+                  handleAdvanceBeat={handleAdvanceBeat}
+                />
 
                 {/* Integrated Player Input Directly Below Character Text */}
                 <form

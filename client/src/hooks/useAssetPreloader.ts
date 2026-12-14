@@ -42,9 +42,9 @@ export function initializeAssets() {
 export function warmScene(scene: RoamSceneState) {
   const start = performance.now();
   const pending = [];
-  if (scene.location.backgroundUrl) pending.push(assets.load(version(scene.location.backgroundUrl)));
+  if (scene.location.backgroundUrl) pending.push(assets.load(version(scene.location.backgroundUrl), "visible", true));
   for (const npc of scene.presentNpcs) pending.push(...warmSprite(spriteUrls(version, npc), "visible"));
-  void Promise.all(pending).then((images) => {
+  return Promise.all(pending).then((images) => {
     measure(images.every(Boolean) ? "scene-assets-ready" : "scene-assets-incomplete", start);
   });
 }

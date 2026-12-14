@@ -13,12 +13,14 @@ const rank = { visible: 0, next: 1, idle: 2 };
 type Job = {
   url: string;
   priority: Priority;
+  background: boolean;
   promise: Promise<HTMLImageElement | null>;
   finish: (image: HTMLImageElement | null) => void;
 };
 
 export class AssetManager {
   private cache = new Map<string, HTMLImageElement>();
+  private backgrounds = new Set<string>();
   private pending = new Map<string, Job>();
   private queue: Job[] = [];
   private active = 0;
@@ -28,39 +30,60 @@ export class AssetManager {
   constructor(
     private budget = (compact ? 48 : 128) * 1024 * 1024,
     private limit = compact ? 2 : 4,
-    private createImage = () => new Image()
+    private createImage = () => new Image(),
+    private backgroundLimit = compact ? 2 : 4
   ) {}
 
   snapshot() {
-    return { ...this.stats, bytes: this.bytes, active: this.active, queued: this.queue.length };
+    return { ...this.stats, bytes: this.bytes, backgrounds: this.backgrounds.size, active: this.active, queued: this.queue.length };
   }
 
-  load(url: string, priority: Priority = "visible"): Promise<HTMLImageElement | null> {
+  load(url: string, priority: Priority = "visible", background = false): Promise<HTMLImageElement | null> {
     const hit = this.cache.get(url);
     if (hit) {
       this.stats.hits++;
       this.cache.delete(url);
       this.cache.set(url, hit);
+      if (this.backgrounds.delete(url)) this.backgrounds.add(url);
       return Promise.resolve(hit);
     }
     const existing = this.pending.get(url);
     if (existing) {
       this.stats.joined++;
+      existing.background ||= background;
       if (rank[priority] < rank[existing.priority]) existing.priority = priority;
       return existing.promise;
     }
     let finish!: Job["finish"];
     const promise = new Promise<HTMLImageElement | null>((resolve) => { finish = resolve; });
-    const job = { url, priority, promise, finish };
+    const job = { url, priority, background, promise, finish };
     this.pending.set(url, job);
     this.queue.push(job);
     this.pump();
     return promise;
   }
 
+  cancelSpeculation() {
+    this.queue = this.queue.filter((job) => {
+      if (job.priority === "visible") return true;
+      this.pending.delete(job.url);
+      job.finish(null);
+      return false;
+    });
+  }
+
+  private evict(url: string) {
+    const image = this.cache.get(url)!;
+    this.cache.delete(url);
+    this.backgrounds.delete(url);
+    this.bytes -= image.naturalWidth * image.naturalHeight * 4;
+    this.stats.evictions++;
+  }
+
   // Superseded requests may finish, but must never repopulate the cache.
   clear() {
     this.cache.clear();
+    this.backgrounds.clear();
     this.bytes = 0;
     this.pending.clear();
     for (const job of this.queue.splice(0)) job.finish(null);
@@ -86,12 +109,13 @@ export class AssetManager {
       if (this.pending.get(job.url) !== job) return job.finish(null);
       const size = image.naturalWidth * image.naturalHeight * 4;
       if (size <= this.budget) {
-        while (this.bytes + size > this.budget && this.cache.size) {
-          const [url, old] = this.cache.entries().next().value!;
-          this.cache.delete(url);
-          this.bytes -= old.naturalWidth * old.naturalHeight * 4;
-          this.stats.evictions++;
+        if (job.background && this.backgrounds.size >= this.backgroundLimit) {
+          this.evict(this.backgrounds.values().next().value!);
         }
+        while (this.bytes + size > this.budget && this.cache.size) {
+          this.evict(this.cache.keys().next().value!);
+        }
+        if (job.background) this.backgrounds.add(job.url);
         this.cache.set(job.url, image);
         this.bytes += size;
       }

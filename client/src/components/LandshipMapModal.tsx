@@ -389,7 +389,7 @@ export function LandshipMapModal({
   useEffect(() => {
     if (!open || !inspectedLocation?.backgroundUrl) return;
     const timer = window.setTimeout(() => {
-      void assets.load(assetUrl(inspectedLocation.backgroundUrl), "next");
+      void assets.load(assetUrl(inspectedLocation.backgroundUrl), "next", true);
     }, 100);
     return () => window.clearTimeout(timer);
   }, [open, inspectedLocation, assetUrl]);

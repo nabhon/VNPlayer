@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from "react";
+import { flushSync } from "react-dom";
+import { lazy, Suspense, useRef, useCallback, useEffect, useState } from "react";
 import { initializeAssets, refreshAssets, warmScene } from "./hooks/useAssetPreloader.ts";
-import { measure } from "./services/assetManager.ts";
+import { assets, measure } from "./services/assetManager.ts";
 import type {
   CharacterDirectoryEntry,
   IncomingCallEvent,
@@ -12,19 +13,32 @@ import type {
 import { FloatingHud } from "./components/FloatingHud.tsx";
 import { RoamView } from "./components/RoamView.tsx";
 import { VNStage } from "./components/VNStage.tsx";
-import { SettingsModal } from "./components/drawers/SettingsModal.tsx";
-import { PresetEditor } from "./components/drawers/PresetEditor.tsx";
 import { SaveDrawer } from "./components/drawers/SaveDrawer.tsx";
-import { ContentEditor } from "./components/drawers/ContentEditor.tsx";
-import { WorldPackDrawer } from "./components/drawers/WorldPackDrawer.tsx";
-import { LorebookDrawer } from "./components/drawers/LorebookDrawer.tsx";
 import { CharacterTrackerModal } from "./components/drawers/CharacterTrackerModal.tsx";
 import { ScenarioModal } from "./components/drawers/ScenarioModal.tsx";
 
+const ContentEditor = lazy(() => import("./components/drawers/ContentEditor.tsx").then((m) => ({ default: m.ContentEditor })));
+const PresetEditor = lazy(() => import("./components/drawers/PresetEditor.tsx").then((m) => ({ default: m.PresetEditor })));
+const WorldPackDrawer = lazy(() => import("./components/drawers/WorldPackDrawer.tsx").then((m) => ({ default: m.WorldPackDrawer })));
+const LorebookDrawer = lazy(() => import("./components/drawers/LorebookDrawer.tsx").then((m) => ({ default: m.LorebookDrawer })));
+const SettingsModal = lazy(() => import("./components/drawers/SettingsModal.tsx").then((m) => ({ default: m.SettingsModal })));
+
+function LoadingNotice() {
+  return (
+    <div role="status" className="fixed bottom-5 right-5 z-[200] bg-black/80 px-4 py-2 text-sm text-white">
+      Loading?
+    </div>
+  );
+}
+
 export function App() {
+  const revision = useRef(0);
+  const [loading, setLoading] = useState(false);
+
   const [scene, updateScene] = useState<RoamSceneState | null>(null);
   const setScene = useCallback((next: RoamSceneState) => {
-    warmScene(next);
+    revision.current++;
+    void warmScene(next);
     updateScene(next);
   }, []);
   const [activeNpc, setActiveNpc] = useState<PresentNpc | null>(null);
@@ -54,6 +68,7 @@ export function App() {
   const [error, setError] = useState<string | null>(null);
 
   const fetchScene = useCallback(async () => {
+    const ticket = ++revision.current;
     try {
       const start = performance.now();
       const ready = initializeAssets();
@@ -62,9 +77,11 @@ export function App() {
       const data = (await res.json()) as RoamSceneState;
       measure("scene-api", start);
       await ready;
+      if (ticket !== revision.current) return;
       setScene(data);
       setError(null);
     } catch (err) {
+      if (ticket !== revision.current) return;
       setError(err instanceof Error ? err.message : "Failed to connect to server");
     }
   }, [setScene]);
@@ -86,7 +103,45 @@ export function App() {
       .catch(() => {});
   }, [fetchScene]);
 
+  const transitionScene = useCallback(async (
+    next: RoamSceneState, ticket: number, after: () => void
+  ) => {
+    if (ticket !== revision.current) return;
+    assets.cancelSpeculation();
+    let timeout: number | undefined;
+    try {
+      await Promise.race([
+        warmScene(next),
+        new Promise<void>((resolve) => { timeout = window.setTimeout(resolve, 1500); }),
+      ]);
+    } finally {
+      window.clearTimeout(timeout);
+    }
+    const commit = () => {
+      if (ticket !== revision.current) return;
+      updateScene(next);
+      after();
+    };
+    if (ticket !== revision.current) return;
+    if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const transition = document.startViewTransition(() => flushSync(commit));
+      await transition.updateCallbackDone;
+    } else {
+      commit();
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!busy) {
+      setLoading(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setLoading(true), 250);
+    return () => window.clearTimeout(timer);
+  }, [busy]);
+
   async function postWorldAction(url: string, body?: Record<string, unknown>) {
+    const ticket = ++revision.current;
     setBusy(true);
     try {
       const res = await fetch(url, {
@@ -99,10 +154,18 @@ export function App() {
         throw new Error(errBody?.error ?? `Request failed (${res.status})`);
       }
       const nextScene = (await res.json()) as RoamSceneState;
-      setScene(nextScene);
-      setActiveNpc(null);
-      setActiveCall(null);
-      setError(null);
+      const finish = () => {
+        setActiveNpc(null);
+        setActiveCall(null);
+        setError(null);
+      };
+      if (ticket !== revision.current) return;
+      if (nextScene.location.id !== scene?.location.id) {
+        await transitionScene(nextScene, ticket, finish);
+      } else {
+        setScene(nextScene);
+        finish();
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Action failed");
     } finally {
@@ -116,6 +179,7 @@ export function App() {
 
   const handleAcceptMoveInVN = useCallback(
     async (targetLocationId: string, companionCharacterIds: string[]) => {
+      const ticket = ++revision.current;
       setBusy(true);
       try {
         const res = await fetch("/api/world/move", {
@@ -133,23 +197,24 @@ export function App() {
           throw new Error(errBody?.error ?? `Move failed (${res.status})`);
         }
         const nextScene = (await res.json()) as RoamSceneState;
-        setScene(nextScene);
-        const primaryId = companionCharacterIds[0];
-        const updatedNpc = nextScene.presentNpcs.find(
-          (n) => n.characterId === primaryId
-        );
-        if (updatedNpc) {
-          setActiveNpc(updatedNpc);
-        }
-        setActiveCall(null);
-        setError(null);
+        await transitionScene(nextScene, ticket, () => {
+          const primaryId = companionCharacterIds[0];
+          const updatedNpc = nextScene.presentNpcs.find(
+            (n) => n.characterId === primaryId
+          );
+          if (updatedNpc) {
+            setActiveNpc(updatedNpc);
+          }
+          setActiveCall(null);
+          setError(null);
+        });
       } catch (err) {
         setError(err instanceof Error ? err.message : "Failed to move");
       } finally {
         setBusy(false);
       }
     },
-    []
+    [transitionScene]
   );
 
   const handleCallCharacter = useCallback(
@@ -371,6 +436,7 @@ export function App() {
 
   return (
     <div className="relative h-[100dvh] w-screen overflow-hidden bg-[#0a0c10] text-neutral-100">
+      {busy && loading && <LoadingNotice />}
       <FloatingHud
         clock={scene?.clock ?? null}
         locationName={scene?.location.name}
@@ -442,16 +508,20 @@ export function App() {
         </div>
       )}
 
-      <SettingsModal
-        open={settingsOpen}
-        onClose={() => setSettingsOpen(false)}
-        onOpenPresets={() => setPresetOpen(true)}
-        onOpenEditors={() => setEditorsOpen(true)}
-        onOpenSaves={() => setSavesOpen(true)}
-        onOpenPacks={() => setPacksOpen(true)}
-        onOpenLorebooks={() => setLorebooksOpen(true)}
-        onRoamingModeChanged={fetchScene}
-      />
+      {settingsOpen && (
+        <Suspense fallback={<LoadingNotice />}>
+          <SettingsModal
+            open={settingsOpen}
+            onClose={() => setSettingsOpen(false)}
+            onOpenPresets={() => setPresetOpen(true)}
+            onOpenEditors={() => setEditorsOpen(true)}
+            onOpenSaves={() => setSavesOpen(true)}
+            onOpenPacks={() => setPacksOpen(true)}
+            onOpenLorebooks={() => setLorebooksOpen(true)}
+            onRoamingModeChanged={fetchScene}
+          />
+        </Suspense>
+      )}
 
       <CharacterTrackerModal
         open={trackerOpen}
@@ -487,7 +557,11 @@ export function App() {
         onSceneChanged={fetchScene}
       />
 
-      <PresetEditor open={presetOpen} onClose={() => setPresetOpen(false)} />
+      {presetOpen && (
+        <Suspense fallback={<LoadingNotice />}>
+          <PresetEditor open={presetOpen} onClose={() => setPresetOpen(false)} />
+        </Suspense>
+      )}
       <SaveDrawer
         open={savesOpen}
         locations={scene?.allLocations ?? []}
@@ -497,20 +571,32 @@ export function App() {
           setActiveNpc(null);
         }}
       />
-      <ContentEditor
-        open={editorsOpen}
-        onClose={() => setEditorsOpen(false)}
-        onDataChanged={refreshContent}
-      />
-      <WorldPackDrawer
-        open={packsOpen}
-        onClose={() => setPacksOpen(false)}
-        onImported={refreshContent}
-      />
-      <LorebookDrawer
-        open={lorebooksOpen}
-        onClose={() => setLorebooksOpen(false)}
-      />
+      {editorsOpen && (
+        <Suspense fallback={<LoadingNotice />}>
+          <ContentEditor
+            open={editorsOpen}
+            onClose={() => setEditorsOpen(false)}
+            onDataChanged={refreshContent}
+          />
+        </Suspense>
+      )}
+      {packsOpen && (
+        <Suspense fallback={<LoadingNotice />}>
+          <WorldPackDrawer
+            open={packsOpen}
+            onClose={() => setPacksOpen(false)}
+            onImported={refreshContent}
+          />
+        </Suspense>
+      )}
+      {lorebooksOpen && (
+        <Suspense fallback={<LoadingNotice />}>
+          <LorebookDrawer
+            open={lorebooksOpen}
+            onClose={() => setLorebooksOpen(false)}
+          />
+        </Suspense>
+      )}
 
       {scene && (
         <ScenarioModal

@@ -46,3 +46,9 @@ decode, the first three new faces took 94, 89, and 107 ms before preloading
 and 7, 6, and 2 ms with queued preloading. Both runs reused previously seen
 faces in 1–3 ms. This single synthetic run excludes AI response time and
 does not predict performance for a full world pack.
+
+## Navigation and dialogue
+
+Map travel and dialogue moves keep the current scene visible while destination images decode. The loading indicator appears after 250 ms. Preparation stops waiting after 1.5 seconds. Browsers with View Transitions use a crossfade unless reduced motion is enabled. Queued speculative loads are dropped on travel. Active downloads can finish. The decoded cache keeps at most four backgrounds on desktop and two on narrow or coarse-pointer devices.
+
+Use the React Profiler to check that character reveals update only `DialogueText` until the beat finishes. Check click-to-reveal, keyboard advance, and resumed dialogue with Thai text.

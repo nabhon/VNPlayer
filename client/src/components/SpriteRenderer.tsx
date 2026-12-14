@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { memo, useLayoutEffect, useRef, useState } from "react";
 import type { BaseKey, FaceKey } from "@vnplayer/shared";
 import { useAssetUrl } from "../hooks/useAssetPreloader.ts";
 import { assets, measure, spriteUrls } from "../services/assetManager.ts";
@@ -14,7 +14,7 @@ export interface SpriteRendererProps {
   animateOnChange?: boolean;
 }
 
-export function SpriteRenderer({
+export const SpriteRenderer = memo(function SpriteRenderer({
   characterId,
   availableBases,
   availableFaces,
@@ -107,7 +107,7 @@ export function SpriteRenderer({
   return (
     <div
       ref={containerRef}
-      className={`relative select-none pointer-events-none will-change-transform ${className}`}
+      className={`relative select-none pointer-events-none ${className}`}
       data-resolved-base={resolvedBase}
       data-resolved-face={resolvedFace}
     >
@@ -129,4 +129,4 @@ export function SpriteRenderer({
       )}
     </div>
   );
-}
+});
