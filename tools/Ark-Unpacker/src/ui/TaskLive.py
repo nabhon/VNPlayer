@@ -58,7 +58,7 @@ class TaskLiveView:
 
     def __init__(
         self,
-        title: str = "运行中",
+        title: str = "Running",
         *,
         refresh_rate: float = 0.1,
         detail_fields: Sequence[TaskDetailField] | None = None,

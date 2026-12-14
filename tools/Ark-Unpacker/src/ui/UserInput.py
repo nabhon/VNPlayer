@@ -35,7 +35,7 @@ class UserInput:
             try:
                 value = UserInput._CLI.console.input(Text("» ", style="bold green")).strip()
             except EOFError:
-                UserInput._CLI.console.print("  已取消任务", style="bold yellow")
+                UserInput._CLI.console.print("  Task canceled", style="bold yellow")
                 raise InterruptedError("User cancelled")
             if not value and default is not None:
                 return str(default)
@@ -46,7 +46,7 @@ class UserInput:
                 allowed = [choice.lower() for choice in normalized_choices]
             if allowed is not None and candidate not in allowed:
                 assert normalized_choices is not None
-                UserInput._CLI.console.print("  提供的输入必须在可选项中", style="bold yellow")
+                UserInput._CLI.console.print("  Input must be one of the available options", style="bold yellow")
                 continue
             return candidate if (allowed is not None and not case_sensitive) else value
 
@@ -68,9 +68,9 @@ class UserInput:
             if prompt:
                 UserInput._CLI.console.print(Text(prompt, style="bold white"))
             if input_choices:
-                UserInput._CLI.console.print(f"  可选项：{input_choices}", style="dim", markup=False, highlight=False)
+                UserInput._CLI.console.print(f"  Options: {input_choices}", style="dim", markup=False, highlight=False)
             if input_default not in (None, ""):
-                UserInput._CLI.console.print(f"  默认值：{input_default}", style="dim", markup=False, highlight=False)
+                UserInput._CLI.console.print(f"  Default: {input_default}", style="dim", markup=False, highlight=False)
             if input_hint:
                 for line in input_hint.splitlines():
                     text = line.strip()
@@ -78,7 +78,7 @@ class UserInput:
                         UserInput._CLI.console.print(f"  {text}", style="dim", markup=False, highlight=False)
             if normalized_error:
                 UserInput._CLI.console.print(
-                    f"  注意：{normalized_error}",
+                    f"  Notice: {normalized_error}",
                     style="bold red",
                     markup=False,
                     highlight=False,
@@ -122,8 +122,8 @@ class UserInput:
             lines.extend([line.strip() for line in note.splitlines() if line.strip()])
         if not lite:
             if not lines:
-                lines.append("请直接输入并按 Enter 提交")
-            lines.append(f"输入快捷键 {UserInput.EOF_TRIGGER} 可取消")
+                lines.append("Type your value and press Enter to submit")
+            lines.append(f"Press {UserInput.EOF_TRIGGER} to cancel")
         return "\n".join(lines)
 
     @staticmethod
@@ -139,7 +139,7 @@ class UserInput:
         *,
         title: str | None = None,
         rows: Sequence[tuple[str, object]] | None = None,
-        input_label: str = "请输入",
+        input_label: str = "Input",
         note: str | None = None,
         default: str | None = None,
     ) -> str:
@@ -165,7 +165,7 @@ class UserInput:
         *,
         title: str | None = None,
         rows: Sequence[tuple[str, object]] | None = None,
-        prompt: str = "请选择一个选项",
+        prompt: str = "Select an option",
         note: str | None = None,
         default: str | None = None,
     ) -> str:
@@ -178,7 +178,7 @@ class UserInput:
             prompt,
             rows=rows,
             note=None,
-            input_label="请选择",
+            input_label="Select",
             input_choices=", ".join(choices),
             input_default=str(default) if default not in (None, "") else None,
             input_hint=input_hint,
@@ -195,11 +195,11 @@ class UserInput:
         *,
         title: str | None = None,
         rows: Sequence[tuple[str, object]] | None = None,
-        prompt: str = "路径",
+        prompt: str = "Path",
         note: str | None = None,
     ) -> str:
         error: str | None = None
-        note_text = note or "支持相对路径"
+        note_text = note or "Relative paths supported"
         while True:
             input_hint = UserInput._compose_input_hint(UserInput._compose_note(note_text), lite=(title is None))
             ask_prompt = UserInput._show_prompt_page(
@@ -208,16 +208,16 @@ class UserInput:
                 rows=rows,
                 note=None,
                 error=error,
-                input_label="请输入",
+                input_label="Input",
                 input_hint=input_hint,
             )
             uin = UserInput._preprocess_path_input(UserInput._ask_text(ask_prompt, inline_prompt=(title is None)))
             if not uin:
-                error = UserInput._show_validation_error(title, "路径不能为空。")
+                error = UserInput._show_validation_error(title, "Path cannot be empty.")
                 continue
             norm_path = osp.normpath(uin)
             if not osp.exists(norm_path):
-                error = UserInput._show_validation_error(title, "输入的路径不存在。")
+                error = UserInput._show_validation_error(title, "Entered path does not exist.")
                 continue
             return osp.abspath(norm_path)
 
@@ -227,11 +227,11 @@ class UserInput:
         default_generator: Callable[[], str] | None = None,
         title: str | None = None,
         rows: Sequence[tuple[str, object]] | None = None,
-        prompt: str = "输出路径",
+        prompt: str = "Output path",
         note: str | None = None,
     ) -> str:
         error: str | None = None
-        note_text = note or ("支持相对路径" + ("，留空表示自动创建" if default_generator else ""))
+        note_text = note or ("Relative paths supported" + (", leave blank to auto-create" if default_generator else ""))
         while True:
             input_hint = UserInput._compose_input_hint(UserInput._compose_note(note_text), lite=(title is None))
             ask_prompt = UserInput._show_prompt_page(
@@ -240,33 +240,33 @@ class UserInput:
                 rows=rows,
                 note=None,
                 error=error,
-                input_label="请输入",
+                input_label="Input",
                 input_hint=input_hint,
             )
             uin = UserInput._preprocess_path_input(UserInput._ask_text(ask_prompt, inline_prompt=(title is None)))
             if not uin:
                 if default_generator is not None:
                     return osp.abspath(default_generator())
-                error = UserInput._show_validation_error(title, "路径不能为空。")
+                error = UserInput._show_validation_error(title, "Path cannot be empty.")
                 continue
 
             norm_path = osp.normpath(uin)
             if len(norm_path) > 4096:
-                error = UserInput._show_validation_error(title, "路径长度太长。")
+                error = UserInput._show_validation_error(title, "Path is too long.")
                 continue
             if _ILLEGAL_PATH_CHARS.search(norm_path):
-                error = UserInput._show_validation_error(title, "路径不能包含非法字符。")
+                error = UserInput._show_validation_error(title, "Path contains invalid characters.")
                 continue
 
             abs_path = osp.abspath(norm_path)
             shortened = try_shorten_path(abs_path)
             if shortened != abs_path:
                 use_shortened = UserInput.request_yes_or_no(
-                    "检测到路径较长，是否改用推荐路径？",
+                    "Long path detected. Use recommended shorter path instead?",
                     default=True,
                     title=title,
-                    rows=(list(rows) if rows else []) + [("当前路径", abs_path), ("推荐路径", shortened)],
-                    note="默认接受推荐路径",
+                    rows=(list(rows) if rows else []) + [("Current path", abs_path), ("Recommended path", shortened)],
+                    note="Recommended path is accepted by default",
                 )
                 if use_shortened:
                     return osp.abspath(shortened)
@@ -288,8 +288,8 @@ class UserInput:
             prompt,
             rows=rows,
             note=None,
-            input_label="请确认",
-            input_choices=f"y / n（默认 {default_text}）",
+            input_label="Confirm",
+            input_choices=f"y / n (default: {default_text})",
             input_hint=input_hint,
         )
         answer = UserInput._ask_text(
@@ -303,11 +303,11 @@ class UserInput:
 
     @staticmethod
     def press_enter_to_exit() -> None:
-        UserInput.request("按 Enter 退出...", default="", note=None)
+        UserInput.request("Press Enter to exit...", default="", note=None)
 
     @staticmethod
     def press_enter_to_continue() -> None:
-        UserInput.request("按 Enter 继续...", default="", note=None)
+        UserInput.request("Press Enter to continue...", default="", note=None)
 
 
 class ParamInputSession:
@@ -337,7 +337,7 @@ class ParamInputSession:
         self,
         prompt: str,
         *,
-        input_label: str = "请输入",
+        input_label: str = "Input",
         note: str | None = None,
         default: str | None = None,
     ) -> str:
@@ -404,7 +404,7 @@ class ParamInputSession:
 
     def confirm_start(self) -> None:
         self.request(
-            "请按 Enter 以开始！",
+            "Press Enter to start!",
             default="",
-            input_label="已就绪",
+            input_label="Ready",
         )

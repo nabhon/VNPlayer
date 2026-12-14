@@ -12,8 +12,8 @@ from rich.table import Table
 from rich.text import Text
 
 _MENU_FOOTER_LINES = (
-    "项目仓库和帮助文档: https://github.com/isHarryh/Ark-Unpacker",
-    "Tip: 输入快捷键 Ctrl+Z 可以取消任务；按下 Enter 以提交输入的内容。",
+    "Repository & Docs: https://github.com/isHarryh/Ark-Unpacker",
+    "Tip: Press Ctrl+Z to cancel a task; press Enter to submit.",
 )
 
 
@@ -131,9 +131,9 @@ class RichCLI:
         normalized_error = error.rstrip("。").strip() if error else None
         hint_lines: list[str] = []
         if input_choices:
-            hint_lines.append(f"可选项：{input_choices}")
+            hint_lines.append(f"Options: {input_choices}")
         if input_default not in (None, ""):
-            hint_lines.append(f"默认值：{input_default}")
+            hint_lines.append(f"Default: {input_default}")
         if effective_input_hint:
             hint_lines.extend(line for line in effective_input_hint.splitlines() if line)
 
@@ -143,31 +143,31 @@ class RichCLI:
                 table.add_row(key, str(value))
             body.append(table)
         elif effective_input_prompt:
-            body.append(Text("请按照下方的提示来输入任务参数", style="dim"))
+            body.append(Text("Enter task parameters as prompted below", style="dim"))
 
         if effective_input_prompt:
             body.append(Rule(style="dim cyan"))
             input_table = Table.grid(expand=False, padding=(0, 1))
             input_table.add_column(style="bold cyan", justify="right", no_wrap=True, width=8)
             input_table.add_column(style="white", justify="left")
-            input_table.add_row(input_label or "请输入", Text(effective_input_prompt, style="bold white"))
+            input_table.add_row(input_label or "Input", Text(effective_input_prompt, style="bold white"))
             if hint_lines:
                 input_table.add_row("", Text("\n".join(hint_lines), style="dim"))
             if normalized_error:
-                input_table.add_row("注意", Text(normalized_error, style="bold red"))
+                input_table.add_row("Notice", Text(normalized_error, style="bold red"))
             body.append(input_table)
         else:
             if hint_lines:
                 hint_table = Table.grid(expand=False, padding=(0, 1))
                 hint_table.add_column(style="bold cyan", justify="right", no_wrap=True, width=8)
                 hint_table.add_column(style="white", justify="left")
-                hint_table.add_row("提示", Text("\n".join(hint_lines), style="dim"))
+                hint_table.add_row("Hint", Text("\n".join(hint_lines), style="dim"))
                 body.append(hint_table)
             if normalized_error:
                 error_table = Table.grid(expand=False, padding=(0, 1))
                 error_table.add_column(style="bold cyan", justify="right", no_wrap=True, width=8)
                 error_table.add_column(style="white", justify="left")
-                error_table.add_row("注意", Text(normalized_error, style="bold red"))
+                error_table.add_row("Notice", Text(normalized_error, style="bold red"))
                 body.append(error_table)
         if not body:
             body.append(Text(""))
@@ -239,7 +239,7 @@ class RichCLI:
 
     @staticmethod
     def format_path_state(path: str, exists: bool) -> str:
-        state = "可用" if exists else "缺失"
+        state = "Ready" if exists else "Missing"
         return f"{state}  {path}"
 
     @staticmethod
