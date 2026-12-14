@@ -1,0 +1,338 @@
+{
+  "id": "doctor_quarters",
+  "name": "Doctor's Quarters",
+  "description": "The Doctor's personal residential quarters aboard Rhodes Island. Neatly arranged with a bed, reading desk, and personal terminal, it is a quiet retreat for resting between exhausting command shifts.",
+  "background": "doctor_quarters.png",
+  "sector": "RESIDENTIAL & MEDICAL",
+  "connectedLocationIds": [
+    "dorm_corridor"
+  ],
+  "travelMinutes": 5,
+  "isRestLocation": true,
+  "slots": [
+    {
+      "id": "slot_1",
+      "xPercent": 25,
+      "yPercent": 66,
+      "scale": 0.84,
+      "zIndex": 2
+    },
+    {
+      "id": "slot_2",
+      "xPercent": 50,
+      "yPercent": 72,
+      "scale": 1,
+      "zIndex": 5
+    },
+    {
+      "id": "slot_3",
+      "xPercent": 75,
+      "yPercent": 65,
+      "scale": 0.82,
+      "zIndex": 1
+    }
+  ],
+  "scene3d": {
+    "style": "indoor",
+    "floorTexture": "/assets/locations/doctor_quarters/props/TX_s2_floor_01.png",
+    "props": [
+      {
+        "id": "bed_1",
+        "scale": 34,
+        "rotY": 3.1416,
+        "x": -3.5,
+        "z": -4,
+        "objUrl": "/assets/locations/doctor_quarters/props/furni_s1_bed_01.obj",
+        "textureUrl": "/assets/locations/doctor_quarters/props/TX_IKEAbw_IKEA_furni_01.png"
+      },
+      {
+        "id": "night_2",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": -2.2,
+        "z": -4.8,
+        "objUrl": "/assets/locations/doctor_quarters/props/furni_office_storageBox_01.obj",
+        "textureUrl": "/assets/locations/doctor_quarters/props/TX_office_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/doctor_quarters/props/furni_office_storageBox_02.obj",
+            "textureUrl": "/assets/locations/doctor_quarters/props/TX_office_furni_03.png",
+            "cutout": true
+          },
+          {
+            "objUrl": "/assets/locations/doctor_quarters/props/furni_office_storageBox_03.obj",
+            "textureUrl": "/assets/locations/doctor_quarters/props/TX_office_furni_02.png"
+          }
+        ]
+      },
+      {
+        "id": "desk_3",
+        "scale": 34,
+        "rotY": -1.5708,
+        "x": -4.6,
+        "z": 1,
+        "objUrl": "/assets/locations/doctor_quarters/props/furni_s1_comdesk_01.obj",
+        "textureUrl": "/assets/locations/doctor_quarters/props/TX_IKEAbw_IKEA_furni_01.png"
+      },
+      {
+        "id": "chair_4",
+        "scale": 0.34,
+        "rotY": 1.5708,
+        "x": -3.4,
+        "z": 1,
+        "objUrl": "/assets/locations/doctor_quarters/props/furni_kaltsroom_chair_01.obj",
+        "textureUrl": "/assets/locations/doctor_quarters/props/TX_kaltsroom_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/doctor_quarters/props/furni_kaltsroom_chair_02.obj",
+            "textureUrl": "/assets/locations/doctor_quarters/props/TX_kaltsroom_furni_01.png"
+          }
+        ]
+      },
+      {
+        "id": "console_5",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 3,
+        "z": -4.5,
+        "objUrl": "/assets/locations/doctor_quarters/props/furni_BSsafehouse_workbench_01.obj",
+        "textureUrl": "/assets/locations/doctor_quarters/props/TX_BSsafehouse_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/doctor_quarters/props/furni_BSsafehouse_workbench_02.obj",
+            "textureUrl": "/assets/locations/doctor_quarters/props/TX_BSsafehouse_furni_02.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "books_6",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 0,
+        "z": -4.9,
+        "objUrl": "/assets/locations/doctor_quarters/props/furniM_basicRoom_cupboard_02.obj",
+        "textureUrl": "/assets/locations/doctor_quarters/props/TX_basicRoom_furniM_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/doctor_quarters/props/furniM_basicRoom_cupboard_03.obj",
+            "textureUrl": "/assets/locations/doctor_quarters/props/TX_basicRoom_furniM_01.png"
+          }
+        ]
+      },
+      {
+        "id": "rug_7",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": -2.5,
+        "z": -1,
+        "y": 0.01,
+        "objUrl": "/assets/locations/doctor_quarters/props/furni_kaltsroom_carpet_01.obj",
+        "textureUrl": "/assets/locations/doctor_quarters/props/TX_kaltsroom_furni_02.png",
+        "matrix": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.01,
+          0.0,
+          1.0
+        ],
+        "cutout": true
+      },
+      {
+        "id": "sofa_8",
+        "scale": 0.34,
+        "rotY": 1.5708,
+        "x": 3.8,
+        "z": 0.3,
+        "objUrl": "/assets/locations/doctor_quarters/props/furniM_basicRoom_sofa_01.obj",
+        "textureUrl": "/assets/locations/doctor_quarters/props/TX_basicRoom_furniM_01.png"
+      },
+      {
+        "id": "coffee_9",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": 2.1,
+        "z": 0.3,
+        "objUrl": "/assets/locations/doctor_quarters/props/furniM_basicRoom_teatable_01.obj",
+        "textureUrl": "/assets/locations/doctor_quarters/props/TX_basicRoom_furniM_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/doctor_quarters/props/furniM_basicRoom_teatable_02.obj",
+            "textureUrl": "/assets/locations/doctor_quarters/props/TX_basicRoom_furniM_01.png"
+          }
+        ]
+      },
+      {
+        "id": "rug_10",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": 3,
+        "z": 0.3,
+        "y": 0.01,
+        "objUrl": "/assets/locations/doctor_quarters/props/furni_kaltsroom_carpet_01.obj",
+        "textureUrl": "/assets/locations/doctor_quarters/props/TX_kaltsroom_furni_02.png",
+        "matrix": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.01,
+          0.0,
+          1.0
+        ],
+        "cutout": true
+      },
+      {
+        "id": "plant_11",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 4,
+        "z": -2,
+        "objUrl": "/assets/locations/doctor_quarters/props/furniM_basicRoom_plant_02.obj",
+        "textureUrl": "/assets/locations/doctor_quarters/props/TX_basicRoom_furniM_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/doctor_quarters/props/furniM_basicRoom_plant_03.obj",
+            "textureUrl": "/assets/locations/doctor_quarters/props/TX_basicRoom_furniM_01.png"
+          },
+          {
+            "objUrl": "/assets/locations/doctor_quarters/props/furniM_basicRoom_plant_04.obj",
+            "textureUrl": "/assets/locations/doctor_quarters/props/TX_basicRoom_furniM_02.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "night_12",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": -4.7,
+        "z": -4.8,
+        "objUrl": "/assets/locations/doctor_quarters/props/furni_office_storageBox_01.obj",
+        "textureUrl": "/assets/locations/doctor_quarters/props/TX_office_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/doctor_quarters/props/furni_office_storageBox_02.obj",
+            "textureUrl": "/assets/locations/doctor_quarters/props/TX_office_furni_03.png",
+            "cutout": true
+          },
+          {
+            "objUrl": "/assets/locations/doctor_quarters/props/furni_office_storageBox_03.obj",
+            "textureUrl": "/assets/locations/doctor_quarters/props/TX_office_furni_02.png"
+          }
+        ]
+      },
+      {
+        "id": "water_13",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": -4.6,
+        "z": 3,
+        "objUrl": "/assets/locations/doctor_quarters/props/furni_office_waterDispenser_01.obj",
+        "textureUrl": "/assets/locations/doctor_quarters/props/TX_office_furni_01.png"
+      }
+    ],
+    "waypoints": [
+      {
+        "id": "wp_chair_4_0",
+        "anim": "Sit",
+        "y": 0.3,
+        "x": -3.68,
+        "z": 1.0,
+        "facing": -1
+      },
+      {
+        "id": "wp_sofa_8_0",
+        "anim": "Sit",
+        "y": 0.3,
+        "x": 3.36,
+        "z": 0.9,
+        "facing": -1
+      },
+      {
+        "id": "wp_sofa_8_1",
+        "anim": "Sit",
+        "y": 0.3,
+        "x": 3.36,
+        "z": -0.3,
+        "facing": -1
+      },
+      {
+        "id": "wp_floor_3",
+        "x": 0,
+        "z": 0,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_4",
+        "x": -2,
+        "z": 2,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_5",
+        "x": 2,
+        "z": -2,
+        "facing": -1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_6",
+        "x": 0,
+        "z": 3.5,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_7",
+        "x": 3,
+        "z": 2,
+        "facing": -1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_8",
+        "x": -2,
+        "z": -2,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_9",
+        "x": 0,
+        "z": -3.5,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_10",
+        "x": -3,
+        "z": 0,
+        "facing": 1,
+        "anim": "Relax"
+      }
+    ]
+  }
+}

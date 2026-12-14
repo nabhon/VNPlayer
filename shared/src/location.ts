@@ -6,10 +6,18 @@ export interface AnchorSlot {
   zIndex: number;
 }
 
-export interface Location3DProp {
-  id: string;
+export interface Location3DMesh {
   objUrl: string;
   textureUrl: string;
+  /** Column-major local transform from the extracted prefab. */
+  matrix?: number[];
+  cutout?: boolean;
+}
+
+export interface Location3DProp extends Location3DMesh {
+  id: string;
+  /** Additional meshes sharing the primary mesh's pivot and collision box. */
+  parts?: Location3DMesh[];
   x: number;
   y?: number;
   z: number;

@@ -1,6 +1,7 @@
+import { roomFloor } from "../renderer3d/roomFloor";
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
-import { OBJLoader } from "three/examples/jsm/loaders/OBJLoader.js";
+import { furnitureLoader } from "../renderer3d/furniture";
 import type { Location3DWaypoint, PresentNpc, RoamSceneState } from "@vnplayer/shared";
 import { SpineThreeMesh } from "../renderer3d/spineThreeMesh.ts";
 import { useAssetUrl } from "../hooks/useAssetPreloader.ts";
@@ -315,12 +316,10 @@ export function Roam3DStage({ scene, onSelectNpc }: Roam3DStageProps) {
           return;
         }
         tex.colorSpace = THREE.SRGBColorSpace;
-        tex.wrapS = THREE.RepeatWrapping;
-        tex.wrapT = THREE.RepeatWrapping;
-        tex.repeat.set(5, 5);
-        floorTopMat.map = tex;
+        const floor = roomFloor(tex, scene3d.floorTexture!);
+        floorTopMat.map = floor;
         floorTopMat.needsUpdate = true;
-        disposables.push(tex);
+        disposables.push(floor);
       });
     }
 
@@ -365,78 +364,42 @@ export function Roam3DStage({ scene, onSelectNpc }: Roam3DStageProps) {
 
     // --- Room Furniture Props (from location.scene3d.props) ---
     if (scene3d?.props && scene3d.props.length > 0) {
-      const objLoader = new OBJLoader();
-      const matCache = new Map<string, THREE.MeshStandardMaterial>();
-
-      const getPropMaterial = (textureUrl: string) => {
-        let mat = matCache.get(textureUrl);
-        if (!mat) {
-          const tex = texLoader.load(assetUrlRef.current(textureUrl), (t) => {
-            if (cancelled) {
-              t.dispose();
-              return;
-            }
-            t.colorSpace = THREE.SRGBColorSpace;
-          });
-          mat = new THREE.MeshStandardMaterial({
-            map: tex,
-            roughness: 0.78,
-            metalness: 0.08,
-          });
-          matCache.set(textureUrl, mat);
-          disposables.push(tex, mat);
-        }
-        return mat;
-      };
+      const contactPlane = new THREE.PlaneGeometry(1, 1);
+      const contactMaterial = new THREE.MeshBasicMaterial({
+        map: shadowTex, transparent: true, depthWrite: false,
+      });
+      disposables.push(contactPlane, contactMaterial);
+      const loadProp = furnitureLoader(path => assetUrlRef.current(path), resource => {
+        if (cancelled) resource.dispose();
+        else disposables.push(resource);
+      });
 
       for (const prop of scene3d.props) {
-        const mat = getPropMaterial(prop.textureUrl);
-        objLoader.load(
-          assetUrlRef.current(prop.objUrl),
-          (group) => {
-            if (cancelled) {
-              group.traverse((c) => {
-                if (c instanceof THREE.Mesh) c.geometry.dispose();
-              });
-              return;
-            }
-            group.traverse((c) => {
-              if (c instanceof THREE.Mesh) {
-                c.material = mat;
-                disposables.push(c.geometry);
-              }
+        loadProp(prop).then(pivot => {
+          if (cancelled) return;
+          threeScene.add(pivot);
+          // Register solid floor props as pathfinding obstacles (ignore flat carpets & high wall props)
+          const worldBox = new THREE.Box3().setFromObject(pivot);
+          const height = worldBox.max.y - worldBox.min.y;
+          if (height >= 0.08 && (prop.y ?? 0) < 0.6) {
+            const contact = new THREE.Mesh(contactPlane, contactMaterial);
+            contact.rotation.x = -Math.PI / 2;
+            contact.position.set(prop.x, 0.018, prop.z);
+            contact.scale.set(
+              Math.min(worldBox.max.x - worldBox.min.x + 0.9, SLAB_W - 2 * Math.abs(prop.x)),
+              Math.min(worldBox.max.z - worldBox.min.z + 0.9, SLAB_D - 2 * Math.abs(prop.z)), 1);
+            threeScene.add(contact);
+            const pad = 0.25;
+            obstacles.push({
+              minX: worldBox.min.x - pad,
+              maxX: worldBox.max.x + pad,
+              minZ: worldBox.min.z - pad,
+              maxZ: worldBox.max.z + pad,
             });
-            // Center XZ pivot at local origin and rest bottom on y = 0
-            const box = new THREE.Box3().setFromObject(group);
-            const center = new THREE.Vector3();
-            box.getCenter(center);
-            const pivot = new THREE.Group();
-            group.position.set(-center.x, -box.min.y, -center.z);
-            pivot.add(group);
-            pivot.scale.setScalar(prop.scale);
-            pivot.position.set(prop.x, prop.y ?? 0, prop.z);
-            if (prop.rotY) pivot.rotation.y = prop.rotY;
-            pivot.updateMatrixWorld(true);
-            threeScene.add(pivot);
-
-            // Register solid floor props as pathfinding obstacles (ignore flat carpets & high wall props)
-            const worldBox = new THREE.Box3().setFromObject(pivot);
-            const height = worldBox.max.y - worldBox.min.y;
-            if (height >= 0.08 && (prop.y ?? 0) < 0.6) {
-              const pad = 0.25;
-              obstacles.push({
-                minX: worldBox.min.x - pad,
-                maxX: worldBox.max.x + pad,
-                minZ: worldBox.min.z - pad,
-                maxZ: worldBox.max.z + pad,
-              });
-            }
-          },
-          undefined,
-          () => {
-            // Ignore missing prop
           }
-        );
+        }).catch(error => {
+          if (!cancelled) console.warn("Failed to load furniture", prop.id, error);
+        });
       }
     }
 

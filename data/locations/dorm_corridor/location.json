@@ -1,0 +1,244 @@
+{
+  "id": "dorm_corridor",
+  "name": "Residential Corridor",
+  "description": "A calm, softly lit residential wing corridor lined with operator quarters, medical ward entrances, and quiet rest alcoves. Footsteps echo softly here compared to the busier operational decks.",
+  "background": "dorm_corridor.png",
+  "sector": "RESIDENTIAL & MEDICAL",
+  "connectedLocationIds": [
+    "main_corridor",
+    "living_room",
+    "doctor_quarters",
+    "medical_center",
+    "greenhouse"
+  ],
+  "travelMinutes": 5,
+  "slots": [
+    {
+      "id": "slot_1",
+      "xPercent": 39,
+      "yPercent": 50,
+      "scale": 0.35,
+      "zIndex": 2
+    },
+    {
+      "id": "slot_2",
+      "xPercent": 21,
+      "yPercent": 56,
+      "scale": 1.25,
+      "zIndex": 5
+    },
+    {
+      "id": "slot_3",
+      "xPercent": 87,
+      "yPercent": 53,
+      "scale": 1.55,
+      "zIndex": 1
+    }
+  ],
+  "scene3d": {
+    "style": "indoor",
+    "floorTexture": "/assets/locations/dorm_corridor/props/TX_shuttle_floor_01.png",
+    "props": [
+      {
+        "id": "sofa_1",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": -4.8,
+        "z": -2,
+        "objUrl": "/assets/locations/dorm_corridor/props/furni_shuttle_bench_01.obj",
+        "textureUrl": "/assets/locations/dorm_corridor/props/TX_shuttle_furni_01.png"
+      },
+      {
+        "id": "water_2",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": -4.7,
+        "z": 0.2,
+        "objUrl": "/assets/locations/dorm_corridor/props/furni_arcadeHall_vendingMachine01.obj",
+        "textureUrl": "/assets/locations/dorm_corridor/props/TX_arcadeHall_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/dorm_corridor/props/furni_arcadeHall_vendingMachine02.obj",
+            "textureUrl": "/assets/locations/dorm_corridor/props/TX_arcadeHall_furni_03.png"
+          },
+          {
+            "objUrl": "/assets/locations/dorm_corridor/props/furni_arcadeHall_vendingMachine03.obj",
+            "textureUrl": "/assets/locations/dorm_corridor/props/TX_arcadeHall_furni_02.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "sofa_3",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": -4.8,
+        "z": 2.5,
+        "objUrl": "/assets/locations/dorm_corridor/props/furni_shuttle_bench_01.obj",
+        "textureUrl": "/assets/locations/dorm_corridor/props/TX_shuttle_furni_01.png"
+      },
+      {
+        "id": "console_4",
+        "scale": 0.34,
+        "rotY": 1.5708,
+        "x": 4,
+        "z": -3,
+        "objUrl": "/assets/locations/dorm_corridor/props/furni_shuttle_console_01.obj",
+        "textureUrl": "/assets/locations/dorm_corridor/props/TX_shuttle_furni_01.png"
+      },
+      {
+        "id": "rack_5",
+        "scale": 0.34,
+        "rotY": 1.5708,
+        "x": 4,
+        "z": -0.8,
+        "objUrl": "/assets/locations/dorm_corridor/props/furni_shuttle_metercabinet_01.obj",
+        "textureUrl": "/assets/locations/dorm_corridor/props/TX_shuttle_furni_01.png"
+      },
+      {
+        "id": "rack_6",
+        "scale": 0.34,
+        "rotY": 1.5708,
+        "x": 4,
+        "z": 1.3,
+        "objUrl": "/assets/locations/dorm_corridor/props/furni_shuttle_metercabinet_01.obj",
+        "textureUrl": "/assets/locations/dorm_corridor/props/TX_shuttle_furni_01.png"
+      },
+      {
+        "id": "crate_7",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 4,
+        "z": 3,
+        "objUrl": "/assets/locations/dorm_corridor/props/furni_shuttle_container_01.obj",
+        "textureUrl": "/assets/locations/dorm_corridor/props/TX_shuttle_furni_01.png"
+      },
+      {
+        "id": "crate_8",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 3,
+        "z": 3,
+        "objUrl": "/assets/locations/dorm_corridor/props/furni_Airship_decklocker_01.obj",
+        "textureUrl": "/assets/locations/dorm_corridor/props/TX_Airship_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/dorm_corridor/props/furni_Airship_decklocker_02.obj",
+            "textureUrl": "/assets/locations/dorm_corridor/props/TX_Airship_furni_02.png",
+            "cutout": true
+          },
+          {
+            "objUrl": "/assets/locations/dorm_corridor/props/furni_Airship_decklocker_03.obj",
+            "textureUrl": "/assets/locations/dorm_corridor/props/TX_Airship_furni_03.png"
+          }
+        ]
+      },
+      {
+        "id": "plant_9",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": -4.6,
+        "z": -4.3,
+        "objUrl": "/assets/locations/dorm_corridor/props/furni_laundry_plant_01.obj",
+        "textureUrl": "/assets/locations/dorm_corridor/props/TX_laundry_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/dorm_corridor/props/furni_laundry_plant_02.obj",
+            "textureUrl": "/assets/locations/dorm_corridor/props/TX_laundry_furni_02.png",
+            "cutout": true
+          }
+        ]
+      }
+    ],
+    "waypoints": [
+      {
+        "id": "wp_sofa_1_0",
+        "anim": "Sit",
+        "y": 0.3,
+        "x": -4.58,
+        "z": -2.59,
+        "facing": 1
+      },
+      {
+        "id": "wp_sofa_1_1",
+        "anim": "Sit",
+        "y": 0.3,
+        "x": -4.58,
+        "z": -1.41,
+        "facing": 1
+      },
+      {
+        "id": "wp_sofa_3_0",
+        "anim": "Sit",
+        "y": 0.3,
+        "x": -4.58,
+        "z": 1.91,
+        "facing": 1
+      },
+      {
+        "id": "wp_sofa_3_1",
+        "anim": "Sit",
+        "y": 0.3,
+        "x": -4.58,
+        "z": 3.09,
+        "facing": 1
+      },
+      {
+        "id": "wp_floor_4",
+        "x": 0,
+        "z": 0,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_5",
+        "x": -2,
+        "z": 2,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_6",
+        "x": 2,
+        "z": -2,
+        "facing": -1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_7",
+        "x": 0,
+        "z": 3.5,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_8",
+        "x": 3,
+        "z": 2,
+        "facing": -1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_9",
+        "x": -2,
+        "z": -2,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_10",
+        "x": 0,
+        "z": -3.5,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_11",
+        "x": -3,
+        "z": 0,
+        "facing": 1,
+        "anim": "Relax"
+      }
+    ]
+  }
+}

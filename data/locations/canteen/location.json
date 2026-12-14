@@ -1,0 +1,415 @@
+{
+  "id": "canteen",
+  "name": "Canteen",
+  "description": "Rhodes Island's spacious communal dining hall. Warm lighting, long tables, and the aroma of freshly prepared regional dishes from across Terra draw operators together for meals, coffee, and casual conversation.",
+  "background": "canteen.png",
+  "sector": "CENTRAL DECK",
+  "connectedLocationIds": [
+    "main_corridor"
+  ],
+  "travelMinutes": 5,
+  "slots": [
+    {
+      "id": "slot_1",
+      "xPercent": 49,
+      "yPercent": 41,
+      "scale": 0.45,
+      "zIndex": 2
+    },
+    {
+      "id": "slot_2",
+      "xPercent": 17,
+      "yPercent": 68,
+      "scale": 1.3,
+      "zIndex": 5
+    },
+    {
+      "id": "slot_3",
+      "xPercent": 90,
+      "yPercent": 45,
+      "scale": 0.5,
+      "zIndex": 1
+    },
+    {
+      "id": "slot_4",
+      "xPercent": 70,
+      "yPercent": 83,
+      "scale": 1.55,
+      "zIndex": 2
+    }
+  ],
+  "scene3d": {
+    "style": "indoor",
+    "floorTexture": "/assets/locations/canteen/props/TX_restaurant_floor_01.png",
+    "props": [
+      {
+        "id": "counter_1",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": -2,
+        "z": -4.8,
+        "objUrl": "/assets/locations/canteen/props/furni_rhodesKitchen_stove_01.obj",
+        "textureUrl": "/assets/locations/canteen/props/TX_rhodesKitchen_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/canteen/props/furni_rhodesKitchen_stove_02.obj",
+            "textureUrl": "/assets/locations/canteen/props/TX_rhodesKitchen_furni_01.png"
+          }
+        ]
+      },
+      {
+        "id": "water_2",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 2,
+        "z": -4.7,
+        "objUrl": "/assets/locations/canteen/props/furni_rhodesKitchen_fridge_01.obj",
+        "textureUrl": "/assets/locations/canteen/props/TX_rhodesKitchen_furni_01.png"
+      },
+      {
+        "id": "plant_3",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 4,
+        "z": -4.6,
+        "objUrl": "/assets/locations/canteen/props/furni_kitchen_pottedPlant_01.obj",
+        "textureUrl": "/assets/locations/canteen/props/TX_kitchen_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/canteen/props/furni_kitchen_pottedPlant_02.obj",
+            "textureUrl": "/assets/locations/canteen/props/TX_kitchen_furni_01.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "desk_4",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": -2.6,
+        "z": -1,
+        "objUrl": "/assets/locations/canteen/props/furni_rhodesKitchen_setTable_01.obj",
+        "textureUrl": "/assets/locations/canteen/props/TX_rhodesKitchen_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/canteen/props/furni_rhodesKitchen_setTable_02.obj",
+            "textureUrl": "/assets/locations/canteen/props/TX_rhodesKitchen_furni_01.png"
+          },
+          {
+            "objUrl": "/assets/locations/canteen/props/furni_rhodesKitchen_setTable_03.obj",
+            "textureUrl": "/assets/locations/canteen/props/TX_rhodesKitchen_furni_02.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "chair_5",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": -2.6,
+        "z": -2,
+        "objUrl": "/assets/locations/canteen/props/furni_rhodesKitchen_chair_01.obj",
+        "textureUrl": "/assets/locations/canteen/props/TX_rhodesKitchen_furni_01.png"
+      },
+      {
+        "id": "chair_6",
+        "scale": 0.34,
+        "rotY": 0,
+        "x": -2.6,
+        "z": 0,
+        "objUrl": "/assets/locations/canteen/props/furni_rhodesKitchen_chair_01.obj",
+        "textureUrl": "/assets/locations/canteen/props/TX_rhodesKitchen_furni_01.png"
+      },
+      {
+        "id": "desk_7",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 2.6,
+        "z": -1,
+        "objUrl": "/assets/locations/canteen/props/furni_rhodesKitchen_setTable_01.obj",
+        "textureUrl": "/assets/locations/canteen/props/TX_rhodesKitchen_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/canteen/props/furni_rhodesKitchen_setTable_02.obj",
+            "textureUrl": "/assets/locations/canteen/props/TX_rhodesKitchen_furni_01.png"
+          },
+          {
+            "objUrl": "/assets/locations/canteen/props/furni_rhodesKitchen_setTable_03.obj",
+            "textureUrl": "/assets/locations/canteen/props/TX_rhodesKitchen_furni_02.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "chair_8",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 2.6,
+        "z": -2,
+        "objUrl": "/assets/locations/canteen/props/furni_rhodesKitchen_chair_01.obj",
+        "textureUrl": "/assets/locations/canteen/props/TX_rhodesKitchen_furni_01.png"
+      },
+      {
+        "id": "chair_9",
+        "scale": 0.34,
+        "rotY": 0,
+        "x": 2.6,
+        "z": 0,
+        "objUrl": "/assets/locations/canteen/props/furni_rhodesKitchen_chair_01.obj",
+        "textureUrl": "/assets/locations/canteen/props/TX_rhodesKitchen_furni_01.png"
+      },
+      {
+        "id": "desk_10",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": -2.6,
+        "z": 2.6,
+        "objUrl": "/assets/locations/canteen/props/furni_rhodesKitchen_setTable_01.obj",
+        "textureUrl": "/assets/locations/canteen/props/TX_rhodesKitchen_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/canteen/props/furni_rhodesKitchen_setTable_02.obj",
+            "textureUrl": "/assets/locations/canteen/props/TX_rhodesKitchen_furni_01.png"
+          },
+          {
+            "objUrl": "/assets/locations/canteen/props/furni_rhodesKitchen_setTable_03.obj",
+            "textureUrl": "/assets/locations/canteen/props/TX_rhodesKitchen_furni_02.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "chair_11",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": -2.6,
+        "z": 1.6,
+        "objUrl": "/assets/locations/canteen/props/furni_rhodesKitchen_chair_01.obj",
+        "textureUrl": "/assets/locations/canteen/props/TX_rhodesKitchen_furni_01.png"
+      },
+      {
+        "id": "chair_12",
+        "scale": 0.34,
+        "rotY": 0,
+        "x": -2.6,
+        "z": 3.6,
+        "objUrl": "/assets/locations/canteen/props/furni_rhodesKitchen_chair_01.obj",
+        "textureUrl": "/assets/locations/canteen/props/TX_rhodesKitchen_furni_01.png"
+      },
+      {
+        "id": "desk_13",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 2.6,
+        "z": 2.6,
+        "objUrl": "/assets/locations/canteen/props/furni_rhodesKitchen_setTable_01.obj",
+        "textureUrl": "/assets/locations/canteen/props/TX_rhodesKitchen_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/canteen/props/furni_rhodesKitchen_setTable_02.obj",
+            "textureUrl": "/assets/locations/canteen/props/TX_rhodesKitchen_furni_01.png"
+          },
+          {
+            "objUrl": "/assets/locations/canteen/props/furni_rhodesKitchen_setTable_03.obj",
+            "textureUrl": "/assets/locations/canteen/props/TX_rhodesKitchen_furni_02.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "chair_14",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 2.6,
+        "z": 1.6,
+        "objUrl": "/assets/locations/canteen/props/furni_rhodesKitchen_chair_01.obj",
+        "textureUrl": "/assets/locations/canteen/props/TX_rhodesKitchen_furni_01.png"
+      },
+      {
+        "id": "chair_15",
+        "scale": 0.34,
+        "rotY": 0,
+        "x": 2.6,
+        "z": 3.6,
+        "objUrl": "/assets/locations/canteen/props/furni_rhodesKitchen_chair_01.obj",
+        "textureUrl": "/assets/locations/canteen/props/TX_rhodesKitchen_furni_01.png"
+      },
+      {
+        "id": "counter_16",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": -4.9,
+        "z": 1,
+        "objUrl": "/assets/locations/canteen/props/furni_rhodesKitchen_stove_01.obj",
+        "textureUrl": "/assets/locations/canteen/props/TX_rhodesKitchen_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/canteen/props/furni_rhodesKitchen_stove_02.obj",
+            "textureUrl": "/assets/locations/canteen/props/TX_rhodesKitchen_furni_01.png"
+          }
+        ]
+      },
+      {
+        "id": "plant_17",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": -4.7,
+        "z": 4.4,
+        "objUrl": "/assets/locations/canteen/props/furni_restaurant_bonsai_01.obj",
+        "textureUrl": "/assets/locations/canteen/props/TX_restaurant_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/canteen/props/furni_restaurant_bonsai_02.obj",
+            "textureUrl": "/assets/locations/canteen/props/TX_restaurant_furni_01.png"
+          }
+        ]
+      },
+      {
+        "id": "water_18",
+        "scale": 0.34,
+        "rotY": 1.5708,
+        "x": 4.7,
+        "z": 1,
+        "objUrl": "/assets/locations/canteen/props/furni_kitchen_airPurifier_01.obj",
+        "textureUrl": "/assets/locations/canteen/props/TX_kitchen_furni_01.png",
+        "cutout": true,
+        "parts": [
+          {
+            "objUrl": "/assets/locations/canteen/props/furni_kitchen_airPurifier_02.obj",
+            "textureUrl": "/assets/locations/canteen/props/TX_kitchen_furni_02.png"
+          }
+        ]
+      },
+      {
+        "id": "plant_19",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 4.7,
+        "z": 4.4,
+        "objUrl": "/assets/locations/canteen/props/furni_restaurant_pottedPlant_01.obj",
+        "textureUrl": "/assets/locations/canteen/props/TX_restaurant_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/canteen/props/furni_restaurant_pottedPlant_02.obj",
+            "textureUrl": "/assets/locations/canteen/props/TX_restaurant_furni_01.png"
+          },
+          {
+            "objUrl": "/assets/locations/canteen/props/furni_restaurant_pottedPlant_03.obj",
+            "textureUrl": "/assets/locations/canteen/props/TX_restaurant_furni_01.png"
+          }
+        ]
+      },
+      {
+        "id": "cart_20",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 0.7,
+        "z": -4.5,
+        "objUrl": "/assets/locations/canteen/props/furni_rhodesKitchen_deliveryCar_01.obj",
+        "textureUrl": "/assets/locations/canteen/props/TX_rhodesKitchen_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/canteen/props/furni_rhodesKitchen_deliveryCar_02.obj",
+            "textureUrl": "/assets/locations/canteen/props/TX_rhodesKitchen_furni_01.png"
+          },
+          {
+            "objUrl": "/assets/locations/canteen/props/furni_rhodesKitchen_deliveryCar_03.obj",
+            "textureUrl": "/assets/locations/canteen/props/TX_rhodesKitchen_furni_02.png",
+            "cutout": true
+          },
+          {
+            "objUrl": "/assets/locations/canteen/props/furni_rhodesKitchen_deliveryCar_04.obj",
+            "textureUrl": "/assets/locations/canteen/props/TX_rhodesKitchen_furni_03.png"
+          }
+        ]
+      }
+    ],
+    "waypoints": [
+      {
+        "id": "wp_chair_5_0",
+        "anim": "Sit",
+        "y": 0.3,
+        "x": -2.6,
+        "z": -1.8,
+        "facing": -1
+      },
+      {
+        "id": "wp_chair_6_0",
+        "anim": "Sit",
+        "y": 0.3,
+        "x": -2.6,
+        "z": -0.2,
+        "facing": 1
+      },
+      {
+        "id": "wp_chair_8_0",
+        "anim": "Sit",
+        "y": 0.3,
+        "x": 2.6,
+        "z": -1.8,
+        "facing": -1
+      },
+      {
+        "id": "wp_chair_9_0",
+        "anim": "Sit",
+        "y": 0.3,
+        "x": 2.6,
+        "z": -0.2,
+        "facing": 1
+      },
+      {
+        "id": "wp_chair_11_0",
+        "anim": "Sit",
+        "y": 0.3,
+        "x": -2.6,
+        "z": 1.8,
+        "facing": -1
+      },
+      {
+        "id": "wp_chair_12_0",
+        "anim": "Sit",
+        "y": 0.3,
+        "x": -2.6,
+        "z": 3.4,
+        "facing": 1
+      },
+      {
+        "id": "wp_chair_14_0",
+        "anim": "Sit",
+        "y": 0.3,
+        "x": 2.6,
+        "z": 1.8,
+        "facing": -1
+      },
+      {
+        "id": "wp_chair_15_0",
+        "anim": "Sit",
+        "y": 0.3,
+        "x": 2.6,
+        "z": 3.4,
+        "facing": 1
+      },
+      {
+        "id": "wp_floor_8",
+        "x": 0,
+        "z": 0,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_9",
+        "x": 0,
+        "z": 3.5,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_10",
+        "x": 0,
+        "z": -3.5,
+        "facing": 1,
+        "anim": "Relax"
+      }
+    ]
+  }
+}

@@ -12,8 +12,18 @@ server/dist/
 .env.local
 .env.*.local
 
-# Local user data & saves (keep only starter hana character & default_vn preset in git)
+# Keep local saves and user data private. Track shared room configs and assets.
 data/*
+!data/locations/
+data/locations/*
+!data/locations/*/
+data/locations/*/*
+!data/locations/*/location.json
+!data/locations/*/*.png
+!data/locations/*/props/
+data/locations/*/props/*
+!data/locations/*/props/*.obj
+!data/locations/*/props/*.png
 !data/characters/
 data/characters/*
 !data/characters/hana/

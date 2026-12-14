@@ -1,0 +1,2 @@
+# Keep exported OBJ bytes identical to the catalog on Windows checkouts.
+data/locations/*/props/*.obj binary

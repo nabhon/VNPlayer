@@ -1,0 +1,342 @@
+{
+  "id": "main_corridor",
+  "name": "Central Main Concourse",
+  "description": "The bustling central artery of the landship linking every major deck. Elevators and wide walkways branch off toward the Upper Deck, the Residential & Medical Wing, the Lower Deck, and the central dining and lounge sectors.",
+  "background": "main_corridor.png",
+  "sector": "CENTRAL DECK",
+  "connectedLocationIds": [
+    "command_corridor",
+    "dorm_corridor",
+    "lower_corridor",
+    "canteen",
+    "bar",
+    "lounge",
+    "meeting_lounge"
+  ],
+  "travelMinutes": 10,
+  "slots": [
+    {
+      "id": "slot_1",
+      "xPercent": 28,
+      "yPercent": 67,
+      "scale": 0.85,
+      "zIndex": 2
+    },
+    {
+      "id": "slot_2",
+      "xPercent": 52,
+      "yPercent": 72,
+      "scale": 1,
+      "zIndex": 5
+    },
+    {
+      "id": "slot_3",
+      "xPercent": 74,
+      "yPercent": 64,
+      "scale": 0.78,
+      "zIndex": 1
+    }
+  ],
+  "scene3d": {
+    "style": "indoor",
+    "floorTexture": "/assets/locations/main_corridor/props/TX_closureRoom_floor_01.png",
+    "props": [
+      {
+        "id": "console_1",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": -4,
+        "z": -3,
+        "objUrl": "/assets/locations/main_corridor/props/furni_closureRoom_equipmentdesk_01.obj",
+        "textureUrl": "/assets/locations/main_corridor/props/TX_closureRoom_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/main_corridor/props/furni_closureRoom_equipmentdesk_02.obj",
+            "textureUrl": "/assets/locations/main_corridor/props/TX_closureRoom_furni_01.png"
+          },
+          {
+            "objUrl": "/assets/locations/main_corridor/props/furni_closureRoom_equipmentdesk_03.obj",
+            "textureUrl": "/assets/locations/main_corridor/props/TX_closureRoom_furni_01.png"
+          },
+          {
+            "objUrl": "/assets/locations/main_corridor/props/furni_closureRoom_equipmentdesk_04.obj",
+            "textureUrl": "/assets/locations/main_corridor/props/TX_closureRoom_furni_02.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "radio_2",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": -4,
+        "z": -1,
+        "objUrl": "/assets/locations/main_corridor/props/furni_observation_transmitter_01.obj",
+        "textureUrl": "/assets/locations/main_corridor/props/TX_observation_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/main_corridor/props/furni_observation_transmitter_02.obj",
+            "textureUrl": "/assets/locations/main_corridor/props/TX_observation_furni_02.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "crate_3",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": -4,
+        "z": 3,
+        "objUrl": "/assets/locations/main_corridor/props/furni_shuttle_container_01.obj",
+        "textureUrl": "/assets/locations/main_corridor/props/TX_shuttle_furni_01.png"
+      },
+      {
+        "id": "console_4",
+        "scale": 0.34,
+        "rotY": 1.5708,
+        "x": 4,
+        "z": -2,
+        "objUrl": "/assets/locations/main_corridor/props/furni_closureRoom_equipmentdesk_01.obj",
+        "textureUrl": "/assets/locations/main_corridor/props/TX_closureRoom_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/main_corridor/props/furni_closureRoom_equipmentdesk_02.obj",
+            "textureUrl": "/assets/locations/main_corridor/props/TX_closureRoom_furni_01.png"
+          },
+          {
+            "objUrl": "/assets/locations/main_corridor/props/furni_closureRoom_equipmentdesk_03.obj",
+            "textureUrl": "/assets/locations/main_corridor/props/TX_closureRoom_furni_01.png"
+          },
+          {
+            "objUrl": "/assets/locations/main_corridor/props/furni_closureRoom_equipmentdesk_04.obj",
+            "textureUrl": "/assets/locations/main_corridor/props/TX_closureRoom_furni_02.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "crate_5",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 4,
+        "z": 2,
+        "objUrl": "/assets/locations/main_corridor/props/furni_vcWarRoom_box_01.obj",
+        "textureUrl": "/assets/locations/main_corridor/props/TX_vcWarRoom_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/main_corridor/props/furni_vcWarRoom_box_02.obj",
+            "textureUrl": "/assets/locations/main_corridor/props/TX_vcWarRoom_furni_02.png",
+            "cutout": true
+          },
+          {
+            "objUrl": "/assets/locations/main_corridor/props/furni_vcWarRoom_box_03.obj",
+            "textureUrl": "/assets/locations/main_corridor/props/TX_vcWarRoom_furni_03.png"
+          }
+        ]
+      },
+      {
+        "id": "crate_6",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 3,
+        "z": 2,
+        "objUrl": "/assets/locations/main_corridor/props/furni_shuttle_container_01.obj",
+        "textureUrl": "/assets/locations/main_corridor/props/TX_shuttle_furni_01.png"
+      },
+      {
+        "id": "workstation_7",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": -1.5,
+        "z": -4.4,
+        "objUrl": "/assets/locations/main_corridor/props/furni_closureRoom_computerdesk_01.obj",
+        "textureUrl": "/assets/locations/main_corridor/props/TX_closureRoom_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/main_corridor/props/furni_closureRoom_computerdesk_02.obj",
+            "textureUrl": "/assets/locations/main_corridor/props/TX_closureRoom_furni_01.png"
+          },
+          {
+            "objUrl": "/assets/locations/main_corridor/props/furni_closureRoom_computerdesk_03.obj",
+            "textureUrl": "/assets/locations/main_corridor/props/TX_closureRoom_furni_03.png"
+          }
+        ]
+      },
+      {
+        "id": "workstation_8",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 1.5,
+        "z": -4.4,
+        "objUrl": "/assets/locations/main_corridor/props/furni_closureRoom_workbench_01.obj",
+        "textureUrl": "/assets/locations/main_corridor/props/TX_closureRoom_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/main_corridor/props/furni_closureRoom_workbench_02.obj",
+            "textureUrl": "/assets/locations/main_corridor/props/TX_closureRoom_furni_01.png"
+          },
+          {
+            "objUrl": "/assets/locations/main_corridor/props/furni_closureRoom_workbench_03.obj",
+            "textureUrl": "/assets/locations/main_corridor/props/TX_closureRoom_furni_01.png"
+          }
+        ]
+      },
+      {
+        "id": "console_9",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": -4,
+        "z": 0.6,
+        "objUrl": "/assets/locations/main_corridor/props/furni_closureRoom_equipmentdesk_01.obj",
+        "textureUrl": "/assets/locations/main_corridor/props/TX_closureRoom_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/main_corridor/props/furni_closureRoom_equipmentdesk_02.obj",
+            "textureUrl": "/assets/locations/main_corridor/props/TX_closureRoom_furni_01.png"
+          },
+          {
+            "objUrl": "/assets/locations/main_corridor/props/furni_closureRoom_equipmentdesk_03.obj",
+            "textureUrl": "/assets/locations/main_corridor/props/TX_closureRoom_furni_01.png"
+          },
+          {
+            "objUrl": "/assets/locations/main_corridor/props/furni_closureRoom_equipmentdesk_04.obj",
+            "textureUrl": "/assets/locations/main_corridor/props/TX_closureRoom_furni_02.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "crate_10",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": -3,
+        "z": 3,
+        "objUrl": "/assets/locations/main_corridor/props/furni_vcWarRoom_box_01.obj",
+        "textureUrl": "/assets/locations/main_corridor/props/TX_vcWarRoom_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/main_corridor/props/furni_vcWarRoom_box_02.obj",
+            "textureUrl": "/assets/locations/main_corridor/props/TX_vcWarRoom_furni_02.png",
+            "cutout": true
+          },
+          {
+            "objUrl": "/assets/locations/main_corridor/props/furni_vcWarRoom_box_03.obj",
+            "textureUrl": "/assets/locations/main_corridor/props/TX_vcWarRoom_furni_03.png"
+          }
+        ]
+      },
+      {
+        "id": "crate_11",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 4,
+        "z": 3,
+        "objUrl": "/assets/locations/main_corridor/props/furni_shuttle_container_01.obj",
+        "textureUrl": "/assets/locations/main_corridor/props/TX_shuttle_furni_01.png"
+      },
+      {
+        "id": "radio_12",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 4,
+        "z": 0,
+        "objUrl": "/assets/locations/main_corridor/props/furni_vcWarRoom_telephone_01.obj",
+        "textureUrl": "/assets/locations/main_corridor/props/TX_vcWarRoom_furni_01.png",
+        "matrix": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          -0.045,
+          1.0
+        ],
+        "parts": [
+          {
+            "objUrl": "/assets/locations/main_corridor/props/furni_vcWarRoom_telephone_02.obj",
+            "textureUrl": "/assets/locations/main_corridor/props/TX_vcWarRoom_furni_02.png",
+            "matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              -0.045,
+              1.0
+            ],
+            "cutout": true
+          }
+        ]
+      }
+    ],
+    "waypoints": [
+      {
+        "id": "wp_floor_0",
+        "x": 0,
+        "z": 0,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_1",
+        "x": -2,
+        "z": 2,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_2",
+        "x": 2,
+        "z": -2,
+        "facing": -1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_3",
+        "x": 0,
+        "z": 3.5,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_4",
+        "x": -2,
+        "z": -2,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_5",
+        "x": 0,
+        "z": -3.5,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_6",
+        "x": -3,
+        "z": 0,
+        "facing": 1,
+        "anim": "Relax"
+      }
+    ]
+  }
+}

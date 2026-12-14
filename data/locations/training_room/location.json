@@ -1,0 +1,332 @@
+{
+  "id": "training_room",
+  "name": "Combat Training Room",
+  "description": "A reinforced tactical training arena equipped with weapon racks, Arts dampeners, and holographic combat simulators. Operators regularly spar and drill here to sharpen their battlefield readiness.",
+  "background": "training_room.png",
+  "sector": "LOWER DECK",
+  "connectedLocationIds": [
+    "lower_corridor"
+  ],
+  "travelMinutes": 5,
+  "slots": [
+    {
+      "id": "slot_1",
+      "xPercent": 25,
+      "yPercent": 66,
+      "scale": 0.84,
+      "zIndex": 2
+    },
+    {
+      "id": "slot_2",
+      "xPercent": 50,
+      "yPercent": 72,
+      "scale": 1,
+      "zIndex": 5
+    },
+    {
+      "id": "slot_3",
+      "xPercent": 75,
+      "yPercent": 65,
+      "scale": 0.82,
+      "zIndex": 1
+    }
+  ],
+  "scene3d": {
+    "style": "indoor",
+    "floorTexture": "/assets/locations/training_room/props/TX_kitchen_floor_01.png",
+    "props": [
+      {
+        "id": "bag_1",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": -4,
+        "z": -3,
+        "objUrl": "/assets/locations/training_room/props/furni_boxing_punchbag2_01.obj",
+        "textureUrl": "/assets/locations/training_room/props/TX_boxing_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/training_room/props/furni_boxing_punchbag2_02.obj",
+            "textureUrl": "/assets/locations/training_room/props/TX_boxing_furni_02.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "bag_2",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": -4,
+        "z": 0,
+        "objUrl": "/assets/locations/training_room/props/furni_boxing_punchbag_01.obj",
+        "textureUrl": "/assets/locations/training_room/props/TX_boxing_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/training_room/props/furni_boxing_punchbag_02.obj",
+            "textureUrl": "/assets/locations/training_room/props/TX_boxing_furni_02.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "bag_3",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": -4,
+        "z": 3,
+        "objUrl": "/assets/locations/training_room/props/furni_boxing_punchbag2_01.obj",
+        "textureUrl": "/assets/locations/training_room/props/TX_boxing_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/training_room/props/furni_boxing_punchbag2_02.obj",
+            "textureUrl": "/assets/locations/training_room/props/TX_boxing_furni_02.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "rack_4",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 0,
+        "z": -4.7,
+        "objUrl": "/assets/locations/training_room/props/furni_closureRoom_shelf_01.obj",
+        "textureUrl": "/assets/locations/training_room/props/TX_closureRoom_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/training_room/props/furni_closureRoom_shelf_02.obj",
+            "textureUrl": "/assets/locations/training_room/props/TX_closureRoom_furni_01.png"
+          },
+          {
+            "objUrl": "/assets/locations/training_room/props/furni_closureRoom_shelf_03.obj",
+            "textureUrl": "/assets/locations/training_room/props/TX_closureRoom_furni_03.png"
+          }
+        ]
+      },
+      {
+        "id": "crate_5",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 2,
+        "z": -4,
+        "objUrl": "/assets/locations/training_room/props/furni_boxing_box_01.obj",
+        "textureUrl": "/assets/locations/training_room/props/TX_boxing_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/training_room/props/furni_boxing_box_02.obj",
+            "textureUrl": "/assets/locations/training_room/props/TX_boxing_furni_02.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "crate_6",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 3,
+        "z": -4,
+        "objUrl": "/assets/locations/training_room/props/furni_dormW_barrel_01.obj",
+        "textureUrl": "/assets/locations/training_room/props/TX_dormW_furni_01.png"
+      },
+      {
+        "id": "sofa_7",
+        "scale": 0.34,
+        "rotY": 1.5708,
+        "x": 4,
+        "z": 1,
+        "objUrl": "/assets/locations/training_room/props/furni_idealCity_bench_01.obj",
+        "textureUrl": "/assets/locations/training_room/props/TX_idealCity_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/training_room/props/furni_idealCity_bench_02.obj",
+            "textureUrl": "/assets/locations/training_room/props/TX_idealCity_furni_02.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "rack_8",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": -2,
+        "z": -4.7,
+        "objUrl": "/assets/locations/training_room/props/furni_closureRoom_shelf_01.obj",
+        "textureUrl": "/assets/locations/training_room/props/TX_closureRoom_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/training_room/props/furni_closureRoom_shelf_02.obj",
+            "textureUrl": "/assets/locations/training_room/props/TX_closureRoom_furni_01.png"
+          },
+          {
+            "objUrl": "/assets/locations/training_room/props/furni_closureRoom_shelf_03.obj",
+            "textureUrl": "/assets/locations/training_room/props/TX_closureRoom_furni_03.png"
+          }
+        ]
+      },
+      {
+        "id": "crate_9",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 2,
+        "z": -3,
+        "objUrl": "/assets/locations/training_room/props/furni_boxing_box_01.obj",
+        "textureUrl": "/assets/locations/training_room/props/TX_boxing_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/training_room/props/furni_boxing_box_02.obj",
+            "textureUrl": "/assets/locations/training_room/props/TX_boxing_furni_02.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "crate_10",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 3,
+        "z": -3,
+        "objUrl": "/assets/locations/training_room/props/furni_dormW_barrel_01.obj",
+        "textureUrl": "/assets/locations/training_room/props/TX_dormW_furni_01.png"
+      },
+      {
+        "id": "crate_11",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": -2.8,
+        "z": 3.5,
+        "objUrl": "/assets/locations/training_room/props/furni_dormW_toolbox_01.obj",
+        "textureUrl": "/assets/locations/training_room/props/TX_dormW_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/training_room/props/furni_dormW_toolbox_02.obj",
+            "textureUrl": "/assets/locations/training_room/props/TX_dormW_furni_03.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "crate_12",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": -2.8,
+        "z": 2.5,
+        "objUrl": "/assets/locations/training_room/props/furni_boxing_box_01.obj",
+        "textureUrl": "/assets/locations/training_room/props/TX_boxing_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/training_room/props/furni_boxing_box_02.obj",
+            "textureUrl": "/assets/locations/training_room/props/TX_boxing_furni_02.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "water_13",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 4,
+        "z": 3,
+        "objUrl": "/assets/locations/training_room/props/furni_office_waterDispenser_01.obj",
+        "textureUrl": "/assets/locations/training_room/props/TX_office_furni_01.png"
+      },
+      {
+        "id": "sofa_14",
+        "scale": 0.34,
+        "rotY": 1.5708,
+        "x": 4,
+        "z": -2,
+        "objUrl": "/assets/locations/training_room/props/furni_idealCity_bench_01.obj",
+        "textureUrl": "/assets/locations/training_room/props/TX_idealCity_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/training_room/props/furni_idealCity_bench_02.obj",
+            "textureUrl": "/assets/locations/training_room/props/TX_idealCity_furni_02.png",
+            "cutout": true
+          }
+        ]
+      }
+    ],
+    "waypoints": [
+      {
+        "id": "wp_sofa_7_0",
+        "anim": "Sit",
+        "y": 0.3,
+        "x": 3.74,
+        "z": 1.46,
+        "facing": -1
+      },
+      {
+        "id": "wp_sofa_7_1",
+        "anim": "Sit",
+        "y": 0.3,
+        "x": 3.74,
+        "z": 0.54,
+        "facing": -1
+      },
+      {
+        "id": "wp_sofa_14_0",
+        "anim": "Sit",
+        "y": 0.3,
+        "x": 3.74,
+        "z": -1.54,
+        "facing": -1
+      },
+      {
+        "id": "wp_sofa_14_1",
+        "anim": "Sit",
+        "y": 0.3,
+        "x": 3.74,
+        "z": -2.46,
+        "facing": -1
+      },
+      {
+        "id": "wp_floor_4",
+        "x": 0,
+        "z": 0,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_5",
+        "x": -2,
+        "z": 2,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_6",
+        "x": 2,
+        "z": -2,
+        "facing": -1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_7",
+        "x": 0,
+        "z": 3.5,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_8",
+        "x": -2,
+        "z": -2,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_9",
+        "x": 0,
+        "z": -3.5,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_10",
+        "x": -3,
+        "z": 0,
+        "facing": 1,
+        "anim": "Relax"
+      }
+    ]
+  }
+}

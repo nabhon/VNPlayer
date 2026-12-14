@@ -1,0 +1,265 @@
+{
+  "id": "command_corridor",
+  "name": "Upper Deck Corridor",
+  "description": "A bright, polished upper-deck hallway connecting Rhodes Island's command facilities. Reinforced bulkheads and clean tactical signage guide operators between the Bridge, the Doctor's Office, PRTS Control, and the outdoor Observation Deck.",
+  "background": "command_corridor.png",
+  "sector": "UPPER DECK",
+  "connectedLocationIds": [
+    "bridge",
+    "doctor_office",
+    "prts_comms",
+    "upper_deck",
+    "main_corridor"
+  ],
+  "travelMinutes": 5,
+  "slots": [
+    {
+      "id": "slot_1",
+      "xPercent": 17,
+      "yPercent": 65,
+      "scale": 1.55,
+      "zIndex": 2
+    },
+    {
+      "id": "slot_2",
+      "xPercent": 48,
+      "yPercent": 49,
+      "scale": 0.45,
+      "zIndex": 5
+    },
+    {
+      "id": "slot_3",
+      "xPercent": 90,
+      "yPercent": 44,
+      "scale": 1.1,
+      "zIndex": 1
+    }
+  ],
+  "scene3d": {
+    "style": "indoor",
+    "floorTexture": "/assets/locations/command_corridor/props/TX_icu_floor_01.png",
+    "props": [
+      {
+        "id": "display_1",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": -4.5,
+        "z": -3,
+        "objUrl": "/assets/locations/command_corridor/props/furni_medic_display_01.obj",
+        "textureUrl": "/assets/locations/command_corridor/props/TX_Cabin_furni_01.png",
+        "matrix": [
+          0.01,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.01,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.01,
+          0.0,
+          -3.99999991,
+          0.0,
+          -0.69,
+          1.0
+        ]
+      },
+      {
+        "id": "console_2",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": -4.5,
+        "z": 0,
+        "objUrl": "/assets/locations/command_corridor/props/furni_medic_control_01.obj",
+        "textureUrl": "/assets/locations/command_corridor/props/TX_Cabin_furni_01.png",
+        "matrix": [
+          0.01,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.01,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.01,
+          0.0,
+          -1.99999996,
+          0.0,
+          -1.99999996,
+          1.0
+        ]
+      },
+      {
+        "id": "plant_3",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": -4.5,
+        "z": 3.6,
+        "objUrl": "/assets/locations/command_corridor/props/furni_office_houseplant_01.obj",
+        "textureUrl": "/assets/locations/command_corridor/props/TX_office_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/command_corridor/props/furni_office_houseplant_02.obj",
+            "textureUrl": "/assets/locations/command_corridor/props/TX_office_furni_03.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "water_4",
+        "scale": 0.34,
+        "rotY": 1.5708,
+        "x": 4,
+        "z": -3,
+        "objUrl": "/assets/locations/command_corridor/props/furni_office_waterDispenser_01.obj",
+        "textureUrl": "/assets/locations/command_corridor/props/TX_office_furni_01.png"
+      },
+      {
+        "id": "display_5",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": -4.5,
+        "z": 1.7,
+        "objUrl": "/assets/locations/command_corridor/props/furni_medic_display_01.obj",
+        "textureUrl": "/assets/locations/command_corridor/props/TX_Cabin_furni_01.png",
+        "matrix": [
+          0.01,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.01,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.01,
+          0.0,
+          -3.99999991,
+          0.0,
+          -0.69,
+          1.0
+        ]
+      },
+      {
+        "id": "plant_6",
+        "scale": 0.34,
+        "rotY": 1.5708,
+        "x": 4,
+        "z": 3,
+        "objUrl": "/assets/locations/command_corridor/props/furni_office_houseplant_01.obj",
+        "textureUrl": "/assets/locations/command_corridor/props/TX_office_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/command_corridor/props/furni_office_houseplant_02.obj",
+            "textureUrl": "/assets/locations/command_corridor/props/TX_office_furni_03.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "sofa_7",
+        "scale": 0.34,
+        "rotY": 1.5708,
+        "x": 4,
+        "z": 0,
+        "objUrl": "/assets/locations/command_corridor/props/furni_receptionRoom_bench_01.obj",
+        "textureUrl": "/assets/locations/command_corridor/props/TX_receptionRoom_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/command_corridor/props/furni_receptionRoom_bench_02.obj",
+            "textureUrl": "/assets/locations/command_corridor/props/TX_receptionRoom_furni_01.png"
+          }
+        ]
+      },
+      {
+        "id": "radio_8",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 4,
+        "z": 1.9,
+        "objUrl": "/assets/locations/command_corridor/props/furni_office_printer_01.obj",
+        "textureUrl": "/assets/locations/command_corridor/props/TX_office_furni_01.png"
+      },
+      {
+        "id": "radio_9",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": -4.5,
+        "z": -4.5,
+        "objUrl": "/assets/locations/command_corridor/props/furni_rhineLab_accessControl_01.obj",
+        "textureUrl": "/assets/locations/command_corridor/props/TX_rhineLab_furni_01.png"
+      }
+    ],
+    "waypoints": [
+      {
+        "id": "wp_sofa_7_0",
+        "anim": "Sit",
+        "y": 0.3,
+        "x": 3.7,
+        "z": 0.0,
+        "facing": -1
+      },
+      {
+        "id": "wp_floor_1",
+        "x": 0,
+        "z": 0,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_2",
+        "x": -2,
+        "z": 2,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_3",
+        "x": 2,
+        "z": -2,
+        "facing": -1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_4",
+        "x": 0,
+        "z": 3.5,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_5",
+        "x": 3,
+        "z": 2,
+        "facing": -1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_6",
+        "x": -2,
+        "z": -2,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_7",
+        "x": 0,
+        "z": -3.5,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_8",
+        "x": -3,
+        "z": 0,
+        "facing": 1,
+        "anim": "Relax"
+      }
+    ]
+  }
+}

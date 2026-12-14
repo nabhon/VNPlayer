@@ -1,0 +1,432 @@
+{
+  "id": "bridge",
+  "name": "Control Bridge",
+  "description": "The elevated command bridge of the Rhodes Island landship. Panoramic reinforced viewports overlook Terra's shifting horizon while banks of helm consoles, Catastrophe radar displays, and tactical telemetry hum steadily.",
+  "background": "bridge.png",
+  "sector": "UPPER DECK",
+  "connectedLocationIds": [
+    "command_corridor"
+  ],
+  "travelMinutes": 5,
+  "slots": [
+    {
+      "id": "slot_1",
+      "xPercent": 13,
+      "yPercent": 59,
+      "scale": 1.2,
+      "zIndex": 2
+    },
+    {
+      "id": "slot_2",
+      "xPercent": 41,
+      "yPercent": 58,
+      "scale": 0.6,
+      "zIndex": 5
+    },
+    {
+      "id": "slot_3",
+      "xPercent": 92,
+      "yPercent": 53,
+      "scale": 0.95,
+      "zIndex": 1
+    },
+    {
+      "id": "slot_4",
+      "xPercent": 59,
+      "yPercent": 56,
+      "scale": 0.35,
+      "zIndex": 2
+    }
+  ],
+  "scene3d": {
+    "style": "indoor",
+    "floorTexture": "/assets/locations/bridge/props/TX_vcWarRoom_floor_01.png",
+    "props": [
+      {
+        "id": "control_1",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": -3,
+        "z": -4,
+        "objUrl": "/assets/locations/bridge/props/furni_carnival_console_01.obj",
+        "textureUrl": "/assets/locations/bridge/props/TX_carnival_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/bridge/props/furni_carnival_console_02.obj",
+            "textureUrl": "/assets/locations/bridge/props/TX_carnival_furni_01.png"
+          },
+          {
+            "objUrl": "/assets/locations/bridge/props/furni_carnival_console_03.obj",
+            "textureUrl": "/assets/locations/bridge/props/TX_carnival_furni_02.png",
+            "cutout": true
+          },
+          {
+            "objUrl": "/assets/locations/bridge/props/furni_carnival_console_04.obj",
+            "textureUrl": "/assets/locations/bridge/props/TX_carnival_furni_01.png"
+          },
+          {
+            "objUrl": "/assets/locations/bridge/props/furni_carnival_console_05.obj",
+            "textureUrl": "/assets/locations/bridge/props/TX_carnival_furni_03.png"
+          }
+        ]
+      },
+      {
+        "id": "control_2",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 0,
+        "z": -4,
+        "objUrl": "/assets/locations/bridge/props/furni_carnival_console_01.obj",
+        "textureUrl": "/assets/locations/bridge/props/TX_carnival_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/bridge/props/furni_carnival_console_02.obj",
+            "textureUrl": "/assets/locations/bridge/props/TX_carnival_furni_01.png"
+          },
+          {
+            "objUrl": "/assets/locations/bridge/props/furni_carnival_console_03.obj",
+            "textureUrl": "/assets/locations/bridge/props/TX_carnival_furni_02.png",
+            "cutout": true
+          },
+          {
+            "objUrl": "/assets/locations/bridge/props/furni_carnival_console_04.obj",
+            "textureUrl": "/assets/locations/bridge/props/TX_carnival_furni_01.png"
+          },
+          {
+            "objUrl": "/assets/locations/bridge/props/furni_carnival_console_05.obj",
+            "textureUrl": "/assets/locations/bridge/props/TX_carnival_furni_03.png"
+          }
+        ]
+      },
+      {
+        "id": "control_3",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 3,
+        "z": -4,
+        "objUrl": "/assets/locations/bridge/props/furni_carnival_console_01.obj",
+        "textureUrl": "/assets/locations/bridge/props/TX_carnival_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/bridge/props/furni_carnival_console_02.obj",
+            "textureUrl": "/assets/locations/bridge/props/TX_carnival_furni_01.png"
+          },
+          {
+            "objUrl": "/assets/locations/bridge/props/furni_carnival_console_03.obj",
+            "textureUrl": "/assets/locations/bridge/props/TX_carnival_furni_02.png",
+            "cutout": true
+          },
+          {
+            "objUrl": "/assets/locations/bridge/props/furni_carnival_console_04.obj",
+            "textureUrl": "/assets/locations/bridge/props/TX_carnival_furni_01.png"
+          },
+          {
+            "objUrl": "/assets/locations/bridge/props/furni_carnival_console_05.obj",
+            "textureUrl": "/assets/locations/bridge/props/TX_carnival_furni_03.png"
+          }
+        ]
+      },
+      {
+        "id": "chair_4",
+        "scale": 0.34,
+        "rotY": 0,
+        "x": 0,
+        "z": -2.4,
+        "objUrl": "/assets/locations/bridge/props/furni_carnival_chair_01.obj",
+        "textureUrl": "/assets/locations/bridge/props/TX_carnival_furni_01.png"
+      },
+      {
+        "id": "control_5",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": -3.8,
+        "z": 0.3,
+        "objUrl": "/assets/locations/bridge/props/furni_carnival_console_01.obj",
+        "textureUrl": "/assets/locations/bridge/props/TX_carnival_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/bridge/props/furni_carnival_console_02.obj",
+            "textureUrl": "/assets/locations/bridge/props/TX_carnival_furni_01.png"
+          },
+          {
+            "objUrl": "/assets/locations/bridge/props/furni_carnival_console_03.obj",
+            "textureUrl": "/assets/locations/bridge/props/TX_carnival_furni_02.png",
+            "cutout": true
+          },
+          {
+            "objUrl": "/assets/locations/bridge/props/furni_carnival_console_04.obj",
+            "textureUrl": "/assets/locations/bridge/props/TX_carnival_furni_01.png"
+          },
+          {
+            "objUrl": "/assets/locations/bridge/props/furni_carnival_console_05.obj",
+            "textureUrl": "/assets/locations/bridge/props/TX_carnival_furni_03.png"
+          }
+        ]
+      },
+      {
+        "id": "chair_6",
+        "scale": 0.34,
+        "rotY": 1.5708,
+        "x": -2.6,
+        "z": 0,
+        "objUrl": "/assets/locations/bridge/props/furni_carnival_chair_01.obj",
+        "textureUrl": "/assets/locations/bridge/props/TX_carnival_furni_01.png"
+      },
+      {
+        "id": "console_7",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": -4,
+        "z": 3,
+        "objUrl": "/assets/locations/bridge/props/furni_medic_control_01.obj",
+        "textureUrl": "/assets/locations/bridge/props/TX_Cabin_furni_01.png",
+        "matrix": [
+          0.01,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.01,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.01,
+          0.0,
+          -1.99999996,
+          0.0,
+          -1.99999996,
+          1.0
+        ]
+      },
+      {
+        "id": "workstation_8",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": -4.6,
+        "z": -1.9,
+        "objUrl": "/assets/locations/bridge/props/furni_videoStudio_monitor_01.obj",
+        "textureUrl": "/assets/locations/bridge/props/TX_videoStudio_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/bridge/props/furni_videoStudio_monitor_02.obj",
+            "textureUrl": "/assets/locations/bridge/props/TX_videoStudio_furni_01.png"
+          }
+        ]
+      },
+      {
+        "id": "chair_9",
+        "scale": 0.34,
+        "rotY": 0,
+        "x": -2.5,
+        "z": -1.7,
+        "objUrl": "/assets/locations/bridge/props/furni_carnival_chair_01.obj",
+        "textureUrl": "/assets/locations/bridge/props/TX_carnival_furni_01.png"
+      },
+      {
+        "id": "chair_10",
+        "scale": 0.34,
+        "rotY": 0,
+        "x": 3,
+        "z": -2.2,
+        "objUrl": "/assets/locations/bridge/props/furni_carnival_chair_01.obj",
+        "textureUrl": "/assets/locations/bridge/props/TX_carnival_furni_01.png"
+      },
+      {
+        "id": "control_11",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 1,
+        "z": 1,
+        "objUrl": "/assets/locations/bridge/props/furni_carnival_console_01.obj",
+        "textureUrl": "/assets/locations/bridge/props/TX_carnival_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/bridge/props/furni_carnival_console_02.obj",
+            "textureUrl": "/assets/locations/bridge/props/TX_carnival_furni_01.png"
+          },
+          {
+            "objUrl": "/assets/locations/bridge/props/furni_carnival_console_03.obj",
+            "textureUrl": "/assets/locations/bridge/props/TX_carnival_furni_02.png",
+            "cutout": true
+          },
+          {
+            "objUrl": "/assets/locations/bridge/props/furni_carnival_console_04.obj",
+            "textureUrl": "/assets/locations/bridge/props/TX_carnival_furni_01.png"
+          },
+          {
+            "objUrl": "/assets/locations/bridge/props/furni_carnival_console_05.obj",
+            "textureUrl": "/assets/locations/bridge/props/TX_carnival_furni_03.png"
+          }
+        ]
+      },
+      {
+        "id": "chair_12",
+        "scale": 0.34,
+        "rotY": 0,
+        "x": 1,
+        "z": 2.2,
+        "objUrl": "/assets/locations/bridge/props/furni_carnival_chair_01.obj",
+        "textureUrl": "/assets/locations/bridge/props/TX_carnival_furni_01.png"
+      },
+      {
+        "id": "console_13",
+        "scale": 0.34,
+        "rotY": 1.5708,
+        "x": 4,
+        "z": 1,
+        "objUrl": "/assets/locations/bridge/props/furni_medic_control_01.obj",
+        "textureUrl": "/assets/locations/bridge/props/TX_Cabin_furni_01.png",
+        "matrix": [
+          0.01,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.01,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.01,
+          0.0,
+          -1.99999996,
+          0.0,
+          -1.99999996,
+          1.0
+        ]
+      },
+      {
+        "id": "display_14",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": -1.6,
+        "z": -5.25,
+        "objUrl": "/assets/locations/bridge/props/furni_medic_display_01.obj",
+        "textureUrl": "/assets/locations/bridge/props/TX_Cabin_furni_01.png",
+        "matrix": [
+          0.01,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.01,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.01,
+          0.0,
+          -3.99999991,
+          0.0,
+          -0.69,
+          1.0
+        ]
+      },
+      {
+        "id": "display_15",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 1.6,
+        "z": -5.25,
+        "objUrl": "/assets/locations/bridge/props/furni_medic_display_01.obj",
+        "textureUrl": "/assets/locations/bridge/props/TX_Cabin_furni_01.png",
+        "matrix": [
+          0.01,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.01,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.01,
+          0.0,
+          -3.99999991,
+          0.0,
+          -0.69,
+          1.0
+        ]
+      }
+    ],
+    "waypoints": [
+      {
+        "id": "wp_chair_4_0",
+        "anim": "Sit",
+        "y": 0.3,
+        "x": 0.0,
+        "z": -2.74,
+        "facing": 1
+      },
+      {
+        "id": "wp_chair_6_0",
+        "anim": "Sit",
+        "y": 0.3,
+        "x": -2.94,
+        "z": 0.0,
+        "facing": -1
+      },
+      {
+        "id": "wp_chair_9_0",
+        "anim": "Sit",
+        "y": 0.3,
+        "x": -2.5,
+        "z": -2.04,
+        "facing": 1
+      },
+      {
+        "id": "wp_chair_10_0",
+        "anim": "Sit",
+        "y": 0.3,
+        "x": 3.0,
+        "z": -2.54,
+        "facing": 1
+      },
+      {
+        "id": "wp_chair_12_0",
+        "anim": "Sit",
+        "y": 0.3,
+        "x": 1.0,
+        "z": 1.86,
+        "facing": 1
+      },
+      {
+        "id": "wp_floor_5",
+        "x": 0,
+        "z": 0,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_6",
+        "x": -2,
+        "z": 2,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_7",
+        "x": 2,
+        "z": -2,
+        "facing": -1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_8",
+        "x": 0,
+        "z": 3.5,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_9",
+        "x": 3,
+        "z": 2,
+        "facing": -1,
+        "anim": "Relax"
+      }
+    ]
+  }
+}

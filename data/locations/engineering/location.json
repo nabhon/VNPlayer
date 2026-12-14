@@ -1,0 +1,367 @@
+{
+  "id": "engineering",
+  "name": "Engineering Workshop",
+  "description": "Closure's bustling Engineering Department workshop filled with workbenches, drone frames, Originium circuitry, and maintenance rigs. Sparks and clinking tools punctuate the constant activity.",
+  "background": "engineering.png",
+  "sector": "LOWER DECK",
+  "connectedLocationIds": [
+    "lower_corridor",
+    "lower_deck"
+  ],
+  "travelMinutes": 5,
+  "slots": [
+    {
+      "id": "slot_1",
+      "xPercent": 25,
+      "yPercent": 66,
+      "scale": 0.84,
+      "zIndex": 2
+    },
+    {
+      "id": "slot_2",
+      "xPercent": 50,
+      "yPercent": 72,
+      "scale": 1,
+      "zIndex": 5
+    },
+    {
+      "id": "slot_3",
+      "xPercent": 75,
+      "yPercent": 65,
+      "scale": 0.82,
+      "zIndex": 1
+    }
+  ],
+  "scene3d": {
+    "style": "indoor",
+    "floorTexture": "/assets/locations/engineering/props/TX_specimen_floor_01.png",
+    "props": [
+      {
+        "id": "reactor_1",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": -3.8,
+        "z": -3.8,
+        "objUrl": "/assets/locations/engineering/props/furni_elite_roboticArm_01.obj",
+        "textureUrl": "/assets/locations/engineering/props/TX_elite_furni_01.png"
+      },
+      {
+        "id": "workstation_2",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 0,
+        "z": -4,
+        "objUrl": "/assets/locations/engineering/props/furni_closureRoom_computerdesk_01.obj",
+        "textureUrl": "/assets/locations/engineering/props/TX_closureRoom_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/engineering/props/furni_closureRoom_computerdesk_02.obj",
+            "textureUrl": "/assets/locations/engineering/props/TX_closureRoom_furni_01.png"
+          },
+          {
+            "objUrl": "/assets/locations/engineering/props/furni_closureRoom_computerdesk_03.obj",
+            "textureUrl": "/assets/locations/engineering/props/TX_closureRoom_furni_03.png"
+          }
+        ]
+      },
+      {
+        "id": "rack_3",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 3,
+        "z": -4.8,
+        "objUrl": "/assets/locations/engineering/props/furni_closureRoom_cabinet_01.obj",
+        "textureUrl": "/assets/locations/engineering/props/TX_closureRoom_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/engineering/props/furni_closureRoom_cabinet_02.obj",
+            "textureUrl": "/assets/locations/engineering/props/TX_closureRoom_furni_01.png"
+          },
+          {
+            "objUrl": "/assets/locations/engineering/props/furni_closureRoom_cabinet_03.obj",
+            "textureUrl": "/assets/locations/engineering/props/TX_closureRoom_furni_01.png"
+          },
+          {
+            "objUrl": "/assets/locations/engineering/props/furni_closureRoom_cabinet_04.obj",
+            "textureUrl": "/assets/locations/engineering/props/TX_closureRoom_furni_03.png"
+          }
+        ]
+      },
+      {
+        "id": "equipment_4",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": -4,
+        "z": 1,
+        "objUrl": "/assets/locations/engineering/props/furni_elite_sawingMachine_01.obj",
+        "textureUrl": "/assets/locations/engineering/props/TX_elite_furni_01.png"
+      },
+      {
+        "id": "chair_5",
+        "scale": 0.34,
+        "rotY": 1.5708,
+        "x": -2.7,
+        "z": 1,
+        "objUrl": "/assets/locations/engineering/props/furni_elite_stool_01.obj",
+        "textureUrl": "/assets/locations/engineering/props/TX_elite_furni_01.png"
+      },
+      {
+        "id": "crate_6",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": -4,
+        "z": 3,
+        "objUrl": "/assets/locations/engineering/props/furni_warehouse_boxes_02.obj",
+        "textureUrl": "/assets/locations/engineering/props/TX_warehourse_furni_01.png",
+        "matrix": [
+          0.01,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.01,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.01,
+          0.0,
+          -1.99999996,
+          0.0,
+          -2.12999995,
+          1.0
+        ]
+      },
+      {
+        "id": "cart_7",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 4,
+        "z": -1,
+        "objUrl": "/assets/locations/engineering/props/furni_safetyZone_roboticArmVehicle_01.obj",
+        "textureUrl": "/assets/locations/engineering/props/TX_safetyZone_furni_01.png"
+      },
+      {
+        "id": "workstation_8",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 2,
+        "z": -1.5,
+        "objUrl": "/assets/locations/engineering/props/furni_closureRoom_equipmentdesk_01.obj",
+        "textureUrl": "/assets/locations/engineering/props/TX_closureRoom_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/engineering/props/furni_closureRoom_equipmentdesk_02.obj",
+            "textureUrl": "/assets/locations/engineering/props/TX_closureRoom_furni_01.png"
+          },
+          {
+            "objUrl": "/assets/locations/engineering/props/furni_closureRoom_equipmentdesk_03.obj",
+            "textureUrl": "/assets/locations/engineering/props/TX_closureRoom_furni_01.png"
+          },
+          {
+            "objUrl": "/assets/locations/engineering/props/furni_closureRoom_equipmentdesk_04.obj",
+            "textureUrl": "/assets/locations/engineering/props/TX_closureRoom_furni_02.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "chair_9",
+        "scale": 0.34,
+        "rotY": 0,
+        "x": 2,
+        "z": 0.1,
+        "objUrl": "/assets/locations/engineering/props/furni_elite_stool_01.obj",
+        "textureUrl": "/assets/locations/engineering/props/TX_elite_furni_01.png"
+      },
+      {
+        "id": "equipment_10",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": -1.8,
+        "z": 2,
+        "objUrl": "/assets/locations/engineering/props/furni_closureRoom_workbench_01.obj",
+        "textureUrl": "/assets/locations/engineering/props/TX_closureRoom_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/engineering/props/furni_closureRoom_workbench_02.obj",
+            "textureUrl": "/assets/locations/engineering/props/TX_closureRoom_furni_01.png"
+          },
+          {
+            "objUrl": "/assets/locations/engineering/props/furni_closureRoom_workbench_03.obj",
+            "textureUrl": "/assets/locations/engineering/props/TX_closureRoom_furni_01.png"
+          }
+        ]
+      },
+      {
+        "id": "chair_11",
+        "scale": 0.34,
+        "rotY": 0,
+        "x": -1.8,
+        "z": 3.2,
+        "objUrl": "/assets/locations/engineering/props/furni_elite_stool_01.obj",
+        "textureUrl": "/assets/locations/engineering/props/TX_elite_furni_01.png"
+      },
+      {
+        "id": "rack_12",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": -4.8,
+        "z": -1,
+        "objUrl": "/assets/locations/engineering/props/furni_closureRoom_cabinet_01.obj",
+        "textureUrl": "/assets/locations/engineering/props/TX_closureRoom_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/engineering/props/furni_closureRoom_cabinet_02.obj",
+            "textureUrl": "/assets/locations/engineering/props/TX_closureRoom_furni_01.png"
+          },
+          {
+            "objUrl": "/assets/locations/engineering/props/furni_closureRoom_cabinet_03.obj",
+            "textureUrl": "/assets/locations/engineering/props/TX_closureRoom_furni_01.png"
+          },
+          {
+            "objUrl": "/assets/locations/engineering/props/furni_closureRoom_cabinet_04.obj",
+            "textureUrl": "/assets/locations/engineering/props/TX_closureRoom_furni_03.png"
+          }
+        ]
+      },
+      {
+        "id": "crate_13",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": -3.3,
+        "z": -1,
+        "objUrl": "/assets/locations/engineering/props/furni_safetyZone_box_01.obj",
+        "textureUrl": "/assets/locations/engineering/props/TX_safetyZone_furni_01.png"
+      },
+      {
+        "id": "crate_14",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 4,
+        "z": -3,
+        "objUrl": "/assets/locations/engineering/props/furni_warehouse_boxes_02.obj",
+        "textureUrl": "/assets/locations/engineering/props/TX_warehourse_furni_01.png",
+        "matrix": [
+          0.01,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.01,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.01,
+          0.0,
+          -1.99999996,
+          0.0,
+          -2.12999995,
+          1.0
+        ]
+      },
+      {
+        "id": "crate_15",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 3,
+        "z": -3,
+        "objUrl": "/assets/locations/engineering/props/furni_vcWarRoom_box_01.obj",
+        "textureUrl": "/assets/locations/engineering/props/TX_vcWarRoom_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/engineering/props/furni_vcWarRoom_box_02.obj",
+            "textureUrl": "/assets/locations/engineering/props/TX_vcWarRoom_furni_02.png",
+            "cutout": true
+          },
+          {
+            "objUrl": "/assets/locations/engineering/props/furni_vcWarRoom_box_03.obj",
+            "textureUrl": "/assets/locations/engineering/props/TX_vcWarRoom_furni_03.png"
+          }
+        ]
+      },
+      {
+        "id": "cart_16",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 3,
+        "z": 3,
+        "objUrl": "/assets/locations/engineering/props/furni_warehouse_trolley_01.obj",
+        "textureUrl": "/assets/locations/engineering/props/TX_warehourse_furni_01.png",
+        "matrix": [
+          0.01,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.01,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.01,
+          0.0,
+          -2.99999993,
+          0.0,
+          -0.99999998,
+          1.0
+        ]
+      }
+    ],
+    "waypoints": [
+      {
+        "id": "wp_chair_5_0",
+        "anim": "Sit",
+        "y": 0.3,
+        "x": -2.89,
+        "z": 1.0,
+        "facing": -1
+      },
+      {
+        "id": "wp_chair_9_0",
+        "anim": "Sit",
+        "y": 0.3,
+        "x": 2.0,
+        "z": -0.09,
+        "facing": 1
+      },
+      {
+        "id": "wp_chair_11_0",
+        "anim": "Sit",
+        "y": 0.3,
+        "x": -1.8,
+        "z": 3.01,
+        "facing": 1
+      },
+      {
+        "id": "wp_floor_3",
+        "x": 0,
+        "z": 0,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_4",
+        "x": 0,
+        "z": 3.5,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_5",
+        "x": 3,
+        "z": 2,
+        "facing": -1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_6",
+        "x": -2,
+        "z": -2,
+        "facing": 1,
+        "anim": "Relax"
+      }
+    ]
+  }
+}

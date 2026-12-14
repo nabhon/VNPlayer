@@ -90,10 +90,33 @@ On the Yostar PC client, most downloadable assets live under **`PersistentData\B
    ```
    This outputs `furniture_catalog.json` (with scaled bounding boxes, matched textures, `canSit`, `canSleep`) and `furniture_catalog_summary.json`.
 
+### Generating and reviewing Roam rooms
+
+Run from the repository root with Python 3.10+, Pillow, NumPy, Bun and the client dependencies installed. Keep the extracted `TT_*.json` files beside their meshes. The scripts default to the sibling `akresource` directory. Both commands accept `--catalog-dir` for another catalog location.
+
+```powershell
+python scripts/generate_roam3d.py --analyze
+python scripts/generate_roam3d.py --all --dry-run
+python scripts/generate_roam3d.py --all
+python scripts/generate_roam3d.py --validate --report data/roam3d-usage.json
+python scripts/preview_roam3d.py
+python scripts/preview_roam3d.py --models "plant|bonsai" --page 1 --output data/plants.html
+python scripts/preview_roam3d.py --floors --output data/floors.html
+python scripts/test_roam3d.py
+```
+
+Open `data/roam3d-preview.html` in a WebGL browser for the generated rooms. The model query searches prefab IDs and themes with a regular expression, 60 results per page. The sheets embed the assets and use the same Three.js loader and floor mapping as the game.
+
+- `scripts/roam3d_catalog.py` follows each prefab's child transforms, mesh filters and material references to its main texture. It skips ambiguous submeshes and helpers. Older standalone art meshes fall back to the theme's first numbered atlas. The index is cached in `data/roam3d-index.json` and rebuilt when the catalog, type tree timestamps or indexer change.
+- `scripts/roam3d_rooms.py` contains reviewed furniture roles and anchors. `scripts/roam3d_selection.py` specifies preferred themes, footprint ranges and floor families. The generator compares the bottom of the reference image with the usable strip of each candidate floor and penalizes repeated assets. The room composition itself is authored by hand.
+- `--location greenhouse` writes just that location. All rooms are planned in stable order so reuse penalties are consistent. The generator checks transformed bounds and waypoint access before deployment. It preserves the original Doctor's Office props and waypoints, replacing generated extras. In other rooms it replaces `scene3d`. It does not delete old files from `props/`.
+- Git tracks location configs, background PNGs and the referenced OBJ and PNG files under each room's `props/` directory. The extracted resource library is needed only to rebuild the rooms. Local saves, preview sheets and the generated catalog index stay out of Git.
+
 ### Adding Props to a Location (`scene3d`)
 1. Copy the desired `.obj` and `.png` files into `data/locations/<locId>/props/`.
 2. Add a `"scene3d"` block to `data/locations/<locId>/location.json`:
-   - `props`: `{ id, objUrl, textureUrl, x, y?, z, scale, rotY? }`
+   - `props`: `{ id, objUrl, textureUrl, x, y?, z, scale, rotY?, matrix?, cutout?, parts? }`
+     - `parts` holds additional `{ objUrl, textureUrl, matrix?, cutout? }` meshes. Each optional matrix is a column-major 4×4 transform. All parts share one centered pivot and obstacle.
      - `arts/models/furni/` meshes (`furni_s1_*`) use `scale` around **`34`**
      - `prefabs/furnitures/` meshes (`furni_office_*`, etc.) are in centimeters and use `scale` around **`0.34`**
    - `waypoints`: `{ id, x, z, y?, facing?, anim?: "Relax" | "Sit" | "Sleep" }`

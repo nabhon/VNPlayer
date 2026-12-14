@@ -1,0 +1,364 @@
+{
+  "id": "lower_deck",
+  "name": "Lower Hangar Deck",
+  "description": "The massive lower-deck transport hangar and heavy machinery level near the landship's treads. Armored transports, cranes, and maintenance gantries stand ready for ground deployment.",
+  "background": "lower_deck.png",
+  "sector": "LOWER DECK",
+  "connectedLocationIds": [
+    "lower_corridor",
+    "engineering",
+    "warehouse"
+  ],
+  "travelMinutes": 5,
+  "slots": [
+    {
+      "id": "slot_1",
+      "xPercent": 25,
+      "yPercent": 66,
+      "scale": 0.84,
+      "zIndex": 2
+    },
+    {
+      "id": "slot_2",
+      "xPercent": 50,
+      "yPercent": 72,
+      "scale": 1,
+      "zIndex": 5
+    },
+    {
+      "id": "slot_3",
+      "xPercent": 75,
+      "yPercent": 65,
+      "scale": 0.82,
+      "zIndex": 1
+    }
+  ],
+  "scene3d": {
+    "style": "indoor",
+    "floorTexture": "/assets/locations/lower_deck/props/TX_prison_floor_01.png",
+    "props": [
+      {
+        "id": "server_1",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": -4.5,
+        "z": -4,
+        "objUrl": "/assets/locations/lower_deck/props/furni_safetyZone_oxygenTank_01.obj",
+        "textureUrl": "/assets/locations/lower_deck/props/TX_safetyZone_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/lower_deck/props/furni_safetyZone_oxygenTank_02.obj",
+            "textureUrl": "/assets/locations/lower_deck/props/TX_safetyZone_furni_01.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "rack_2",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": -4.8,
+        "z": -1,
+        "objUrl": "/assets/locations/lower_deck/props/furni_warehouse_storageshelf_01.obj",
+        "textureUrl": "/assets/locations/lower_deck/props/TX_warehourse_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/lower_deck/props/furni_warehouse_storageshelf_02.obj",
+            "textureUrl": "/assets/locations/lower_deck/props/TX_warehourse_furni_01.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "crate_3",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": -4,
+        "z": 1,
+        "objUrl": "/assets/locations/lower_deck/props/furni_warehouse_boxes_02.obj",
+        "textureUrl": "/assets/locations/lower_deck/props/TX_warehourse_furni_01.png",
+        "matrix": [
+          0.01,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.01,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.01,
+          0.0,
+          -1.99999996,
+          0.0,
+          -2.12999995,
+          1.0
+        ]
+      },
+      {
+        "id": "crate_4",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": -3,
+        "z": 1,
+        "objUrl": "/assets/locations/lower_deck/props/furni_warehouse_boxes_02.obj",
+        "textureUrl": "/assets/locations/lower_deck/props/TX_warehourse_furni_01.png",
+        "matrix": [
+          0.01,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.01,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.01,
+          0.0,
+          -1.99999996,
+          0.0,
+          -2.12999995,
+          1.0
+        ]
+      },
+      {
+        "id": "rack_5",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 2,
+        "z": -4.8,
+        "objUrl": "/assets/locations/lower_deck/props/furni_warehouse_storageshelf_01.obj",
+        "textureUrl": "/assets/locations/lower_deck/props/TX_warehourse_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/lower_deck/props/furni_warehouse_storageshelf_02.obj",
+            "textureUrl": "/assets/locations/lower_deck/props/TX_warehourse_furni_01.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "crate_6",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 3,
+        "z": -3.5,
+        "objUrl": "/assets/locations/lower_deck/props/furni_safetyZone_box_01.obj",
+        "textureUrl": "/assets/locations/lower_deck/props/TX_safetyZone_furni_01.png"
+      },
+      {
+        "id": "rack_7",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 0,
+        "z": -4.8,
+        "objUrl": "/assets/locations/lower_deck/props/furni_warehouse_storageshelf_01.obj",
+        "textureUrl": "/assets/locations/lower_deck/props/TX_warehourse_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/lower_deck/props/furni_warehouse_storageshelf_02.obj",
+            "textureUrl": "/assets/locations/lower_deck/props/TX_warehourse_furni_01.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "rack_8",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 4,
+        "z": -4.8,
+        "objUrl": "/assets/locations/lower_deck/props/furni_warehouse_storageshelf_01.obj",
+        "textureUrl": "/assets/locations/lower_deck/props/TX_warehourse_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/lower_deck/props/furni_warehouse_storageshelf_02.obj",
+            "textureUrl": "/assets/locations/lower_deck/props/TX_warehourse_furni_01.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "crate_9",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 4,
+        "z": -3.5,
+        "objUrl": "/assets/locations/lower_deck/props/furni_office_storageBox_01.obj",
+        "textureUrl": "/assets/locations/lower_deck/props/TX_office_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/lower_deck/props/furni_office_storageBox_02.obj",
+            "textureUrl": "/assets/locations/lower_deck/props/TX_office_furni_03.png",
+            "cutout": true
+          },
+          {
+            "objUrl": "/assets/locations/lower_deck/props/furni_office_storageBox_03.obj",
+            "textureUrl": "/assets/locations/lower_deck/props/TX_office_furni_02.png"
+          }
+        ]
+      },
+      {
+        "id": "crate_10",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 3,
+        "z": -2.5,
+        "objUrl": "/assets/locations/lower_deck/props/furni_outdoor_barrel_01.obj",
+        "textureUrl": "/assets/locations/lower_deck/props/TX_outdoor_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/lower_deck/props/furni_outdoor_barrel_02.obj",
+            "textureUrl": "/assets/locations/lower_deck/props/TX_outdoor_furni_02.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "crate_11",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 4,
+        "z": -2.5,
+        "objUrl": "/assets/locations/lower_deck/props/furni_office_storageBox_01.obj",
+        "textureUrl": "/assets/locations/lower_deck/props/TX_office_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/lower_deck/props/furni_office_storageBox_02.obj",
+            "textureUrl": "/assets/locations/lower_deck/props/TX_office_furni_03.png",
+            "cutout": true
+          },
+          {
+            "objUrl": "/assets/locations/lower_deck/props/furni_office_storageBox_03.obj",
+            "textureUrl": "/assets/locations/lower_deck/props/TX_office_furni_02.png"
+          }
+        ]
+      },
+      {
+        "id": "cart_12",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": -3,
+        "z": -1.5,
+        "objUrl": "/assets/locations/lower_deck/props/furni_safetyZone_roboticArmVehicle_01.obj",
+        "textureUrl": "/assets/locations/lower_deck/props/TX_safetyZone_furni_01.png"
+      },
+      {
+        "id": "crate_13",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": -4,
+        "z": 2,
+        "objUrl": "/assets/locations/lower_deck/props/furni_shuttle_container_01.obj",
+        "textureUrl": "/assets/locations/lower_deck/props/TX_shuttle_furni_01.png"
+      },
+      {
+        "id": "crate_14",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": -3,
+        "z": 2,
+        "objUrl": "/assets/locations/lower_deck/props/furni_warehouse_boxes_02.obj",
+        "textureUrl": "/assets/locations/lower_deck/props/TX_warehourse_furni_01.png",
+        "matrix": [
+          0.01,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.01,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.01,
+          0.0,
+          -1.99999996,
+          0.0,
+          -2.12999995,
+          1.0
+        ]
+      },
+      {
+        "id": "radio_15",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 3,
+        "z": 3,
+        "objUrl": "/assets/locations/lower_deck/props/furni_drop_generator_02.obj",
+        "textureUrl": "/assets/locations/lower_deck/props/TX_drop_furni_b.png",
+        "matrix": [
+          0.01,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.01,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.01,
+          0.0,
+          -0.99999998,
+          0.0,
+          -0.99999998,
+          1.0
+        ]
+      }
+    ],
+    "waypoints": [
+      {
+        "id": "wp_floor_0",
+        "x": 0,
+        "z": 0,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_1",
+        "x": -2,
+        "z": 2,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_2",
+        "x": 2,
+        "z": -2,
+        "facing": -1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_3",
+        "x": 0,
+        "z": 3.5,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_4",
+        "x": 3,
+        "z": 2,
+        "facing": -1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_5",
+        "x": 0,
+        "z": -3.5,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_6",
+        "x": -3,
+        "z": 0,
+        "facing": 1,
+        "anim": "Relax"
+      }
+    ]
+  }
+}

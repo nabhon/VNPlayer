@@ -1,0 +1,278 @@
+"""Run python scripts/generate_roam3d.py --all --dry-run before --all.
+Requires Pillow and NumPy. Edit roam3d_rooms.py after reviewing --analyze output.
+"""
+import argparse
+import json
+import math
+import shutil
+from collections import Counter, defaultdict
+from functools import lru_cache
+from pathlib import Path
+
+from PIL import Image, ImageDraw
+
+from build_furniture_catalog import parse_obj_bounds
+from roam3d_rooms import DETAILS, ROOMS
+from roam3d_catalog import build_index
+from roam3d_selection import Selector, measure, palette, select_floor
+
+ROOT = Path(__file__).resolve().parents[1]
+LOCATIONS = ROOT / 'data/locations'
+ANGLES = {'X': -1.5708, 'Z': 3.1416, '-X': 1.5708, '-Z': 0}
+
+
+@lru_cache(None)
+def dimensions(path, scale):
+    _, low, high = parse_obj_bounds(path)
+    return [(b-a)*scale for a,b in zip(low,high)]
+
+
+def navigation(boxes):
+    # Same 21x21 grid, padding and diagonal moves as Roam3DStage.
+    def clear(x,z):
+        return all(abs(x-a)>w+.25 or abs(z-b)>d+.25 for a,b,w,d in boxes)
+
+    free = {(i,j) for i in range(21) for j in range(21)
+            if clear(i*.5-5.2,j*.5-5.2)}
+    pending = [(10,10)]
+    reached = set()
+    while pending:
+        i,j = pending.pop()
+        if (i,j) in free and (i,j) not in reached:
+            reached.add((i,j))
+            pending.extend((i+a,j+b) for a in (-1,0,1) for b in (-1,0,1))
+
+    def reachable(x,z,sit=False):
+        i,j = (math.floor((v+5.2)*2+.5) for v in (x,z))
+        if sit:  # Renderer allows blocked final cell only.
+            return any((i+a,j+b) in reached for a in (-1,0,1) for b in (-1,0,1))
+        return clear(x,z) and (i,j) in reached
+    return reachable
+
+
+def fit(layout, room, selector, source, boxes, points):
+    """Backtrack when a later anchor or a seat approach would be blocked."""
+    local = Counter()
+    result = []
+    attempts = 0
+    failure = ''
+
+    def place(index):
+        nonlocal attempts, failure
+        if index == len(layout):
+            return True
+        kind, x, z, *direction = layout[index]
+        angle = ANGLES[direction[0] if direction else ('X' if x < z else 'Z')]
+        s, c = math.sin(angle), math.cos(angle)
+        name = ('extra_' if room == 'doctor_office' else '') + f'{kind}_{index+1}'
+        for model in selector.ranked(room, kind, local):
+            w, h, d = measure(source, model)
+            dx, dz = (abs(w*c)+abs(d*s))/2, (abs(w*s)+abs(d*c))/2
+            if abs(x)+dx > 5.7 or abs(z)+dz > 5.7:
+                continue
+            if h >= .08 and any(abs(x-a)<dx+u and abs(z-b)<dz+v for a,b,u,v in boxes):
+                continue
+            # Reserve room for later anchors, especially tightly stacked cargo.
+            if h >= .08 and any(k != 'rug' and abs(x-a)<dx+.23 and abs(z-b)<dz+.23
+                                for k,a,b,*_ in layout[index+1:]):
+                continue
+            seats = []
+            if kind in ('sofa','chair'):
+                offsets = (-min(w*.23,.6), min(w*.23,.6)) if kind=='sofa' and w>=1.9 else (0,)
+                for n, offset in enumerate(offsets):
+                    seats.append(dict(id=f'wp_{name}_{n}', anim='Sit', y=.30,
+                                      x=round(x+c*offset-s*d*.46,2),
+                                      z=round(z-s*offset-c*d*.46,2),
+                                      facing=1 if c>s else -1))
+            if h >= .08:
+                boxes.append((x,z,dx,dz))
+                reachable = navigation(boxes)
+                if not all(reachable(p['x'],p['z'],p['anim']=='Sit') for p in points+seats):
+                    boxes.pop()
+                    continue
+            prop = dict(id=name, scale=model['scale'], rotY=angle, x=x, z=z)
+            if kind == 'rug':
+                prop['y'] = .01
+            points.extend(seats)
+            local[model['id']] += 1
+            result.append((prop, model))
+            attempts += 1
+            if attempts > 300:
+                raise ValueError(f'No feasible placement near {failure or name}')
+            if place(index+1):
+                return True
+            result.pop()
+            local[model['id']] -= 1
+            if seats:
+                del points[-len(seats):]
+            if h >= .08:
+                boxes.pop()
+        failure = name
+        return False
+
+    if not place(0):
+        raise ValueError(f'No candidates fit {failure}')
+    return result
+
+
+def scene_urls(scene):
+    yield scene['floorTexture']
+    for prop in scene['props']:
+        for mesh in [prop, *prop.get('parts', [])]:
+            yield mesh['objUrl']
+            yield mesh['textureUrl']
+
+
+def generate(room, old, selector, floors, source, reference, used_floors):
+    assets = {}
+    def url(path):
+        path = source / path
+        if not path.is_file() or assets.setdefault(path.name,path) != path:
+            raise ValueError(f'{room}: missing or conflicting asset {path}')
+        return f'/assets/locations/{room}/props/{path.name}'
+
+    floor, layout = ROOMS[room]
+    props, points, boxes = [], [], []
+    # Preserve the original hand-authored office and replace only our additions.
+    if room == 'doctor_office':
+        props.extend(p for p in old['props'] if not p['id'].startswith('extra_'))
+        points.extend(dict(p) for p in old['waypoints'] if not p['id'].startswith(('wp_extra_', 'wp_floor_')))
+        for wp in points:
+            if wp['id'] in ('wp_sofa_left','wp_sofa_right'):
+                wp['y'] = .30
+        for prop in props:
+            path = LOCATIONS/room/'props'/Path(prop['objUrl']).name
+            w,h,d = dimensions(path,prop['scale'])
+            if h >= .08:
+                if abs(math.sin(prop['rotY'])) > .5:
+                    w,d = d,w
+                boxes.append((prop['x'],prop['z'],w/2,d/2))
+    selected = fit(layout + DETAILS[room], room, selector, source, boxes, points)
+    for prop, model in selected:
+        meshes = []
+        for part in model['parts']:
+            mesh = dict(objUrl=url(part['obj']), textureUrl=url(part['texture']))
+            for key in ('matrix','cutout'):
+                if key in part:
+                    mesh[key] = part[key]
+            meshes.append(mesh)
+        prop.update(meshes[0])
+        if len(meshes) > 1:
+            prop['parts'] = meshes[1:]
+        props.append(prop)
+    selector.usage.update({model['id'] for _,model in selected})
+    chosen = select_floor(room, floor, floors, reference, source, used_floors)
+    used_floors[Path(chosen).name] += 1
+    reachable = navigation(boxes)
+    for wp in points:
+        if not reachable(wp['x'],wp['z'],wp['anim']=='Sit'):
+            raise ValueError(f"{room}: no approach to {wp['id']}")
+    for x,z in [(0,0),(-2,2),(2,-2),(0,3.5),(3,2),(-2,-2),(0,-3.5),(-3,0)]:
+        if reachable(x,z) and all(math.hypot(x-p['x'],z-p['z'])>1 for p in points):
+            points.append(dict(id=f'wp_floor_{len(points)}',x=x,z=z,
+                               facing=-1 if x>0 else 1,anim='Relax'))
+    if sum(p['anim']=='Relax' for p in points)<3:
+        raise ValueError(f'{room}: insufficient floor space')
+    scene = dict(style='outdoor' if room=='upper_deck' else 'indoor',
+                 floorTexture=url(chosen), props=props, waypoints=points)
+    return scene, assets
+
+
+def usage_report(plans):
+    usage = defaultdict(Counter)
+    textures, floors = Counter(), Counter()
+    parts = 0
+    for path, _, scene, _ in plans:
+        room = path.parent.name
+        floors[Path(scene['floorTexture']).name] += 1
+        for prop in scene['props']:
+            usage[Path(prop['objUrl']).name][room] += 1
+            for mesh in [prop, *prop.get('parts', [])]:
+                textures[Path(mesh['textureUrl']).name] += 1
+                parts += 1
+    counts = dict(rooms=len(plans), placements=sum(sum(v.values()) for v in usage.values()),
+                  meshes=parts, primaryModels=len(usage), furnitureTextures=len(textures),
+                  floors=len(floors))
+    return dict(counts=counts, modelsByRoom=usage, textureUses=textures, floorUses=floors)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--catalog-dir',type=Path,default=ROOT.parent/'akresource')
+    scope = parser.add_mutually_exclusive_group()
+    scope.add_argument('--location')
+    scope.add_argument('--all',action='store_true')
+    parser.add_argument('--report',type=Path,help='Save asset and room counts as JSON')
+    mode = parser.add_mutually_exclusive_group()
+    for flag in ('dry-run','validate','analyze'):
+        mode.add_argument('--'+flag,action='store_true')
+    args = parser.parse_args()
+    catalog,summary = [json.loads((args.catalog_dir/f'furniture_catalog{suffix}.json').read_text('utf8'))
+                       for suffix in ('','_summary')]
+    if summary['stats'] != catalog['stats']:
+        parser.error('Catalog summary is stale')
+    source = Path(catalog['sourceRoot'])
+    selector = Selector(build_index(catalog, ROOT/'data/roam3d-index.json'))
+    used_floors = Counter()
+    files = sorted(LOCATIONS.glob('*/location.json'))
+    if args.location and args.location not in {p.parent.name for p in files}:
+        parser.error('Unknown location')
+    if not files or not (args.location or args.all or args.validate or args.analyze):
+        parser.error('Choose --all or a valid --location')
+    sheet = Image.new('RGB',(1200,200*math.ceil(len(files)/4)))
+    plans, errors = [], []
+    for i,path in enumerate(files):
+        data = json.loads(path.read_text('utf8'))
+        room = path.parent.name
+        with Image.open(path.parent/data['background']) as bg:
+            bg.thumbnail((298,175))
+            reference = palette(bg)
+            sheet.paste(bg,(i%4*300,i//4*200))
+            ImageDraw.Draw(sheet).text((i%4*300,i//4*200+175),room)
+        if args.analyze:
+            continue
+        try:
+            scene, assets = generate(room,data.get('scene3d'),selector,catalog['floors'],source,
+                                     reference,used_floors)
+            # Keep reuse penalties stable when writing one room.
+            if args.location and args.location != room:
+                continue
+            if args.validate and data.get('scene3d') != scene:
+                raise ValueError(f'{room}: stale scene')
+            for ref in scene_urls(scene):
+                dest = path.parent/'props'/Path(ref).name
+                src = assets.get(dest.name)
+                if dest.exists():
+                    if src and dest.read_bytes()!=src.read_bytes():
+                        raise ValueError(f'Conflicting asset {dest}')
+                elif args.validate or not src:
+                    raise ValueError(f'Missing {dest}')
+            print(room, Path(scene['floorTexture']).name, len(scene['props']), 'props')
+            plans.append((path,data,scene,assets))
+        except (ValueError,KeyError) as exc:
+            errors.append(f'{room}: {exc}')
+    if errors:
+        raise SystemExit('\n'.join(errors))
+    if args.analyze:
+        sheet.save('roam3d-references.jpg')
+        return
+    report = usage_report(plans)
+    print(json.dumps(report['counts']))
+    if args.report:
+        args.report.write_text(json.dumps(report, indent=2, sort_keys=True)+'\n', 'utf8')
+    if not args.dry_run and not args.validate:
+        for path,data,scene,assets in plans:
+            folder = path.parent/'props'
+            folder.mkdir(exist_ok=True)
+            for name,src in assets.items():
+                if not (folder/name).exists():
+                    shutil.copyfile(src,folder/name)
+            if data.get('scene3d') != scene:
+                data['scene3d'] = scene
+                temp = path.with_suffix('.json.tmp')
+                temp.write_text(json.dumps(data,indent=2,ensure_ascii=False)+'\n','utf8')
+                temp.replace(path)
+
+
+if __name__ == '__main__':
+    main()

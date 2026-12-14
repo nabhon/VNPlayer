@@ -1,0 +1,330 @@
+{
+  "id": "doctor_office",
+  "name": "Doctor's Office",
+  "description": "The Doctor's executive command office on the upper deck. Stacks of mission dossiers, PRTS terminals, and personnel files line the wide desk, offering a quiet, private space for strategic briefings and one-on-one talks.",
+  "background": "doctor_office.png",
+  "sector": "UPPER DECK",
+  "connectedLocationIds": [
+    "command_corridor"
+  ],
+  "travelMinutes": 5,
+  "isRestLocation": true,
+  "slots": [
+    {
+      "id": "slot_1",
+      "xPercent": 17,
+      "yPercent": 50,
+      "scale": 0.45,
+      "zIndex": 2
+    },
+    {
+      "id": "slot_2",
+      "xPercent": 46,
+      "yPercent": 62,
+      "scale": 0.95,
+      "zIndex": 5
+    },
+    {
+      "id": "slot_3",
+      "xPercent": 86,
+      "yPercent": 54,
+      "scale": 0.85,
+      "zIndex": 1
+    }
+  ],
+  "scene3d": {
+    "style": "indoor",
+    "floorTexture": "/assets/locations/doctor_office/props/TX_s2_floor_02.png",
+    "props": [
+      {
+        "id": "bookcase_left",
+        "objUrl": "/assets/locations/doctor_office/props/furni_s1_bookcase_01.obj",
+        "textureUrl": "/assets/locations/doctor_office/props/TX_IKEAbw_IKEA_furni_01.png",
+        "x": -5.0,
+        "z": -1.2,
+        "scale": 34,
+        "rotY": -1.5708
+      },
+      {
+        "id": "desk_main",
+        "objUrl": "/assets/locations/doctor_office/props/furni_s1_comdesk_01.obj",
+        "textureUrl": "/assets/locations/doctor_office/props/TX_IKEAbw_IKEA_furni_01.png",
+        "x": -2.0,
+        "z": -3.2,
+        "scale": 42,
+        "rotY": 0
+      },
+      {
+        "id": "chair_desk",
+        "objUrl": "/assets/locations/doctor_office/props/furni_office_chair_01.obj",
+        "textureUrl": "/assets/locations/doctor_office/props/TX_office_furni_01.png",
+        "x": -2.0,
+        "z": -4.15,
+        "scale": 0.34,
+        "rotY": 3.1416
+      },
+      {
+        "id": "carpet_lounge",
+        "objUrl": "/assets/locations/doctor_office/props/furni_s1_carpet_01.obj",
+        "textureUrl": "/assets/locations/doctor_office/props/TX_IKEAbw_IKEA_furni_01.png",
+        "x": 2.4,
+        "y": 0.01,
+        "z": -2.0,
+        "scale": 36,
+        "rotY": 0
+      },
+      {
+        "id": "sofa_lounge",
+        "objUrl": "/assets/locations/doctor_office/props/furni_s1_sofa_01.obj",
+        "textureUrl": "/assets/locations/doctor_office/props/TX_IKEAbw_IKEA_furni_01.png",
+        "x": 2.4,
+        "z": -3.65,
+        "scale": 34,
+        "rotY": 3.1416
+      },
+      {
+        "id": "table_lounge",
+        "objUrl": "/assets/locations/doctor_office/props/furni_s1_coffeetable_01.obj",
+        "textureUrl": "/assets/locations/doctor_office/props/TX_IKEAbw_IKEA_furni_01.png",
+        "x": 2.4,
+        "z": -2.0,
+        "scale": 34,
+        "rotY": 0
+      },
+      {
+        "id": "extra_books_1",
+        "scale": 34,
+        "rotY": -1.5708,
+        "x": -5,
+        "z": 2,
+        "objUrl": "/assets/locations/doctor_office/props/furni_s1_bookcase_01.obj",
+        "textureUrl": "/assets/locations/doctor_office/props/TX_IKEAbw_IKEA_furni_01.png"
+      },
+      {
+        "id": "extra_plant_2",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": -4.8,
+        "z": -4,
+        "objUrl": "/assets/locations/doctor_office/props/furni_office_houseplant_01.obj",
+        "textureUrl": "/assets/locations/doctor_office/props/TX_office_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/doctor_office/props/furni_office_houseplant_02.obj",
+            "textureUrl": "/assets/locations/doctor_office/props/TX_office_furni_03.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "extra_plant_3",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 0.1,
+        "z": -4.5,
+        "objUrl": "/assets/locations/doctor_office/props/furni_office_houseplant_01.obj",
+        "textureUrl": "/assets/locations/doctor_office/props/TX_office_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/doctor_office/props/furni_office_houseplant_02.obj",
+            "textureUrl": "/assets/locations/doctor_office/props/TX_office_furni_03.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "extra_plant_4",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 4.6,
+        "z": -4,
+        "objUrl": "/assets/locations/doctor_office/props/furni_office_houseplant_01.obj",
+        "textureUrl": "/assets/locations/doctor_office/props/TX_office_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/doctor_office/props/furni_office_houseplant_02.obj",
+            "textureUrl": "/assets/locations/doctor_office/props/TX_office_furni_03.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "extra_sofa_5",
+        "scale": 34,
+        "rotY": 0,
+        "x": 2.4,
+        "z": -0.5,
+        "objUrl": "/assets/locations/doctor_office/props/furni_s1_sofa_01.obj",
+        "textureUrl": "/assets/locations/doctor_office/props/TX_IKEAbw_IKEA_furni_01.png"
+      },
+      {
+        "id": "extra_night_6",
+        "scale": 34,
+        "rotY": 3.1416,
+        "x": 4.4,
+        "z": -2,
+        "objUrl": "/assets/locations/doctor_office/props/furni_s1_comcabinet_01.obj",
+        "textureUrl": "/assets/locations/doctor_office/props/TX_IKEAbw_IKEA_furni_01.png"
+      },
+      {
+        "id": "extra_sofa_7",
+        "scale": 34,
+        "rotY": 0,
+        "x": -2,
+        "z": 3.5,
+        "objUrl": "/assets/locations/doctor_office/props/furni_s1_sofa_01.obj",
+        "textureUrl": "/assets/locations/doctor_office/props/TX_IKEAbw_IKEA_furni_01.png"
+      },
+      {
+        "id": "extra_coffee_8",
+        "scale": 34,
+        "rotY": -1.5708,
+        "x": -2,
+        "z": 2.1,
+        "objUrl": "/assets/locations/doctor_office/props/furni_s1_coffeetable_01.obj",
+        "textureUrl": "/assets/locations/doctor_office/props/TX_IKEAbw_IKEA_furni_01.png"
+      },
+      {
+        "id": "extra_rug_9",
+        "scale": 34,
+        "rotY": -1.5708,
+        "x": -2,
+        "z": 2.6,
+        "y": 0.01,
+        "objUrl": "/assets/locations/doctor_office/props/furni_s1_carpet_01.obj",
+        "textureUrl": "/assets/locations/doctor_office/props/TX_IKEAbw_IKEA_furni_01.png"
+      },
+      {
+        "id": "extra_plant_10",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": -4,
+        "z": 3.8,
+        "objUrl": "/assets/locations/doctor_office/props/furni_knights_pottedPlant_01.obj",
+        "textureUrl": "/assets/locations/doctor_office/props/TX_knights_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/doctor_office/props/furni_knights_pottedPlant_02.obj",
+            "textureUrl": "/assets/locations/doctor_office/props/TX_knights_furni_02.png",
+            "cutout": true
+          },
+          {
+            "objUrl": "/assets/locations/doctor_office/props/furni_knights_pottedPlant_03.obj",
+            "textureUrl": "/assets/locations/doctor_office/props/TX_knights_furni_03.png"
+          },
+          {
+            "objUrl": "/assets/locations/doctor_office/props/furni_knights_pottedPlant_04.obj",
+            "textureUrl": "/assets/locations/doctor_office/props/TX_knights_furni_02.png",
+            "cutout": true
+          }
+        ]
+      }
+    ],
+    "waypoints": [
+      {
+        "id": "wp_desk_front",
+        "x": -2.0,
+        "z": -1.85,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_sofa_left",
+        "x": 1.9,
+        "z": -3.18,
+        "y": 0.3,
+        "facing": -1,
+        "anim": "Sit"
+      },
+      {
+        "id": "wp_sofa_right",
+        "x": 2.9,
+        "z": -3.18,
+        "y": 0.3,
+        "facing": -1,
+        "anim": "Sit"
+      },
+      {
+        "id": "wp_center_floor",
+        "x": 0.0,
+        "z": 1.6,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_bookcase",
+        "x": -3.7,
+        "z": -1.2,
+        "facing": -1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_extra_sofa_5_0",
+        "anim": "Sit",
+        "y": 0.3,
+        "x": 1.8,
+        "z": -0.9,
+        "facing": 1
+      },
+      {
+        "id": "wp_extra_sofa_5_1",
+        "anim": "Sit",
+        "y": 0.3,
+        "x": 3.0,
+        "z": -0.9,
+        "facing": 1
+      },
+      {
+        "id": "wp_extra_sofa_7_0",
+        "anim": "Sit",
+        "y": 0.3,
+        "x": -2.6,
+        "z": 3.1,
+        "facing": 1
+      },
+      {
+        "id": "wp_extra_sofa_7_1",
+        "anim": "Sit",
+        "y": 0.3,
+        "x": -1.4,
+        "z": 3.1,
+        "facing": 1
+      },
+      {
+        "id": "wp_floor_9",
+        "x": 0,
+        "z": 0,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_10",
+        "x": 0,
+        "z": 3.5,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_11",
+        "x": 3,
+        "z": 2,
+        "facing": -1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_12",
+        "x": 0,
+        "z": -3.5,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_13",
+        "x": -3,
+        "z": 0,
+        "facing": 1,
+        "anim": "Relax"
+      }
+    ]
+  }
+}

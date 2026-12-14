@@ -1,0 +1,275 @@
+{
+  "id": "lower_corridor",
+  "name": "Industrial Corridor",
+  "description": "A heavy-duty steel corridor running through the lower industrial decks. Overhead conduits, hazard stripes, and the distant thrum of the landship's engines lead toward the Training Room, Engineering, Warehouse, and Hangar.",
+  "background": "lower_corridor.png",
+  "sector": "LOWER DECK",
+  "connectedLocationIds": [
+    "main_corridor",
+    "training_room",
+    "engineering",
+    "warehouse",
+    "lower_deck"
+  ],
+  "travelMinutes": 10,
+  "slots": [
+    {
+      "id": "slot_1",
+      "xPercent": 28,
+      "yPercent": 67,
+      "scale": 0.85,
+      "zIndex": 2
+    },
+    {
+      "id": "slot_2",
+      "xPercent": 52,
+      "yPercent": 72,
+      "scale": 1,
+      "zIndex": 5
+    },
+    {
+      "id": "slot_3",
+      "xPercent": 74,
+      "yPercent": 64,
+      "scale": 0.78,
+      "zIndex": 1
+    }
+  ],
+  "scene3d": {
+    "style": "indoor",
+    "floorTexture": "/assets/locations/lower_corridor/props/TX_shuttle_floor_01.png",
+    "props": [
+      {
+        "id": "rack_1",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": -4.8,
+        "z": -3,
+        "objUrl": "/assets/locations/lower_corridor/props/furni_vcWarRoom_cabinet_01.obj",
+        "textureUrl": "/assets/locations/lower_corridor/props/TX_vcWarRoom_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/lower_corridor/props/furni_vcWarRoom_cabinet_02.obj",
+            "textureUrl": "/assets/locations/lower_corridor/props/TX_vcWarRoom_furni_02.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "crate_2",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": -4,
+        "z": -1,
+        "objUrl": "/assets/locations/lower_corridor/props/furni_Airship_decklocker_01.obj",
+        "textureUrl": "/assets/locations/lower_corridor/props/TX_Airship_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/lower_corridor/props/furni_Airship_decklocker_02.obj",
+            "textureUrl": "/assets/locations/lower_corridor/props/TX_Airship_furni_02.png",
+            "cutout": true
+          },
+          {
+            "objUrl": "/assets/locations/lower_corridor/props/furni_Airship_decklocker_03.obj",
+            "textureUrl": "/assets/locations/lower_corridor/props/TX_Airship_furni_03.png"
+          }
+        ]
+      },
+      {
+        "id": "crate_3",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": -4,
+        "z": 0,
+        "objUrl": "/assets/locations/lower_corridor/props/furni_vcWarRoom_box_01.obj",
+        "textureUrl": "/assets/locations/lower_corridor/props/TX_vcWarRoom_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/lower_corridor/props/furni_vcWarRoom_box_02.obj",
+            "textureUrl": "/assets/locations/lower_corridor/props/TX_vcWarRoom_furni_02.png",
+            "cutout": true
+          },
+          {
+            "objUrl": "/assets/locations/lower_corridor/props/furni_vcWarRoom_box_03.obj",
+            "textureUrl": "/assets/locations/lower_corridor/props/TX_vcWarRoom_furni_03.png"
+          }
+        ]
+      },
+      {
+        "id": "crate_4",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 3,
+        "z": -3,
+        "objUrl": "/assets/locations/lower_corridor/props/furni_Airship_decklocker_01.obj",
+        "textureUrl": "/assets/locations/lower_corridor/props/TX_Airship_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/lower_corridor/props/furni_Airship_decklocker_02.obj",
+            "textureUrl": "/assets/locations/lower_corridor/props/TX_Airship_furni_02.png",
+            "cutout": true
+          },
+          {
+            "objUrl": "/assets/locations/lower_corridor/props/furni_Airship_decklocker_03.obj",
+            "textureUrl": "/assets/locations/lower_corridor/props/TX_Airship_furni_03.png"
+          }
+        ]
+      },
+      {
+        "id": "radio_5",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 4,
+        "z": -3,
+        "objUrl": "/assets/locations/lower_corridor/props/furni_vcWarRoom_floorlamp_01.obj",
+        "textureUrl": "/assets/locations/lower_corridor/props/TX_vcWarRoom_furni_01.png"
+      },
+      {
+        "id": "rack_6",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 4,
+        "z": -4.6,
+        "objUrl": "/assets/locations/lower_corridor/props/furni_vcWarRoom_cabinet_01.obj",
+        "textureUrl": "/assets/locations/lower_corridor/props/TX_vcWarRoom_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/lower_corridor/props/furni_vcWarRoom_cabinet_02.obj",
+            "textureUrl": "/assets/locations/lower_corridor/props/TX_vcWarRoom_furni_02.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "crate_7",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 4,
+        "z": -1.9,
+        "objUrl": "/assets/locations/lower_corridor/props/furni_shuttle_container_01.obj",
+        "textureUrl": "/assets/locations/lower_corridor/props/TX_shuttle_furni_01.png"
+      },
+      {
+        "id": "crate_8",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 3,
+        "z": -2,
+        "objUrl": "/assets/locations/lower_corridor/props/furni_vcWarRoom_box_01.obj",
+        "textureUrl": "/assets/locations/lower_corridor/props/TX_vcWarRoom_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/lower_corridor/props/furni_vcWarRoom_box_02.obj",
+            "textureUrl": "/assets/locations/lower_corridor/props/TX_vcWarRoom_furni_02.png",
+            "cutout": true
+          },
+          {
+            "objUrl": "/assets/locations/lower_corridor/props/furni_vcWarRoom_box_03.obj",
+            "textureUrl": "/assets/locations/lower_corridor/props/TX_vcWarRoom_furni_03.png"
+          }
+        ]
+      },
+      {
+        "id": "sofa_9",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": -4.6,
+        "z": 2,
+        "objUrl": "/assets/locations/lower_corridor/props/furni_shuttle_bench_01.obj",
+        "textureUrl": "/assets/locations/lower_corridor/props/TX_shuttle_furni_01.png"
+      },
+      {
+        "id": "console_10",
+        "scale": 0.34,
+        "rotY": 1.5708,
+        "x": 4,
+        "z": 2,
+        "objUrl": "/assets/locations/lower_corridor/props/furni_shuttle_console_01.obj",
+        "textureUrl": "/assets/locations/lower_corridor/props/TX_shuttle_furni_01.png"
+      },
+      {
+        "id": "radio_11",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 4,
+        "z": 0.5,
+        "objUrl": "/assets/locations/lower_corridor/props/furni_vcWarRoom_pushRod_01.obj",
+        "textureUrl": "/assets/locations/lower_corridor/props/TX_vcWarRoom_furni_01.png"
+      }
+    ],
+    "waypoints": [
+      {
+        "id": "wp_sofa_9_0",
+        "anim": "Sit",
+        "y": 0.3,
+        "x": -4.38,
+        "z": 1.41,
+        "facing": 1
+      },
+      {
+        "id": "wp_sofa_9_1",
+        "anim": "Sit",
+        "y": 0.3,
+        "x": -4.38,
+        "z": 2.59,
+        "facing": 1
+      },
+      {
+        "id": "wp_floor_2",
+        "x": 0,
+        "z": 0,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_3",
+        "x": -2,
+        "z": 2,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_4",
+        "x": 2,
+        "z": -2,
+        "facing": -1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_5",
+        "x": 0,
+        "z": 3.5,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_6",
+        "x": 3,
+        "z": 2,
+        "facing": -1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_7",
+        "x": -2,
+        "z": -2,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_8",
+        "x": 0,
+        "z": -3.5,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_9",
+        "x": -3,
+        "z": 0,
+        "facing": 1,
+        "anim": "Relax"
+      }
+    ]
+  }
+}

@@ -1,0 +1,387 @@
+{
+  "id": "living_room",
+  "name": "Operator Common Room",
+  "description": "A cozy, home-like communal living room shared by residential wing operators. Plush sofas, bookshelves, a small tea counter, and warm lighting give it a comfortable, off-duty atmosphere.",
+  "background": "living_room.png",
+  "sector": "RESIDENTIAL & MEDICAL",
+  "connectedLocationIds": [
+    "dorm_corridor"
+  ],
+  "travelMinutes": 5,
+  "isRestLocation": true,
+  "slots": [
+    {
+      "id": "slot_1",
+      "xPercent": 25,
+      "yPercent": 66,
+      "scale": 0.84,
+      "zIndex": 2
+    },
+    {
+      "id": "slot_2",
+      "xPercent": 50,
+      "yPercent": 72,
+      "scale": 1,
+      "zIndex": 5
+    },
+    {
+      "id": "slot_3",
+      "xPercent": 75,
+      "yPercent": 65,
+      "scale": 0.82,
+      "zIndex": 1
+    }
+  ],
+  "scene3d": {
+    "style": "indoor",
+    "floorTexture": "/assets/locations/living_room/props/TX_niansroom_floor_01.png",
+    "props": [
+      {
+        "id": "display_1",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": -3.6,
+        "z": -4,
+        "objUrl": "/assets/locations/living_room/props/furni_videoStudio_monitor_01.obj",
+        "textureUrl": "/assets/locations/living_room/props/TX_videoStudio_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/living_room/props/furni_videoStudio_monitor_02.obj",
+            "textureUrl": "/assets/locations/living_room/props/TX_videoStudio_furni_01.png"
+          }
+        ]
+      },
+      {
+        "id": "display_2",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 3.6,
+        "z": -4,
+        "objUrl": "/assets/locations/living_room/props/furni_videoStudio_monitor_01.obj",
+        "textureUrl": "/assets/locations/living_room/props/TX_videoStudio_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/living_room/props/furni_videoStudio_monitor_02.obj",
+            "textureUrl": "/assets/locations/living_room/props/TX_videoStudio_furni_01.png"
+          }
+        ]
+      },
+      {
+        "id": "radio_3",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 4,
+        "z": -2,
+        "objUrl": "/assets/locations/living_room/props/furni_drop_generator_01.obj",
+        "textureUrl": "/assets/locations/living_room/props/TX_drop_furni_b.png",
+        "matrix": [
+          0.01,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.01,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.01,
+          0.0,
+          -0.99999998,
+          0.0,
+          -0.99999998,
+          1.0
+        ]
+      },
+      {
+        "id": "sofa_4",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": -4.5,
+        "z": 1,
+        "objUrl": "/assets/locations/living_room/props/furni_eliteLounge_couch_01.obj",
+        "textureUrl": "/assets/locations/living_room/props/TX_eliteLounge_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/living_room/props/furni_eliteLounge_couch_02.obj",
+            "textureUrl": "/assets/locations/living_room/props/TX_eliteLounge_furni_01.png"
+          },
+          {
+            "objUrl": "/assets/locations/living_room/props/furni_eliteLounge_couch_03.obj",
+            "textureUrl": "/assets/locations/living_room/props/TX_eliteLounge_furni_02.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "coffee_5",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": -3,
+        "z": 1,
+        "objUrl": "/assets/locations/living_room/props/furniM_basicRoom_teatable_01.obj",
+        "textureUrl": "/assets/locations/living_room/props/TX_basicRoom_furniM_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/living_room/props/furniM_basicRoom_teatable_02.obj",
+            "textureUrl": "/assets/locations/living_room/props/TX_basicRoom_furniM_01.png"
+          }
+        ]
+      },
+      {
+        "id": "sofa_6",
+        "scale": 0.34,
+        "rotY": 1.5708,
+        "x": 4,
+        "z": 1,
+        "objUrl": "/assets/locations/living_room/props/furni_eliteLounge_couch_01.obj",
+        "textureUrl": "/assets/locations/living_room/props/TX_eliteLounge_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/living_room/props/furni_eliteLounge_couch_02.obj",
+            "textureUrl": "/assets/locations/living_room/props/TX_eliteLounge_furni_01.png"
+          },
+          {
+            "objUrl": "/assets/locations/living_room/props/furni_eliteLounge_couch_03.obj",
+            "textureUrl": "/assets/locations/living_room/props/TX_eliteLounge_furni_02.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "coffee_7",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": 2.5,
+        "z": 1,
+        "objUrl": "/assets/locations/living_room/props/furniM_basicRoom_teatable_01.obj",
+        "textureUrl": "/assets/locations/living_room/props/TX_basicRoom_furniM_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/living_room/props/furniM_basicRoom_teatable_02.obj",
+            "textureUrl": "/assets/locations/living_room/props/TX_basicRoom_furniM_01.png"
+          }
+        ]
+      },
+      {
+        "id": "counter_8",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 0,
+        "z": -2,
+        "objUrl": "/assets/locations/living_room/props/furni_office_table_01.obj",
+        "textureUrl": "/assets/locations/living_room/props/TX_office_furni_01.png"
+      },
+      {
+        "id": "control_9",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 0,
+        "z": -4,
+        "objUrl": "/assets/locations/living_room/props/furni_closureRoom_officedesk_01.obj",
+        "textureUrl": "/assets/locations/living_room/props/TX_closureRoom_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/living_room/props/furni_closureRoom_officedesk_02.obj",
+            "textureUrl": "/assets/locations/living_room/props/TX_closureRoom_furni_01.png"
+          }
+        ]
+      },
+      {
+        "id": "rug_10",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": -3.5,
+        "z": 1,
+        "y": 0.01,
+        "objUrl": "/assets/locations/living_room/props/furni_BSsafehouse_carpet_02.obj",
+        "textureUrl": "/assets/locations/living_room/props/TX_BSsafehouse_furni_02.png",
+        "matrix": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.01,
+          0.0,
+          1.0
+        ],
+        "cutout": true
+      },
+      {
+        "id": "rug_11",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": 3.3,
+        "z": 1,
+        "y": 0.01,
+        "objUrl": "/assets/locations/living_room/props/furni_BSsafehouse_carpet_02.obj",
+        "textureUrl": "/assets/locations/living_room/props/TX_BSsafehouse_furni_02.png",
+        "matrix": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.01,
+          0.0,
+          1.0
+        ],
+        "cutout": true
+      },
+      {
+        "id": "plant_12",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": -4.7,
+        "z": -2,
+        "objUrl": "/assets/locations/living_room/props/furniM_basicRoom_plant_02.obj",
+        "textureUrl": "/assets/locations/living_room/props/TX_basicRoom_furniM_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/living_room/props/furniM_basicRoom_plant_03.obj",
+            "textureUrl": "/assets/locations/living_room/props/TX_basicRoom_furniM_01.png"
+          },
+          {
+            "objUrl": "/assets/locations/living_room/props/furniM_basicRoom_plant_04.obj",
+            "textureUrl": "/assets/locations/living_room/props/TX_basicRoom_furniM_02.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "plant_13",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 4.6,
+        "z": -2,
+        "objUrl": "/assets/locations/living_room/props/furni_office_houseplant_01.obj",
+        "textureUrl": "/assets/locations/living_room/props/TX_office_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/living_room/props/furni_office_houseplant_02.obj",
+            "textureUrl": "/assets/locations/living_room/props/TX_office_furni_03.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "chair_14",
+        "scale": 0.34,
+        "rotY": 0,
+        "x": -1.5,
+        "z": -0.8,
+        "objUrl": "/assets/locations/living_room/props/furni_eliteLounge_roundStool_01.obj",
+        "textureUrl": "/assets/locations/living_room/props/TX_eliteLounge_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/living_room/props/furni_eliteLounge_roundStool_02.obj",
+            "textureUrl": "/assets/locations/living_room/props/TX_eliteLounge_furni_01.png"
+          }
+        ]
+      },
+      {
+        "id": "chair_15",
+        "scale": 0.34,
+        "rotY": 0,
+        "x": 1.5,
+        "z": -0.8,
+        "objUrl": "/assets/locations/living_room/props/furni_eliteLounge_roundStool_01.obj",
+        "textureUrl": "/assets/locations/living_room/props/TX_eliteLounge_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/living_room/props/furni_eliteLounge_roundStool_02.obj",
+            "textureUrl": "/assets/locations/living_room/props/TX_eliteLounge_furni_01.png"
+          }
+        ]
+      }
+    ],
+    "waypoints": [
+      {
+        "id": "wp_sofa_4_0",
+        "anim": "Sit",
+        "y": 0.3,
+        "x": -4.09,
+        "z": 0.4,
+        "facing": 1
+      },
+      {
+        "id": "wp_sofa_4_1",
+        "anim": "Sit",
+        "y": 0.3,
+        "x": -4.09,
+        "z": 1.6,
+        "facing": 1
+      },
+      {
+        "id": "wp_sofa_6_0",
+        "anim": "Sit",
+        "y": 0.3,
+        "x": 3.59,
+        "z": 1.6,
+        "facing": -1
+      },
+      {
+        "id": "wp_sofa_6_1",
+        "anim": "Sit",
+        "y": 0.3,
+        "x": 3.59,
+        "z": 0.4,
+        "facing": -1
+      },
+      {
+        "id": "wp_chair_14_0",
+        "anim": "Sit",
+        "y": 0.3,
+        "x": -1.5,
+        "z": -0.99,
+        "facing": 1
+      },
+      {
+        "id": "wp_chair_15_0",
+        "anim": "Sit",
+        "y": 0.3,
+        "x": 1.5,
+        "z": -0.99,
+        "facing": 1
+      },
+      {
+        "id": "wp_floor_6",
+        "x": 0,
+        "z": 0,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_7",
+        "x": -2,
+        "z": 2,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_8",
+        "x": 0,
+        "z": 3.5,
+        "facing": 1,
+        "anim": "Relax"
+      }
+    ]
+  }
+}

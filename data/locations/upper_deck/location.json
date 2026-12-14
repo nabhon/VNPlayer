@@ -1,0 +1,364 @@
+{
+  "id": "upper_deck",
+  "name": "Observation Deck",
+  "description": "An open-air upper deck exposed to the cool wind and wide skies above the mobile landship. Heavy guardrails overlook the hull plating and distant wastelands, making it a favorite spot to clear one's head between deployments.",
+  "background": "upper_deck.png",
+  "sector": "UPPER DECK",
+  "connectedLocationIds": [
+    "command_corridor"
+  ],
+  "travelMinutes": 5,
+  "slots": [
+    {
+      "id": "slot_1",
+      "xPercent": 25,
+      "yPercent": 66,
+      "scale": 0.84,
+      "zIndex": 2
+    },
+    {
+      "id": "slot_2",
+      "xPercent": 50,
+      "yPercent": 72,
+      "scale": 1,
+      "zIndex": 5
+    },
+    {
+      "id": "slot_3",
+      "xPercent": 75,
+      "yPercent": 65,
+      "scale": 0.82,
+      "zIndex": 1
+    }
+  ],
+  "scene3d": {
+    "style": "outdoor",
+    "floorTexture": "/assets/locations/upper_deck/props/TX_cultureroom_floor_01.png",
+    "props": [
+      {
+        "id": "scope_1",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": -4,
+        "z": -4.5,
+        "objUrl": "/assets/locations/upper_deck/props/furni_Airship_telescope_01.obj",
+        "textureUrl": "/assets/locations/upper_deck/props/TX_Airship_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/upper_deck/props/furni_Airship_telescope_02.obj",
+            "textureUrl": "/assets/locations/upper_deck/props/TX_Airship_furni_01.png"
+          },
+          {
+            "objUrl": "/assets/locations/upper_deck/props/furni_Airship_telescope_03.obj",
+            "textureUrl": "/assets/locations/upper_deck/props/TX_Airship_furni_02.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "radio_2",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 0,
+        "z": -4,
+        "objUrl": "/assets/locations/upper_deck/props/furni_drop_generator_03.obj",
+        "textureUrl": "/assets/locations/upper_deck/props/TX_drop_furni_b.png",
+        "matrix": [
+          0.01,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.01,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.01,
+          0.0,
+          -0.99999998,
+          0.0,
+          -0.99999998,
+          1.0
+        ]
+      },
+      {
+        "id": "scope_3",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 4,
+        "z": -4.7,
+        "objUrl": "/assets/locations/upper_deck/props/furni_Airship_telescope_01.obj",
+        "textureUrl": "/assets/locations/upper_deck/props/TX_Airship_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/upper_deck/props/furni_Airship_telescope_02.obj",
+            "textureUrl": "/assets/locations/upper_deck/props/TX_Airship_furni_01.png"
+          },
+          {
+            "objUrl": "/assets/locations/upper_deck/props/furni_Airship_telescope_03.obj",
+            "textureUrl": "/assets/locations/upper_deck/props/TX_Airship_furni_02.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "crate_4",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": -4,
+        "z": 2,
+        "objUrl": "/assets/locations/upper_deck/props/furni_Airship_decklocker_01.obj",
+        "textureUrl": "/assets/locations/upper_deck/props/TX_Airship_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/upper_deck/props/furni_Airship_decklocker_02.obj",
+            "textureUrl": "/assets/locations/upper_deck/props/TX_Airship_furni_02.png",
+            "cutout": true
+          },
+          {
+            "objUrl": "/assets/locations/upper_deck/props/furni_Airship_decklocker_03.obj",
+            "textureUrl": "/assets/locations/upper_deck/props/TX_Airship_furni_03.png"
+          }
+        ]
+      },
+      {
+        "id": "crate_5",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": -3,
+        "z": 2,
+        "objUrl": "/assets/locations/upper_deck/props/furni_Airship_decklocker_01.obj",
+        "textureUrl": "/assets/locations/upper_deck/props/TX_Airship_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/upper_deck/props/furni_Airship_decklocker_02.obj",
+            "textureUrl": "/assets/locations/upper_deck/props/TX_Airship_furni_02.png",
+            "cutout": true
+          },
+          {
+            "objUrl": "/assets/locations/upper_deck/props/furni_Airship_decklocker_03.obj",
+            "textureUrl": "/assets/locations/upper_deck/props/TX_Airship_furni_03.png"
+          }
+        ]
+      },
+      {
+        "id": "crate_6",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": -4,
+        "z": 3,
+        "objUrl": "/assets/locations/upper_deck/props/furni_vcWarRoom_box_01.obj",
+        "textureUrl": "/assets/locations/upper_deck/props/TX_vcWarRoom_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/upper_deck/props/furni_vcWarRoom_box_02.obj",
+            "textureUrl": "/assets/locations/upper_deck/props/TX_vcWarRoom_furni_02.png",
+            "cutout": true
+          },
+          {
+            "objUrl": "/assets/locations/upper_deck/props/furni_vcWarRoom_box_03.obj",
+            "textureUrl": "/assets/locations/upper_deck/props/TX_vcWarRoom_furni_03.png"
+          }
+        ]
+      },
+      {
+        "id": "crate_7",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": -3,
+        "z": 3,
+        "objUrl": "/assets/locations/upper_deck/props/furni_Airship_decklocker_01.obj",
+        "textureUrl": "/assets/locations/upper_deck/props/TX_Airship_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/upper_deck/props/furni_Airship_decklocker_02.obj",
+            "textureUrl": "/assets/locations/upper_deck/props/TX_Airship_furni_02.png",
+            "cutout": true
+          },
+          {
+            "objUrl": "/assets/locations/upper_deck/props/furni_Airship_decklocker_03.obj",
+            "textureUrl": "/assets/locations/upper_deck/props/TX_Airship_furni_03.png"
+          }
+        ]
+      },
+      {
+        "id": "crate_8",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": -4,
+        "z": 1,
+        "objUrl": "/assets/locations/upper_deck/props/furni_shuttle_container_01.obj",
+        "textureUrl": "/assets/locations/upper_deck/props/TX_shuttle_furni_01.png"
+      },
+      {
+        "id": "crate_9",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 3,
+        "z": -3,
+        "objUrl": "/assets/locations/upper_deck/props/_furni_drop_box_02.obj",
+        "textureUrl": "/assets/locations/upper_deck/props/TX_drop_furni_a.png",
+        "matrix": [
+          0.01,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.01,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.01,
+          0.0,
+          -1.99999996,
+          0.0,
+          -0.99999998,
+          1.0
+        ]
+      },
+      {
+        "id": "crate_10",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 4,
+        "z": -3,
+        "objUrl": "/assets/locations/upper_deck/props/furni_shuttle_container_01.obj",
+        "textureUrl": "/assets/locations/upper_deck/props/TX_shuttle_furni_01.png"
+      },
+      {
+        "id": "crate_11",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 4,
+        "z": -2,
+        "objUrl": "/assets/locations/upper_deck/props/_furni_drop_box_01.obj",
+        "textureUrl": "/assets/locations/upper_deck/props/TX_drop_furni_a.png",
+        "matrix": [
+          0.01,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.01,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.01,
+          0.0,
+          -1.99999996,
+          0.0,
+          -0.99999998,
+          1.0
+        ]
+      },
+      {
+        "id": "radio_12",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": -2,
+        "z": -4,
+        "objUrl": "/assets/locations/upper_deck/props/furni_drop_generator_01.obj",
+        "textureUrl": "/assets/locations/upper_deck/props/TX_drop_furni_b.png",
+        "matrix": [
+          0.01,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.01,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.01,
+          0.0,
+          -0.99999998,
+          0.0,
+          -0.99999998,
+          1.0
+        ]
+      },
+      {
+        "id": "radio_13",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 2,
+        "z": -4,
+        "objUrl": "/assets/locations/upper_deck/props/furni_drop_generator_02.obj",
+        "textureUrl": "/assets/locations/upper_deck/props/TX_drop_furni_b.png",
+        "matrix": [
+          0.01,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.01,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.01,
+          0.0,
+          -0.99999998,
+          0.0,
+          -0.99999998,
+          1.0
+        ]
+      }
+    ],
+    "waypoints": [
+      {
+        "id": "wp_floor_0",
+        "x": 0,
+        "z": 0,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_1",
+        "x": -2,
+        "z": 2,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_2",
+        "x": 2,
+        "z": -2,
+        "facing": -1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_3",
+        "x": 0,
+        "z": 3.5,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_4",
+        "x": 3,
+        "z": 2,
+        "facing": -1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_5",
+        "x": -2,
+        "z": -2,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_6",
+        "x": -3,
+        "z": 0,
+        "facing": 1,
+        "anim": "Relax"
+      }
+    ]
+  }
+}

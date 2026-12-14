@@ -1,0 +1,365 @@
+{
+  "id": "prts_comms",
+  "name": "PRTS Control Center",
+  "description": "The nerve center of Rhodes Island's PRTS network and long-range communications array. Glowing holographic status walls, encrypted relay racks, and tactical monitoring stations track field squads across Terra.",
+  "background": "prts_comms.png",
+  "sector": "UPPER DECK",
+  "connectedLocationIds": [
+    "command_corridor"
+  ],
+  "travelMinutes": 5,
+  "slots": [
+    {
+      "id": "slot_1",
+      "xPercent": 25,
+      "yPercent": 66,
+      "scale": 0.84,
+      "zIndex": 2
+    },
+    {
+      "id": "slot_2",
+      "xPercent": 50,
+      "yPercent": 72,
+      "scale": 1,
+      "zIndex": 5
+    },
+    {
+      "id": "slot_3",
+      "xPercent": 75,
+      "yPercent": 65,
+      "scale": 0.82,
+      "zIndex": 1
+    }
+  ],
+  "scene3d": {
+    "style": "indoor",
+    "floorTexture": "/assets/locations/prts_comms/props/TX_basicRoom_floor_01.png",
+    "props": [
+      {
+        "id": "server_1",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": -4.5,
+        "z": -3,
+        "objUrl": "/assets/locations/prts_comms/props/furni_closureRoom_collectioncabinet_01.obj",
+        "textureUrl": "/assets/locations/prts_comms/props/TX_closureRoom_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/prts_comms/props/furni_closureRoom_collectioncabinet_02.obj",
+            "textureUrl": "/assets/locations/prts_comms/props/TX_closureRoom_furni_01.png"
+          },
+          {
+            "objUrl": "/assets/locations/prts_comms/props/furni_closureRoom_collectioncabinet_03.obj",
+            "textureUrl": "/assets/locations/prts_comms/props/TX_closureRoom_furni_02.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "server_2",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": -4.5,
+        "z": -1,
+        "objUrl": "/assets/locations/prts_comms/props/furni_closureRoom_collectioncabinet_01.obj",
+        "textureUrl": "/assets/locations/prts_comms/props/TX_closureRoom_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/prts_comms/props/furni_closureRoom_collectioncabinet_02.obj",
+            "textureUrl": "/assets/locations/prts_comms/props/TX_closureRoom_furni_01.png"
+          },
+          {
+            "objUrl": "/assets/locations/prts_comms/props/furni_closureRoom_collectioncabinet_03.obj",
+            "textureUrl": "/assets/locations/prts_comms/props/TX_closureRoom_furni_02.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "server_3",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": -4.5,
+        "z": 1,
+        "objUrl": "/assets/locations/prts_comms/props/furni_closureRoom_collectioncabinet_01.obj",
+        "textureUrl": "/assets/locations/prts_comms/props/TX_closureRoom_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/prts_comms/props/furni_closureRoom_collectioncabinet_02.obj",
+            "textureUrl": "/assets/locations/prts_comms/props/TX_closureRoom_furni_01.png"
+          },
+          {
+            "objUrl": "/assets/locations/prts_comms/props/furni_closureRoom_collectioncabinet_03.obj",
+            "textureUrl": "/assets/locations/prts_comms/props/TX_closureRoom_furni_02.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "workstation_4",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": -1.1,
+        "z": -4,
+        "objUrl": "/assets/locations/prts_comms/props/furni_closureRoom_computerdesk_01.obj",
+        "textureUrl": "/assets/locations/prts_comms/props/TX_closureRoom_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/prts_comms/props/furni_closureRoom_computerdesk_02.obj",
+            "textureUrl": "/assets/locations/prts_comms/props/TX_closureRoom_furni_01.png"
+          },
+          {
+            "objUrl": "/assets/locations/prts_comms/props/furni_closureRoom_computerdesk_03.obj",
+            "textureUrl": "/assets/locations/prts_comms/props/TX_closureRoom_furni_03.png"
+          }
+        ]
+      },
+      {
+        "id": "workstation_5",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 1.1,
+        "z": -4,
+        "objUrl": "/assets/locations/prts_comms/props/furni_closureRoom_equipmentdesk_01.obj",
+        "textureUrl": "/assets/locations/prts_comms/props/TX_closureRoom_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/prts_comms/props/furni_closureRoom_equipmentdesk_02.obj",
+            "textureUrl": "/assets/locations/prts_comms/props/TX_closureRoom_furni_01.png"
+          },
+          {
+            "objUrl": "/assets/locations/prts_comms/props/furni_closureRoom_equipmentdesk_03.obj",
+            "textureUrl": "/assets/locations/prts_comms/props/TX_closureRoom_furni_01.png"
+          },
+          {
+            "objUrl": "/assets/locations/prts_comms/props/furni_closureRoom_equipmentdesk_04.obj",
+            "textureUrl": "/assets/locations/prts_comms/props/TX_closureRoom_furni_02.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "radio_6",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 3,
+        "z": -4,
+        "objUrl": "/assets/locations/prts_comms/props/furni_rhineLab_accessControl_01.obj",
+        "textureUrl": "/assets/locations/prts_comms/props/TX_rhineLab_furni_01.png"
+      },
+      {
+        "id": "control_7",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 0,
+        "z": -1.6,
+        "objUrl": "/assets/locations/prts_comms/props/furni_closureRoom_officedesk_01.obj",
+        "textureUrl": "/assets/locations/prts_comms/props/TX_closureRoom_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/prts_comms/props/furni_closureRoom_officedesk_02.obj",
+            "textureUrl": "/assets/locations/prts_comms/props/TX_closureRoom_furni_01.png"
+          }
+        ]
+      },
+      {
+        "id": "chair_8",
+        "scale": 0.34,
+        "rotY": 0,
+        "x": 0,
+        "z": 0.5,
+        "objUrl": "/assets/locations/prts_comms/props/furni_closureRoom_stool_01.obj",
+        "textureUrl": "/assets/locations/prts_comms/props/TX_closureRoom_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/prts_comms/props/furni_closureRoom_stool_02.obj",
+            "textureUrl": "/assets/locations/prts_comms/props/TX_closureRoom_furni_01.png"
+          }
+        ]
+      },
+      {
+        "id": "server_9",
+        "scale": 0.34,
+        "rotY": 1.5708,
+        "x": 4,
+        "z": -3,
+        "objUrl": "/assets/locations/prts_comms/props/furni_closureRoom_collectioncabinet_01.obj",
+        "textureUrl": "/assets/locations/prts_comms/props/TX_closureRoom_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/prts_comms/props/furni_closureRoom_collectioncabinet_02.obj",
+            "textureUrl": "/assets/locations/prts_comms/props/TX_closureRoom_furni_01.png"
+          },
+          {
+            "objUrl": "/assets/locations/prts_comms/props/furni_closureRoom_collectioncabinet_03.obj",
+            "textureUrl": "/assets/locations/prts_comms/props/TX_closureRoom_furni_02.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "server_10",
+        "scale": 0.34,
+        "rotY": 1.5708,
+        "x": 4,
+        "z": -1,
+        "objUrl": "/assets/locations/prts_comms/props/furni_closureRoom_collectioncabinet_01.obj",
+        "textureUrl": "/assets/locations/prts_comms/props/TX_closureRoom_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/prts_comms/props/furni_closureRoom_collectioncabinet_02.obj",
+            "textureUrl": "/assets/locations/prts_comms/props/TX_closureRoom_furni_01.png"
+          },
+          {
+            "objUrl": "/assets/locations/prts_comms/props/furni_closureRoom_collectioncabinet_03.obj",
+            "textureUrl": "/assets/locations/prts_comms/props/TX_closureRoom_furni_02.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "server_11",
+        "scale": 0.34,
+        "rotY": 1.5708,
+        "x": 4,
+        "z": 1,
+        "objUrl": "/assets/locations/prts_comms/props/furni_closureRoom_collectioncabinet_01.obj",
+        "textureUrl": "/assets/locations/prts_comms/props/TX_closureRoom_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/prts_comms/props/furni_closureRoom_collectioncabinet_02.obj",
+            "textureUrl": "/assets/locations/prts_comms/props/TX_closureRoom_furni_01.png"
+          },
+          {
+            "objUrl": "/assets/locations/prts_comms/props/furni_closureRoom_collectioncabinet_03.obj",
+            "textureUrl": "/assets/locations/prts_comms/props/TX_closureRoom_furni_02.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "control_12",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": -2.3,
+        "z": 2,
+        "objUrl": "/assets/locations/prts_comms/props/furni_closureRoom_officedesk_01.obj",
+        "textureUrl": "/assets/locations/prts_comms/props/TX_closureRoom_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/prts_comms/props/furni_closureRoom_officedesk_02.obj",
+            "textureUrl": "/assets/locations/prts_comms/props/TX_closureRoom_furni_01.png"
+          }
+        ]
+      },
+      {
+        "id": "control_13",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 2.3,
+        "z": 2,
+        "objUrl": "/assets/locations/prts_comms/props/furni_closureRoom_officedesk_01.obj",
+        "textureUrl": "/assets/locations/prts_comms/props/TX_closureRoom_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/prts_comms/props/furni_closureRoom_officedesk_02.obj",
+            "textureUrl": "/assets/locations/prts_comms/props/TX_closureRoom_furni_01.png"
+          }
+        ]
+      },
+      {
+        "id": "chair_14",
+        "scale": 0.34,
+        "rotY": 0,
+        "x": -2.3,
+        "z": 3.6,
+        "objUrl": "/assets/locations/prts_comms/props/furni_closureRoom_stool_01.obj",
+        "textureUrl": "/assets/locations/prts_comms/props/TX_closureRoom_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/prts_comms/props/furni_closureRoom_stool_02.obj",
+            "textureUrl": "/assets/locations/prts_comms/props/TX_closureRoom_furni_01.png"
+          }
+        ]
+      },
+      {
+        "id": "chair_15",
+        "scale": 0.34,
+        "rotY": 0,
+        "x": 2.3,
+        "z": 3.6,
+        "objUrl": "/assets/locations/prts_comms/props/furni_closureRoom_stool_01.obj",
+        "textureUrl": "/assets/locations/prts_comms/props/TX_closureRoom_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/prts_comms/props/furni_closureRoom_stool_02.obj",
+            "textureUrl": "/assets/locations/prts_comms/props/TX_closureRoom_furni_01.png"
+          }
+        ]
+      },
+      {
+        "id": "radio_16",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": -3,
+        "z": -4,
+        "objUrl": "/assets/locations/prts_comms/props/furni_rhineLab_accessControl_01.obj",
+        "textureUrl": "/assets/locations/prts_comms/props/TX_rhineLab_furni_01.png"
+      }
+    ],
+    "waypoints": [
+      {
+        "id": "wp_chair_8_0",
+        "anim": "Sit",
+        "y": 0.3,
+        "x": 0.0,
+        "z": 0.25,
+        "facing": 1
+      },
+      {
+        "id": "wp_chair_14_0",
+        "anim": "Sit",
+        "y": 0.3,
+        "x": -2.3,
+        "z": 3.35,
+        "facing": 1
+      },
+      {
+        "id": "wp_chair_15_0",
+        "anim": "Sit",
+        "y": 0.3,
+        "x": 2.3,
+        "z": 3.35,
+        "facing": 1
+      },
+      {
+        "id": "wp_floor_3",
+        "x": 2,
+        "z": -2,
+        "facing": -1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_4",
+        "x": 0,
+        "z": 3.5,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_5",
+        "x": -2,
+        "z": -2,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_6",
+        "x": -3,
+        "z": 0,
+        "facing": 1,
+        "anim": "Relax"
+      }
+    ]
+  }
+}

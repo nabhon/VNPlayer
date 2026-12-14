@@ -1,0 +1,489 @@
+{
+  "id": "meeting_lounge",
+  "name": "Briefing Lounge",
+  "description": "A quieter secondary lounge arranged for small squad discussions and informal briefings. Low tables, acoustic wall panels, and subtle lighting make it ideal for focused conversations away from the main crowd.",
+  "background": "meeting_lounge.png",
+  "sector": "CENTRAL DECK",
+  "connectedLocationIds": [
+    "main_corridor",
+    "lounge"
+  ],
+  "travelMinutes": 5,
+  "slots": [
+    {
+      "id": "slot_1",
+      "xPercent": 25,
+      "yPercent": 66,
+      "scale": 0.84,
+      "zIndex": 2
+    },
+    {
+      "id": "slot_2",
+      "xPercent": 50,
+      "yPercent": 72,
+      "scale": 1,
+      "zIndex": 5
+    },
+    {
+      "id": "slot_3",
+      "xPercent": 75,
+      "yPercent": 65,
+      "scale": 0.82,
+      "zIndex": 1
+    }
+  ],
+  "scene3d": {
+    "style": "indoor",
+    "floorTexture": "/assets/locations/meeting_lounge/props/TX_beerhouse_floor_01.png",
+    "props": [
+      {
+        "id": "books_1",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": -3,
+        "z": -4.9,
+        "objUrl": "/assets/locations/meeting_lounge/props/furni_fNearl_cabinet_L_01.obj",
+        "textureUrl": "/assets/locations/meeting_lounge/props/TX_fNearl_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/meeting_lounge/props/furni_fNearl_cabinet_L_02.obj",
+            "textureUrl": "/assets/locations/meeting_lounge/props/TX_fNearl_furni_01.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "plant_2",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": -4.8,
+        "z": -3,
+        "objUrl": "/assets/locations/meeting_lounge/props/furni_fNearl_potted_01.obj",
+        "textureUrl": "/assets/locations/meeting_lounge/props/TX_fNearl_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/meeting_lounge/props/furni_fNearl_potted_02.obj",
+            "textureUrl": "/assets/locations/meeting_lounge/props/TX_fNearl_furni_01.png",
+            "cutout": true
+          },
+          {
+            "objUrl": "/assets/locations/meeting_lounge/props/furni_fNearl_potted_03.obj",
+            "textureUrl": "/assets/locations/meeting_lounge/props/TX_fNearl_furni_01.png"
+          },
+          {
+            "objUrl": "/assets/locations/meeting_lounge/props/furni_fNearl_potted_04.obj",
+            "textureUrl": "/assets/locations/meeting_lounge/props/TX_fNearl_furni_01.png",
+            "cutout": true
+          },
+          {
+            "objUrl": "/assets/locations/meeting_lounge/props/furni_fNearl_potted_05.obj",
+            "textureUrl": "/assets/locations/meeting_lounge/props/TX_fNearl_furni_01.png",
+            "matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              0.03,
+              0.0,
+              1.0
+            ],
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "sofa_3",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 0,
+        "z": -3,
+        "objUrl": "/assets/locations/meeting_lounge/props/furni_fNearl_sofa_M_01.obj",
+        "textureUrl": "/assets/locations/meeting_lounge/props/TX_fNearl_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/meeting_lounge/props/furni_fNearl_sofa_M_02.obj",
+            "textureUrl": "/assets/locations/meeting_lounge/props/TX_fNearl_furni_01.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "coffee_4",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 0,
+        "z": -1.4,
+        "objUrl": "/assets/locations/meeting_lounge/props/furni_fNearl_coffeeTable_01.obj",
+        "textureUrl": "/assets/locations/meeting_lounge/props/TX_fNearl_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/meeting_lounge/props/furni_fNearl_coffeeTable_02.obj",
+            "textureUrl": "/assets/locations/meeting_lounge/props/TX_fNearl_furni_01.png",
+            "cutout": true
+          },
+          {
+            "objUrl": "/assets/locations/meeting_lounge/props/furni_fNearl_coffeeTable_03.obj",
+            "textureUrl": "/assets/locations/meeting_lounge/props/TX_fNearl_furni_01.png"
+          }
+        ]
+      },
+      {
+        "id": "sofa_5",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": -3,
+        "z": 0,
+        "objUrl": "/assets/locations/meeting_lounge/props/furni_fNearl_sofa_M_01.obj",
+        "textureUrl": "/assets/locations/meeting_lounge/props/TX_fNearl_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/meeting_lounge/props/furni_fNearl_sofa_M_02.obj",
+            "textureUrl": "/assets/locations/meeting_lounge/props/TX_fNearl_furni_01.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "sofa_6",
+        "scale": 0.34,
+        "rotY": 1.5708,
+        "x": 3,
+        "z": 0,
+        "objUrl": "/assets/locations/meeting_lounge/props/furni_fNearl_sofa_M_01.obj",
+        "textureUrl": "/assets/locations/meeting_lounge/props/TX_fNearl_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/meeting_lounge/props/furni_fNearl_sofa_M_02.obj",
+            "textureUrl": "/assets/locations/meeting_lounge/props/TX_fNearl_furni_01.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "coffee_7",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": 0,
+        "z": 1,
+        "objUrl": "/assets/locations/meeting_lounge/props/furni_fNearl_coffeeTable_01.obj",
+        "textureUrl": "/assets/locations/meeting_lounge/props/TX_fNearl_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/meeting_lounge/props/furni_fNearl_coffeeTable_02.obj",
+            "textureUrl": "/assets/locations/meeting_lounge/props/TX_fNearl_furni_01.png",
+            "cutout": true
+          },
+          {
+            "objUrl": "/assets/locations/meeting_lounge/props/furni_fNearl_coffeeTable_03.obj",
+            "textureUrl": "/assets/locations/meeting_lounge/props/TX_fNearl_furni_01.png"
+          }
+        ]
+      },
+      {
+        "id": "plant_8",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 4,
+        "z": -4,
+        "objUrl": "/assets/locations/meeting_lounge/props/furni_fNearl_potted_01.obj",
+        "textureUrl": "/assets/locations/meeting_lounge/props/TX_fNearl_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/meeting_lounge/props/furni_fNearl_potted_02.obj",
+            "textureUrl": "/assets/locations/meeting_lounge/props/TX_fNearl_furni_01.png",
+            "cutout": true
+          },
+          {
+            "objUrl": "/assets/locations/meeting_lounge/props/furni_fNearl_potted_03.obj",
+            "textureUrl": "/assets/locations/meeting_lounge/props/TX_fNearl_furni_01.png"
+          },
+          {
+            "objUrl": "/assets/locations/meeting_lounge/props/furni_fNearl_potted_04.obj",
+            "textureUrl": "/assets/locations/meeting_lounge/props/TX_fNearl_furni_01.png",
+            "cutout": true
+          },
+          {
+            "objUrl": "/assets/locations/meeting_lounge/props/furni_fNearl_potted_05.obj",
+            "textureUrl": "/assets/locations/meeting_lounge/props/TX_fNearl_furni_01.png",
+            "matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              0.03,
+              0.0,
+              1.0
+            ],
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "rug_9",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 0,
+        "z": -2,
+        "y": 0.01,
+        "objUrl": "/assets/locations/meeting_lounge/props/furni_bauhaus_carpet_01.obj",
+        "textureUrl": "/assets/locations/meeting_lounge/props/TX_bauhaus_furni_01.png",
+        "matrix": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.01,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "id": "rug_10",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": 0,
+        "z": 1,
+        "y": 0.01,
+        "objUrl": "/assets/locations/meeting_lounge/props/furni_bauhaus_carpet_01.obj",
+        "textureUrl": "/assets/locations/meeting_lounge/props/TX_bauhaus_furni_01.png",
+        "matrix": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.01,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "id": "plant_11",
+        "scale": 0.34,
+        "rotY": -1.5708,
+        "x": -4,
+        "z": 2,
+        "objUrl": "/assets/locations/meeting_lounge/props/furni_restaurant_bonsai_01.obj",
+        "textureUrl": "/assets/locations/meeting_lounge/props/TX_restaurant_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/meeting_lounge/props/furni_restaurant_bonsai_02.obj",
+            "textureUrl": "/assets/locations/meeting_lounge/props/TX_restaurant_furni_01.png"
+          }
+        ]
+      },
+      {
+        "id": "plant_12",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 4,
+        "z": 2,
+        "objUrl": "/assets/locations/meeting_lounge/props/furni_restaurant_pottedPlant_01.obj",
+        "textureUrl": "/assets/locations/meeting_lounge/props/TX_restaurant_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/meeting_lounge/props/furni_restaurant_pottedPlant_02.obj",
+            "textureUrl": "/assets/locations/meeting_lounge/props/TX_restaurant_furni_01.png"
+          },
+          {
+            "objUrl": "/assets/locations/meeting_lounge/props/furni_restaurant_pottedPlant_03.obj",
+            "textureUrl": "/assets/locations/meeting_lounge/props/TX_restaurant_furni_01.png"
+          }
+        ]
+      },
+      {
+        "id": "sofa_13",
+        "scale": 0.34,
+        "rotY": 0,
+        "x": 0,
+        "z": 2.5,
+        "objUrl": "/assets/locations/meeting_lounge/props/furni_fNearl_sofa_M_01.obj",
+        "textureUrl": "/assets/locations/meeting_lounge/props/TX_fNearl_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/meeting_lounge/props/furni_fNearl_sofa_M_02.obj",
+            "textureUrl": "/assets/locations/meeting_lounge/props/TX_fNearl_furni_01.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "books_14",
+        "scale": 0.34,
+        "rotY": 3.1416,
+        "x": 1,
+        "z": -4.9,
+        "objUrl": "/assets/locations/meeting_lounge/props/furni_fNearl_cabinet_L_01.obj",
+        "textureUrl": "/assets/locations/meeting_lounge/props/TX_fNearl_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/meeting_lounge/props/furni_fNearl_cabinet_L_02.obj",
+            "textureUrl": "/assets/locations/meeting_lounge/props/TX_fNearl_furni_01.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "night_15",
+        "scale": 34,
+        "rotY": -1.5708,
+        "x": -3,
+        "z": -2,
+        "objUrl": "/assets/locations/meeting_lounge/props/furni_s1_nightstand_01.obj",
+        "textureUrl": "/assets/locations/meeting_lounge/props/TX_IKEAbw_IKEA_furni_01.png"
+      },
+      {
+        "id": "night_16",
+        "scale": 34,
+        "rotY": 3.1416,
+        "x": 3,
+        "z": -2,
+        "objUrl": "/assets/locations/meeting_lounge/props/furni_s1_nightstand_01.obj",
+        "textureUrl": "/assets/locations/meeting_lounge/props/TX_IKEAbw_IKEA_furni_01.png"
+      }
+    ],
+    "waypoints": [
+      {
+        "id": "wp_sofa_3_0",
+        "anim": "Sit",
+        "y": 0.3,
+        "x": 0.6,
+        "z": -2.54,
+        "facing": -1
+      },
+      {
+        "id": "wp_sofa_3_1",
+        "anim": "Sit",
+        "y": 0.3,
+        "x": -0.6,
+        "z": -2.54,
+        "facing": -1
+      },
+      {
+        "id": "wp_sofa_5_0",
+        "anim": "Sit",
+        "y": 0.3,
+        "x": -2.54,
+        "z": -0.6,
+        "facing": 1
+      },
+      {
+        "id": "wp_sofa_5_1",
+        "anim": "Sit",
+        "y": 0.3,
+        "x": -2.54,
+        "z": 0.6,
+        "facing": 1
+      },
+      {
+        "id": "wp_sofa_6_0",
+        "anim": "Sit",
+        "y": 0.3,
+        "x": 2.54,
+        "z": 0.6,
+        "facing": -1
+      },
+      {
+        "id": "wp_sofa_6_1",
+        "anim": "Sit",
+        "y": 0.3,
+        "x": 2.54,
+        "z": -0.6,
+        "facing": -1
+      },
+      {
+        "id": "wp_sofa_13_0",
+        "anim": "Sit",
+        "y": 0.3,
+        "x": -0.6,
+        "z": 2.04,
+        "facing": 1
+      },
+      {
+        "id": "wp_sofa_13_1",
+        "anim": "Sit",
+        "y": 0.3,
+        "x": 0.6,
+        "z": 2.04,
+        "facing": 1
+      },
+      {
+        "id": "wp_floor_8",
+        "x": 0,
+        "z": 0,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_9",
+        "x": -2,
+        "z": 2,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_10",
+        "x": 2,
+        "z": -2,
+        "facing": -1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_11",
+        "x": 0,
+        "z": 3.5,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_12",
+        "x": 3,
+        "z": 2,
+        "facing": -1,
+        "anim": "Relax"
+      },
+      {
+        "id": "wp_floor_13",
+        "x": -2,
+        "z": -2,
+        "facing": 1,
+        "anim": "Relax"
+      }
+    ]
+  }
+}
