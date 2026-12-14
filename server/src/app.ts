@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { Encounters } from "./engine/encounters.ts";
 import { imageVersion, imageVersions } from "./assets.ts";
 import { cors } from "hono/cors";
 import { resolve, sep } from "node:path";
@@ -44,6 +45,8 @@ export function createApp(options: AppOptions = {}) {
   });
   const worldState = new WorldStateManager({
     ...options.worldStateOptions,
+    encounters: new Encounters(db, repo, options.worldStateOptions?.rng),
+    getLanguage: () => configManager.getResponseLanguage(),
     repo,
     getRoamingMode: () => configManager.getRoamingMode(),
     getDndEnabled: () => configManager.getDndEnabled(),
@@ -66,6 +69,26 @@ export function createApp(options: AppOptions = {}) {
   });
 
   app.route("/api/world", createWorldRoutes(dataRoot, worldState, configManager));
+  app.get("/api/encounters", (c) => c.json(worldState.encounters!.history(worldState.getActiveSaveId())));
+  app.post("/api/encounters/:id/ignore", (c) => {
+    worldState.encounters!.dismiss(worldState.getActiveSaveId(), c.req.param("id"));
+    return c.json({ ok: true });
+  });
+  app.post("/api/encounters/:id/listen", async (c) => {
+    const data = await loadAllGameData(dataRoot);
+    const id = c.req.param("id");
+    const save = worldState.getActiveSaveId();
+    const scene = () => worldState.getScene(data.characters, data.locations);
+    const live = worldState.getRelationships();
+    try {
+      const result = await worldState.encounters!.listen(save, id, scene(), data.characters, live,
+        configManager.getActiveProvider(), () => worldState.getActiveSaveId() === save &&
+          worldState.getRelationships() === live && scene().operatorEncounter?.id === id);
+      return result ? c.json(result) : c.json({ error: "Encounter unavailable" }, 409);
+    } catch {
+      return c.json({ error: "Conversation unavailable. Retrying may use another request." }, 502);
+    }
+  });
   app.route("/api/chat", createChatRoutes(dataRoot, worldState, configManager));
   app.route("/api/saves", createSaveRoutes(dataRoot, worldState));
   app.route("/api/packs", createPackRoutes(dataRoot));

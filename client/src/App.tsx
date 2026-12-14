@@ -4,6 +4,7 @@ import { initializeAssets, refreshAssets, warmScene } from "./hooks/useAssetPrel
 import { assets, measure } from "./services/assetManager.ts";
 import type {
   CharacterDirectoryEntry,
+  EncounterRecord,
   IncomingCallEvent,
   OpenConversationResult,
   PresentNpc,
@@ -42,6 +43,7 @@ export function App() {
     updateScene(next);
   }, []);
   const [activeNpc, setActiveNpc] = useState<PresentNpc | null>(null);
+  const [joined, setJoined] = useState<{ record: EncounterRecord; roster: PresentNpc[] }>();
   const [scenarioLaunch, setScenarioLaunch] = useState<{
     key: string;
     participants: PresentNpc[];
@@ -319,6 +321,7 @@ export function App() {
   }, []);
 
   const handleLeaveVN = useCallback(() => {
+    setJoined(undefined);
     setActiveNpc(null);
     setActiveCall(null);
     setScenarioLaunch(null);
@@ -470,7 +473,8 @@ export function App() {
           <VNStage
             key={scenarioLaunch?.key ?? activeNpc.characterId}
             npc={activeNpc}
-            initialParticipants={scenarioLaunch?.participants}
+            initialParticipants={scenarioLaunch?.participants ?? joined?.roster}
+            encounter={joined?.record}
             presentNpcs={scene.presentNpcs}
             location={scene.location}
             isRemoteCall={Boolean(activeCall?.isRemoteCall)}
@@ -487,6 +491,14 @@ export function App() {
         ) : (
           <RoamView
             scene={scene}
+            dnd={dndEnabled}
+            onJoin={(record) => {
+              const roster = scene.presentNpcs.filter((n) => record.pair.includes(n.characterId));
+              if (roster.length !== 2) return;
+              setJoined({ record, roster });
+              setActiveCall(null);
+              setActiveNpc(roster[0]!);
+            }}
             busy={busy}
             onMove={(targetLocationId) =>
               postWorldAction("/api/world/move", { targetLocationId })

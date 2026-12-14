@@ -38,8 +38,12 @@ import {
 } from "./routine.ts";
 import { resolveRelationshipState } from "./relationships.ts";
 import type { DatabaseRepository } from "../db/repository.ts";
+import type { Encounters } from "./encounters.ts";
+import { activityFor } from "./routine.ts";
 
 export interface WorldStateOptions {
+  encounters?: Encounters;
+  getLanguage?: () => "en" | "th";
   repo?: DatabaseRepository;
   initialLocationId?: string;
   initialDay?: number;
@@ -89,6 +93,8 @@ export interface RemoteCallAttemptResult {
 }
 
 export class WorldStateManager {
+  readonly encounters?: Encounters;
+  private getLanguage?: WorldStateOptions["getLanguage"];
   private repo?: DatabaseRepository;
   private activeSaveId = "slot_default";
   private playerName = "Player";
@@ -119,6 +125,8 @@ export class WorldStateManager {
   private cachedPresentNpcs: PresentNpc[] = [];
 
   constructor(options: WorldStateOptions = {}) {
+    this.encounters = options.encounters;
+    this.getLanguage = options.getLanguage;
     this.repo = options.repo;
     this.rng = options.rng ?? Math.random;
     this.getRoamingModeFn = options.getRoamingMode;
@@ -604,7 +612,7 @@ export class WorldStateManager {
     return this.clock;
   }
 
-  getRelationships(): ReadonlyMap<string, CharacterRelationshipState> {
+  getRelationships(): Map<string, CharacterRelationshipState> {
     return this.relationships;
   }
 
@@ -1513,14 +1521,28 @@ export class WorldStateManager {
       this.cachedSceneKey = sceneKey;
     }
 
-    return {
+    const language = this.getLanguage?.() ?? "en";
+    const scene: RoamSceneState = {
+      saveId: this.activeSaveId,
+      responseLanguage: language,
       clock: this.clock,
       location,
       allLocations: locations.filter((l) => !l.isPrivateRoom),
-      presentNpcs: this.cachedPresentNpcs,
+      presentNpcs: this.cachedPresentNpcs.map((npc) => {
+        const char = characters.find((c) => c.id === npc.characterId);
+        const resting = Boolean(this.runtimeStates.get(npc.characterId)?.restingLocationId);
+        const routine = char && mode === "routine" && !this.activeScenario &&
+          !this.companionOverride?.characterIds.includes(npc.characterId)
+          ? findActiveRoutine(char, this.clock) : null;
+        const explicit = routine?.locationId === location.id ? routine.activityId : undefined;
+        return { ...npc, resting, activity: resting ? undefined :
+          activityFor(location.id, this.clock.minuteOfDay, explicit, language === "th") };
+      }),
       activeScenario: this.activeScenario,
       incomingCall: this.incomingCall,
     };
+    if (!this.getDndEnabledFn?.()) scene.operatorEncounter = this.encounters?.pending(this.activeSaveId, scene);
+    return scene;
   }
 
   moveTo(
@@ -1584,7 +1606,9 @@ export class WorldStateManager {
         ? { characterIds: [...new Set(companionCharacterIds)], locationId: target.id }
         : null;
     this.persistCompanionOverride();
-    if (this.currentLocationId !== target.id) {
+    const arrived = this.currentLocationId !== target.id;
+    if (arrived) {
+      this.encounters?.dismiss(this.activeSaveId);
       const effectiveTravel =
         typeof travelMinutes === "number"
           ? travelMinutes
@@ -1602,7 +1626,12 @@ export class WorldStateManager {
         this.maybeTriggerIncomingCall(characters, locations);
       }
     }
-    return this.getScene(characters, locations);
+    const scene = this.getScene(characters, locations);
+    if (arrived && this.encounters && !companionCharacterIds?.length && !this.getDndEnabledFn?.()) {
+      this.encounters.arrive(this.activeSaveId, scene, characters, this.relationships);
+      scene.operatorEncounter = this.encounters.pending(this.activeSaveId, scene);
+    }
+    return scene;
   }
 
   private applyPassiveRestRecovery(

@@ -2,6 +2,7 @@ import { DialogueText } from "./DialogueText.tsx";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type {
   ActiveScenario,
+  EncounterRecord,
   BaseKey,
   BeatEffect,
   CharacterMemory,
@@ -26,6 +27,7 @@ import { useAssetPreloader, useAssetUrl } from "../hooks/useAssetPreloader.ts";
 import { PromptInspector } from "./drawers/PromptInspector.tsx";
 
 export interface VNStageProps {
+  encounter?: EncounterRecord;
   npc: PresentNpc;
   initialParticipants?: PresentNpc[];
   presentNpcs: readonly PresentNpc[];
@@ -76,6 +78,7 @@ const SPRITE_FX_CLASS: Partial<Record<BeatEffect, string>> = {
 };
 
 export function VNStage({
+  encounter,
   npc,
   initialParticipants,
   presentNpcs,
@@ -142,6 +145,7 @@ export function VNStage({
   // Beat playback queue (supports multi-speaker chained turns)
   const [beatQueue, setBeatQueue] = useState<QueuedBeat[]>([]);
   const [beatIndex, setBeatIndex] = useState(0);
+  const joinedId = useRef(encounter?.id);
   const assetUrl = useAssetUrl();
   useAssetPreloader(participants, beatQueue, beatIndex);
   const [revealed, setRevealed] = useState(false);
@@ -298,6 +302,15 @@ export function VNStage({
       setSending(true);
       try {
         await refreshHistory();
+        if (encounter) {
+          const last = encounter.transcript.at(-1)!;
+          setBeatQueue([{ speakerCharacterId: last.speaker, beat: {
+            face: startingRoster.find((p) => p.characterId === last.speaker)?.face ?? "neutral",
+            dialogue: last.text,
+          } }]);
+          setRevealed(true);
+          return;
+        }
         if (
           initialOpenResult &&
           initialOpenResult.characterId === npc.characterId
@@ -625,6 +638,7 @@ export function VNStage({
           body: JSON.stringify({
             participantIds: participants.map((p) => p.characterId),
             message: trimmed,
+            encounterId: joinedId.current,
             lastSpeakerId: activeSpeakerId,
           }),
         });
@@ -635,6 +649,7 @@ export function VNStage({
           throw new Error(errBody?.error ?? `Group turn failed (${res.status})`);
         }
         const result = (await res.json()) as GroupTurnResult;
+        joinedId.current = undefined;
         enqueueGroupResult(result);
         await refreshHistory();
       } else {

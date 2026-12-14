@@ -1,10 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import type { PresentNpc, RoamSceneState } from "@vnplayer/shared";
 import { SpriteRenderer } from "./SpriteRenderer.tsx";
+import { EncounterPanel } from "./EncounterPanel.tsx";
+import type { EncounterRecord } from "@vnplayer/shared";
 import { LandshipMapModal } from "./LandshipMapModal.tsx";
 import { useAssetUrl } from "../hooks/useAssetPreloader.ts";
 
 export interface RoamViewProps {
+  dnd: boolean;
+  onJoin: (record: EncounterRecord) => void;
   scene: RoamSceneState;
   busy?: boolean;
   onMove: (targetLocationId: string) => void;
@@ -12,6 +16,7 @@ export interface RoamViewProps {
 }
 
 export function RoamView({
+  dnd, onJoin,
   scene,
   busy = false,
   onMove,
@@ -118,7 +123,7 @@ export function RoamView({
                   <button
                     type="button"
                     onClick={() => onSelectNpc(npc)}
-                    title={`Speak with ${npc.name}`}
+                    title={[npc.name, npc.activity].filter(Boolean).join(" · ")}
                     aria-label={`Speak with ${npc.name}`}
                     className="pointer-events-auto absolute bottom-[3%] left-1/2 z-20 h-[76%] w-[36%] -translate-x-1/2 cursor-pointer bg-transparent focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/80"
                   />
@@ -146,6 +151,8 @@ export function RoamView({
       )}
 
       {/* Multi-Deck Rhodes Island Landship Tactical Map Modal */}
+      {!navOpen && !dnd && <EncounterPanel key={scene.saveId + ":" + scene.location.id}
+        scene={scene} disabled={busy} onJoin={onJoin} />}
       <LandshipMapModal
         open={navOpen}
         scene={scene}

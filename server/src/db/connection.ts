@@ -90,6 +90,20 @@ CREATE TABLE IF NOT EXISTS app_settings (
   updated_at          TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+CREATE TABLE IF NOT EXISTS operator_encounters (
+  id TEXT PRIMARY KEY,
+  save_id TEXT NOT NULL REFERENCES saves(id) ON DELETE CASCADE,
+  location_id TEXT NOT NULL,
+  minute INTEGER NOT NULL,
+  pair TEXT,
+  status TEXT NOT NULL,
+  claim TEXT,
+  claimed_at INTEGER,
+  result TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_encounter_time ON operator_encounters(save_id, minute DESC);
+CREATE INDEX IF NOT EXISTS idx_encounter_pair ON operator_encounters(save_id, pair, minute DESC);
+
 CREATE TABLE IF NOT EXISTS character_relationships (
   save_id             TEXT NOT NULL,
   from_character_id   TEXT NOT NULL,

@@ -34,7 +34,18 @@ export interface CharacterAttributes {
   backstory: string;
 }
 
+export const ACTIVITIES = {
+  eating: ["Having a meal", "กำลังรับประทานอาหาร"],
+  practicing: ["Practicing", "กำลังฝึกซ้อม"],
+  relaxing: ["Taking a break", "กำลังพักผ่อน"],
+  watching: ["Watching the horizon", "กำลังมองเส้นขอบฟ้า"],
+  working: ["Working", "กำลังทำงาน"],
+  reading: ["Reading", "กำลังอ่านหนังสือ"],
+} as const;
+export type ActivityId = keyof typeof ACTIVITIES;
+
 export interface RoutineBlock {
+  activityId?: ActivityId;
   days: Weekday[];
   from: string; // "HH:MM"
   to: string;   // "HH:MM"

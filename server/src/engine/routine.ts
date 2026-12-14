@@ -1,5 +1,7 @@
 import {
   DEFAULT_PREFERRED_REST_TIME,
+  ACTIVITIES,
+  type ActivityId,
   getPrivateRoomId,
   resolveBaseSprite,
   resolveFaceSprite,
@@ -26,6 +28,19 @@ export function findActiveRoutine(
     }
   }
   return null;
+}
+
+const activities: Record<string, ActivityId> = {
+  training_room: "practicing", living_room: "relaxing", upper_deck: "watching",
+  doctor_office: "working", lounge: "relaxing", engineering: "working",
+};
+
+export function activityFor(locationId: string, minute: number, explicit?: ActivityId, thai = false) {
+  const hour = Math.floor(minute / 60);
+  const meal = [7, 8, 11, 12, 13, 18, 19].includes(hour);
+  const automatic = locationId === "canteen" && meal ? "eating" : activities[locationId];
+  const id = explicit && Object.hasOwn(ACTIVITIES, explicit) ? explicit : automatic;
+  return id && Object.hasOwn(ACTIVITIES, id) ? ACTIVITIES[id][thai ? 1 : 0] : undefined;
 }
 
 function hashString(input: string): number {

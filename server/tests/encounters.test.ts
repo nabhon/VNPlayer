@@ -1,0 +1,89 @@
+import { expect, test } from "bun:test";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
+import { createApp } from "../src/app.ts";
+import { openDatabase } from "../src/db/connection.ts";
+import { seedWorld } from "./seedWorld.ts";
+import { TestStubProvider } from "./testProvider.ts";
+import type { EncounterRecord, RoamSceneState } from "@vnplayer/shared";
+
+export async function seedPair(root: string) {
+  await seedWorld(root);
+  const character = await Bun.file(join(root, "characters/hana/character.json")).json();
+  for (const id of ["hana", "mei"]) {
+    await mkdir(join(root, "characters", id), { recursive: true });
+    await writeFile(join(root, "characters", id, "character.json"), JSON.stringify({
+      ...character, id, name: id, routine: [{ days: ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],
+        from: "00:00", to: "23:59", locationId: "canteen", activityId: "reading" }],
+    }));
+  }
+  const cafe = await Bun.file(join(root, "locations/cafe/location.json")).json();
+  await mkdir(join(root, "locations/canteen"));
+  await writeFile(join(root, "locations/canteen/location.json"), JSON.stringify({
+    ...cafe, id: "canteen", name: "Canteen", slots: [...cafe.slots, { ...cafe.slots[0], id: "other" }],
+  }));
+}
+
+for (const action of ["listen", "ignore", "expire", "invalid", "travel"] as const) {
+  test("operator encounters: " + action, async () => {
+    const root = await mkdtemp(join(tmpdir(), "encounters-"));
+    const db = openDatabase(":memory:");
+    try {
+      await seedPair(root);
+      let calls = 0;
+      const provider = new TestStubProvider();
+      const gate = Promise.withResolvers<void>();
+      provider.summarize = async () => {
+        calls++;
+        if (action === "travel") await gate.promise;
+        if (action === "invalid") return "{}";
+        return JSON.stringify({
+          transcript: ["hana","mei","hana","mei"].map((speaker) => ({ speaker, text: "Hello" })),
+          summary: "Shared a book",
+          changes: [{ from: "hana", to: "mei", delta: 7, reason: "Kind" },
+            { from: "mei", to: "doctor", delta: 1, reason: "Ignore" }],
+        });
+      };
+      const app = createApp({ db, dataRoot: root, provider, worldStateOptions: {
+        initialLocationId: "cafe", rng: () => 0,
+      } });
+      const post = (url: string, body = {}) => app.request("/api/" + url, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+      });
+      const move = (targetLocationId: string) => post("world/move", { targetLocationId });
+      const read = async () => (await app.request("/api/world/scene")).json() as Promise<RoamSceneState>;
+      expect((await read()).operatorEncounter).toBeUndefined();
+      await move("canteen");
+      const s = await read();
+      expect(s.presentNpcs[0].activity).toBe("Reading");
+      const base = "encounters/" + s.operatorEncounter!.id + "/";
+      expect(calls).toBe(0);
+      if (action === "listen") {
+        const results = await Promise.all([post(base + action), post(base + action)]);
+        for (const response of results) expect(response.status).toBe(200);
+        const replay = await (await post(base + action)).json() as EncounterRecord;
+        expect(replay.changes).toEqual([{ from: "hana", to: "mei", delta: 2, reason: "Kind" }]);
+        expect((await read()).clock).toEqual(s.clock);
+        expect(db.query("SELECT affinity FROM character_relationships").all()).toEqual([{ affinity: 2 }]);
+      } else if (action === "travel") {
+        const pending = post(base + "listen");
+        while (!calls) await Bun.sleep(1);
+        await move("cafe");
+        gate.resolve();
+        expect((await pending).ok).toBe(false);
+      } else if (action === "invalid") {
+        expect((await post(base + "listen")).status).toBe(502);
+      } else {
+        if (action === "ignore") await post(base + action);
+        else await post("world/wait", { minutes: 16 });
+        expect((await post(base + "listen")).status).toBe(409);
+      }
+      expect(calls).toBe(["ignore", "expire"].includes(action) ? 0 : 1);
+      expect(await (await app.request("/api/encounters")).json()).toHaveLength(action === "listen" ? 1 : 0);
+    } finally {
+      db.close();
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+}

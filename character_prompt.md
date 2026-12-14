@@ -36,6 +36,10 @@ Convert the following Arknights character Markdown profile into a single valid J
 ---
 
 ## AVAILABLE LOCATIONS (`locationId`)
+
+Routine blocks may optionally specify an activity, for example `"activityId": "reading"`.
+Use eating, practicing, relaxing, watching, working or reading. Omit the field for automatic activity.
+
 | `locationId` | Name | Typical Use |
 |---|---|---|
 | `bar` | Operator Bar & Lounge | Off-duty drinks, unwinding, quiet booths, late-evening socializing |

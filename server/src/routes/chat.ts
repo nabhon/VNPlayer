@@ -478,7 +478,8 @@ export function createChatRoutes(
           : "";
       openingPrompt = `[COMMS_OPENING] The player just called you over the Rhodes Island PRTS long-distance comms link from ${scene.location.name} while you are at ${charLocLabel} (${scene.clock.formattedTime}, ${scene.clock.period}).${nightNote}${restNote}${missedNote} ${gapText} Answer the call naturally in character in 1-2 short beats. Remember this is a remote call, not face-to-face.`;
     } else {
-      openingPrompt = `[SCENE_OPENING] The player just walked up to talk to you at ${scene.location.name} (${scene.clock.formattedTime}, ${scene.clock.period}). ${gapText} Greet them naturally in character in 1-2 short beats.`;
+      const activity = scene.presentNpcs.find((n) => n.characterId === character.id)?.activity;
+      openingPrompt = `[SCENE_OPENING] The player just walked up to talk to you at ${scene.location.name} (${scene.clock.formattedTime}, ${scene.clock.period}). ${activity ? "Your activity: " + activity + "." : ""} ${gapText} Greet them naturally in character in 1-2 short beats.`;
     }
 
     const builtPrompt = buildPromptMessages({
@@ -902,6 +903,7 @@ export function createChatRoutes(
 
   chat.post("/group/turn", async (c) => {
     const body = (await c.req.json().catch(() => null)) as {
+      encounterId?: string;
       participantIds?: string[];
       message?: string;
       targetSpeakerId?: string;
@@ -1091,6 +1093,10 @@ export function createChatRoutes(
       };
     }
 
+    const joined = body.encounterId && worldState.encounters?.history(worldState.getActiveSaveId())
+      .find((r) => r.id === body.encounterId && r.locationId === scene.location.id &&
+        r.pair.every((id) => participants.some((p) => p.id === id) && scene.presentNpcs.some((n) => n.characterId === id)));
+    if (body.encounterId && !joined) return c.json({ error: "The speakers are no longer together." }, 409);
     // Step 1: First NPC responds to the player
     const firstSpeaker = pickNextGroupSpeaker(
       participants,
@@ -1100,7 +1106,7 @@ export function createChatRoutes(
     );
     const first = await runSpeakerStep(
       firstSpeaker,
-      body.message.trim(),
+      joined ? `[The player joins your existing conversation: ${JSON.stringify(joined.transcript)}]\n${body.message.trim()}` : body.message.trim(),
       body.isScenarioOpening ? null : body.message.trim(),
       body.isScenarioOpening ? 0 : 5
     );

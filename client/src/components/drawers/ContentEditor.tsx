@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useAssetUrl } from "../../hooks/useAssetPreloader.ts";
 import {
   BASE_KEYS,
+  ACTIVITIES,
   FACE_KEYS,
   WEEKDAYS,
   type AnchorSlot,
@@ -919,6 +920,16 @@ export function ContentEditor({
                             <option key={l.id} value={l.id}>
                               {l.name}
                             </option>
+                          ))}
+                        </select>
+                        <select aria-label="Routine activity" value={row.activityId ?? ""}
+                          className="rounded border border-slate-700 bg-slate-950 px-2 py-1 text-white"
+                          onChange={(e) => updateRoutine(idx, {
+                            activityId: (e.target.value || undefined) as RoutineBlock["activityId"],
+                          })}>
+                          <option value="">Activity · Auto</option>
+                          {Object.entries(ACTIVITIES).map(([id, labels]) => (
+                            <option key={id} value={id}>{labels[0]}</option>
                           ))}
                         </select>
                         <select

@@ -168,6 +168,8 @@ export interface GroupTurnResult {
 }
 
 export interface PresentNpc {
+  activity?: string;
+  resting?: boolean;
   characterId: string;
   name: string;
   base: BaseKey;
@@ -181,7 +183,23 @@ export interface PresentNpc {
   slot: AnchorSlot;
 }
 
+export interface OperatorEncounter {
+  id: string;
+  pair: [string, string];
+  locationId: string;
+  day: number;
+}
+
+export interface EncounterRecord extends OperatorEncounter {
+  transcript: { speaker: string; text: string; face?: string }[];
+  summary: string;
+  changes: { from: string; to: string; delta: number; reason: string }[];
+}
+
 export interface RoamSceneState {
+  operatorEncounter?: OperatorEncounter;
+  responseLanguage?: "en" | "th";
+  saveId?: string;
   clock: WorldClock;
   location: LoadedLocation;
   allLocations: LoadedLocation[];
