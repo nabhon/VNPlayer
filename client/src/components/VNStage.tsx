@@ -976,7 +976,7 @@ export function VNStage({
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/45 via-transparent to-black/60" />
 
       {/* Top-Right Monochrome Cutscene Icon Bar (Log, Memory, Inspect, Leave) */}
-      <div className="fixed top-3 right-3 sm:top-4 sm:right-5 z-40 flex items-center gap-3 sm:gap-4 text-white/85">
+      <div className="fixed top-3 right-3 sm:top-4 sm:right-5 z-40 flex flex-col sm:flex-row items-end sm:items-center gap-2.5 sm:gap-4 text-white/85">
         {observing ? (
           <span className="bg-black/75 px-3 py-2 font-mono text-xs tracking-widest text-cyan-200">
             {replay ? (language === "th" ? "ฟังซ้ำ" : "REPLAY") : (language === "th" ? "กำลังฟัง" : "LISTENING")}
@@ -994,7 +994,7 @@ export function VNStage({
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            strokeWidth="1.8"
+            strokeWidth="2.2"
             strokeLinecap="square"
             strokeLinejoin="miter"
             className="h-6 w-6 drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)]"
@@ -1023,7 +1023,7 @@ export function VNStage({
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            strokeWidth="1.8"
+            strokeWidth="2.2"
             strokeLinecap="square"
             strokeLinejoin="miter"
             className="h-6 w-6 drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)]"
@@ -1045,7 +1045,7 @@ export function VNStage({
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            strokeWidth="1.8"
+            strokeWidth="2.2"
             strokeLinecap="square"
             strokeLinejoin="miter"
             className="h-5 w-5 drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)]"
@@ -1081,7 +1081,7 @@ export function VNStage({
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            strokeWidth="1.8"
+            strokeWidth="2.2"
             strokeLinecap="square"
             strokeLinejoin="miter"
             className="h-6 w-6 drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)]"
@@ -1411,7 +1411,7 @@ export function VNStage({
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
-                    strokeWidth="1.8"
+                    strokeWidth="2.2"
                     strokeLinecap="square"
                     strokeLinejoin="miter"
                     className="h-3.5 w-3.5"
@@ -1539,7 +1539,7 @@ export function VNStage({
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
-                    strokeWidth="1.8"
+                    strokeWidth="2.2"
                     strokeLinecap="square"
                     strokeLinejoin="miter"
                     className="h-4 w-4"

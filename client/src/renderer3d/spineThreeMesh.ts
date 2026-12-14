@@ -163,8 +163,18 @@ export class SpineThreeMesh extends THREE.Group {
     });
 
     const loader = new spine.AtlasAttachmentLoader(atlas);
-    const binary = new spine.SkeletonBinary(loader);
-    const skeletonData = binary.readSkeletonData(new Uint8Array(skelBuf));
+    const skelBytes = new Uint8Array(skelBuf);
+    let firstNonWs = 0;
+    if (skelBytes[0] === 0xef && skelBytes[1] === 0xbb && skelBytes[2] === 0xbf) {
+      firstNonWs = 3;
+    }
+    while (firstNonWs < skelBytes.length && skelBytes[firstNonWs]! <= 0x20) {
+      firstNonWs++;
+    }
+    const isJson = skelBytes[firstNonWs] === 0x7b; // '{'
+    const skeletonData = isJson
+      ? new spine.SkeletonJson(loader).readSkeletonData(new TextDecoder().decode(skelBytes))
+      : new spine.SkeletonBinary(loader).readSkeletonData(skelBytes);
 
     const mesh = new SpineThreeMesh(skeletonData, atlas, textureList, options);
     mesh.playPreferred(["Relax", "Idle", "Default"], true);

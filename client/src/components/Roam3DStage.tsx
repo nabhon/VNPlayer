@@ -525,12 +525,50 @@ export function Roam3DStage({ scene, onSelectNpc }: Roam3DStageProps) {
       }
     });
 
-    // --- Pointer Raycasting (Locked Isometric Camera) ---
+    // --- Pointer Raycasting, Drag-Pan & Touch Poke (Locked Isometric Camera) ---
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2(-99, -99);
     const projVec = new THREE.Vector3();
 
+    const SLAB_HALF_SPAN = 8.8; // 11.4 * sqrt(2) / 2 ≈ 8.06 + margin
+    let currentAspect = aspect;
+    let panX = 0;
+
+    const maxPanX = () => Math.max(0, SLAB_HALF_SPAN - (frustumSize * currentAspect) / 2);
+
+    const applyCameraPan = () => {
+      const halfW = (frustumSize * currentAspect) / 2;
+      const limit = Math.max(0, SLAB_HALF_SPAN - halfW);
+      panX = Math.max(-limit, Math.min(limit, panX));
+      camera.left = -halfW + panX;
+      camera.right = halfW + panX;
+      camera.top = frustumSize / 2;
+      camera.bottom = -frustumSize / 2;
+      camera.updateProjectionMatrix();
+    };
+
     let hoveredActor: ActorHandle | null = null;
+    let activePointerId: number | null = null;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let dragStartPanX = 0;
+    let dragMoved = false;
+    let longPressed = false;
+    let longPressTimer: number | null = null;
+
+    const clearLongPress = () => {
+      if (longPressTimer !== null) {
+        window.clearTimeout(longPressTimer);
+        longPressTimer = null;
+      }
+    };
+
+    const pokeActor = (hit: ActorHandle) => {
+      if (!hit.spine) return;
+      hit.state = "interact";
+      hit.timer = 2.2;
+      hit.spine.playOnceThen(["Interact", "Special", "Sit"], ["Relax", "Idle", "Default"]);
+    };
 
     const updatePointer = (clientX: number, clientY: number) => {
       const rect = renderer.domElement.getBoundingClientRect();
@@ -546,52 +584,97 @@ export function Roam3DStage({ scene, onSelectNpc }: Roam3DStageProps) {
       return actors.find((a) => a.npc.characterId === charId) ?? null;
     };
 
+    const restCursor = () => (hoveredActor ? "pointer" : maxPanX() > 0 ? "grab" : "default");
+
     const onPointerDown = (e: PointerEvent) => {
-      if (e.button !== 0) return;
+      if (e.pointerType !== "touch" && e.button !== 0) return;
+      if (activePointerId !== null) return;
+      activePointerId = e.pointerId;
+      dragStartX = e.clientX;
+      dragStartY = e.clientY;
+      dragStartPanX = panX;
+      dragMoved = false;
+      longPressed = false;
+      clearLongPress();
+
       updatePointer(e.clientX, e.clientY);
       const hit = pickActor();
-      if (hit) {
-        hit.spine?.playOnceThen(["Interact", "Special"], ["Relax", "Idle", "Default"]);
-        onSelectNpcRef.current(hit.npc);
+      if (hit?.spine) {
+        longPressTimer = window.setTimeout(() => {
+          longPressTimer = null;
+          if (!dragMoved && activePointerId === e.pointerId) {
+            longPressed = true;
+            pokeActor(hit);
+          }
+        }, 450);
       }
     };
 
     const onPointerMove = (e: PointerEvent) => {
+      if (activePointerId === e.pointerId) {
+        const dx = e.clientX - dragStartX;
+        const dy = e.clientY - dragStartY;
+        if (!dragMoved && Math.hypot(dx, dy) > 8) {
+          dragMoved = true;
+          clearLongPress();
+        }
+        if (dragMoved && maxPanX() > 0) {
+          const rect = renderer.domElement.getBoundingClientRect();
+          const worldDx = (dx / Math.max(1, rect.width)) * (frustumSize * currentAspect);
+          panX = dragStartPanX - worldDx;
+          applyCameraPan();
+          renderer.domElement.style.cursor = "grabbing";
+          return;
+        }
+      }
+
+      if (e.pointerType === "touch") return;
       updatePointer(e.clientX, e.clientY);
       hoveredActor = pickActor();
-      renderer.domElement.style.cursor = hoveredActor ? "pointer" : "default";
+      renderer.domElement.style.cursor = restCursor();
     };
 
-    const onPointerUp = () => {};
+    const onPointerEnd = (e: PointerEvent) => {
+      if (activePointerId !== e.pointerId) return;
+      clearLongPress();
+      const shouldSelect = e.type === "pointerup" && !dragMoved && !longPressed;
+      activePointerId = null;
+
+      if (shouldSelect) {
+        updatePointer(e.clientX, e.clientY);
+        const hit = pickActor();
+        if (hit) {
+          hit.spine?.playOnceThen(["Interact", "Special"], ["Relax", "Idle", "Default"]);
+          onSelectNpcRef.current(hit.npc);
+        }
+      }
+      renderer.domElement.style.cursor = restCursor();
+    };
 
     const onContextMenu = (e: MouseEvent) => {
       updatePointer(e.clientX, e.clientY);
       const hit = pickActor();
       if (hit?.spine) {
         e.preventDefault();
-        hit.state = "interact";
-        hit.timer = 2.2;
-        hit.spine.playOnceThen(["Interact", "Special", "Sit"], ["Relax", "Idle", "Default"]);
+        pokeActor(hit);
       }
     };
 
     const dom = renderer.domElement;
-    dom.style.cursor = "default";
+    dom.style.touchAction = "none";
+    dom.style.cursor = restCursor();
     dom.addEventListener("pointerdown", onPointerDown);
     window.addEventListener("pointermove", onPointerMove);
-    window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("pointerup", onPointerEnd);
+    window.addEventListener("pointercancel", onPointerEnd);
     dom.addEventListener("contextmenu", onContextMenu);
 
     const onResize = () => {
       if (!container) return;
       const w = Math.max(1, container.clientWidth);
       const h = Math.max(1, container.clientHeight);
-      const nextAspect = w / h;
-      camera.left = (-frustumSize * nextAspect) / 2;
-      camera.right = (frustumSize * nextAspect) / 2;
-      camera.top = frustumSize / 2;
-      camera.bottom = -frustumSize / 2;
-      camera.updateProjectionMatrix();
+      currentAspect = w / h;
+      applyCameraPan();
       renderer.setSize(w, h);
     };
     window.addEventListener("resize", onResize);
@@ -760,10 +843,12 @@ export function Roam3DStage({ scene, onSelectNpc }: Roam3DStageProps) {
 
     return () => {
       cancelled = true;
+      clearLongPress();
       cancelAnimationFrame(rafId);
       dom.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("pointermove", onPointerMove);
-      window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointerup", onPointerEnd);
+      window.removeEventListener("pointercancel", onPointerEnd);
       dom.removeEventListener("contextmenu", onContextMenu);
       window.removeEventListener("resize", onResize);
 
@@ -806,14 +891,6 @@ export function Roam3DStage({ scene, onSelectNpc }: Roam3DStageProps) {
           </div>
         </div>
       )}
-
-      {/* Subtle 3D Prototype Status Badge */}
-      <div className="pointer-events-none fixed bottom-4 left-4 z-20 flex items-center gap-2 border border-cyan-400/30 bg-black/70 px-3 py-1 font-mono text-[10px] tracking-widest text-cyan-200/90 uppercase backdrop-blur-md">
-        <span className="h-1.5 w-1.5 rounded-full bg-cyan-400" />
-        <span>
-          3D SD ROAM · {loadedCount}/{scene.presentNpcs.length} LOADED · L-CLICK TALK · R-CLICK POKE
-        </span>
-      </div>
 
       {loadError && (
         <div className="pointer-events-none fixed top-20 left-1/2 z-30 -translate-x-1/2 border border-red-400/50 bg-black/85 px-4 py-2 font-mono text-xs text-red-200 backdrop-blur-md">

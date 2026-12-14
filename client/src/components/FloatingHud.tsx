@@ -367,7 +367,7 @@ export function FloatingHud({
 
       {/* Top-Right Tactical Icon Buttons (Roam Mode) */}
       {showUtilityButtons && (
-        <div className="fixed top-3 right-3 sm:top-4 sm:right-4 z-40 flex items-center gap-1.5 sm:gap-2">
+        <div className="fixed top-3 right-3 sm:top-4 sm:right-5 z-40 flex flex-col sm:flex-row items-end sm:items-center gap-2.5 sm:gap-4 text-white/85">
           {onToggleDnd && (
             <button
               type="button"
@@ -378,10 +378,10 @@ export function FloatingHud({
                   : "Do Not Disturb: OFF (Incoming PRTS calls active — click to mute)"
               }
               aria-label="Toggle Do Not Disturb"
-              className={`group relative flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center border shadow-[0_6px_20px_rgba(0,0,0,0.55)] backdrop-blur-md transition cursor-pointer ${
+              className={`group relative flex h-9 w-9 items-center justify-center transition cursor-pointer ${
                 dndEnabled
-                  ? "border-rose-400/65 bg-rose-950/60 text-rose-200 hover:border-rose-300"
-                  : "border-white/20 bg-black/70 text-neutral-200 hover:border-cyan-400/80 hover:bg-black/90 hover:text-white"
+                  ? "text-rose-400 hover:text-rose-300"
+                  : "text-white/80 hover:text-white"
               }`}
             >
               {dndEnabled ? (
@@ -389,9 +389,9 @@ export function FloatingHud({
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
-                  strokeWidth="1.8"
+                  strokeWidth="2.2"
                   strokeLinecap="square"
-                  className="h-5 w-5"
+                  className="h-6 w-6 drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)]"
                 >
                   <path d="M13.73 21a2 2 0 0 1-3.46 0" />
                   <path d="M18.63 13A17.89 17.89 0 0 1 18 8" />
@@ -404,9 +404,9 @@ export function FloatingHud({
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
-                  strokeWidth="1.8"
+                  strokeWidth="2.2"
                   strokeLinecap="square"
-                  className="h-5 w-5"
+                  className="h-6 w-6 drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)]"
                 >
                   <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
                   <path d="M13.73 21a2 2 0 0 1-3.46 0" />
@@ -419,7 +419,7 @@ export function FloatingHud({
               type="button"
               onClick={onRequestEndScenario}
               title="End Active Scenario Mode"
-              className="flex h-10 sm:h-11 items-center gap-1.5 border border-amber-400/60 bg-amber-950/75 px-3 font-mono text-[10px] font-bold tracking-[0.16em] text-amber-200 uppercase shadow-[0_6px_20px_rgba(0,0,0,0.55)] backdrop-blur-md transition hover:border-rose-400 hover:bg-rose-950/80 hover:text-rose-200 cursor-pointer"
+              className="flex h-8 items-center gap-1.5 border border-amber-400/60 bg-amber-950/75 px-2.5 font-mono text-[10px] font-bold tracking-[0.16em] text-amber-200 uppercase shadow-[0_6px_20px_rgba(0,0,0,0.55)] backdrop-blur-md transition hover:border-rose-400 hover:bg-rose-950/80 hover:text-rose-200 cursor-pointer"
             >
               END SCENARIO
             </button>
@@ -430,17 +430,16 @@ export function FloatingHud({
             onClick={onOpenScenario}
             title="Stage Custom Scenario (Pick Time, Room, Operators & Premise)"
             aria-label="Open Scenario Mode"
-            className="group relative flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center border border-white/20 bg-black/70 text-neutral-200 shadow-[0_6px_20px_rgba(0,0,0,0.55)] backdrop-blur-md transition hover:border-amber-400/80 hover:bg-black/90 hover:text-amber-200 cursor-pointer"
+            className="group relative flex h-9 w-9 items-center justify-center text-white/80 transition hover:text-amber-300 cursor-pointer"
           >
-            <span className="pointer-events-none absolute top-0 left-0 h-1.5 w-1.5 border-t border-l border-amber-400/0 transition group-hover:border-amber-400" />
             <svg
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              strokeWidth="1.8"
+              strokeWidth="2.2"
               strokeLinecap="square"
               strokeLinejoin="miter"
-              className="h-5 w-5"
+              className="h-6 w-6 drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)]"
             >
               <rect x="3" y="4" width="18" height="16" />
               <line x1="3" y1="9" x2="21" y2="9" />
@@ -455,17 +454,16 @@ export function FloatingHud({
             onClick={onOpenCharacters}
             title="Operators (Locations, Mood & Trust)"
             aria-label="Open Operator Roster"
-            className="group relative flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center border border-white/20 bg-black/70 text-neutral-200 shadow-[0_6px_20px_rgba(0,0,0,0.55)] backdrop-blur-md transition hover:border-cyan-400/80 hover:bg-black/90 hover:text-white cursor-pointer"
+            className="group relative flex h-9 w-9 items-center justify-center text-white/80 transition hover:text-white cursor-pointer"
           >
-            <span className="pointer-events-none absolute top-0 left-0 h-1.5 w-1.5 border-t border-l border-cyan-400/0 transition group-hover:border-cyan-400" />
             <svg
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              strokeWidth="1.8"
+              strokeWidth="2.2"
               strokeLinecap="square"
               strokeLinejoin="miter"
-              className="h-5 w-5"
+              className="h-6 w-6 drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)]"
             >
               <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
               <circle cx="9" cy="7" r="4" />
@@ -479,17 +477,16 @@ export function FloatingHud({
             onClick={onOpenSettings}
             title="PRTS Terminal (Doctor Profile, AI, Operators, Locations, Saves)"
             aria-label="Open System Terminal"
-            className="group relative flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center border border-white/20 bg-black/70 text-neutral-200 shadow-[0_6px_20px_rgba(0,0,0,0.55)] backdrop-blur-md transition hover:border-cyan-400/80 hover:bg-black/90 hover:text-white cursor-pointer"
+            className="group relative flex h-9 w-9 items-center justify-center text-white/80 transition hover:text-white cursor-pointer"
           >
-            <span className="pointer-events-none absolute top-0 left-0 h-1.5 w-1.5 border-t border-l border-cyan-400/0 transition group-hover:border-cyan-400" />
             <svg
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              strokeWidth="1.8"
+              strokeWidth="2.2"
               strokeLinecap="square"
               strokeLinejoin="miter"
-              className="h-5 w-5 transition-transform duration-300 group-hover:rotate-45"
+              className="h-6 w-6 drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)] transition-transform duration-300 group-hover:rotate-45"
             >
               <circle cx="12" cy="12" r="3" />
               <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
