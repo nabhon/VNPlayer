@@ -3,7 +3,7 @@ import { InteractionChoices } from "./InteractionChoices.tsx";
 import { MemoryReports } from "./MemoryReports.tsx";
 import { Calendar } from "./Calendar.tsx";
 import { DialogueText } from "./DialogueText.tsx";
-import { Atmosphere } from "./Atmosphere.tsx";
+import { Atmosphere, useSpriteLighting } from "./Atmosphere.tsx";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type {
   ActiveScenario,
@@ -109,6 +109,9 @@ export function VNStage({
   onRequestEndScenario,
   onLeave,
 }: VNStageProps) {
+  const { svgFilter: spriteLightingFilter, spriteStyle: spriteLightingStyle } =
+    useSpriteLighting(location, period);
+
   // Active participants on stage (1 = solo, 2-3 = group conversation)
   const startingRoster =
     initialParticipants && initialParticipants.length > 0
@@ -969,6 +972,7 @@ export function VNStage({
         }`}
       />
       <Atmosphere location={location} period={period} />
+      {spriteLightingFilter}
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/45 via-transparent to-black/60" />
 
       {/* Top-Right Monochrome Cutscene Icon Bar (Log, Memory, Inspect, Leave) */}
@@ -1219,7 +1223,10 @@ export function VNStage({
                     : "brightness-100"
               }`}
             >
-              <div className={activeMotionClass}>
+              <div
+                className={activeMotionClass}
+                style={isRemoteCall ? undefined : spriteLightingStyle}
+              >
                 <SpriteRenderer
                   idle
                   paused={Boolean(activeMotionClass)}

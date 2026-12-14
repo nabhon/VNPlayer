@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import * as THREE from "three";
-import { environmentFor, transitionMs } from "../src/environment";
+import { environmentFor, isNeutralTint, spriteTintRgb, tintColorMatrix, transitionMs } from "../src/environment";
 import { createLighting, lightingFor } from "../src/renderer3d/environmentLighting";
 
 test("editor override wins over auto, unknown rooms stay neutral", () => {
@@ -42,4 +42,31 @@ test("reduced motion skips fading", () => {
   const rig = createLighting(new THREE.Scene(), lightingFor("exterior", "morning"), () => true);
   rig.update(night, 1);
   expect(rig.tint.equals(night.tint)).toBe(true);
+});
+
+test("spriteTintRgb matches environment profiles and periods", () => {
+  expect(isNeutralTint(spriteTintRgb("interior", "night"))).toBe(true);
+  expect(isNeutralTint(spriteTintRgb("neutral", "evening"))).toBe(true);
+  expect(isNeutralTint(spriteTintRgb("exterior", "afternoon"))).toBe(true);
+
+  const [er, eg, eb] = spriteTintRgb("exterior", "evening");
+  expect(er).toBeGreaterThan(eg);
+  expect(eg).toBeGreaterThan(eb);
+
+  const [nr, ng, nb] = spriteTintRgb("exterior", "night");
+  expect(nb).toBeGreaterThan(ng);
+  expect(ng).toBeGreaterThan(nr);
+
+  const [wr] = spriteTintRgb("windowed", "night");
+  expect(wr).toBeGreaterThan(nr);
+  expect(wr).toBeLessThan(1);
+
+  const [dr, dg, db] = spriteTintRgb("interior_lights_off", "night");
+  expect(dr).toBeLessThan(nr);
+  expect(db).toBeGreaterThan(dr);
+  expect(isNeutralTint(spriteTintRgb("interior_lights_off", "afternoon"))).toBe(true);
+
+  expect(tintColorMatrix([0.5, 0.75, 1])).toBe(
+    "0.5000 0 0 0 0 0 0.7500 0 0 0 0 0 1.0000 0 0 0 0 0 1 0"
+  );
 });

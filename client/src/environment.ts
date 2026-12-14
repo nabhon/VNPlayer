@@ -27,4 +27,32 @@ export function atmosphereStrength(profile: Environment) {
   return profile === "exterior" ? .85 : profile === "windowed" ? .32 : 0;
 }
 
+export type RgbTuple = readonly [number, number, number];
+
+function hexToRgb(hex: number): RgbTuple {
+  return [((hex >> 16) & 0xff) / 255, ((hex >> 8) & 0xff) / 255, (hex & 0xff) / 255];
+}
+
+export function spriteTintRgb(profile: Environment, period: TimePeriod): RgbTuple {
+  if (profile === "interior_lights_off" && period === "night") {
+    return hexToRgb(0x93add8);
+  }
+  const strength = atmosphereStrength(profile);
+  if (strength <= 0) return [1, 1, 1];
+  const [tr, tg, tb] = hexToRgb(periods[period].tint);
+  return [
+    1 + (tr - 1) * strength,
+    1 + (tg - 1) * strength,
+    1 + (tb - 1) * strength,
+  ];
+}
+
+export function isNeutralTint([r, g, b]: RgbTuple): boolean {
+  return Math.abs(r - 1) < 1e-4 && Math.abs(g - 1) < 1e-4 && Math.abs(b - 1) < 1e-4;
+}
+
+export function tintColorMatrix([r, g, b]: RgbTuple): string {
+  return `${r.toFixed(4)} 0 0 0 0 0 ${g.toFixed(4)} 0 0 0 0 0 ${b.toFixed(4)} 0 0 0 0 0 1 0`;
+}
+
 export const transitionMs = 700;
