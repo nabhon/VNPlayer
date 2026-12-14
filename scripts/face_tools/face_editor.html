@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Arknights Face Crop &amp; Expression Editor</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --panel: #171a23;
+    --panel-2: #1f2430;
+    --border: #2c3344;
+    --text: #e6eaf2;
+    --muted: #8f9bb3;
+    --accent: #4f8cff;
+    --accent-2: #22c55e;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 13px; overflow: hidden;
+  }
+  .app { display: flex; height: 100vh; width: 100vw; }
+
+  /* Sidebar */
+  .sidebar {
+    width: 280px; min-width: 250px; background: var(--panel);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; height: 100%;
+  }
+  .tabs { display: flex; border-bottom: 1px solid var(--border); }
+  .tab-btn {
+    flex: 1; padding: 10px 8px; background: transparent; border: none;
+    color: var(--muted); cursor: pointer; font-weight: 600; font-size: 13px;
+    border-bottom: 2px solid transparent;
+  }
+  .tab-btn.active { color: var(--text); border-bottom-color: var(--accent); background: var(--panel-2); }
+  .sidebar-controls { padding: 8px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; }
+  .search-input {
+    width: 100%; padding: 7px 9px; border-radius: 6px;
+    border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    outline: none;
+  }
+  .search-input:focus { border-color: var(--accent); }
+  .filter-row { display: flex; flex-wrap: wrap; gap: 4px; }
+  .pill {
+    padding: 4px 7px; border-radius: 5px; border: 1px solid var(--border);
+    background: var(--bg); color: var(--muted); cursor: pointer; font-size: 11px;
+  }
+  .pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .progress-bar-wrap { padding: 6px 8px; border-bottom: 1px solid var(--border); font-size: 11px; color: var(--muted); }
+  .progress-track { height: 5px; background: var(--bg); border-radius: 4px; overflow: hidden; margin-top: 4px; }
+  .progress-fill { height: 100%; background: var(--accent-2); width: 0%; transition: width 0.2s; }
+  .char-list { flex: 1; overflow-y: auto; padding: 4px; }
+  .char-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 7px 8px; border-radius: 6px; cursor: pointer; margin-bottom: 2px;
+    border: 1px solid transparent;
+  }
+  .char-item:hover { background: var(--panel-2); }
+  .char-item.active { background: #1e2a45; border-color: var(--accent); }
+  .char-item.skipped { opacity: 0.55; }
+  .char-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; padding-right: 6px; }
+  .char-badges { display: flex; gap: 4px; align-items: center; flex-shrink: 0; font-size: 11px; }
+  .badge { padding: 1px 5px; border-radius: 4px; font-weight: 600; }
+  .badge-ok { background: rgba(34,197,94,0.18); color: #4ade80; }
+  .badge-skip { background: rgba(148,163,184,0.2); color: #cbd5e1; }
+  .badge-warn { background: rgba(245,158,11,0.2); color: #fbbf24; }
+  .badge-count { background: var(--bg); color: var(--muted); }
+  .badge-count.has { color: #93c5fd; background: rgba(79,140,255,0.18); }
+
+  /* Main Workspace */
+  .main { flex: 1; display: flex; flex-direction: column; min-width: 0; height: 100%; }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 8px 14px; background: var(--panel); border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .title-name { font-size: 16px; font-weight: 700; white-space: nowrap; }
+  .pose-tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+  .pose-btn {
+    padding: 4px 8px; border-radius: 5px; border: 1px solid var(--border);
+    background: var(--bg); color: var(--muted); cursor: pointer; font-size: 11px;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .pose-btn.active { background: var(--panel-2); color: var(--text); border-color: var(--accent); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+  .dot-detected { background: var(--accent); }
+  .dot-fallback { background: var(--warn); }
+  .dot-manual { background: var(--accent-2); }
+
+  .topbar-right { display: flex; align-items: center; gap: 8px; }
+  .save-status { font-size: 12px; color: var(--muted); min-width: 72px; text-align: right; }
+  .btn {
+    padding: 6px 11px; border-radius: 6px; border: 1px solid var(--border);
+    background: var(--panel-2); color: var(--text); cursor: pointer; font-weight: 600; font-size: 12px;
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn-primary { background: var(--accent-2); border-color: var(--accent-2); color: #052e16; }
+  .btn-primary:hover { filter: brightness(1.08); }
+  .btn-secondary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-skip { background: #334155; border-color: #475569; color: #e2e8f0; }
+  .btn-skip:hover { border-color: #94a3b8; }
+  .btn-skip.active { background: #475569; border-color: #cbd5e1; color: #fff; }
+
+  .workspace { flex: 1; display: flex; min-height: 0; }
+
+  /* Left: Crop Canvas Panel */
+  .crop-pane {
+    width: 46%; min-width: 360px; border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; padding: 10px; gap: 8px;
+  }
+  .canvas-stage {
+    flex: 1; min-height: 0; position: relative; border-radius: 8px;
+    border: 1px solid var(--border); overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    background-image:
+      linear-gradient(45deg, #1b1f2a 25%, transparent 25%),
+      linear-gradient(-45deg, #1b1f2a 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #1b1f2a 75%),
+      linear-gradient(-45deg, transparent 75%, #1b1f2a 75%);
+    background-size: 20px 20px;
+    background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+    background-color: #13161f;
+  }
+  #cropCanvas { display: block; cursor: crosshair; user-select: none; }
+
+  .crop-controls {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+    padding: 8px 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    flex-wrap: wrap;
+  }
+  .coord-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .coord-field { display: flex; align-items: center; gap: 3px; font-size: 11px; color: var(--muted); }
+  .coord-field input {
+    width: 56px; padding: 4px 5px; border-radius: 4px;
+    border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    font-family: monospace; font-size: 12px;
+  }
+  .preview-box { display: flex; align-items: center; gap: 8px; }
+  #previewCanvas {
+    width: 72px; height: 72px; border-radius: 6px; border: 1px solid var(--border);
+    background: #13161f; object-fit: contain;
+  }
+
+  /* Right: Expressions & Sprite Grid */
+  .expr-pane {
+    flex: 1; min-width: 0; display: flex; flex-direction: column;
+    padding: 10px; gap: 10px; overflow: hidden;
+  }
+  .section-title { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; display: flex; justify-content: space-between; align-items: center; }
+
+  .slots-grid {
+    display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px;
+  }
+  .slot-card {
+    background: var(--panel); border: 2px solid var(--border); border-radius: 8px;
+    padding: 5px; display: flex; flex-direction: column; align-items: center; gap: 4px;
+    cursor: pointer; position: relative; transition: border-color 0.12s;
+  }
+  .slot-card:hover { border-color: #4b5563; }
+  .slot-card.active { border-color: var(--accent); background: #1a243b; }
+  .slot-card.filled { border-color: #2e5c3e; }
+  .slot-card.filled.active { border-color: var(--accent); }
+  .slot-header { display: flex; align-items: center; justify-content: space-between; width: 100%; font-size: 11px; font-weight: 700; }
+  .slot-key { color: var(--muted); font-family: monospace; }
+  .slot-clear {
+    background: transparent; border: none; color: var(--muted); cursor: pointer;
+    font-size: 13px; line-height: 1; padding: 0 2px;
+  }
+  .slot-clear:hover { color: var(--danger); }
+  .slot-thumb {
+    width: 100%; aspect-ratio: 1 / 1; background: #11141c; border-radius: 5px;
+    display: block; border: 1px solid #232836;
+  }
+  .slot-file {
+    font-size: 10px; color: var(--muted); width: 100%; text-align: center;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+
+  .sprites-wrap {
+    flex: 1; min-height: 0; overflow-y: auto;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+    gap: 8px; align-content: start; padding-right: 4px;
+  }
+  .sprite-card {
+    background: var(--panel); border: 2px solid var(--border); border-radius: 8px;
+    padding: 6px; cursor: pointer; display: flex; flex-direction: column; gap: 5px;
+    position: relative;
+  }
+  .sprite-card:hover { border-color: #4f8cff88; }
+  .sprite-card.selected { border-color: var(--accent); background: #1a243b; }
+  .sprite-canvas {
+    width: 100%; aspect-ratio: 1 / 1; background: #11141c; border-radius: 5px;
+    display: block; border: 1px solid #232836;
+  }
+  .sprite-label {
+    font-size: 11px; color: var(--muted); text-align: center;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-family: monospace;
+  }
+  .sprite-tags { display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; }
+  .expr-tag {
+    font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 4px;
+    background: rgba(34, 197, 94, 0.2); color: #4ade80;
+  }
+
+  .help-bar {
+    font-size: 11px; color: var(--muted); padding: 5px 10px;
+    background: var(--panel); border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  kbd {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 3px;
+    padding: 1px 4px; font-family: monospace; font-size: 10px; color: var(--text);
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="tabs">
+      <button class="tab-btn active" id="tabOperator" onclick="setTab('operator')">Operators (0)</button>
+      <button class="tab-btn" id="tabNpc" onclick="setTab('npc')">NPCs (0)</button>
+    </div>
+    <div class="sidebar-controls">
+      <input class="search-input" id="searchInput" type="text" placeholder="Search character..." oninput="renderSidebar()" />
+      <div class="filter-row">
+        <button class="pill active" data-filter="all" onclick="setFilter('all')">All</button>
+        <button class="pill" data-filter="unreviewed" onclick="setFilter('unreviewed')">Pending</button>
+        <button class="pill" data-filter="fallback" onclick="setFilter('fallback')">Fallback</button>
+        <button class="pill" data-filter="reviewed" onclick="setFilter('reviewed')">OK</button>
+        <button class="pill" data-filter="skipped" onclick="setFilter('skipped')">Skipped</button>
+        <button class="pill" data-filter="assigned" onclick="setFilter('assigned')">Assigned</button>
+      </div>
+    </div>
+    <div class="progress-bar-wrap">
+      <div id="progressText">Reviewed: 0 / 0</div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+    <div class="char-list" id="charList"></div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <div class="title-name" id="charTitle">Loading...</div>
+        <div class="pose-tabs" id="poseTabs"></div>
+      </div>
+      <div class="topbar-right">
+        <span class="save-status" id="saveStatus">Ready</span>
+        <button class="btn btn-skip" id="toggleSkipBtn" onclick="toggleSkipped()">Skip</button>
+        <button class="btn btn-skip" onclick="markSkippedAndNext()">Skip &amp; Next (S)</button>
+        <button class="btn" id="toggleReviewBtn" onclick="toggleReviewed()">OK</button>
+        <button class="btn btn-primary" onclick="markReviewedAndNext()">OK &amp; Next (Enter)</button>
+      </div>
+    </div>
+
+    <div class="workspace">
+      <!-- Left: Crop Canvas -->
+      <section class="crop-pane">
+        <div class="canvas-stage" id="canvasStage">
+          <canvas id="cropCanvas"></canvas>
+        </div>
+        <div class="crop-controls">
+          <div class="coord-group">
+            <label class="coord-field">X <input type="number" id="inX" onchange="onCoordInput()" /></label>
+            <label class="coord-field">Y <input type="number" id="inY" onchange="onCoordInput()" /></label>
+            <label class="coord-field">W <input type="number" id="inW" onchange="onCoordInput()" /></label>
+            <label class="coord-field">H <input type="number" id="inH" onchange="onCoordInput()" /></label>
+            <label class="coord-field" style="cursor:pointer; margin-left:4px;">
+              <input type="checkbox" id="lockSquare" style="width:auto;" /> Square
+            </label>
+          </div>
+          <div class="preview-box">
+            <canvas id="previewCanvas" width="144" height="144"></canvas>
+            <div style="font-size:11px; color:var(--muted);" id="imgDimInfo">0 × 0 px</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Expression Slots + Sprite Grid -->
+      <section class="expr-pane">
+        <div class="section-title">
+          <span>Expression Slots (Click a slot, then click a sprite — or select a sprite &amp; press 1–7)</span>
+          <button class="btn" style="padding:3px 7px; font-size:11px;" onclick="clearAllExpressions()">Clear Slots</button>
+        </div>
+        <div class="slots-grid" id="slotsGrid"></div>
+
+        <div class="section-title">
+          <span id="spritesHeading">Pose Sprites</span>
+          <span style="font-weight:400; text-transform:none;" id="activeSlotHint">Active slot: none (click sprite to preview)</span>
+        </div>
+        <div class="sprites-wrap" id="spritesGrid"></div>
+      </section>
+    </div>
+
+    <div class="help-bar">
+      <div>
+        <kbd>1</kbd>–<kbd>7</kbd> assign selected sprite &nbsp;|&nbsp;
+        <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> nudge crop 1px (<kbd>Shift</kbd> = 10px) &nbsp;|&nbsp;
+        <kbd>Enter</kbd> OK &amp; Next &nbsp;|&nbsp;
+        <kbd>S</kbd> Skip &amp; Next
+      </div>
+      <div>Exact original pixel resolution preserved on export</div>
+    </div>
+  </main>
+</div>
+
+<script>
+let manifest = null;
+let currentTab = 'operator';
+let currentFilter = 'all';
+let currentCharId = null;
+let currentPoseKey = null;
+let selectedFile = null;
+let activeSlot = null; // e.g. 'neutral' or null
+
+const imageCache = new Map(); // url -> HTMLImageElement
+let saveTimer = null;
+
+// Canvas display transform
+let canvasScale = 1;
+let dragMode = null; // 'move' | 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w'
+let dragStart = null;
+let cropStart = null;
+
+function imageUrl(relDir, filename) {
+  return `/api/image?dir=${encodeURIComponent(relDir)}&file=${encodeURIComponent(filename)}`;
+}
+
+function loadImage(relDir, filename) {
+  const url = imageUrl(relDir, filename);
+  const cached = imageCache.get(url);
+  if (cached) {
+    if (cached.complete) return Promise.resolve(cached);
+    return new Promise((resolve, reject) => {
+      cached.addEventListener('load', () => resolve(cached), { once: true });
+      cached.addEventListener('error', reject, { once: true });
+    });
+  }
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = url;
+    imageCache.set(url, img);
+  });
+}
+
+async function init() {
+  const res = await fetch('/api/manifest');
+  manifest = await res.json();
+  updateTabCounts();
+  renderSidebar();
+  const list = getFilteredCharacters();
+  if (list.length > 0) selectCharacter(list[0].id);
+  setupCanvasEvents();
+  setupKeyboard();
+  window.addEventListener('resize', () => drawMainCanvas());
+}
+
+function getAllCharactersByTab(tab) {
+  return Object.values(manifest.characters).filter(c => c.category === tab);
+}
+
+function hasFallbackPose(ch) {
+  return Object.values(ch.poses).some(p => p.source === 'fallback');
+}
+
+function assignedCount(ch) {
+  return Object.values(ch.expressions).filter(Boolean).length;
+}
+
+function updateTabCounts() {
+  const ops = getAllCharactersByTab('operator').length;
+  const npcs = getAllCharactersByTab('npc').length;
+  document.getElementById('tabOperator').textContent = `Operators (${ops})`;
+  document.getElementById('tabNpc').textContent = `NPCs (${npcs})`;
+}
+
+function setTab(tab) {
+  currentTab = tab;
+  document.getElementById('tabOperator').classList.toggle('active', tab === 'operator');
+  document.getElementById('tabNpc').classList.toggle('active', tab === 'npc');
+  renderSidebar();
+  const list = getFilteredCharacters();
+  if (list.length > 0 && (!currentCharId || manifest.characters[currentCharId]?.category !== tab)) {
+    selectCharacter(list[0].id);
+  }
+}
+
+function setFilter(f) {
+  currentFilter = f;
+  document.querySelectorAll('.pill').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.filter === f);
+  });
+  renderSidebar();
+}
+
+function getFilteredCharacters() {
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  return getAllCharactersByTab(currentTab).filter(ch => {
+    const isSkipped = Boolean(ch.skipped);
+    const isReviewed = Boolean(ch.reviewed);
+    if (q && !ch.name.toLowerCase().includes(q)) return false;
+    if (currentFilter === 'unreviewed' && (isReviewed || isSkipped)) return false;
+    if (currentFilter === 'reviewed' && !isReviewed) return false;
+    if (currentFilter === 'skipped' && !isSkipped) return false;
+    if (currentFilter === 'fallback' && !hasFallbackPose(ch)) return false;
+    if (currentFilter === 'assigned' && assignedCount(ch) === 0) return false;
+    return true;
+  });
+}
+
+function renderSidebar() {
+  const allTabChars = getAllCharactersByTab(currentTab);
+  const okTotal = allTabChars.filter(c => c.reviewed).length;
+  const skipTotal = allTabChars.filter(c => c.skipped).length;
+  const doneTotal = okTotal + skipTotal;
+  document.getElementById('progressText').textContent = `Done: ${doneTotal} / ${allTabChars.length} (OK: ${okTotal}, Skip: ${skipTotal})`;
+  document.getElementById('progressFill').style.width = allTabChars.length ? `${(doneTotal / allTabChars.length) * 100}%` : '0%';
+
+  const list = getFilteredCharacters();
+  const container = document.getElementById('charList');
+  container.innerHTML = '';
+
+  const frag = document.createDocumentFragment();
+  for (const ch of list) {
+    const el = document.createElement('div');
+    el.className = 'char-item' + (ch.id === currentCharId ? ' active' : '') + (ch.skipped ? ' skipped' : '');
+    el.onclick = () => selectCharacter(ch.id);
+
+    const nameSpan = document.createElement('span');
+    nameSpan.className = 'char-name';
+    nameSpan.textContent = ch.name;
+
+    const badges = document.createElement('span');
+    badges.className = 'char-badges';
+
+    if (hasFallbackPose(ch)) {
+      const b = document.createElement('span');
+      b.className = 'badge badge-warn';
+      b.textContent = '⚠';
+      b.title = 'Has fallback crop';
+      badges.appendChild(b);
+    }
+
+    const cnt = assignedCount(ch);
+    const cBadge = document.createElement('span');
+    cBadge.className = 'badge badge-count' + (cnt > 0 ? ' has' : '');
+    cBadge.textContent = `${cnt}/7`;
+    badges.appendChild(cBadge);
+
+    if (ch.skipped) {
+      const sk = document.createElement('span');
+      sk.className = 'badge badge-skip';
+      sk.textContent = '⏭';
+      sk.title = 'Skipped';
+      badges.appendChild(sk);
+    } else if (ch.reviewed) {
+      const ok = document.createElement('span');
+      ok.className = 'badge badge-ok';
+      ok.textContent = '✓';
+      ok.title = 'OK';
+      badges.appendChild(ok);
+    }
+
+    el.appendChild(nameSpan);
+    el.appendChild(badges);
+    frag.appendChild(el);
+  }
+  container.appendChild(frag);
+}
+
+function currentChar() {
+  return manifest.characters[currentCharId];
+}
+
+function currentPose() {
+  return currentChar()?.poses[currentPoseKey];
+}
+
+function selectCharacter(charId) {
+  currentCharId = charId;
+  activeSlot = null;
+  updateActiveSlotHint();
+  const ch = currentChar();
+  const poseKeys = Object.keys(ch.poses);
+  currentPoseKey = poseKeys[0];
+  selectedFile = ch.poses[currentPoseKey].files[0];
+
+  document.getElementById('charTitle').textContent = ch.name;
+  updateReviewButton();
+  renderPoseTabs();
+  renderSidebar();
+  renderSlots();
+  renderSpritesGrid();
+  syncCoordInputs();
+  drawMainCanvas();
+}
+
+function selectPose(poseKey) {
+  currentPoseKey = poseKey;
+  const pose = currentPose();
+  selectedFile = pose.files[0];
+  renderPoseTabs();
+  renderSpritesGrid();
+  syncCoordInputs();
+  drawMainCanvas();
+}
+
+function renderPoseTabs() {
+  const ch = currentChar();
+  const wrap = document.getElementById('poseTabs');
+  wrap.innerHTML = '';
+  for (const [key, pose] of Object.entries(ch.poses)) {
+    const btn = document.createElement('button');
+    btn.className = 'pose-btn' + (key === currentPoseKey ? ' active' : '');
+    btn.onclick = () => selectPose(key);
+    const dot = document.createElement('span');
+    dot.className = `dot dot-${pose.source}`;
+    dot.title = pose.source;
+    btn.appendChild(dot);
+    btn.appendChild(document.createTextNode(`${key} (${pose.files.length})`));
+    wrap.appendChild(btn);
+  }
+}
+
+function updateReviewButton() {
+  const ch = currentChar();
+  const btn = document.getElementById('toggleReviewBtn');
+  btn.textContent = ch.reviewed ? 'OK ✓' : 'OK';
+  btn.className = ch.reviewed ? 'btn btn-secondary' : 'btn';
+
+  const skipBtn = document.getElementById('toggleSkipBtn');
+  skipBtn.textContent = ch.skipped ? 'Skipped ⏭' : 'Skip';
+  skipBtn.className = ch.skipped ? 'btn btn-skip active' : 'btn btn-skip';
+}
+
+function requireNeutralWarning() {
+  const status = document.getElementById('saveStatus');
+  status.style.color = '#f87171';
+  status.textContent = 'Assign neutral (1) first, or Skip (S)!';
+  activeSlot = 'neutral';
+  updateActiveSlotHint();
+  renderSlots();
+  setTimeout(() => { status.style.color = ''; }, 2500);
+}
+
+function toggleReviewed() {
+  const ch = currentChar();
+  if (!ch.reviewed && !ch.expressions.neutral) {
+    requireNeutralWarning();
+    return;
+  }
+  ch.reviewed = !ch.reviewed;
+  if (ch.reviewed) ch.skipped = false;
+  updateReviewButton();
+  renderSidebar();
+  scheduleSave();
+}
+
+function toggleSkipped() {
+  const ch = currentChar();
+  ch.skipped = !ch.skipped;
+  if (ch.skipped) ch.reviewed = false;
+  updateReviewButton();
+  renderSidebar();
+  scheduleSave();
+}
+
+function advanceToNextCharacter(prevList, prevIdx) {
+  const next = prevList.slice(prevIdx + 1).find(c => !c.reviewed && !c.skipped)
+    || prevList[prevIdx + 1]
+    || prevList[0];
+  renderSidebar();
+  if (next && next.id !== currentCharId) {
+    selectCharacter(next.id);
+    const activeEl = document.querySelector('.char-item.active');
+    if (activeEl) activeEl.scrollIntoView({ block: 'nearest' });
+  }
+}
+
+function markReviewedAndNext() {
+  const ch = currentChar();
+  if (!ch) return;
+  if (!ch.expressions.neutral) {
+    requireNeutralWarning();
+    return;
+  }
+  const list = getFilteredCharacters();
+  const idx = list.findIndex(c => c.id === currentCharId);
+  ch.reviewed = true;
+  ch.skipped = false;
+  updateReviewButton();
+  scheduleSave(true);
+  advanceToNextCharacter(list, idx);
+}
+
+function markSkippedAndNext() {
+  const ch = currentChar();
+  if (!ch) return;
+  const list = getFilteredCharacters();
+  const idx = list.findIndex(c => c.id === currentCharId);
+  ch.skipped = true;
+  ch.reviewed = false;
+  updateReviewButton();
+  scheduleSave(true);
+  advanceToNextCharacter(list, idx);
+}
+
+function updateActiveSlotHint() {
+  const el = document.getElementById('activeSlotHint');
+  if (activeSlot) {
+    el.innerHTML = `Active slot: <strong style="color:#4ade80">${activeSlot}</strong> (click any sprite to assign)`;
+  } else {
+    el.textContent = 'Active slot: none (click sprite to preview, or press 1–7)';
+  }
+}
+
+function renderSlots() {
+  const ch = currentChar();
+  const grid = document.getElementById('slotsGrid');
+  grid.innerHTML = '';
+
+  manifest.expressions.forEach((expr, i) => {
+    const assigned = ch.expressions[expr];
+    const card = document.createElement('div');
+    card.className = 'slot-card' + (activeSlot === expr ? ' active' : '') + (assigned ? ' filled' : '');
+    card.onclick = () => {
+      activeSlot = (activeSlot === expr) ? null : expr;
+      updateActiveSlotHint();
+      renderSlots();
+    };
+
+    const header = document.createElement('div');
+    header.className = 'slot-header';
+    const reqMark = expr === 'neutral' ? '<span style="color:#f87171">*</span>' : '';
+    header.innerHTML = `<span><span class="slot-key">${i + 1}</span> ${expr}${reqMark}</span>`;
+    if (assigned) {
+      const clr = document.createElement('button');
+      clr.className = 'slot-clear';
+      clr.textContent = '×';
+      clr.title = 'Clear slot';
+      clr.onclick = (e) => {
+        e.stopPropagation();
+        ch.expressions[expr] = null;
+        renderSlots();
+        renderSpritesGridTags();
+        renderSidebar();
+        scheduleSave();
+      };
+      header.appendChild(clr);
+    }
+
+    const cvs = document.createElement('canvas');
+    cvs.className = 'slot-thumb';
+    cvs.width = 128;
+    cvs.height = 128;
+    cvs.dataset.slot = expr;
+
+    const fname = document.createElement('div');
+    fname.className = 'slot-file';
+    fname.textContent = assigned ? shortSuffix(assigned.file) : '—';
+    fname.title = assigned ? assigned.file : '';
+
+    card.appendChild(header);
+    card.appendChild(cvs);
+    card.appendChild(fname);
+    grid.appendChild(card);
+
+    if (assigned) {
+      drawCroppedThumb(cvs, ch.rel_dir, assigned.file, ch.poses[assigned.pose]?.crop);
+    }
+  });
+}
+
+function clearAllExpressions() {
+  const ch = currentChar();
+  for (const expr of manifest.expressions) ch.expressions[expr] = null;
+  renderSlots();
+  renderSpritesGridTags();
+  renderSidebar();
+  scheduleSave();
+}
+
+function shortSuffix(filename) {
+  const stem = filename.replace(/\.webp$/i, '');
+  const idx = stem.search(/[#$]/);
+  return idx >= 0 ? stem.slice(idx) : stem;
+}
+
+function assignExpression(expr, poseKey, file) {
+  const ch = currentChar();
+  ch.expressions[expr] = { pose: poseKey, file };
+  renderSlots();
+  renderSpritesGridTags();
+  renderSidebar();
+  scheduleSave();
+}
+
+function drawCroppedThumb(canvas, relDir, filename, crop) {
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (!crop || crop.w <= 0 || crop.h <= 0) return;
+
+  loadImage(relDir, filename).then(img => {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const scale = Math.min(canvas.width / crop.w, canvas.height / crop.h);
+    const dw = crop.w * scale;
+    const dh = crop.h * scale;
+    const dx = (canvas.width - dw) / 2;
+    const dy = (canvas.height - dh) / 2;
+    ctx.drawImage(img, crop.x, crop.y, crop.w, crop.h, dx, dy, dw, dh);
+  }).catch(() => {});
+}
+
+function renderSpritesGrid() {
+  const ch = currentChar();
+  const pose = currentPose();
+  document.getElementById('spritesHeading').textContent = `Pose Sprites (${pose.files.length})`;
+
+  const grid = document.getElementById('spritesGrid');
+  grid.innerHTML = '';
+
+  for (const file of pose.files) {
+    const card = document.createElement('div');
+    card.className = 'sprite-card' + (file === selectedFile ? ' selected' : '');
+    card.dataset.file = file;
+    card.onclick = () => {
+      selectedFile = file;
+      document.querySelectorAll('.sprite-card').forEach(el => {
+        el.classList.toggle('selected', el.dataset.file === file);
+      });
+      drawMainCanvas();
+      if (activeSlot) {
+        assignExpression(activeSlot, currentPoseKey, file);
+        // Advance to next unassigned slot automatically for fast workflow
+        const idx = manifest.expressions.indexOf(activeSlot);
+        const nextSlot = manifest.expressions.slice(idx + 1).find(e => !ch.expressions[e]) || null;
+        activeSlot = nextSlot;
+        updateActiveSlotHint();
+        renderSlots();
+      }
+    };
+
+    const cvs = document.createElement('canvas');
+    cvs.className = 'sprite-canvas';
+    cvs.width = 160;
+    cvs.height = 160;
+    cvs.dataset.file = file;
+
+    const lbl = document.createElement('div');
+    lbl.className = 'sprite-label';
+    lbl.textContent = shortSuffix(file);
+    lbl.title = file;
+
+    const tags = document.createElement('div');
+    tags.className = 'sprite-tags';
+    tags.dataset.file = file;
+
+    card.appendChild(cvs);
+    card.appendChild(lbl);
+    card.appendChild(tags);
+    grid.appendChild(card);
+
+    drawCroppedThumb(cvs, ch.rel_dir, file, pose.crop);
+  }
+  renderSpritesGridTags();
+}
+
+function renderSpritesGridTags() {
+  const ch = currentChar();
+  document.querySelectorAll('.sprite-tags').forEach(el => {
+    const file = el.dataset.file;
+    el.innerHTML = '';
+    for (const expr of manifest.expressions) {
+      if (ch.expressions[expr]?.file === file) {
+        const tag = document.createElement('span');
+        tag.className = 'expr-tag';
+        tag.textContent = expr;
+        el.appendChild(tag);
+      }
+    }
+  });
+}
+
+function refreshPoseThumbs() {
+  const ch = currentChar();
+  const pose = currentPose();
+  document.querySelectorAll('.sprite-canvas').forEach(cvs => {
+    drawCroppedThumb(cvs, ch.rel_dir, cvs.dataset.file, pose.crop);
+  });
+  document.querySelectorAll('.slot-thumb').forEach(cvs => {
+    const expr = cvs.dataset.slot;
+    const assigned = ch.expressions[expr];
+    if (assigned && assigned.pose === currentPoseKey) {
+      drawCroppedThumb(cvs, ch.rel_dir, assigned.file, pose.crop);
+    }
+  });
+}
+
+function syncCoordInputs() {
+  const pose = currentPose();
+  if (!pose) return;
+  document.getElementById('inX').value = Math.round(pose.crop.x);
+  document.getElementById('inY').value = Math.round(pose.crop.y);
+  document.getElementById('inW').value = Math.round(pose.crop.w);
+  document.getElementById('inH').value = Math.round(pose.crop.h);
+  document.getElementById('imgDimInfo').textContent = `${pose.width} × ${pose.height} px`;
+}
+
+function clampCrop(crop, maxW, maxH) {
+  let w = Math.max(16, Math.min(maxW, Math.round(crop.w)));
+  let h = Math.max(16, Math.min(maxH, Math.round(crop.h)));
+  let x = Math.max(0, Math.min(maxW - w, Math.round(crop.x)));
+  let y = Math.max(0, Math.min(maxH - h, Math.round(crop.y)));
+  return { x, y, w, h };
+}
+
+function onCoordInput() {
+  const pose = currentPose();
+  const lockSq = document.getElementById('lockSquare').checked;
+  let x = parseInt(document.getElementById('inX').value, 10) || 0;
+  let y = parseInt(document.getElementById('inY').value, 10) || 0;
+  let w = parseInt(document.getElementById('inW').value, 10) || 64;
+  let h = lockSq ? w : (parseInt(document.getElementById('inH').value, 10) || 64);
+
+  pose.crop = clampCrop({ x, y, w, h }, pose.width, pose.height);
+  pose.source = 'manual';
+  syncCoordInputs();
+  renderPoseTabs();
+  renderSidebar();
+  drawMainCanvas();
+  refreshPoseThumbs();
+  scheduleSave();
+}
+
+async function drawMainCanvas() {
+  const ch = currentChar();
+  const pose = currentPose();
+  if (!ch || !pose || !selectedFile) return;
+
+  const img = await loadImage(ch.rel_dir, selectedFile);
+  if (pose.width === 0) {
+    pose.width = img.naturalWidth;
+    pose.height = img.naturalHeight;
+  }
+
+  const stage = document.getElementById('canvasStage');
+  const pad = 16;
+  const availW = Math.max(100, stage.clientWidth - pad);
+  const availH = Math.max(100, stage.clientHeight - pad);
+  canvasScale = Math.min(availW / img.naturalWidth, availH / img.naturalHeight, 1);
+
+  const canvas = document.getElementById('cropCanvas');
+  canvas.width = Math.round(img.naturalWidth * canvasScale);
+  canvas.height = Math.round(img.naturalHeight * canvasScale);
+
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+  // Dim outside crop box
+  const c = pose.crop;
+  const rx = c.x * canvasScale;
+  const ry = c.y * canvasScale;
+  const rw = c.w * canvasScale;
+  const rh = c.h * canvasScale;
+
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.52)';
+  ctx.fillRect(0, 0, canvas.width, ry);
+  ctx.fillRect(0, ry + rh, canvas.width, canvas.height - (ry + rh));
+  ctx.fillRect(0, ry, rx, rh);
+  ctx.fillRect(rx + rw, ry, canvas.width - (rx + rw), rh);
+
+  // Crop border
+  ctx.strokeStyle = '#22c55e';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(rx, ry, rw, rh);
+
+  // Rule-of-thirds / center crosshair
+  ctx.strokeStyle = 'rgba(34, 197, 94, 0.35)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(rx + rw / 2, ry); ctx.lineTo(rx + rw / 2, ry + rh);
+  ctx.moveTo(rx, ry + rh / 2); ctx.lineTo(rx + rw, ry + rh / 2);
+  ctx.stroke();
+
+  // Resize handles
+  const handles = getHandles(rx, ry, rw, rh);
+  ctx.fillStyle = '#ffffff';
+  ctx.strokeStyle = '#16a34a';
+  ctx.lineWidth = 1.5;
+  for (const h of handles) {
+    ctx.fillRect(h.x - 4, h.y - 4, 8, 8);
+    ctx.strokeRect(h.x - 4, h.y - 4, 8, 8);
+  }
+
+  // Update 1:1 preview
+  const pCvs = document.getElementById('previewCanvas');
+  const pCtx = pCvs.getContext('2d');
+  pCtx.clearRect(0, 0, pCvs.width, pCvs.height);
+  if (c.w > 0 && c.h > 0) {
+    const s = Math.min(pCvs.width / c.w, pCvs.height / c.h);
+    const dw = c.w * s, dh = c.h * s;
+    pCtx.drawImage(img, c.x, c.y, c.w, c.h, (pCvs.width - dw) / 2, (pCvs.height - dh) / 2, dw, dh);
+  }
+}
+
+function getHandles(rx, ry, rw, rh) {
+  return [
+    { name: 'nw', x: rx, y: ry },
+    { name: 'n',  x: rx + rw / 2, y: ry },
+    { name: 'ne', x: rx + rw, y: ry },
+    { name: 'e',  x: rx + rw, y: ry + rh / 2 },
+    { name: 'se', x: rx + rw, y: ry + rh },
+    { name: 's',  x: rx + rw / 2, y: ry + rh },
+    { name: 'sw', x: rx, y: ry + rh },
+    { name: 'w',  x: rx, y: ry + rh / 2 },
+  ];
+}
+
+function hitTest(mx, my) {
+  const pose = currentPose();
+  if (!pose) return null;
+  const c = pose.crop;
+  const rx = c.x * canvasScale, ry = c.y * canvasScale, rw = c.w * canvasScale, rh = c.h * canvasScale;
+  for (const h of getHandles(rx, ry, rw, rh)) {
+    if (Math.abs(mx - h.x) <= 7 && Math.abs(my - h.y) <= 7) return h.name;
+  }
+  if (mx >= rx && mx <= rx + rw && my >= ry && my <= ry + rh) return 'move';
+  return null;
+}
+
+function setupCanvasEvents() {
+  const canvas = document.getElementById('cropCanvas');
+
+  canvas.addEventListener('mousedown', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+    const hit = hitTest(mx, my);
+    if (!hit) return;
+    dragMode = hit;
+    dragStart = { x: mx, y: my };
+    cropStart = { ...currentPose().crop };
+    e.preventDefault();
+  });
+
+  window.addEventListener('mousemove', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+
+    if (!dragMode) {
+      const hit = hitTest(mx, my);
+      const cursors = {
+        move: 'move', n: 'ns-resize', s: 'ns-resize', e: 'ew-resize', w: 'ew-resize',
+        nw: 'nwse-resize', se: 'nwse-resize', ne: 'nesw-resize', sw: 'nesw-resize',
+      };
+      canvas.style.cursor = cursors[hit] || 'default';
+      return;
+    }
+
+    const pose = currentPose();
+    const dx = (mx - dragStart.x) / canvasScale;
+    const dy = (my - dragStart.y) / canvasScale;
+    const lockSq = document.getElementById('lockSquare').checked;
+
+    let { x, y, w, h } = cropStart;
+    if (dragMode === 'move') {
+      x += dx; y += dy;
+    } else {
+      if (dragMode.includes('e')) w += dx;
+      if (dragMode.includes('s')) h += dy;
+      if (dragMode.includes('w')) { x += dx; w -= dx; }
+      if (dragMode.includes('n')) { y += dy; h -= dy; }
+      if (lockSq) {
+        const size = Math.max(16, Math.round(Math.max(w, h)));
+        if (dragMode.includes('w')) x = cropStart.x + cropStart.w - size;
+        if (dragMode.includes('n')) y = cropStart.y + cropStart.h - size;
+        w = size; h = size;
+      }
+    }
+
+    pose.crop = clampCrop({ x, y, w, h }, pose.width, pose.height);
+    pose.source = 'manual';
+    syncCoordInputs();
+    drawMainCanvas();
+  });
+
+  window.addEventListener('mouseup', () => {
+    if (!dragMode) return;
+    dragMode = null;
+    renderPoseTabs();
+    renderSidebar();
+    refreshPoseThumbs();
+    scheduleSave();
+  });
+}
+
+function setupKeyboard() {
+  window.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+
+    // 1-7 assign selected sprite to expression
+    if (e.key >= '1' && e.key <= '7') {
+      const expr = manifest.expressions[parseInt(e.key, 10) - 1];
+      if (expr && selectedFile) {
+        assignExpression(expr, currentPoseKey, selectedFile);
+      }
+      return;
+    }
+
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      markReviewedAndNext();
+      return;
+    }
+
+    if (e.key === 's' || e.key === 'S') {
+      e.preventDefault();
+      markSkippedAndNext();
+      return;
+    }
+
+    // Arrow keys nudge crop box
+    const step = e.shiftKey ? 10 : 1;
+    const pose = currentPose();
+    if (!pose) return;
+    if (e.key === 'ArrowLeft')  { pose.crop.x -= step; }
+    else if (e.key === 'ArrowRight') { pose.crop.x += step; }
+    else if (e.key === 'ArrowUp')    { pose.crop.y -= step; }
+    else if (e.key === 'ArrowDown')  { pose.crop.y += step; }
+    else return;
+
+    e.preventDefault();
+    pose.crop = clampCrop(pose.crop, pose.width, pose.height);
+    pose.source = 'manual';
+    syncCoordInputs();
+    drawMainCanvas();
+    refreshPoseThumbs();
+    scheduleSave();
+  });
+}
+
+function scheduleSave(immediate = false) {
+  const status = document.getElementById('saveStatus');
+  status.textContent = 'Saving...';
+  if (saveTimer) clearTimeout(saveTimer);
+  const run = async () => {
+    const ch = currentChar();
+    if (!ch) return;
+    try {
+      const res = await fetch('/api/character', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: ch.id, character: ch }),
+      });
+      const data = await res.json();
+      status.textContent = data.ok ? 'Saved ✓' : 'Save error!';
+    } catch {
+      status.textContent = 'Save error!';
+    }
+  };
+  if (immediate) run();
+  else saveTimer = setTimeout(run, 250);
+}
+
+init();
+</script>
+</body>
+</html>
