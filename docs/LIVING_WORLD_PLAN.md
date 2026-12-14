@@ -1,6 +1,6 @@
 # Living world plan for Roam and Talk
 
-**Status** — M1–M3 are implemented on `arknights`. See the [contributor handoff](../CONTRIBUTING.md) for main PC checks. M4–M6 are planned, starting with appointments. The design and acceptance criteria below guide playtesting.
+**Status** — M1–M3 are implemented on `arknights`. See the [contributor handoff](../CONTRIBUTING.md) for main PC checks. Next are M4 appointments and goals, M5 selective memory and M6 autonomy. Only shared events and their integrations are deferred.
 
 ## What the player should experience
 
@@ -178,9 +178,9 @@ Extend `server/src/db/connection.ts` and `repository.ts` with additive tables. G
 | `npc_goals` | id, actor_id, kind, target_id, priority, created_min, expires_min, status, source_key | Short-lived intentions |
 | `appointments` | id, location_id, activity, start_min, end_min, grace_min, status, source_turn_id, source_key | Proposed and confirmed meetings |
 | `appointment_members` | appointment_id, actor_id, arrival_min, status | Attendance for player and each NPC |
-| `world_events` | id, template_id, location_id, start_min, end_min, status, seed, source_key | Scheduled event instances |
-| `event_witnesses` | event_id, actor_id, learned_min, source | Who observed or heard about an event |
-| `npc_overrides` | actor_id, location_id, activity_id, start_min, end_min, source_kind, source_id | Temporary autonomous placements |
+| `world_events` | id, template_id, location_id, start_min, end_min, status, seed, source_key | Deferred with shared events |
+| `event_witnesses` | event_id, actor_id, learned_min, source | Deferred with shared events |
+| `npc_overrides` | actor_id, location_id, activity_id, start_min, end_min, source_kind, source_id | M6 temporary autonomous placements |
 
 Use composite foreign keys including save ID for child records. Index due items by save, status and time. Give each generated occurrence a unique save-scoped source key so retrying an action cannot duplicate it. Keep canceled and completed records available for the calendar. Do not export personal progress in world packs.
 
@@ -201,7 +201,15 @@ Proposed endpoints: `GET /api/appointments`, `POST /api/appointments/:id/respond
 
 **Acceptance** — Test upgrading an existing SQLite file, restart, two saves, duplicate acceptance, midnight, conflicting schedules, regeneration, canceled meetings, skipped days and save deletion. Verify generated room invites and active scenarios are unaffected.
 
-## M5 — Shared events and selective memories
+## M5 — Selective memory
+
+1. Use completed M1 encounters and M4 appointment records from the active save. Track which operators participated, witnessed an outcome or explicitly learned about it. A scheduled meeting alone never proves attendance.
+2. Limit recall to facts each speaker knows. Treat secondhand information as reported. Never expose private details to another group member or assume the operators noticed the player listening.
+3. In `conversationContext.ts`, select at most one relevant fact by topic, participant or location. Reuse saved summaries and attendance records without extra AI calls. Skip unsupported facts.
+
+**Acceptance** — Test firsthand and secondhand recall, uninvolved operators, mixed groups, ignored offers, missed meetings, reloads and save isolation. Run these tests without shared event data.
+
+## Deferred — Shared events
 
 Covers 3.4. Reuse the M4 clock and persistence layer. Begin with authored events instead of generated plots.
 
@@ -229,13 +237,13 @@ Covers 3.4. Reuse the M4 clock and persistence layer. Begin with authored events
 
 ## M6 — Bounded NPC autonomy
 
-Covers 3.5. Start disabled with a preview in the content editor or developer inspector.
+Follow M5 selective memory. M6 must work without shared event tables or templates. Start disabled with a preview in the content editor or developer inspector.
 
-- Evaluate only at routine boundaries, appointment or event changes, or a 30-game-minute decision interval. Never run a timer per character. Route all clock changes in `worldState.ts` through one advancement hook, including chat, travel, wait, period skip and sleep. Keep scene reads free of simulation writes.
-- Preserve current hard constraints first. Active scenarios, ongoing conversations, companion travel and private invitations cannot be displaced. Then honor accepted appointments, protected rest and required routines, voluntary events, personal goals, and finally routine or random placement. Reject conflicts before acceptance. If a later hard constraint wins, mark the meeting blocked and explain why.
+- Evaluate only at routine boundaries, appointment changes, or a 30-game-minute decision interval. Never run a timer per character. Route all clock changes in `worldState.ts` through one advancement hook, including chat, travel, wait, period skip and sleep. Keep scene reads free of simulation writes.
+- Preserve current hard constraints first. Active scenarios, ongoing conversations, companion travel and private invitations cannot be displaced. Then honor accepted appointments, protected rest and required routines, personal goals, and finally routine or random placement. Reject conflicts before acceptance. If a later hard constraint wins, mark the meeting blocked and explain why.
 - Add optional `flexible` to routine blocks. Existing scheduled blocks default to protected. Begin with free time only. Random roaming keeps its current seed and placement when autonomy is off.
-- Generate a short list of feasible actions: stay, take a break, visit a mutual friend in a public area, or attend an event. Filter by route, hours, free slots, commitments and return time. Never enter another operator's room or the player's quarters autonomously.
-- Example starting scores: stay 30, low-energy break 65, friend visit 45, eligible event 50. Subtract route minutes and a repeat penalty. Require a 10-point improvement over staying. Break ties deterministically. Cap at one voluntary move per actor per two game hours.
+- Generate a short list of feasible actions: stay, take a break or visit a mutual friend in a public area. Filter by route, hours, free slots, commitments and return time. Never enter another operator's room or the player's quarters autonomously.
+- Example starting scores: stay 30, low-energy break 65, friend visit 45. Subtract route minutes and a repeat penalty. Require a 10-point improvement over staying. Break ties deterministically. Cap at one voluntary move per actor per two game hours.
 - Reserve destination capacity before committing. Resolve competing actors in stable order. Record travel and arrival separately so an NPC cannot appear in both rooms. Revalidate on arrival and release failed reservations. End the override before the next protected block.
 - Store a short reason for inspection, such as “Free until 14:00, visiting the canteen for lunch.” Expose Off, Light and Normal settings per save. Turning autonomy off clears voluntary overrides only. It must preserve accepted appointments.
 - Fast-forward across long gaps by expiring old overrides, settling scheduled commitments and evaluating the final eligible window. Do not replay every missed decision or fabricate interaction history.
@@ -250,9 +258,10 @@ Covers 3.5. Start disabled with a preview in the content editor or developer ins
 | M2 | Motion and environment profiles | Existing art stays aligned, neutral fallback |
 | M3 | Pacing, merged Choices, group reactions and continuity | One generation per choice set, no forced endings |
 | M4 | Appointment lifecycle, then goals | Save isolation and reliable clock transitions |
-| M5 | One complete shared event | Correct witnesses, outcomes and expiration |
+| M5 | Selective memory | Recall respects knowledge, privacy and save boundaries |
 | M6 | Opt-in free-time autonomy | Stable schedules, no conflicting placements |
+| Deferred | Shared events | Correct witnesses, outcomes and expiration |
 
-Use temporary worlds and a counting test provider in `server/tests/`. Add focused suites for ambient selection, listener parsing, calendar lifecycle, event witnesses and placement precedence. Test English and Thai, desktop and mobile, routine and random modes. Run `bun run typecheck`, `bun run --cwd client build` and `bun test`. Compare failures against the existing missing-data baseline.
+Use temporary worlds and a counting test provider in `server/tests/`. Add focused suites for ambient selection, listener parsing, calendar lifecycle and placement precedence. Test English and Thai, desktop and mobile, routine and random modes. Run `bun run typecheck`, `bun run --cwd client build` and `bun test`. Compare failures against the existing missing-data baseline.
 
-Before expanding content, play one full in-game day with debug counters for provider calls, duplicate lines, rejected placements, event transitions and cached image bytes. Use [asset profiling instructions](ASSET_PERFORMANCE.md) to confirm motion and overlays do not reload sprites or rerender the full stage on each tick.
+Before expanding content, play one full in-game day with debug counters for provider calls, duplicate lines, rejected placements, appointment transitions and cached image bytes. Use [asset profiling instructions](ASSET_PERFORMANCE.md) to confirm motion and overlays do not reload sprites or rerender the full stage on each tick.

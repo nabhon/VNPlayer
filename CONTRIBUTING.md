@@ -32,4 +32,6 @@ Open `http://localhost:5173`. Vite proxies the API to port 3001. At `ff84f98`, a
 
 Start [M4 appointments](docs/LIVING_WORLD_PLAN.md#appointment-flow) before personal goals. Add save-scoped SQLite storage in `server/src/db/` and validate public venues and game time on the server. Cover duplicate acceptance, conflicting meetings, reloads, midnight and save isolation with temporary fixtures in `server/tests/`.
 
+After M4, implement **M5 selective memory** for completed encounters and appointments, then **M6 operator autonomy**. Only shared events and their integrations are deferred.
+
 Keep shared types in `shared/src/` and UI changes in `client/src/`. Commit each milestone separately, for example `feat(world): persist appointments per save`. Update this handoff with test results and remaining checks before pushing.
