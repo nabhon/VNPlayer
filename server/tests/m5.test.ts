@@ -221,6 +221,17 @@ describe("Milestone 5: Content Editor API (Characters, Locations & WebP Uploads)
       expect(loaded.characters[0]!.availableFaces).toEqual(["happy"]);
       expect(loaded.locations.filter((l) => !l.isPrivateRoom).map((l) => l.id)).toEqual(["library"]);
       expect(loaded.locations.find((l) => l.id === "library")?.environment).toBe("windowed");
+      const library = await Bun.file(join(tempData, "locations/library/location.json")).json();
+      for (const environment of ["interior_lights_off", "interior"] as const) {
+        const update = await app.request("/api/locations/library", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...library, environment }),
+        });
+        expect(update.ok).toBe(true);
+        const saved = await loadAllGameData(tempData);
+        expect(saved.locations.find((l) => l.id === "library")?.environment).toBe(environment);
+      }
       expect(loaded.locations.filter((l) => l.isPrivateRoom)).toMatchObject([
         { id: "room_yuki", ownerCharacterId: "yuki" },
       ]);

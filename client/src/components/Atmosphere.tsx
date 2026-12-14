@@ -20,6 +20,10 @@ export const Atmosphere = memo(function Atmosphere({ location, period }: {
     Object.hasOwn(profiles, location.id) ? profiles[location.id] : "neutral");
   const strength = profile === "exterior" ? 0.85 : profile === "windowed" ? 0.32 : 0;
   return <div aria-hidden="true" data-environment={profile} className="pointer-events-none absolute inset-0">
+    {profile === "interior_lights_off" && (
+      <div className="absolute inset-0 bg-[#060b19] transition-opacity duration-700"
+        style={{ opacity: period === "night" ? 0.72 : 0 }} />
+    )}
     {strength > 0 && Object.entries(tints).map(([time, background]) =>
       <div key={time} className="absolute inset-0 transition-opacity duration-700"
         style={{ background, opacity: time === period ? strength : 0 }} />)}

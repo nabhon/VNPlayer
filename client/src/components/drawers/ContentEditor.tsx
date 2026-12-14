@@ -1490,7 +1490,12 @@ export function ContentEditor({
                       environment: e.target.value as LocationConfig["environment"] || undefined,
                     })}>
                     <option value="">Auto</option>
-                    {ENVIRONMENTS.map((env) => <option key={env}>{env}</option>)}
+                    {ENVIRONMENTS.map((env) => (
+                      <option key={env} value={env}>
+                        {env === "interior" ? "Interior (always lit)"
+                          : env === "interior_lights_off" ? "Interior (lights off at night)" : env}
+                      </option>
+                    ))}
                   </select>
                 </label>
                 <label>Preview lighting

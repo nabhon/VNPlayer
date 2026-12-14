@@ -91,7 +91,8 @@ Add optional `environment` metadata to `LocationConfig`, with an editor preview 
 | Profile | Example | Presentation |
 | --- | --- | --- |
 | Neutral | Unknown custom background | Original artwork, no automatic tint |
-| Interior | Office, dormitory, generated private room | Stable artificial lighting, no rain or sky effects |
+| Interior (always lit) · `interior` | Office, generated private room | Stable lighting throughout the day and night |
+| Interior (lights off at night) · `interior_lights_off` | Dormitory, classroom | Original background by day. Darkens at 21:00 and returns to normal at 05:00. |
 | Windowed | Bridge or greenhouse with visible windows | Subtle background warmth or coolness only |
 | Exterior | Open observation deck | Morning warmth, dusk tint, cooler night tones |
 | Baked | Art with fixed lighting or weather | Disable overlays entirely |
