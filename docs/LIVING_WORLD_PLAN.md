@@ -1,6 +1,6 @@
 # Living world plan for Roam and Talk
 
-**Status** — Proposed implementation. Numbers below are starting values to playtest. Each milestone can ship independently unless a dependency is listed.
+**Status** — M1–M3 are implemented on `arknights`. See the [contributor handoff](../CONTRIBUTING.md) for main PC checks. M4–M6 are planned, starting with appointments. The design and acceptance criteria below guide playtesting.
 
 ## What the player should experience
 
@@ -65,7 +65,7 @@ Add a save-scoped SQLite table `operator_encounters` in `server/src/db/connectio
 - Recheck the claim, active save, location and roster before committing. In one transaction save the transcript and summary, persist both validated changes and mark the encounter completed. Compute updates before writing and publish in-memory changes only after commit. Deduplicate by save and encounter ID. A replay, duplicate click or restart must never apply changes twice.
 - Retrieve the summary only for a later relevant conversation involving the pair. Keep these memories separate from player chat logs. The UI can show a factual recent-interactions list and optional before/after details in the relationship inspector.
 
-### Optional later step — Join
+### Join after playback
 
 After playback, offer Join only if both participants remain available. Revalidate the saved encounter and roster. Reuse the existing group key and skip the generated opener. Pass the observed exchange as context once when the player sends their first message. Never apply its relationship changes a second time.
 
@@ -102,7 +102,7 @@ Use explicit metadata first, then a reviewed ID-based default for known location
 
 ## M3 — Talk delivery, Choices and continuity
 
-All changes below are proposed. Ship in small steps. Preserve current saves, existing artwork, original presets and the player's ability to leave immediately.
+Preserve current saves, existing artwork, original presets and the player's ability to leave immediately.
 
 ### M3.1 — Pacing and compatibility with the main PC
 

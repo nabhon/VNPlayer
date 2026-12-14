@@ -8,6 +8,7 @@ VNPlayer blends the prompt configurability of SillyTavern (OpenRouter / OpenAI-c
 
 ## Documentation
 
+- [Contributor guide and current handoff](CONTRIBUTING.md) — Set up another PC, verify Living World M1–M3 and pick up M4
 - [Roadmap](docs/ROADMAP.md) — High-level overview and milestone index
 - [Architecture](docs/ARCHITECTURE.md) — Folder layout, runtime architecture, game loop, sprite compositor, and API routes
 - [Data & SQLite Schema](docs/DATA_SCHEMA.md) — Exact JSON schemas (`character.json`, `location.json`, `preset.json`) and SQLite tables
