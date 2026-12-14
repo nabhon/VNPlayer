@@ -1,4 +1,5 @@
 import type { BaseKey, FaceKey } from "./sprites.ts";
+import type { SdSpineInfo } from "./character.ts";
 import type { AnchorSlot, LoadedLocation } from "./location.ts";
 import type {
   ActiveScenario,
@@ -221,6 +222,7 @@ export interface PresentNpc {
   face: FaceKey;
   availableBases: BaseKey[];
   availableFaces: FaceKey[];
+  sdSpine?: SdSpineInfo;
   spriteScale: number;
   spriteOffsetX: number;
   spriteOffsetY: number;

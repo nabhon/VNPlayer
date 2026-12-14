@@ -1389,6 +1389,7 @@ export class WorldStateManager {
         face: resolveFaceSprite(char.availableFaces, state.currentFace),
         availableBases: char.availableBases,
         availableFaces: char.availableFaces,
+        ...(char.sdSpine ? { sdSpine: char.sdSpine } : {}),
         spriteScale: char.spriteScale ?? 1,
         spriteOffsetX: char.spriteOffsetX ?? 0,
         spriteOffsetY: char.spriteOffsetY ?? 0,
@@ -1593,6 +1594,7 @@ export class WorldStateManager {
               face: state.currentFace,
               availableBases: compChar.availableBases,
               availableFaces: compChar.availableFaces,
+              ...(compChar.sdSpine ? { sdSpine: compChar.sdSpine } : {}),
               spriteScale: compChar.spriteScale ?? 1,
               spriteOffsetX: compChar.spriteOffsetX ?? 0,
               spriteOffsetY: compChar.spriteOffsetY ?? 0,
@@ -1627,7 +1629,7 @@ export class WorldStateManager {
           !this.companionOverride?.characterIds.includes(npc.characterId)
           ? findActiveRoutine(char, this.clock) : null;
         const explicit = routine?.locationId === location.id ? routine.activityId : undefined;
-        return { ...npc, resting, activity: resting ? undefined :
+        return { ...npc, ...(char?.sdSpine ? { sdSpine: char.sdSpine } : {}), resting, activity: resting ? undefined :
           activityFor(location.id, this.clock.minuteOfDay, explicit, language === "th") };
       }),
       activeScenario: this.activeScenario,

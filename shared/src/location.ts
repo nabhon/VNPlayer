@@ -6,6 +6,36 @@ export interface AnchorSlot {
   zIndex: number;
 }
 
+export interface Location3DProp {
+  id: string;
+  objUrl: string;
+  textureUrl: string;
+  x: number;
+  y?: number;
+  z: number;
+  scale: number;
+  rotY?: number;
+}
+
+export interface Location3DWaypoint {
+  id: string;
+  x: number;
+  z: number;
+  y?: number;
+  facing?: 1 | -1;
+  anim?: "Relax" | "Sit" | "Sleep";
+}
+
+export interface Location3DScene {
+  style: "indoor" | "outdoor";
+  floorTexture?: string;
+  wallTexture?: string;
+  floorColor?: string;
+  wallColor?: string;
+  props?: Location3DProp[];
+  waypoints?: Location3DWaypoint[];
+}
+
 export interface LocationAccessHours {
   from: string; // "HH:MM"
   to: string;   // "HH:MM"
@@ -37,6 +67,8 @@ export interface LocationConfig {
   /** Character ID who owns this private room. */
   ownerCharacterId?: string;
   slots: AnchorSlot[];
+  /** Optional 3D diorama scene config for Roam3DStage. */
+  scene3d?: Location3DScene;
 }
 
 export const DEFAULT_PRIVATE_ROOM_SLOTS: AnchorSlot[] = [

@@ -286,6 +286,7 @@ export function resolvePresentNpcs(
       face: resolveFaceSprite(char.availableFaces, requestedFace),
       availableBases: char.availableBases,
       availableFaces: char.availableFaces,
+      ...(char.sdSpine ? { sdSpine: char.sdSpine } : {}),
       spriteScale: char.spriteScale ?? 1,
       spriteOffsetX: char.spriteOffsetX ?? 0,
       spriteOffsetY: char.spriteOffsetY ?? 0,

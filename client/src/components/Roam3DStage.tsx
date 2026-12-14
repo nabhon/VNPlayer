@@ -1,0 +1,691 @@
+import { useEffect, useRef, useState } from "react";
+import * as THREE from "three";
+import { OBJLoader } from "three/examples/jsm/loaders/OBJLoader.js";
+import type { Location3DWaypoint, PresentNpc, RoamSceneState } from "@vnplayer/shared";
+import { SpineThreeMesh } from "../renderer3d/spineThreeMesh.ts";
+import { useAssetUrl } from "../hooks/useAssetPreloader.ts";
+
+export interface Roam3DStageProps {
+  scene: RoamSceneState;
+  onSelectNpc: (npc: PresentNpc) => void;
+}
+
+interface HoveredTag {
+  npc: PresentNpc;
+  x: number;
+  y: number;
+  animName: string | null;
+}
+
+interface ActorHandle {
+  npc: PresentNpc;
+  root: THREE.Group;
+  hitbox: THREE.Mesh;
+  spine: SpineThreeMesh | null;
+  fallbackMesh: THREE.Mesh | null;
+  state: "idle" | "walk" | "interact";
+  timer: number;
+  targetX: number;
+  targetY: number;
+  targetZ: number;
+  facing: 1 | -1;
+  waypointId?: string;
+  targetWaypoint?: Location3DWaypoint;
+}
+
+const ROOM_HALF_W = 3.4;
+const ROOM_HALF_D = 3.4;
+
+function periodLighting(period: string): {
+  bg: number;
+  ambient: number;
+  ambientIntensity: number;
+  wallTint: number;
+} {
+  switch (period) {
+    case "morning":
+      return { bg: 0x0d121a, ambient: 0xfff3e0, ambientIntensity: 1.05, wallTint: 0xffffff };
+    case "afternoon":
+      return { bg: 0x0c1118, ambient: 0xffffff, ambientIntensity: 1.1, wallTint: 0xffffff };
+    case "evening":
+      return { bg: 0x120d14, ambient: 0xffc699, ambientIntensity: 0.9, wallTint: 0xffe0c8 };
+    case "night":
+    default:
+      return { bg: 0x070a10, ambient: 0x99b8e6, ambientIntensity: 0.65, wallTint: 0x8ea4c8 };
+  }
+}
+
+function createFloorGridTexture(): THREE.CanvasTexture {
+  const size = 512;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d")!;
+
+  ctx.fillStyle = "#141922";
+  ctx.fillRect(0, 0, size, size);
+
+  // Subtle metallic floor panels
+  ctx.strokeStyle = "rgba(148, 163, 184, 0.14)";
+  ctx.lineWidth = 2;
+  const step = 64;
+  for (let i = 0; i <= size; i += step) {
+    ctx.beginPath();
+    ctx.moveTo(i, 0);
+    ctx.lineTo(i, size);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(0, i);
+    ctx.lineTo(size, i);
+    ctx.stroke();
+  }
+
+  // Rhodes Island cyan accent crosshairs at intersections
+  ctx.fillStyle = "rgba(34, 211, 238, 0.25)";
+  for (let x = 0; x <= size; x += step * 2) {
+    for (let y = 0; y <= size; y += step * 2) {
+      ctx.fillRect(x - 3, y - 1, 6, 2);
+      ctx.fillRect(x - 1, y - 3, 2, 6);
+    }
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(5, 2.2);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function createShadowTexture(): THREE.CanvasTexture {
+  const size = 128;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d")!;
+  const grad = ctx.createRadialGradient(size / 2, size / 2, 4, size / 2, size / 2, size / 2);
+  grad.addColorStop(0, "rgba(0, 0, 0, 0.62)");
+  grad.addColorStop(0.55, "rgba(0, 0, 0, 0.28)");
+  grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, size, size);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+export function Roam3DStage({ scene, onSelectNpc }: Roam3DStageProps) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const onSelectNpcRef = useRef(onSelectNpc);
+  onSelectNpcRef.current = onSelectNpc;
+  const assetUrl = useAssetUrl();
+  const assetUrlRef = useRef(assetUrl);
+  assetUrlRef.current = assetUrl;
+
+  const [hovered, setHovered] = useState<HoveredTag | null>(null);
+  const [loadedCount, setLoadedCount] = useState(0);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  const npcSignature = scene.presentNpcs
+    .map((n) => `${n.characterId}:${n.resting ? 1 : 0}:${n.sdSpine?.skelUrl ?? "2d"}`)
+    .join("|");
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    let cancelled = false;
+    setLoadedCount(0);
+    setLoadError(null);
+    setHovered(null);
+
+    const lightPreset = periodLighting(scene.clock.period);
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: false,
+      powerPreference: "high-performance",
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.setClearColor(lightPreset.bg, 1);
+    container.appendChild(renderer.domElement);
+
+    const threeScene = new THREE.Scene();
+
+    // Locked 45-degree orthographic isometric camera -> crisp 90-deg diamond floor
+    const frustumSize = 8.4;
+    const aspect = Math.max(1, container.clientWidth) / Math.max(1, container.clientHeight);
+    const camera = new THREE.OrthographicCamera(
+      (-frustumSize * aspect) / 2,
+      (frustumSize * aspect) / 2,
+      frustumSize / 2,
+      -frustumSize / 2,
+      0.1,
+      60
+    );
+    camera.position.set(10, 8.2, 10);
+    camera.lookAt(0, 0.35, 0);
+
+    // Ambient + soft directional lighting for the 3D deck geometry
+    const ambientLight = new THREE.AmbientLight(lightPreset.ambient, lightPreset.ambientIntensity);
+    threeScene.add(ambientLight);
+    const dirLight = new THREE.DirectionalLight(0xe0f2fe, 0.85);
+    dirLight.position.set(5, 10, 6);
+    threeScene.add(dirLight);
+
+    // --- Locked 45-deg Isometric Diamond Floor Slab (No Walls) ---
+    const scene3d = scene.location.scene3d;
+    const texLoader = new THREE.TextureLoader();
+    const disposables: Array<THREE.BufferGeometry | THREE.Material | THREE.Texture> = [];
+
+    const defaultFloorTex = createFloorGridTexture();
+    defaultFloorTex.repeat.set(4, 4);
+    disposables.push(defaultFloorTex);
+
+    const SLAB_W = 8.4;
+    const SLAB_D = 8.4;
+    const SLAB_H = 0.34;
+
+    const floorTopMat = new THREE.MeshStandardMaterial({
+      map: defaultFloorTex,
+      color: scene3d?.floorColor ?? "#ffffff",
+      roughness: 0.78,
+      metalness: 0.18,
+    });
+    const slabSideMat = new THREE.MeshStandardMaterial({
+      color: "#111824",
+      roughness: 0.85,
+      metalness: 0.25,
+    });
+    const slabGeom = new THREE.BoxGeometry(SLAB_W, SLAB_H, SLAB_D);
+    const floorMesh = new THREE.Mesh(slabGeom, [
+      slabSideMat,
+      slabSideMat,
+      floorTopMat,
+      slabSideMat,
+      slabSideMat,
+      slabSideMat,
+    ]);
+    floorMesh.position.set(0, -SLAB_H / 2, 0);
+    threeScene.add(floorMesh);
+    disposables.push(slabGeom, floorTopMat, slabSideMat);
+
+    if (scene3d?.floorTexture) {
+      texLoader.load(assetUrlRef.current(scene3d.floorTexture), (tex) => {
+        if (cancelled) {
+          tex.dispose();
+          return;
+        }
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(4, 4);
+        floorTopMat.map = tex;
+        floorTopMat.needsUpdate = true;
+        disposables.push(tex);
+      });
+    }
+
+    // Subtle cyan perimeter trim around the diamond slab
+    const trimLongGeom = new THREE.BoxGeometry(SLAB_W + 0.06, 0.03, 0.04);
+    const trimShortGeom = new THREE.BoxGeometry(0.04, 0.03, SLAB_D + 0.06);
+    const trimMat = new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.5 });
+    const backTrim = new THREE.Mesh(trimLongGeom, trimMat);
+    backTrim.position.set(0, 0.005, -SLAB_D / 2);
+    threeScene.add(backTrim);
+    const frontTrim = new THREE.Mesh(trimLongGeom, trimMat);
+    frontTrim.position.set(0, 0.005, SLAB_D / 2);
+    threeScene.add(frontTrim);
+    const leftTrim = new THREE.Mesh(trimShortGeom, trimMat);
+    leftTrim.position.set(-SLAB_W / 2, 0.005, 0);
+    threeScene.add(leftTrim);
+    const rightTrim = new THREE.Mesh(trimShortGeom, trimMat);
+    rightTrim.position.set(SLAB_W / 2, 0.005, 0);
+    threeScene.add(rightTrim);
+    disposables.push(trimLongGeom, trimShortGeom, trimMat);
+
+    // --- Actors ---
+    const shadowTex = createShadowTexture();
+    const shadowGeom = new THREE.PlaneGeometry(1.15, 0.42);
+    const shadowMat = new THREE.MeshBasicMaterial({
+      map: shadowTex,
+      transparent: true,
+      depthWrite: false,
+    });
+    const hitboxGeom = new THREE.PlaneGeometry(1.05, 1.65);
+    const hitboxMat = new THREE.MeshBasicMaterial({
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    });
+    disposables.push(shadowTex, shadowGeom, shadowMat, hitboxGeom, hitboxMat);
+
+    const actors: ActorHandle[] = [];
+    const hitboxes: THREE.Mesh[] = [];
+
+    // --- Room Furniture Props (from location.scene3d.props) ---
+    if (scene3d?.props && scene3d.props.length > 0) {
+      const objLoader = new OBJLoader();
+      const matCache = new Map<string, THREE.MeshStandardMaterial>();
+
+      const getPropMaterial = (textureUrl: string) => {
+        let mat = matCache.get(textureUrl);
+        if (!mat) {
+          const tex = texLoader.load(assetUrlRef.current(textureUrl), (t) => {
+            if (cancelled) {
+              t.dispose();
+              return;
+            }
+            t.colorSpace = THREE.SRGBColorSpace;
+          });
+          mat = new THREE.MeshStandardMaterial({
+            map: tex,
+            roughness: 0.78,
+            metalness: 0.08,
+          });
+          matCache.set(textureUrl, mat);
+          disposables.push(tex, mat);
+        }
+        return mat;
+      };
+
+      for (const prop of scene3d.props) {
+        const mat = getPropMaterial(prop.textureUrl);
+        objLoader.load(
+          assetUrlRef.current(prop.objUrl),
+          (group) => {
+            if (cancelled) {
+              group.traverse((c) => {
+                if (c instanceof THREE.Mesh) c.geometry.dispose();
+              });
+              return;
+            }
+            group.traverse((c) => {
+              if (c instanceof THREE.Mesh) {
+                c.material = mat;
+                disposables.push(c.geometry);
+              }
+            });
+            group.scale.setScalar(prop.scale);
+            group.position.set(prop.x, prop.y ?? 0, prop.z);
+            if (prop.rotY) group.rotation.y = prop.rotY;
+            threeScene.add(group);
+          },
+          undefined,
+          () => {
+            // Ignore missing prop
+          }
+        );
+      }
+    }
+
+    const waypoints = scene3d?.waypoints ?? [];
+    const usedWpIds = new Set<string>();
+
+    scene.presentNpcs.forEach((npc, idx) => {
+      const root = new THREE.Group();
+      const count = Math.max(1, scene.presentNpcs.length);
+      const assignedWp = waypoints.length > 0 ? waypoints[idx % waypoints.length] : undefined;
+      if (assignedWp) usedWpIds.add(assignedWp.id);
+
+      const slotX = ((npc.slot.xPercent - 50) / 50) * (ROOM_HALF_W - 0.8);
+      const spreadX =
+        count > 1 ? ((idx / (count - 1)) - 0.5) * Math.min(7.2, count * 2.1) : 0;
+      const startX = assignedWp
+        ? assignedWp.x
+        : THREE.MathUtils.clamp(slotX * 0.65 + spreadX * 0.35, -ROOM_HALF_W + 0.6, ROOM_HALF_W - 0.6);
+      const startY = assignedWp?.y ?? 0;
+      const startZ = assignedWp
+        ? assignedWp.z
+        : THREE.MathUtils.clamp(
+            -ROOM_HALF_D + 1.0 + ((idx % 3) / 2) * (ROOM_HALF_D * 1.4),
+            -ROOM_HALF_D + 0.6,
+            ROOM_HALF_D - 0.6
+          );
+      root.position.set(startX, startY, startZ);
+
+      // Soft ground shadow disc
+      const shadow = new THREE.Mesh(shadowGeom, shadowMat);
+      shadow.rotation.x = -Math.PI / 2;
+      shadow.position.y = 0.015;
+      root.add(shadow);
+
+      // Invisible click/hover hitbox
+      const hitbox = new THREE.Mesh(hitboxGeom, hitboxMat);
+      hitbox.position.set(0, 0.85, 0.12);
+      hitbox.userData.characterId = npc.characterId;
+      root.add(hitbox);
+      hitboxes.push(hitbox);
+
+      threeScene.add(root);
+
+      const initialFacing: 1 | -1 = assignedWp?.facing ?? (startX >= 0 ? -1 : 1);
+      const handle: ActorHandle = {
+        npc,
+        root,
+        hitbox,
+        spine: null,
+        fallbackMesh: null,
+        state: "idle",
+        timer: 3.0 + Math.random() * 5.0,
+        targetX: startX,
+        targetY: startY,
+        targetZ: startZ,
+        facing: initialFacing,
+        waypointId: assignedWp?.id,
+      };
+      actors.push(handle);
+
+      if (npc.sdSpine) {
+        SpineThreeMesh.load(npc.sdSpine.skelUrl, npc.sdSpine.atlasUrl, {
+          scale: 0.0046,
+          defaultMix: 0.22,
+        })
+          .then((spineMesh) => {
+            if (cancelled) {
+              spineMesh.dispose();
+              return;
+            }
+            spineMesh.setFacing(handle.facing);
+            if (npc.resting) {
+              spineMesh.playPreferred(["Sleep", "Sit", "Relax", "Default"], true);
+            } else if (assignedWp?.anim) {
+              spineMesh.playPreferred([assignedWp.anim, "Relax", "Idle", "Default"], true);
+            } else {
+              spineMesh.playPreferred(["Relax", "Idle", "Default"], true);
+            }
+            spineMesh.update(0);
+            root.add(spineMesh);
+            handle.spine = spineMesh;
+            setLoadedCount((c) => c + 1);
+          })
+          .catch((err) => {
+            if (cancelled) return;
+            console.error(`[Roam3D] Failed to load Spine SD for ${npc.characterId}:`, err);
+            setLoadError(`SD load failed for ${npc.name}: ${err instanceof Error ? err.message : String(err)}`);
+          });
+      } else {
+        // Fallback 2D billboard for characters without a Building SD
+        const fallbackUrl = assetUrlRef.current(
+          `/assets/characters/${encodeURIComponent(npc.characterId)}/sprites/base/${encodeURIComponent(npc.base)}.webp`
+        );
+        texLoader.load(fallbackUrl, (tex) => {
+          if (cancelled) {
+            tex.dispose();
+            return;
+          }
+          tex.colorSpace = THREE.SRGBColorSpace;
+          const geom = new THREE.PlaneGeometry(2.0, 2.0);
+          const mat = new THREE.MeshBasicMaterial({
+            map: tex,
+            transparent: true,
+            depthWrite: false,
+            side: THREE.DoubleSide,
+          });
+          const plane = new THREE.Mesh(geom, mat);
+          plane.position.set(0, 1.0, 0);
+          root.add(plane);
+          handle.fallbackMesh = plane;
+          disposables.push(geom, mat, tex);
+          setLoadedCount((c) => c + 1);
+        });
+      }
+    });
+
+    // --- Pointer Raycasting (Locked Isometric Camera) ---
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2(-99, -99);
+    const projVec = new THREE.Vector3();
+
+    let hoveredActor: ActorHandle | null = null;
+
+    const updatePointer = (clientX: number, clientY: number) => {
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+    };
+
+    const pickActor = (): ActorHandle | null => {
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(hitboxes, false);
+      if (hits.length === 0) return null;
+      const charId = hits[0].object.userData.characterId as string;
+      return actors.find((a) => a.npc.characterId === charId) ?? null;
+    };
+
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.button !== 0) return;
+      updatePointer(e.clientX, e.clientY);
+      const hit = pickActor();
+      if (hit) {
+        hit.spine?.playOnceThen(["Interact", "Special"], ["Relax", "Idle", "Default"]);
+        onSelectNpcRef.current(hit.npc);
+      }
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      updatePointer(e.clientX, e.clientY);
+      hoveredActor = pickActor();
+      renderer.domElement.style.cursor = hoveredActor ? "pointer" : "default";
+    };
+
+    const onPointerUp = () => {};
+
+    const onContextMenu = (e: MouseEvent) => {
+      updatePointer(e.clientX, e.clientY);
+      const hit = pickActor();
+      if (hit?.spine) {
+        e.preventDefault();
+        hit.state = "interact";
+        hit.timer = 2.2;
+        hit.spine.playOnceThen(["Interact", "Special", "Sit"], ["Relax", "Idle", "Default"]);
+      }
+    };
+
+    const dom = renderer.domElement;
+    dom.style.cursor = "default";
+    dom.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", onPointerUp);
+    dom.addEventListener("contextmenu", onContextMenu);
+
+    const onResize = () => {
+      if (!container) return;
+      const w = Math.max(1, container.clientWidth);
+      const h = Math.max(1, container.clientHeight);
+      const nextAspect = w / h;
+      camera.left = (-frustumSize * nextAspect) / 2;
+      camera.right = (frustumSize * nextAspect) / 2;
+      camera.top = frustumSize / 2;
+      camera.bottom = -frustumSize / 2;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    };
+    window.addEventListener("resize", onResize);
+
+    // --- Main Animation Loop ---
+    const clock = new THREE.Clock();
+    let rafId = 0;
+    let lastTagUpdate = 0;
+
+    const animate = () => {
+      rafId = requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+
+      // Update each chibi's AI wander + Spine skeleton + Y-axis billboard toward camera
+      for (const actor of actors) {
+        if (actor.spine && !actor.npc.resting) {
+          actor.timer -= dt;
+          if (actor.state === "walk") {
+            const dx = actor.targetX - actor.root.position.x;
+            const dz = actor.targetZ - actor.root.position.z;
+            const dist = Math.hypot(dx, dz);
+            const speed = 0.72;
+            if (dist < 0.08 || actor.timer <= 0) {
+              actor.root.position.set(actor.targetX, actor.targetY, actor.targetZ);
+              actor.state = "idle";
+              actor.timer = 5.0 + Math.random() * 6.0;
+              if (actor.targetWaypoint?.facing) {
+                actor.facing = actor.targetWaypoint.facing;
+                actor.spine.setFacing(actor.facing);
+              }
+              const idleAnim = actor.targetWaypoint?.anim ?? "Relax";
+              actor.spine.playPreferred([idleAnim, "Relax", "Idle", "Default"], true);
+            } else {
+              actor.root.position.y = THREE.MathUtils.lerp(actor.root.position.y, actor.targetY, Math.min(1, dt * 8));
+              const step = Math.min(dist, speed * dt);
+              actor.root.position.x += (dx / dist) * step;
+              actor.root.position.z += (dz / dist) * step;
+              const desiredFacing: 1 | -1 = dx >= 0 ? 1 : -1;
+              if (desiredFacing !== actor.facing) {
+                actor.facing = desiredFacing;
+                actor.spine.setFacing(desiredFacing);
+              }
+            }
+          } else if (actor.timer <= 0) {
+            if (waypoints.length > 1) {
+              const free = waypoints.filter(
+                (wp) => wp.id !== actor.waypointId && !actors.some((a) => a !== actor && (a.waypointId === wp.id || a.targetWaypoint?.id === wp.id))
+              );
+              const nextWp = free.length > 0 ? free[Math.floor(Math.random() * free.length)] : null;
+              if (nextWp) {
+                actor.waypointId = nextWp.id;
+                actor.targetWaypoint = nextWp;
+                actor.targetX = nextWp.x;
+                actor.targetY = nextWp.y ?? 0;
+                actor.targetZ = nextWp.z;
+                actor.state = "walk";
+                actor.timer = 7.0;
+                actor.spine.playPreferred(["Move", "Walk", "Relax"], true);
+              } else {
+                actor.timer = 3.0;
+              }
+            } else {
+              // Free-floor wander when no waypoints are defined
+              actor.targetX = THREE.MathUtils.clamp(
+                actor.root.position.x + (Math.random() * 2 - 1) * 2.0,
+                -ROOM_HALF_W + 0.6,
+                ROOM_HALF_W - 0.6
+              );
+              actor.targetY = 0;
+              actor.targetZ = THREE.MathUtils.clamp(
+                actor.root.position.z + (Math.random() * 2 - 1) * 2.0,
+                -ROOM_HALF_D + 0.6,
+                ROOM_HALF_D - 0.6
+              );
+              actor.state = "walk";
+              actor.timer = 5.0;
+              actor.spine.playPreferred(["Move", "Walk", "Relax"], true);
+            }
+          }
+        }
+
+        // Billboard toward the isometric camera on Y-axis so 2D chibis never skew sideways
+        actor.root.rotation.y = Math.atan2(
+          camera.position.x - actor.root.position.x,
+          camera.position.z - actor.root.position.z
+        );
+        // Depth-sort transparent chibis by distance from camera
+        const camDistSq = camera.position.distanceToSquared(actor.root.position);
+        actor.root.renderOrder = Math.round(10000 - camDistSq * 10);
+        actor.spine?.update(dt);
+      }
+
+      renderer.render(threeScene, camera);
+
+      // Project hovered actor nameplate at ~30fps to avoid excessive React re-renders
+      const now = performance.now();
+      if (now - lastTagUpdate > 33) {
+        lastTagUpdate = now;
+        if (hoveredActor) {
+          projVec.set(
+            hoveredActor.root.position.x,
+            hoveredActor.root.position.y + 1.85,
+            hoveredActor.root.position.z
+          );
+          projVec.project(camera);
+          const rect = renderer.domElement.getBoundingClientRect();
+          const sx = (projVec.x * 0.5 + 0.5) * rect.width;
+          const sy = (-projVec.y * 0.5 + 0.5) * rect.height;
+          setHovered({
+            npc: hoveredActor.npc,
+            x: sx,
+            y: sy,
+            animName: hoveredActor.spine?.getCurrentAnimation() ?? null,
+          });
+        } else {
+          setHovered((prev) => (prev ? null : prev));
+        }
+      }
+    };
+
+    rafId = requestAnimationFrame(animate);
+
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(rafId);
+      dom.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerUp);
+      dom.removeEventListener("contextmenu", onContextMenu);
+      window.removeEventListener("resize", onResize);
+
+      for (const actor of actors) {
+        actor.spine?.dispose();
+      }
+      for (const d of disposables) {
+        d.dispose();
+      }
+      renderer.dispose();
+      if (dom.parentElement === container) {
+        container.removeChild(dom);
+      }
+    };
+  }, [scene.location.id, scene.location.backgroundUrl, scene.clock.period, npcSignature]);
+
+  return (
+    <div className="relative h-full w-full overflow-hidden select-none">
+      <div ref={containerRef} className="h-full w-full" />
+
+      {/* Floating 3D Projected Operator Tooltip on Hover */}
+      {hovered && (
+        <div
+          style={{
+            left: `${hovered.x}px`,
+            top: `${hovered.y}px`,
+            transform: "translate(-50%, -100%)",
+          }}
+          className="pointer-events-none fixed z-30 border border-cyan-400/50 bg-black/85 px-3 py-1.5 text-center shadow-[0_8px_24px_rgba(0,0,0,0.8)] backdrop-blur-md"
+        >
+          <div className="font-mono text-xs font-bold tracking-wider text-white uppercase">
+            {hovered.npc.name}
+          </div>
+          {hovered.npc.activity && (
+            <div className="mt-0.5 text-[10px] text-cyan-200/90">{hovered.npc.activity}</div>
+          )}
+          <div className="mt-0.5 font-mono text-[9px] tracking-widest text-neutral-400 uppercase">
+            L-CLICK TALK · R-CLICK POKE{hovered.animName ? ` · ${hovered.animName}` : ""}
+          </div>
+        </div>
+      )}
+
+      {/* Subtle 3D Prototype Status Badge */}
+      <div className="pointer-events-none fixed bottom-4 left-4 z-20 flex items-center gap-2 border border-cyan-400/30 bg-black/70 px-3 py-1 font-mono text-[10px] tracking-widest text-cyan-200/90 uppercase backdrop-blur-md">
+        <span className="h-1.5 w-1.5 rounded-full bg-cyan-400" />
+        <span>
+          3D SD ROAM · {loadedCount}/{scene.presentNpcs.length} LOADED · L-CLICK TALK · R-CLICK POKE
+        </span>
+      </div>
+
+      {loadError && (
+        <div className="pointer-events-none fixed top-20 left-1/2 z-30 -translate-x-1/2 border border-red-400/50 bg-black/85 px-4 py-2 font-mono text-xs text-red-200 backdrop-blur-md">
+          {loadError}
+        </div>
+      )}
+    </div>
+  );
+}

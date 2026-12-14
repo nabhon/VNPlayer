@@ -159,6 +159,12 @@ export function createApp(options: AppOptions = {}) {
       headers.set("Content-Type", "image/png");
     } else if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) {
       headers.set("Content-Type", "image/jpeg");
+    } else if (lower.endsWith(".skel")) {
+      headers.set("Content-Type", "application/octet-stream");
+    } else if (lower.endsWith(".atlas")) {
+      headers.set("Content-Type", "text/plain; charset=utf-8");
+    } else if (lower.endsWith(".obj")) {
+      headers.set("Content-Type", "text/plain; charset=utf-8");
     }
     headers.set("Cache-Control", "no-cache");
     const version = await imageVersion(fullPath);

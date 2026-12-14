@@ -126,9 +126,16 @@ export interface CharacterConfig {
   relationships?: Record<string, CharacterRelationshipSeed>;
 }
 
+export interface SdSpineInfo {
+  skelUrl: string;
+  atlasUrl: string;
+}
+
 export interface LoadedCharacter extends CharacterConfig {
   availableBases: BaseKey[];
   availableFaces: FaceKey[];
+  /** Optional Spine 3.8 Building SD chibi assets located in data/characters/<id>/sprites/sd/. */
+  sdSpine?: SdSpineInfo;
   /** Resolved URL of the character's private room background (character-specific or default). */
   roomBackgroundUrl?: string;
   /** True when the character has their own custom room background uploaded. */

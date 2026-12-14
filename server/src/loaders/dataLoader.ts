@@ -153,6 +153,20 @@ export async function loadCharacters(dataRoot: string): Promise<LoadedCharacter[
       isFaceKey
     );
 
+    let sdSpine: LoadedCharacter["sdSpine"];
+    const sdDir = join(charDir, "sprites", "sd");
+    if (await pathExists(sdDir)) {
+      const sdFiles = await readdir(sdDir);
+      const skelFile = sdFiles.find((f) => f.toLowerCase().endsWith(".skel"));
+      const atlasFile = sdFiles.find((f) => f.toLowerCase().endsWith(".atlas"));
+      if (skelFile && atlasFile) {
+        sdSpine = {
+          skelUrl: `/assets/characters/${encodeURIComponent(config.id)}/sprites/sd/${encodeURIComponent(skelFile)}`,
+          atlasUrl: `/assets/characters/${encodeURIComponent(config.id)}/sprites/sd/${encodeURIComponent(atlasFile)}`,
+        };
+      }
+    }
+
     let customRoomFile: string | null = null;
     if (config.roomBackground?.trim()) {
       const candidate = config.roomBackground.trim();
@@ -173,6 +187,7 @@ export async function loadCharacters(dataRoot: string): Promise<LoadedCharacter[
       ...config,
       availableBases,
       availableFaces,
+      ...(sdSpine ? { sdSpine } : {}),
       ...(customRoomFile
         ? {
             roomBackground: customRoomFile,
