@@ -1,12 +1,7 @@
-import { useEffect, useRef } from "react";
-import {
-  getBaseSpriteUrl,
-  getFaceSpriteUrl,
-  resolveBaseSprite,
-  resolveFaceSprite,
-  type BaseKey,
-  type FaceKey,
-} from "@vnplayer/shared";
+import { useLayoutEffect, useRef, useState } from "react";
+import type { BaseKey, FaceKey } from "@vnplayer/shared";
+import { useAssetUrl } from "../hooks/useAssetPreloader.ts";
+import { assets, measure, spriteUrls } from "../services/assetManager.ts";
 
 export interface SpriteRendererProps {
   characterId: string;
@@ -29,10 +24,43 @@ export function SpriteRenderer({
   className = "",
   animateOnChange = true,
 }: SpriteRendererProps) {
-  const resolvedBase = resolveBaseSprite(availableBases, base);
-  const resolvedFace = resolveFaceSprite(availableFaces, face);
-  const hasBase = availableBases.includes(resolvedBase);
-  const hasFace = availableFaces.includes(resolvedFace);
+  const version = useAssetUrl();
+  const { bodyUrl, faceUrl, base: nextBase, face: nextFace } = spriteUrls(version, {
+    characterId, availableBases, availableFaces, base, face,
+  });
+  const [frame, setFrame] = useState<(ReturnType<typeof spriteUrls> & {
+    characterId: string;
+    start: number;
+  }) | null>(null);
+  const shown = frame?.characterId === characterId ? frame : null;
+  const resolvedBase = shown?.base;
+  const resolvedFace = shown?.face;
+
+  useLayoutEffect(() => {
+    let stale = false;
+    const start = performance.now();
+    const changeBody = bodyUrl !== shown?.bodyUrl;
+    const changeFace = faceUrl !== shown?.faceUrl;
+    if (!changeBody && !changeFace) return;
+    Promise.all([
+      changeBody && bodyUrl ? assets.load(bodyUrl) : true,
+      changeFace && faceUrl ? assets.load(faceUrl) : true,
+    ]).then(([body, expression]) => {
+      if (stale) return;
+      // Never mix an old outfit with a new expression after a failed swap.
+      if (shown && (!body || !expression)) return;
+      if (!body || (!expression && !bodyUrl)) return;
+      setFrame({
+        characterId, start, base: nextBase, face: nextFace,
+        bodyUrl, faceUrl: expression ? faceUrl : "",
+      });
+    });
+    return () => { stale = true; };
+  }, [characterId, bodyUrl, faceUrl, nextBase, nextFace, shown, version]);
+
+  useLayoutEffect(() => {
+    if (shown) measure("sprite-swap", shown.start);
+  }, [shown]);
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const prevStateRef = useRef<{
@@ -42,7 +70,11 @@ export function SpriteRenderer({
   } | null>(null);
   const animRef = useRef<Animation | null>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    if (!resolvedBase || !resolvedFace) {
+      prevStateRef.current = null;
+      return;
+    }
     const prev = prevStateRef.current;
     prevStateRef.current = {
       characterId,
@@ -79,17 +111,17 @@ export function SpriteRenderer({
       data-resolved-base={resolvedBase}
       data-resolved-face={resolvedFace}
     >
-      {hasBase && (
+      {shown?.bodyUrl && (
         <img
-          src={getBaseSpriteUrl(characterId, resolvedBase)}
+          src={shown.bodyUrl}
           alt={`${alt} base (${resolvedBase})`}
           className="absolute inset-0 h-full w-full object-contain object-center z-10"
           draggable={false}
         />
       )}
-      {hasFace && (
+      {shown?.faceUrl && (
         <img
-          src={getFaceSpriteUrl(characterId, resolvedFace)}
+          src={shown.faceUrl}
           alt={`${alt} face (${resolvedFace})`}
           className="absolute inset-0 h-full w-full object-contain object-center z-20"
           draggable={false}

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useAssetUrl } from "../../hooks/useAssetPreloader.ts";
 import {
   BASE_KEYS,
   FACE_KEYS,
@@ -97,7 +98,7 @@ export function ContentEditor({
   const [showHeightGuide, setShowHeightGuide] = useState(true);
   const [previewBase, setPreviewBase] = useState<BaseKey>("default");
   const [previewFace, setPreviewFace] = useState<FaceKey>("neutral");
-  const [cacheBust, setCacheBust] = useState(0);
+  const assetUrl = useAssetUrl();
 
   // Location editor state
   const [locDraft, setLocDraft] = useState<LocationConfig>(emptyLocation());
@@ -280,7 +281,6 @@ export function ContentEditor({
         { method: "POST", body: fd }
       );
       if (!res.ok) throw new Error("Room background upload failed");
-      setCacheBust((n) => n + 1);
       await refreshAll(charDraft.id);
       onDataChanged();
       setNotice({
@@ -307,7 +307,6 @@ export function ContentEditor({
         { method: "DELETE" }
       );
       if (!res.ok) throw new Error("Failed to reset room background");
-      setCacheBust((n) => n + 1);
       await refreshAll(charDraft.id);
       onDataChanged();
       setNotice({
@@ -335,7 +334,6 @@ export function ContentEditor({
         body: fd,
       });
       if (!res.ok) throw new Error("Default room background upload failed");
-      setCacheBust((n) => n + 1);
       await refreshAll();
       onDataChanged();
       setNotice({
@@ -371,7 +369,6 @@ export function ContentEditor({
         { method: "POST", body: fd }
       );
       if (!res.ok) throw new Error("Upload failed");
-      setCacheBust((n) => n + 1);
       await refreshAll(charDraft.id);
       onDataChanged();
       setNotice({ ok: true, text: `Uploaded ${layer}/${key}.webp.` });
@@ -460,7 +457,6 @@ export function ContentEditor({
         { method: "POST", body: fd }
       );
       if (!res.ok) throw new Error("Upload failed");
-      setCacheBust((n) => n + 1);
       await refreshAll(undefined, locDraft.id);
       onDataChanged();
       setNotice({ ok: true, text: `Uploaded background for "${locDraft.name}".` });
@@ -1042,7 +1038,7 @@ export function ContentEditor({
                       </div>
                       {activeLoadedChar?.roomBackgroundUrl ? (
                         <img
-                          src={`${activeLoadedChar.roomBackgroundUrl}?v=${cacheBust}`}
+                          src={assetUrl(activeLoadedChar.roomBackgroundUrl)}
                           alt="Private Room Preview"
                           className="h-20 w-full rounded object-cover border border-slate-800"
                         />
@@ -1089,7 +1085,7 @@ export function ContentEditor({
                       </div>
                       {defaultRoomBgUrl ? (
                         <img
-                          src={`${defaultRoomBgUrl}?v=${cacheBust}`}
+                          src={assetUrl(defaultRoomBgUrl)}
                           alt="Default Room Preview"
                           className="h-20 w-full rounded object-cover border border-slate-800"
                         />
@@ -1168,7 +1164,7 @@ export function ContentEditor({
                       }}
                     >
                       <SpriteRenderer
-                        key={`${activeLoadedChar.id}-${cacheBust}`}
+                        key={activeLoadedChar.id}
                         characterId={activeLoadedChar.id}
                         availableBases={activeLoadedChar.availableBases}
                         availableFaces={activeLoadedChar.availableFaces}
@@ -1635,7 +1631,7 @@ export function ContentEditor({
                   >
                     {activeLoadedLoc && (
                       <img
-                        src={`${activeLoadedLoc.backgroundUrl}?v=${cacheBust}`}
+                        src={assetUrl(activeLoadedLoc.backgroundUrl)}
                         alt={activeLoadedLoc.name}
                         className="h-full w-full object-cover opacity-85 pointer-events-none"
                         draggable={false}

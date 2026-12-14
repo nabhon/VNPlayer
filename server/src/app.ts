@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { imageVersion, imageVersions } from "./assets.ts";
 import { cors } from "hono/cors";
 import { resolve, sep } from "node:path";
 import type { Database } from "bun:sqlite";
@@ -85,7 +86,11 @@ export function createApp(options: AppOptions = {}) {
     });
   });
 
-  // Serve static .webp assets from data/ safely (preventing path traversal)
+  app.get("/api/assets/versions", async (c) => {
+    c.header("Cache-Control", "no-store");
+    return c.json(await imageVersions(dataRoot));
+  });
+
   app.get("/assets/*", async (c) => {
     const relPath = decodeURIComponent(c.req.path.replace(/^\/assets\//, ""));
     const fullPath = resolve(dataRoot, relPath);
@@ -109,6 +114,18 @@ export function createApp(options: AppOptions = {}) {
       headers.set("Content-Type", "image/jpeg");
     }
     headers.set("Cache-Control", "no-cache");
+    const version = await imageVersion(fullPath);
+    if (version) {
+      const tag = `W/"${version}"`;
+      headers.set("ETag", tag);
+      if (c.req.query("v") === version) {
+        headers.set("Cache-Control", "private, max-age=31536000, immutable");
+      }
+      const tags = c.req.header("If-None-Match")?.split(",") ?? [];
+      if (tags.some((t) => t.trim() === "*" || t.trim().replace(/^W\//, "") === tag.slice(2))) {
+        return new Response(null, { status: 304, headers });
+      }
+    }
 
     return new Response(file, { status: 200, headers });
   });

@@ -21,6 +21,7 @@ import type {
   WorldClock,
 } from "@vnplayer/shared";
 import { SpriteRenderer } from "./SpriteRenderer.tsx";
+import { useAssetPreloader, useAssetUrl } from "../hooks/useAssetPreloader.ts";
 import { PromptInspector } from "./drawers/PromptInspector.tsx";
 
 export interface VNStageProps {
@@ -161,6 +162,8 @@ export function VNStage({
   // Beat playback queue (supports multi-speaker chained turns)
   const [beatQueue, setBeatQueue] = useState<QueuedBeat[]>([]);
   const [beatIndex, setBeatIndex] = useState(0);
+  const assetUrl = useAssetUrl();
+  useAssetPreloader(participants, beatQueue, beatIndex);
   const [typedChars, setTypedChars] = useState(0);
 
   // Input & move state
@@ -1005,7 +1008,8 @@ export function VNStage({
     <div className="relative h-[100dvh] w-screen flex flex-col overflow-hidden bg-[#0a0c10]">
       {/* Dimmed Location Background */}
       <img
-        src={location.backgroundUrl}
+        src={assetUrl(location.backgroundUrl)}
+        fetchPriority="high"
         alt={location.name}
         className={`absolute inset-0 h-full w-full object-cover scale-105 blur-[1.5px] brightness-75 ${
           stageShake === "shake_hard"

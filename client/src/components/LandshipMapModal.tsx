@@ -1,3 +1,5 @@
+import { useAssetUrl } from "../hooks/useAssetPreloader.ts";
+import { assets } from "../services/assetManager.ts";
 import {
   useCallback,
   useEffect,
@@ -383,6 +385,14 @@ export function LandshipMapModal({
   }, [shortestPath]);
 
   const inspectedLocation = inspectedId ? locationById.get(inspectedId) ?? null : null;
+  const assetUrl = useAssetUrl();
+  useEffect(() => {
+    if (!open || !inspectedLocation?.backgroundUrl) return;
+    const timer = window.setTimeout(() => {
+      void assets.load(assetUrl(inspectedLocation.backgroundUrl), "next");
+    }, 100);
+    return () => window.clearTimeout(timer);
+  }, [open, inspectedLocation, assetUrl]);
   const inspectedOperators = inspectedId ? operatorsByLoc[inspectedId] ?? [] : [];
 
   if (!open) return null;
@@ -642,7 +652,9 @@ export function LandshipMapModal({
                           {/* Room Thumbnail */}
                           <div className="relative h-14 sm:h-16 w-full overflow-hidden bg-black">
                             <img
-                              src={loc.backgroundUrl}
+                              src={assetUrl(loc.backgroundUrl)}
+                              loading="lazy"
+                              decoding="async"
                               alt={loc.name}
                               draggable={false}
                               className={`h-full w-full object-cover transition duration-300 ${

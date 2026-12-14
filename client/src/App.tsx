@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
+import { initializeAssets, refreshAssets, warmScene } from "./hooks/useAssetPreloader.ts";
+import { measure } from "./services/assetManager.ts";
 import type {
   CharacterDirectoryEntry,
   IncomingCallEvent,
@@ -20,7 +22,11 @@ import { CharacterTrackerModal } from "./components/drawers/CharacterTrackerModa
 import { ScenarioModal } from "./components/drawers/ScenarioModal.tsx";
 
 export function App() {
-  const [scene, setScene] = useState<RoamSceneState | null>(null);
+  const [scene, updateScene] = useState<RoamSceneState | null>(null);
+  const setScene = useCallback((next: RoamSceneState) => {
+    warmScene(next);
+    updateScene(next);
+  }, []);
   const [activeNpc, setActiveNpc] = useState<PresentNpc | null>(null);
   const [scenarioLaunch, setScenarioLaunch] = useState<{
     key: string;
@@ -49,15 +55,24 @@ export function App() {
 
   const fetchScene = useCallback(async () => {
     try {
+      const start = performance.now();
+      const ready = initializeAssets();
       const res = await fetch("/api/world/scene");
       if (!res.ok) throw new Error("Failed to load world scene");
       const data = (await res.json()) as RoamSceneState;
+      measure("scene-api", start);
+      await ready;
       setScene(data);
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to connect to server");
     }
-  }, []);
+  }, [setScene]);
+
+  async function refreshContent() {
+    await refreshAssets();
+    await fetchScene();
+  }
 
   useEffect(() => {
     fetchScene();
@@ -96,7 +111,7 @@ export function App() {
   }
 
   const handleClockUpdate = useCallback((clock: WorldClock) => {
-    setScene((prev) => (prev ? { ...prev, clock } : prev));
+    updateScene((prev) => (prev ? { ...prev, clock } : prev));
   }, []);
 
   const handleAcceptMoveInVN = useCallback(
@@ -485,12 +500,12 @@ export function App() {
       <ContentEditor
         open={editorsOpen}
         onClose={() => setEditorsOpen(false)}
-        onDataChanged={fetchScene}
+        onDataChanged={refreshContent}
       />
       <WorldPackDrawer
         open={packsOpen}
         onClose={() => setPacksOpen(false)}
-        onImported={fetchScene}
+        onImported={refreshContent}
       />
       <LorebookDrawer
         open={lorebooksOpen}

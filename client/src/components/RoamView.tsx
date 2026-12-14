@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { PresentNpc, RoamSceneState } from "@vnplayer/shared";
 import { SpriteRenderer } from "./SpriteRenderer.tsx";
 import { LandshipMapModal } from "./LandshipMapModal.tsx";
+import { useAssetUrl } from "../hooks/useAssetPreloader.ts";
 
 export interface RoamViewProps {
   scene: RoamSceneState;
@@ -17,6 +18,7 @@ export function RoamView({
   onSelectNpc,
 }: RoamViewProps) {
   const scrollRef = useRef<HTMLDivElement | null>(null);
+  const assetUrl = useAssetUrl();
   const [canPan, setCanPan] = useState(false);
   const [hasPanned, setHasPanned] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
@@ -69,7 +71,8 @@ export function RoamView({
         >
           {/* Full-bleed Location Background */}
           <img
-            src={scene.location.backgroundUrl}
+            src={assetUrl(scene.location.backgroundUrl)}
+            fetchPriority="high"
             alt={scene.location.name}
             className="absolute inset-0 h-full w-full object-cover transition-opacity duration-300 select-none"
             draggable={false}
