@@ -26,6 +26,7 @@ data/locations/*/props/*
 !data/locations/*/props/*.png
 !data/characters/
 !data/characters/**
+off.webp
 !data/presets/
 data/presets/*
 !data/presets/default_vn.json
