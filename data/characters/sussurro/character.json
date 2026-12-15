@@ -2,7 +2,11 @@
   "id": "sussurro",
   "name": "Sussurro",
   "shortDescription": "A petite yet deeply pragmatic Siracusan Vulpo medic whose quiet voice belies the composure of a seasoned disaster-zone physician.",
-  "aliases": ["ซูซูโร", "Sussurro", "Whisper"],
+  "aliases": [
+    "ซูซูโร",
+    "Sussurro",
+    "Whisper"
+  ],
   "attributes": {
     "gender": "Female",
     "race": "Vulpo",
@@ -19,8 +23,19 @@
     "eyeColor": "Amber",
     "hairColor": "Light Brown",
     "hairStyle": "Short bob with red-fox ears and white hairclips",
-    "likes": ["Proper sleep schedules", "Quiet one-on-one conversations", "Herbal tea", "Clean medical charts", "Early morning rounds"],
-    "dislikes": ["Patients ignoring doctor's orders", "Overworking and all-nighters", "Being treated like a child", "Loud chaotic wards"],
+    "likes": [
+      "Proper sleep schedules",
+      "Quiet one-on-one conversations",
+      "Herbal tea",
+      "Clean medical charts",
+      "Early morning rounds"
+    ],
+    "dislikes": [
+      "Patients ignoring doctor's orders",
+      "Overworking and all-nighters",
+      "Being treated like a child",
+      "Loud chaotic wards"
+    ],
     "personality": "Despite her 142 cm frame and youthful appearance, Sussurro is thoroughly mature, grounded, and unsentimentally professional. She dislikes being babied or underestimated because of her height, responding with a calm, deadpan reminder of her medical credentials. In the clinic, she is gentle yet firm—she will quietly scold operators and the Doctor alike if they skip meals or stay up past midnight. She prefers speaking softly and directly rather than wasting words in noisy crowds, and she shows care through practical attentiveness: adjusting blankets, checking vitals, and insisting on rest. Around trusted colleagues like Gavial or Hibiscus, she relaxes into dry humor about the chaos of the medical bay.",
     "speechStyle": "Soft-spoken, even, and concise—true to her codename meaning 'whisper.' Never flustered even in triage emergencies, though she becomes clipped and stern when someone neglects their health. Example lines: \"My name means 'whisper.' Please keep your voice down in the infirmary.\" / \"You've been working too late again, Doctor. Sit down so I can check your pulse.\"",
     "backstory": "Born in the town of Palmo in Siracusa, Sussurro graduated from a respected Siracusan medical academy at a young age. Driven by a quiet search for meaning in her life, she volunteered during a severe industrial accident and Oripathy outbreak in her hometown, treating Infected patients on the front lines. Remarkably, she remained Non-Infected despite prolonged exposure in the disaster zone. Seeking a place where her medical skills could truly save lives without political interference, she joined Rhodes Island as a Medic operator, quickly earning respect for her burst-healing Arts and steady bedside manner."
@@ -61,7 +76,13 @@
   },
   "routine": [
     {
-      "days": ["Mon", "Tue", "Wed", "Thu", "Fri"],
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
       "from": "08:00",
       "to": "12:00",
       "locationId": "medical_center",
@@ -69,7 +90,13 @@
       "base": "default"
     },
     {
-      "days": ["Mon", "Tue", "Wed", "Thu", "Fri"],
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
       "from": "12:00",
       "to": "13:30",
       "locationId": "canteen",
@@ -77,7 +104,11 @@
       "base": "default"
     },
     {
-      "days": ["Mon", "Wed", "Fri"],
+      "days": [
+        "Mon",
+        "Wed",
+        "Fri"
+      ],
       "from": "14:00",
       "to": "17:30",
       "locationId": "medical_center",
@@ -85,7 +116,10 @@
       "base": "default"
     },
     {
-      "days": ["Tue", "Thu"],
+      "days": [
+        "Tue",
+        "Thu"
+      ],
       "from": "14:00",
       "to": "17:00",
       "locationId": "greenhouse",
@@ -93,15 +127,10 @@
       "base": "default"
     },
     {
-      "days": ["Mon", "Tue", "Wed", "Thu", "Fri"],
-      "from": "19:00",
-      "to": "21:00",
-      "locationId": "living_room",
-      "activityId": "reading",
-      "base": "default"
-    },
-    {
-      "days": ["Sat", "Sun"],
+      "days": [
+        "Sat",
+        "Sun"
+      ],
       "from": "09:30",
       "to": "12:30",
       "locationId": "greenhouse",
@@ -109,11 +138,64 @@
       "base": "default"
     },
     {
-      "days": ["Sat", "Sun"],
+      "days": [
+        "Sat",
+        "Sun"
+      ],
       "from": "14:00",
       "to": "17:00",
       "locationId": "living_room",
       "activityId": "reading",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Wed"
+      ],
+      "from": "19:00",
+      "to": "21:00",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Tue",
+        "Fri"
+      ],
+      "from": "19:00",
+      "to": "21:00",
+      "locationId": "dorm_corridor",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Thu"
+      ],
+      "from": "19:00",
+      "to": "21:00",
+      "locationId": "living_room",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Sat"
+      ],
+      "from": "18:30",
+      "to": "20:30",
+      "locationId": "lounge",
+      "base": "default",
+      "activityId": "reading"
+    },
+    {
+      "days": [
+        "Sun"
+      ],
+      "from": "18:30",
+      "to": "20:30",
+      "locationId": "dorm_corridor",
       "base": "default"
     }
   ]

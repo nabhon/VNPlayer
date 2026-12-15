@@ -132,32 +132,6 @@
     },
     {
       "days": [
-        "Mon",
-        "Tue",
-        "Wed",
-        "Thu",
-        "Fri"
-      ],
-      "from": "17:00",
-      "to": "19:00",
-      "locationId": "training_room",
-      "base": "default"
-    },
-    {
-      "days": [
-        "Mon",
-        "Tue",
-        "Wed",
-        "Thu",
-        "Fri"
-      ],
-      "from": "19:30",
-      "to": "22:00",
-      "locationId": "bar",
-      "base": "default"
-    },
-    {
-      "days": [
         "Sat",
         "Sun"
       ],
@@ -178,12 +152,66 @@
     },
     {
       "days": [
-        "Sat",
-        "Sun"
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
       ],
-      "from": "17:30",
+      "from": "17:00",
+      "to": "18:45",
+      "locationId": "training_room",
+      "base": "default",
+      "activityId": "practicing"
+    },
+    {
+      "days": [
+        "Mon",
+        "Thu"
+      ],
+      "from": "19:30",
       "to": "22:00",
       "locationId": "bar",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Tue",
+        "Fri"
+      ],
+      "from": "19:30",
+      "to": "22:00",
+      "locationId": "main_corridor",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Wed"
+      ],
+      "from": "19:30",
+      "to": "22:00",
+      "locationId": "lounge",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Sat"
+      ],
+      "from": "18:00",
+      "to": "21:30",
+      "locationId": "bar",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Sun"
+      ],
+      "from": "18:00",
+      "to": "21:30",
+      "locationId": "main_corridor",
       "base": "default"
     }
   ],

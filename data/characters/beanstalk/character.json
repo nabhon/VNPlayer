@@ -113,34 +113,6 @@
     },
     {
       "days": [
-        "Mon",
-        "Tue",
-        "Wed",
-        "Thu",
-        "Fri"
-      ],
-      "from": "17:00",
-      "to": "19:00",
-      "locationId": "warehouse",
-      "base": "default",
-      "activityId": "working"
-    },
-    {
-      "days": [
-        "Mon",
-        "Tue",
-        "Wed",
-        "Thu",
-        "Fri"
-      ],
-      "from": "19:30",
-      "to": "21:00",
-      "locationId": "living_room",
-      "base": "default",
-      "activityId": "relaxing"
-    },
-    {
-      "days": [
         "Sat",
         "Sun"
       ],
@@ -174,7 +146,60 @@
     },
     {
       "days": [
-        "Sat",
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "17:00",
+      "to": "18:45",
+      "locationId": "warehouse",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Mon",
+        "Wed"
+      ],
+      "from": "19:30",
+      "to": "21:00",
+      "locationId": "living_room",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Tue",
+        "Fri"
+      ],
+      "from": "19:30",
+      "to": "21:00",
+      "locationId": "dorm_corridor",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Thu"
+      ],
+      "from": "19:30",
+      "to": "21:00",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Sat"
+      ],
+      "from": "18:30",
+      "to": "21:00",
+      "locationId": "dorm_corridor",
+      "base": "default"
+    },
+    {
+      "days": [
         "Sun"
       ],
       "from": "18:30",

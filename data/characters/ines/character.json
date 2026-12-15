@@ -122,40 +122,6 @@
     },
     {
       "days": [
-        "Mon",
-        "Thu"
-      ],
-      "from": "16:30",
-      "to": "18:00",
-      "locationId": "medical_center",
-      "base": "default"
-    },
-    {
-      "days": [
-        "Tue",
-        "Wed",
-        "Fri"
-      ],
-      "from": "16:30",
-      "to": "18:00",
-      "locationId": "lower_corridor",
-      "base": "default"
-    },
-    {
-      "days": [
-        "Mon",
-        "Tue",
-        "Wed",
-        "Thu",
-        "Fri"
-      ],
-      "from": "18:30",
-      "to": "21:30",
-      "locationId": "meeting_lounge",
-      "base": "default"
-    },
-    {
-      "days": [
         "Sat",
         "Sun"
       ],
@@ -166,12 +132,33 @@
     },
     {
       "days": [
-        "Sat",
-        "Sun"
+        "Mon",
+        "Wed"
       ],
-      "from": "14:00",
-      "to": "18:00",
-      "locationId": "upper_deck",
+      "from": "18:30",
+      "to": "21:30",
+      "locationId": "prts_comms",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Tue",
+        "Fri"
+      ],
+      "from": "18:30",
+      "to": "21:30",
+      "locationId": "meeting_lounge",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Thu"
+      ],
+      "from": "18:30",
+      "to": "21:30",
+      "locationId": "lower_corridor",
       "base": "default"
     },
     {
@@ -179,10 +166,31 @@
         "Sat",
         "Sun"
       ],
+      "from": "14:00",
+      "to": "17:30",
+      "locationId": "upper_deck",
+      "base": "default",
+      "activityId": "watching"
+    },
+    {
+      "days": [
+        "Sat"
+      ],
+      "from": "19:00",
+      "to": "21:30",
+      "locationId": "prts_comms",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Sun"
+      ],
       "from": "19:00",
       "to": "21:30",
       "locationId": "bar",
-      "base": "default"
+      "base": "default",
+      "activityId": "relaxing"
     }
   ],
   "preferredRestTime": {

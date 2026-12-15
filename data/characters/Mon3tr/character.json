@@ -104,40 +104,6 @@
     },
     {
       "days": [
-        "Mon",
-        "Wed",
-        "Fri"
-      ],
-      "from": "16:30",
-      "to": "18:30",
-      "locationId": "training_room",
-      "base": "default"
-    },
-    {
-      "days": [
-        "Tue",
-        "Thu"
-      ],
-      "from": "16:30",
-      "to": "18:30",
-      "locationId": "engineering",
-      "base": "default"
-    },
-    {
-      "days": [
-        "Mon",
-        "Tue",
-        "Wed",
-        "Thu",
-        "Fri"
-      ],
-      "from": "19:00",
-      "to": "21:00",
-      "locationId": "living_room",
-      "base": "default"
-    },
-    {
-      "days": [
         "Sat",
         "Sun"
       ],
@@ -158,12 +124,72 @@
     },
     {
       "days": [
-        "Sat",
+        "Mon",
+        "Wed",
+        "Fri"
+      ],
+      "from": "16:30",
+      "to": "18:30",
+      "locationId": "training_room",
+      "base": "default",
+      "activityId": "practicing"
+    },
+    {
+      "days": [
+        "Tue",
+        "Thu"
+      ],
+      "from": "16:30",
+      "to": "18:30",
+      "locationId": "engineering",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Mon",
+        "Wed"
+      ],
+      "from": "19:00",
+      "to": "21:30",
+      "locationId": "command_corridor",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Tue",
+        "Fri"
+      ],
+      "from": "19:00",
+      "to": "21:30",
+      "locationId": "lower_corridor",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Thu"
+      ],
+      "from": "19:00",
+      "to": "21:30",
+      "locationId": "dorm_corridor",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat"
+      ],
+      "from": "17:00",
+      "to": "20:00",
+      "locationId": "command_corridor",
+      "base": "default"
+    },
+    {
+      "days": [
         "Sun"
       ],
       "from": "17:00",
       "to": "20:00",
-      "locationId": "greenhouse",
+      "locationId": "lower_corridor",
       "base": "default"
     }
   ],

@@ -135,40 +135,6 @@
     },
     {
       "days": [
-        "Mon",
-        "Wed",
-        "Fri"
-      ],
-      "from": "16:30",
-      "to": "18:30",
-      "locationId": "doctor_office",
-      "base": "default"
-    },
-    {
-      "days": [
-        "Tue",
-        "Thu"
-      ],
-      "from": "16:30",
-      "to": "18:30",
-      "locationId": "engineering",
-      "base": "default"
-    },
-    {
-      "days": [
-        "Mon",
-        "Tue",
-        "Wed",
-        "Thu",
-        "Fri"
-      ],
-      "from": "19:00",
-      "to": "21:30",
-      "locationId": "greenhouse",
-      "base": "default"
-    },
-    {
-      "days": [
         "Sat",
         "Sun"
       ],
@@ -189,13 +155,77 @@
     },
     {
       "days": [
-        "Sat",
+        "Mon",
+        "Wed",
+        "Fri"
+      ],
+      "from": "16:30",
+      "to": "18:30",
+      "locationId": "doctor_office",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Tue",
+        "Thu"
+      ],
+      "from": "16:30",
+      "to": "18:30",
+      "locationId": "engineering",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Mon",
+        "Wed"
+      ],
+      "from": "19:00",
+      "to": "21:30",
+      "locationId": "bridge",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Tue",
+        "Fri"
+      ],
+      "from": "19:00",
+      "to": "21:30",
+      "locationId": "prts_comms",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Thu"
+      ],
+      "from": "19:00",
+      "to": "21:30",
+      "locationId": "command_corridor",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat"
+      ],
+      "from": "17:30",
+      "to": "21:30",
+      "locationId": "bridge",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
         "Sun"
       ],
       "from": "17:30",
       "to": "21:30",
-      "locationId": "upper_deck",
-      "base": "default"
+      "locationId": "prts_comms",
+      "base": "default",
+      "activityId": "working"
     }
   ],
   "preferredRestTime": {

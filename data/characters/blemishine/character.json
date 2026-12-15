@@ -132,40 +132,6 @@
     },
     {
       "days": [
-        "Mon",
-        "Wed",
-        "Fri"
-      ],
-      "from": "16:30",
-      "to": "18:30",
-      "locationId": "doctor_office",
-      "base": "default"
-    },
-    {
-      "days": [
-        "Tue",
-        "Thu"
-      ],
-      "from": "16:30",
-      "to": "18:30",
-      "locationId": "warehouse",
-      "base": "default"
-    },
-    {
-      "days": [
-        "Mon",
-        "Tue",
-        "Wed",
-        "Thu",
-        "Fri"
-      ],
-      "from": "19:00",
-      "to": "22:00",
-      "locationId": "living_room",
-      "base": "default"
-    },
-    {
-      "days": [
         "Sat",
         "Sun"
       ],
@@ -186,13 +152,77 @@
     },
     {
       "days": [
-        "Sat",
+        "Mon",
+        "Wed",
+        "Fri"
+      ],
+      "from": "16:30",
+      "to": "18:30",
+      "locationId": "doctor_office",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Tue",
+        "Thu"
+      ],
+      "from": "16:30",
+      "to": "18:30",
+      "locationId": "warehouse",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Mon",
+        "Wed"
+      ],
+      "from": "19:00",
+      "to": "21:30",
+      "locationId": "engineering",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Tue",
+        "Fri"
+      ],
+      "from": "19:00",
+      "to": "21:30",
+      "locationId": "living_room",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Thu"
+      ],
+      "from": "19:00",
+      "to": "21:30",
+      "locationId": "dorm_corridor",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat"
+      ],
+      "from": "17:30",
+      "to": "21:30",
+      "locationId": "engineering",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
         "Sun"
       ],
       "from": "17:30",
-      "to": "22:00",
+      "to": "21:30",
       "locationId": "living_room",
-      "base": "default"
+      "base": "default",
+      "activityId": "relaxing"
     }
   ],
   "preferredRestTime": {

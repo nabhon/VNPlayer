@@ -110,32 +110,6 @@
     },
     {
       "days": [
-        "Mon",
-        "Tue",
-        "Wed",
-        "Thu",
-        "Fri"
-      ],
-      "from": "16:00",
-      "to": "18:00",
-      "locationId": "meeting_lounge",
-      "base": "default"
-    },
-    {
-      "days": [
-        "Mon",
-        "Tue",
-        "Wed",
-        "Thu",
-        "Fri"
-      ],
-      "from": "18:30",
-      "to": "21:30",
-      "locationId": "living_room",
-      "base": "default"
-    },
-    {
-      "days": [
         "Sat",
         "Sun"
       ],
@@ -156,13 +130,55 @@
     },
     {
       "days": [
-        "Sat",
+        "Mon",
+        "Wed"
+      ],
+      "from": "18:30",
+      "to": "21:30",
+      "locationId": "living_room",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Tue",
+        "Fri"
+      ],
+      "from": "18:30",
+      "to": "21:30",
+      "locationId": "greenhouse",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Thu"
+      ],
+      "from": "18:30",
+      "to": "21:30",
+      "locationId": "lounge",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Sat"
+      ],
+      "from": "17:30",
+      "to": "21:00",
+      "locationId": "greenhouse",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
         "Sun"
       ],
       "from": "17:30",
       "to": "21:00",
       "locationId": "living_room",
-      "base": "default"
+      "base": "default",
+      "activityId": "relaxing"
     }
   ],
   "preferredRestTime": {

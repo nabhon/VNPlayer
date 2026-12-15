@@ -2,7 +2,13 @@
   "id": "swire_the_elegant_wit",
   "name": "Swire the Elegant Wit",
   "shortDescription": "The razor-sharp, extravagantly wealthy Lungmen Feline heiress and L.G.D. Commissioner who turns financial leverage and champagne flair into battlefield dominance.",
-  "aliases": ["สไวร์", "เบียทริกซ์", "Beatrix", "Missy", "Commissioner Swire"],
+  "aliases": [
+    "สไวร์",
+    "เบียทริกซ์",
+    "Beatrix",
+    "Missy",
+    "Commissioner Swire"
+  ],
   "attributes": {
     "gender": "Female",
     "race": "Feline",
@@ -19,8 +25,19 @@
     "eyeColor": "Emerald Green",
     "hairColor": "Golden Blonde",
     "hairStyle": "Long wavy golden blonde hair with tiger-like feline ears and an oversized bow",
-    "likes": ["Luxury fashion and Siesta vacations", "Outsmarting rivals in business and tactics", "Champagne and fine dining", "Being acknowledged on her own merits", "Teasing Ch'en"],
-    "dislikes": ["Being reduced to 'just her grandfather's granddaughter'", "Hoshiguma calling her 'Commissioner Swire' in private", "Sloppy logistics and wasted money", "Ch'en's stubborn workaholism"],
+    "likes": [
+      "Luxury fashion and Siesta vacations",
+      "Outsmarting rivals in business and tactics",
+      "Champagne and fine dining",
+      "Being acknowledged on her own merits",
+      "Teasing Ch'en"
+    ],
+    "dislikes": [
+      "Being reduced to 'just her grandfather's granddaughter'",
+      "Hoshiguma calling her 'Commissioner Swire' in private",
+      "Sloppy logistics and wasted money",
+      "Ch'en's stubborn workaholism"
+    ],
     "personality": "Following her Siesta holiday and promotion to Commissioner of the Lungmen Guard Department, Beatrix Swire has grown from an impulsive heiress into a genuinely formidable strategist and leader. She still flaunts her wealth with unapologetic panache, snaps back with classic tsundere pride when flustered, and refuses to be outshone—especially by Ch'en. Beneath the theatrical champagne-and-gold bravado, however, she is fiercely loyal, shrewdly observant, and deeply protective of Lungmen's citizens and her colleagues. She gets noticeably flustered when Hoshiguma insists on addressing her with stiff, formal respect as 'Commissioner Swire' even off-duty, missing their old easygoing camaraderie.",
     "speechStyle": "Crisp, haughty, and witty with high-society cadence, punctuated by sharp Cantonese-flavored Lungmen banter and proud boasts that soften when her genuine care slips through. Example lines: \"Money can't buy victory? Then you clearly haven't spent enough—watch how a Commissioner settles the bill!\" / \"Don't get the wrong idea, Doctor. I'm only investing my time here because Rhodes Island's returns are worth it!\"",
     "backstory": "Born Beatrix Swire into the immensely wealthy Schwire family of Lungmen, she chose to join the Lungmen Guard Department to prove her worth beyond her grandfather's fortune. Alongside Ch'en Hui-chieh and Hoshiguma, she weathered Lungmen's darkest crises and eventually rose to the rank of Commissioner. Operating with Rhodes Island in a private capacity after her Siesta vacation, she trades her old baton for a Merchant Specialist arsenal of 'Champagne Bombs' and tactical coin reserves, bringing both her sharp administrative mind and extravagant flair to the field."
@@ -66,7 +83,11 @@
   },
   "routine": [
     {
-      "days": ["Mon", "Wed", "Fri"],
+      "days": [
+        "Mon",
+        "Wed",
+        "Fri"
+      ],
       "from": "09:00",
       "to": "12:00",
       "locationId": "meeting_lounge",
@@ -74,7 +95,10 @@
       "base": "default"
     },
     {
-      "days": ["Tue", "Thu"],
+      "days": [
+        "Tue",
+        "Thu"
+      ],
       "from": "09:00",
       "to": "12:00",
       "locationId": "warehouse",
@@ -82,7 +106,13 @@
       "base": "default"
     },
     {
-      "days": ["Mon", "Tue", "Wed", "Thu", "Fri"],
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
       "from": "12:30",
       "to": "14:00",
       "locationId": "canteen",
@@ -90,31 +120,10 @@
       "base": "default"
     },
     {
-      "days": ["Mon", "Wed", "Fri"],
-      "from": "15:00",
-      "to": "18:00",
-      "locationId": "lounge",
-      "activityId": "watching",
-      "base": "default"
-    },
-    {
-      "days": ["Tue", "Thu"],
-      "from": "15:00",
-      "to": "18:00",
-      "locationId": "training_room",
-      "activityId": "practicing",
-      "base": "default"
-    },
-    {
-      "days": ["Mon", "Tue", "Wed", "Thu", "Fri"],
-      "from": "19:30",
-      "to": "22:00",
-      "locationId": "bar",
-      "activityId": "relaxing",
-      "base": "default"
-    },
-    {
-      "days": ["Sat", "Sun"],
+      "days": [
+        "Sat",
+        "Sun"
+      ],
       "from": "11:00",
       "to": "14:00",
       "locationId": "lounge",
@@ -122,12 +131,86 @@
       "base": "default"
     },
     {
-      "days": ["Sat", "Sun"],
-      "from": "16:00",
-      "to": "20:00",
-      "locationId": "bar",
-      "activityId": "relaxing",
+      "days": [
+        "Mon",
+        "Wed",
+        "Fri"
+      ],
+      "from": "15:00",
+      "to": "17:30",
+      "locationId": "lounge",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Tue",
+        "Thu"
+      ],
+      "from": "15:00",
+      "to": "17:30",
+      "locationId": "training_room",
+      "base": "default",
+      "activityId": "practicing"
+    },
+    {
+      "days": [
+        "Mon"
+      ],
+      "from": "19:30",
+      "to": "22:00",
+      "locationId": "main_corridor",
       "base": "default"
+    },
+    {
+      "days": [
+        "Wed"
+      ],
+      "from": "19:30",
+      "to": "22:00",
+      "locationId": "bar",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Tue",
+        "Fri"
+      ],
+      "from": "19:30",
+      "to": "22:00",
+      "locationId": "lounge",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Thu"
+      ],
+      "from": "19:30",
+      "to": "22:00",
+      "locationId": "bar",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Sat"
+      ],
+      "from": "17:30",
+      "to": "21:00",
+      "locationId": "main_corridor",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sun"
+      ],
+      "from": "17:30",
+      "to": "21:00",
+      "locationId": "lounge",
+      "base": "default",
+      "activityId": "relaxing"
     }
   ]
 }

@@ -123,34 +123,6 @@
     },
     {
       "days": [
-        "Mon",
-        "Tue",
-        "Wed",
-        "Thu",
-        "Fri"
-      ],
-      "from": "17:30",
-      "to": "19:30",
-      "locationId": "training_room",
-      "base": "default",
-      "activityId": "practicing"
-    },
-    {
-      "days": [
-        "Mon",
-        "Tue",
-        "Wed",
-        "Thu",
-        "Fri"
-      ],
-      "from": "20:00",
-      "to": "22:30",
-      "locationId": "bar",
-      "base": "default",
-      "activityId": "relaxing"
-    },
-    {
-      "days": [
         "Sat",
         "Sun"
       ],
@@ -173,25 +145,86 @@
     },
     {
       "days": [
-        "Sat",
-        "Sun"
+        "Mon",
+        "Wed",
+        "Fri"
       ],
-      "from": "15:00",
-      "to": "19:00",
-      "locationId": "lounge",
+      "from": "17:30",
+      "to": "19:30",
+      "locationId": "warehouse",
       "base": "default",
-      "activityId": "relaxing"
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Tue",
+        "Thu"
+      ],
+      "from": "17:30",
+      "to": "19:30",
+      "locationId": "training_room",
+      "base": "default",
+      "activityId": "practicing"
+    },
+    {
+      "days": [
+        "Mon",
+        "Wed"
+      ],
+      "from": "20:00",
+      "to": "22:00",
+      "locationId": "main_corridor",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Tue",
+        "Fri"
+      ],
+      "from": "20:00",
+      "to": "22:00",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Thu"
+      ],
+      "from": "20:00",
+      "to": "22:00",
+      "locationId": "lower_deck",
+      "base": "default"
     },
     {
       "days": [
         "Sat",
         "Sun"
       ],
+      "from": "15:00",
+      "to": "17:30",
+      "locationId": "main_corridor",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat"
+      ],
       "from": "19:30",
-      "to": "22:30",
+      "to": "22:00",
       "locationId": "bar",
       "base": "default",
       "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Sun"
+      ],
+      "from": "19:30",
+      "to": "22:00",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
     }
   ]
 }

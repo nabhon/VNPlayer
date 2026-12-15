@@ -114,20 +114,6 @@
     },
     {
       "days": [
-        "Mon",
-        "Tue",
-        "Wed",
-        "Thu",
-        "Fri"
-      ],
-      "from": "18:00",
-      "to": "20:30",
-      "locationId": "bar",
-      "base": "default",
-      "activityId": "relaxing"
-    },
-    {
-      "days": [
         "Sat",
         "Sun"
       ],
@@ -150,14 +136,51 @@
     },
     {
       "days": [
-        "Sat",
+        "Mon",
+        "Wed"
+      ],
+      "from": "18:00",
+      "to": "20:30",
+      "locationId": "lower_corridor",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Tue",
+        "Fri"
+      ],
+      "from": "18:00",
+      "to": "20:30",
+      "locationId": "lower_deck",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Thu"
+      ],
+      "from": "18:00",
+      "to": "20:30",
+      "locationId": "bar",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Sat"
+      ],
+      "from": "19:00",
+      "to": "21:30",
+      "locationId": "lower_deck",
+      "base": "default"
+    },
+    {
+      "days": [
         "Sun"
       ],
       "from": "19:00",
       "to": "21:30",
-      "locationId": "bar",
-      "base": "default",
-      "activityId": "relaxing"
+      "locationId": "lower_corridor",
+      "base": "default"
     }
   ]
 }

@@ -105,38 +105,12 @@
     },
     {
       "days": [
-        "Mon",
-        "Wed",
-        "Fri"
-      ],
-      "from": "14:00",
-      "to": "18:00",
-      "locationId": "engineering",
-      "base": "default",
-      "activityId": "working"
-    },
-    {
-      "days": [
         "Tue",
         "Thu"
       ],
       "from": "14:00",
       "to": "17:00",
       "locationId": "warehouse",
-      "base": "default",
-      "activityId": "working"
-    },
-    {
-      "days": [
-        "Mon",
-        "Tue",
-        "Wed",
-        "Thu",
-        "Fri"
-      ],
-      "from": "19:00",
-      "to": "22:30",
-      "locationId": "prts_comms",
       "base": "default",
       "activityId": "working"
     },
@@ -153,25 +127,78 @@
     },
     {
       "days": [
-        "Sat",
-        "Sun"
+        "Mon",
+        "Wed",
+        "Fri"
       ],
       "from": "14:00",
-      "to": "18:00",
-      "locationId": "lower_deck",
+      "to": "17:30",
+      "locationId": "engineering",
       "base": "default",
-      "activityId": "practicing"
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Mon",
+        "Wed"
+      ],
+      "from": "19:00",
+      "to": "22:30",
+      "locationId": "prts_comms",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Tue",
+        "Fri"
+      ],
+      "from": "19:00",
+      "to": "22:30",
+      "locationId": "lower_corridor",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Thu"
+      ],
+      "from": "19:00",
+      "to": "22:30",
+      "locationId": "engineering",
+      "base": "default",
+      "activityId": "working"
     },
     {
       "days": [
         "Sat",
         "Sun"
       ],
+      "from": "14:00",
+      "to": "17:30",
+      "locationId": "lower_deck",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Sat"
+      ],
       "from": "19:00",
       "to": "22:30",
-      "locationId": "bar",
+      "locationId": "engineering",
       "base": "default",
-      "activityId": "relaxing"
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Sun"
+      ],
+      "from": "19:00",
+      "to": "22:30",
+      "locationId": "prts_comms",
+      "base": "default",
+      "activityId": "working"
     }
   ]
 }

@@ -139,34 +139,6 @@
     },
     {
       "days": [
-        "Mon",
-        "Tue",
-        "Wed",
-        "Thu",
-        "Fri"
-      ],
-      "from": "17:00",
-      "to": "19:30",
-      "locationId": "command_corridor",
-      "base": "default",
-      "activityId": "watching"
-    },
-    {
-      "days": [
-        "Mon",
-        "Tue",
-        "Wed",
-        "Thu",
-        "Fri"
-      ],
-      "from": "20:00",
-      "to": "22:00",
-      "locationId": "upper_deck",
-      "base": "default",
-      "activityId": "relaxing"
-    },
-    {
-      "days": [
         "Sat",
         "Sun"
       ],
@@ -200,14 +172,75 @@
     },
     {
       "days": [
-        "Sat",
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "17:00",
+      "to": "19:15",
+      "locationId": "command_corridor",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon"
+      ],
+      "from": "20:00",
+      "to": "22:00",
+      "locationId": "bar",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Wed"
+      ],
+      "from": "20:00",
+      "to": "22:00",
+      "locationId": "upper_deck",
+      "base": "default",
+      "activityId": "watching"
+    },
+    {
+      "days": [
+        "Tue",
+        "Fri"
+      ],
+      "from": "20:00",
+      "to": "22:00",
+      "locationId": "main_corridor",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Thu"
+      ],
+      "from": "20:00",
+      "to": "22:00",
+      "locationId": "bridge",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Sat"
+      ],
+      "from": "18:30",
+      "to": "21:30",
+      "locationId": "command_corridor",
+      "base": "default"
+    },
+    {
+      "days": [
         "Sun"
       ],
       "from": "18:30",
       "to": "21:30",
-      "locationId": "bar",
+      "locationId": "upper_deck",
       "base": "default",
-      "activityId": "relaxing"
+      "activityId": "watching"
     }
   ]
 }

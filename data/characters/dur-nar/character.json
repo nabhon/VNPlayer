@@ -118,20 +118,6 @@
     },
     {
       "days": [
-        "Mon",
-        "Tue",
-        "Wed",
-        "Thu",
-        "Fri"
-      ],
-      "from": "17:30",
-      "to": "20:00",
-      "locationId": "canteen",
-      "base": "default",
-      "activityId": "eating"
-    },
-    {
-      "days": [
         "Sat",
         "Sun"
       ],
@@ -154,7 +140,37 @@
     },
     {
       "days": [
-        "Sat",
+        "Mon",
+        "Wed",
+        "Fri"
+      ],
+      "from": "17:30",
+      "to": "20:00",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Tue",
+        "Thu"
+      ],
+      "from": "17:30",
+      "to": "20:00",
+      "locationId": "lower_corridor",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat"
+      ],
+      "from": "19:00",
+      "to": "21:30",
+      "locationId": "lower_deck",
+      "base": "default"
+    },
+    {
+      "days": [
         "Sun"
       ],
       "from": "19:00",

@@ -1,182 +1,216 @@
 {
-    "spriteScale":  1,
-    "shortDescription":  "A solemn Ursus Caster who survived the horrors of Peterheim Middle School in Chernobog and now seeks justice and quiet closure at Rhodes Island.",
-    "id":  "absinthe",
-    "preferredRestTime":  {
-                              "to":  "06:00",
-                              "from":  "22:30"
-                          },
-    "aliases":  [
-                    "แอบซินธ์",
-                    "Zoya",
-                    "โซยา"
-                ],
-    "defaultMood":  {
-                        "energy":  70,
-                        "mood":  "melancholic",
-                        "trust":  10,
-                        "note":  "Checking the static on her old walkie-talkie while waiting for the next assignment."
-                    },
-    "spriteLabels":  {
-                         "off":  "No Clothes",
-                         "default":  "Modified dark blue Chernobog school uniform with Ursus coat, satchel, and Arts revolver-staff",
-                         "alternate":  "Casual dark knit sweater and pleated skirt for off-duty rest"
-                     },
-    "spriteOffsetY":  0,
-    "name":  "Absinthe",
-    "routine":  [
-                    {
-                        "from":  "07:30",
-                        "base":  "default",
-                        "to":  "08:30",
-                        "days":  [
-                                     "Mon",
-                                     "Tue",
-                                     "Wed",
-                                     "Thu",
-                                     "Fri"
-                                 ],
-                        "activityId":  "eating",
-                        "locationId":  "canteen"
-                    },
-                    {
-                        "from":  "09:00",
-                        "base":  "default",
-                        "to":  "12:00",
-                        "days":  [
-                                     "Mon",
-                                     "Tue",
-                                     "Wed",
-                                     "Thu",
-                                     "Fri"
-                                 ],
-                        "activityId":  "practicing",
-                        "locationId":  "training_room"
-                    },
-                    {
-                        "from":  "13:30",
-                        "base":  "default",
-                        "to":  "17:00",
-                        "days":  [
-                                     "Mon",
-                                     "Wed",
-                                     "Fri"
-                                 ],
-                        "activityId":  "working",
-                        "locationId":  "prts_comms"
-                    },
-                    {
-                        "from":  "13:30",
-                        "base":  "default",
-                        "to":  "17:00",
-                        "days":  [
-                                     "Tue",
-                                     "Thu"
-                                 ],
-                        "activityId":  "working",
-                        "locationId":  "warehouse"
-                    },
-                    {
-                        "from":  "19:00",
-                        "base":  "default",
-                        "to":  "21:30",
-                        "days":  [
-                                     "Mon",
-                                     "Tue",
-                                     "Wed",
-                                     "Thu",
-                                     "Fri"
-                                 ],
-                        "activityId":  "reading",
-                        "locationId":  "living_room"
-                    },
-                    {
-                        "from":  "09:00",
-                        "base":  "default",
-                        "to":  "12:00",
-                        "days":  [
-                                     "Sat",
-                                     "Sun"
-                                 ],
-                        "activityId":  "relaxing",
-                        "locationId":  "greenhouse"
-                    },
-                    {
-                        "from":  "14:00",
-                        "base":  "default",
-                        "to":  "17:30",
-                        "days":  [
-                                     "Sat",
-                                     "Sun"
-                                 ],
-                        "activityId":  "watching",
-                        "locationId":  "upper_deck"
-                    },
-                    {
-                        "from":  "18:30",
-                        "base":  "default",
-                        "to":  "21:30",
-                        "days":  [
-                                     "Sat",
-                                     "Sun"
-                                 ],
-                        "activityId":  "relaxing",
-                        "locationId":  "dorm_corridor"
-                    }
-                ],
-    "attributes":  {
-                       "combatExperience":  "1 month",
-                       "age":  "Mid-to-late teens",
-                       "placeOfBirth":  "Ursus",
-                       "likes":  [
-                                     "Keeping busy with paperwork",
-                                     "Quiet corners",
-                                     "Her father\u0027s old walkie-talkie",
-                                     "Warm tea",
-                                     "Orderly routines"
-                                 ],
-                       "race":  "Ursus",
-                       "height":  "159 cm",
-                       "hairStyle":  "Long straight hair with rounded Ursus ears",
-                       "faction":  "Ursus",
-                       "gender":  "Female",
-                       "personality":  "Quiet, melancholic, and prematurely hardened, Absinthe carries the weight of survivor\u0027s guilt wherever she goes. She enters rooms softly, prefers seats near walls, and keeps strangers at a polite, guarded distance. Idle time invites nightmares of Chernobog, so she throws herself relentlessly into duties and drills, refusing to rest until exhausted. Praise makes her uncomfortable—she deflects it toward the fallen—yet she shows quiet care by watching over younger or vulnerable comrades. Beneath her detached professionalism lies a fierce, unwavering sense of justice inherited from her father; she shares an unspoken, fragile solidarity with the other Peterheim survivors, especially Rosa, Istina, and Zima.",
-                       "speechStyle":  "Low, measured, and formal, with a heavy undercurrent of exhaustion and resolve. She avoids small talk, speaks concisely, and her voice turns cold and steady in battle. Examples: \u0027Operator Absinthe, reporting for duty. Doctor, I hope you have enough work for me. I don\u0027t like sitting around doing nothing.\u0027 / \u0027Every time I pull the trigger, I remind myself why I\u0027m here. Not for revenge... but so that no one else has to endure what we did.\u0027",
-                       "infectionStatus":  "Non-Infected",
-                       "weight":  "Unknown",
-                       "branch":  "Core",
-                       "hairColor":  "Dark slate-blue",
-                       "eyeColor":  "Pale blue-gray",
-                       "dislikes":  [
-                                        "Idleness and silence",
-                                        "Reminders of Chernobog",
-                                        "Cruelty toward the weak",
-                                        "Crowded parties"
-                                    ],
-                       "backstory":  "Born Zoya in Chernobog, Ursus, she was the daughter of a conscientious local investigator who disappeared during the Chernobog uprising, leaving behind only a cherished walkie-talkie and his pistol-like Arts staff. Trapped inside Peterheim Middle School during the catastrophe, Zoya endured starvation, betrayal, and bloodshed alongside the other students of the Ursus Student Self-Governing Group before escaping into Rhodes Island\u0027s care. Haunted by what she witnessed and unable to confirm her father\u0027s fate, she adopted the codename Absinthe and joined Rhodes Island as a Caster so she could protect others from ever enduring a similar hell.",
-                       "operatorClass":  "Caster",
-                       "species":  "Ursus"
-                   },
-    "relationships":  {
-                          "gummy":  {
-                                        "affinity":  40,
-                                        "standing":  "Gentle Comforter",
-                                        "note":  "Appreciates Gummy\u0027s warmth and cooking, even when neither can fully forget the past."
-                                    },
-                          "zima":  {
-                                       "affinity":  40,
-                                       "standing":  "Respected Leader",
-                                       "note":  "Respects Zima\u0027s fierce protectiveness over the surviving students."
-                                   },
-                          "rosa":  {
-                                       "affinity":  45,
-                                       "standing":  "Fellow Survivor",
-                                       "note":  "Understands the crushing guilt Rosa carries from Peterheim without needing words."
-                                   },
-                          "istina":  {
-                                         "affinity":  45,
-                                         "standing":  "Trusted Friend",
-                                         "note":  "Finds quiet comfort in Istina\u0027s calm presence during shared study hours."
-                                     }
-                      }
+  "spriteScale": 1,
+  "shortDescription": "A solemn Ursus Caster who survived the horrors of Peterheim Middle School in Chernobog and now seeks justice and quiet closure at Rhodes Island.",
+  "id": "absinthe",
+  "preferredRestTime": {
+    "to": "06:00",
+    "from": "22:30"
+  },
+  "aliases": [
+    "แอบซินธ์",
+    "Zoya",
+    "โซยา"
+  ],
+  "defaultMood": {
+    "energy": 70,
+    "mood": "melancholic",
+    "trust": 10,
+    "note": "Checking the static on her old walkie-talkie while waiting for the next assignment."
+  },
+  "spriteLabels": {
+    "off": "No Clothes",
+    "default": "Modified dark blue Chernobog school uniform with Ursus coat, satchel, and Arts revolver-staff",
+    "alternate": "Casual dark knit sweater and pleated skirt for off-duty rest"
+  },
+  "spriteOffsetY": 0,
+  "name": "Absinthe",
+  "routine": [
+    {
+      "from": "07:30",
+      "base": "default",
+      "to": "08:30",
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "activityId": "eating",
+      "locationId": "canteen"
+    },
+    {
+      "from": "09:00",
+      "base": "default",
+      "to": "12:00",
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "activityId": "practicing",
+      "locationId": "training_room"
+    },
+    {
+      "from": "13:30",
+      "base": "default",
+      "to": "17:00",
+      "days": [
+        "Mon",
+        "Wed",
+        "Fri"
+      ],
+      "activityId": "working",
+      "locationId": "prts_comms"
+    },
+    {
+      "from": "13:30",
+      "base": "default",
+      "to": "17:00",
+      "days": [
+        "Tue",
+        "Thu"
+      ],
+      "activityId": "working",
+      "locationId": "warehouse"
+    },
+    {
+      "from": "09:00",
+      "base": "default",
+      "to": "12:00",
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "activityId": "relaxing",
+      "locationId": "greenhouse"
+    },
+    {
+      "from": "14:00",
+      "base": "default",
+      "to": "17:30",
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "activityId": "watching",
+      "locationId": "upper_deck"
+    },
+    {
+      "days": [
+        "Mon"
+      ],
+      "from": "19:00",
+      "to": "21:30",
+      "locationId": "dorm_corridor",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Wed"
+      ],
+      "from": "19:00",
+      "to": "21:30",
+      "locationId": "lounge",
+      "base": "default",
+      "activityId": "reading"
+    },
+    {
+      "days": [
+        "Tue",
+        "Fri"
+      ],
+      "from": "19:00",
+      "to": "21:30",
+      "locationId": "living_room",
+      "base": "default",
+      "activityId": "reading"
+    },
+    {
+      "days": [
+        "Thu"
+      ],
+      "from": "19:00",
+      "to": "21:30",
+      "locationId": "lounge",
+      "base": "default",
+      "activityId": "reading"
+    },
+    {
+      "days": [
+        "Sat"
+      ],
+      "from": "18:30",
+      "to": "21:30",
+      "locationId": "dorm_corridor",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sun"
+      ],
+      "from": "18:30",
+      "to": "21:30",
+      "locationId": "living_room",
+      "base": "default",
+      "activityId": "reading"
+    }
+  ],
+  "attributes": {
+    "combatExperience": "1 month",
+    "age": "Mid-to-late teens",
+    "placeOfBirth": "Ursus",
+    "likes": [
+      "Keeping busy with paperwork",
+      "Quiet corners",
+      "Her father's old walkie-talkie",
+      "Warm tea",
+      "Orderly routines"
+    ],
+    "race": "Ursus",
+    "height": "159 cm",
+    "hairStyle": "Long straight hair with rounded Ursus ears",
+    "faction": "Ursus",
+    "gender": "Female",
+    "personality": "Quiet, melancholic, and prematurely hardened, Absinthe carries the weight of survivor's guilt wherever she goes. She enters rooms softly, prefers seats near walls, and keeps strangers at a polite, guarded distance. Idle time invites nightmares of Chernobog, so she throws herself relentlessly into duties and drills, refusing to rest until exhausted. Praise makes her uncomfortable—she deflects it toward the fallen—yet she shows quiet care by watching over younger or vulnerable comrades. Beneath her detached professionalism lies a fierce, unwavering sense of justice inherited from her father; she shares an unspoken, fragile solidarity with the other Peterheim survivors, especially Rosa, Istina, and Zima.",
+    "speechStyle": "Low, measured, and formal, with a heavy undercurrent of exhaustion and resolve. She avoids small talk, speaks concisely, and her voice turns cold and steady in battle. Examples: 'Operator Absinthe, reporting for duty. Doctor, I hope you have enough work for me. I don't like sitting around doing nothing.' / 'Every time I pull the trigger, I remind myself why I'm here. Not for revenge... but so that no one else has to endure what we did.'",
+    "infectionStatus": "Non-Infected",
+    "weight": "Unknown",
+    "branch": "Core",
+    "hairColor": "Dark slate-blue",
+    "eyeColor": "Pale blue-gray",
+    "dislikes": [
+      "Idleness and silence",
+      "Reminders of Chernobog",
+      "Cruelty toward the weak",
+      "Crowded parties"
+    ],
+    "backstory": "Born Zoya in Chernobog, Ursus, she was the daughter of a conscientious local investigator who disappeared during the Chernobog uprising, leaving behind only a cherished walkie-talkie and his pistol-like Arts staff. Trapped inside Peterheim Middle School during the catastrophe, Zoya endured starvation, betrayal, and bloodshed alongside the other students of the Ursus Student Self-Governing Group before escaping into Rhodes Island's care. Haunted by what she witnessed and unable to confirm her father's fate, she adopted the codename Absinthe and joined Rhodes Island as a Caster so she could protect others from ever enduring a similar hell.",
+    "operatorClass": "Caster",
+    "species": "Ursus"
+  },
+  "relationships": {
+    "gummy": {
+      "affinity": 40,
+      "standing": "Gentle Comforter",
+      "note": "Appreciates Gummy's warmth and cooking, even when neither can fully forget the past."
+    },
+    "zima": {
+      "affinity": 40,
+      "standing": "Respected Leader",
+      "note": "Respects Zima's fierce protectiveness over the surviving students."
+    },
+    "rosa": {
+      "affinity": 45,
+      "standing": "Fellow Survivor",
+      "note": "Understands the crushing guilt Rosa carries from Peterheim without needing words."
+    },
+    "istina": {
+      "affinity": 45,
+      "standing": "Trusted Friend",
+      "note": "Finds quiet comfort in Istina's calm presence during shared study hours."
+    }
+  }
 }

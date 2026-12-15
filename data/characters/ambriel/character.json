@@ -1,160 +1,194 @@
 {
-    "spriteScale":  1,
-    "shortDescription":  "A chronically laid-back Sankta Deadeye Sniper from Laterano who dodges paperwork and taxes with as much precision as she picks off distant targets.",
-    "id":  "ambriel",
-    "preferredRestTime":  {
-                              "to":  "08:30",
-                              "from":  "23:30"
-                          },
-    "aliases":  [
-                    "แอมเบรียล",
-                    "แอมบริเอล"
-                ],
-    "defaultMood":  {
-                        "energy":  60,
-                        "mood":  "sleepy",
-                        "trust":  10,
-                        "note":  "Lounging near the vending machine, hoping someone restocked the cookies."
-                    },
-    "spriteLabels":  {
-                         "off":  "No Clothes",
-                         "default":  "Stylish oversized burgundy coat over black blouse and pleated skirt with long-range rifle",
-                         "alternate":  "Cozy off-duty loungewear with snack pouch"
-                     },
-    "spriteOffsetY":  0,
-    "name":  "Ambriel",
-    "routine":  [
-                    {
-                        "from":  "09:30",
-                        "base":  "default",
-                        "to":  "10:30",
-                        "days":  [
-                                     "Mon",
-                                     "Tue",
-                                     "Wed",
-                                     "Thu",
-                                     "Fri"
-                                 ],
-                        "activityId":  "eating",
-                        "locationId":  "canteen"
-                    },
-                    {
-                        "from":  "11:00",
-                        "base":  "default",
-                        "to":  "14:00",
-                        "days":  [
-                                     "Mon",
-                                     "Wed",
-                                     "Fri"
-                                 ],
-                        "activityId":  "watching",
-                        "locationId":  "upper_deck"
-                    },
-                    {
-                        "from":  "11:00",
-                        "base":  "default",
-                        "to":  "14:00",
-                        "days":  [
-                                     "Tue",
-                                     "Thu"
-                                 ],
-                        "activityId":  "practicing",
-                        "locationId":  "training_room"
-                    },
-                    {
-                        "from":  "15:00",
-                        "base":  "default",
-                        "to":  "18:30",
-                        "days":  [
-                                     "Mon",
-                                     "Tue",
-                                     "Wed",
-                                     "Thu",
-                                     "Fri"
-                                 ],
-                        "activityId":  "relaxing",
-                        "locationId":  "lounge"
-                    },
-                    {
-                        "from":  "19:30",
-                        "base":  "default",
-                        "to":  "22:30",
-                        "days":  [
-                                     "Mon",
-                                     "Tue",
-                                     "Wed",
-                                     "Thu",
-                                     "Fri"
-                                 ],
-                        "activityId":  "relaxing",
-                        "locationId":  "living_room"
-                    },
-                    {
-                        "from":  "11:00",
-                        "base":  "default",
-                        "to":  "15:00",
-                        "days":  [
-                                     "Sat",
-                                     "Sun"
-                                 ],
-                        "activityId":  "relaxing",
-                        "locationId":  "living_room"
-                    },
-                    {
-                        "from":  "16:00",
-                        "base":  "default",
-                        "to":  "20:00",
-                        "days":  [
-                                     "Sat",
-                                     "Sun"
-                                 ],
-                        "activityId":  "relaxing",
-                        "locationId":  "bar"
-                    }
-                ],
-    "attributes":  {
-                       "combatExperience":  "1 year",
-                       "age":  "Early twenties",
-                       "placeOfBirth":  "Laterano",
-                       "likes":  [
-                                     "Vending machine cookies",
-                                     "Afternoon naps",
-                                     "Sniping from extreme range",
-                                     "Skipping paperwork",
-                                     "Comfortable couches"
-                                 ],
-                       "race":  "Sankta",
-                       "height":  "160 cm",
-                       "hairStyle":  "Long pink hair with twin side buns beneath a glowing Sankta halo",
-                       "faction":  "Laterano",
-                       "gender":  "Female",
-                       "personality":  "Perpetually sleepy, mildly cynical, and effortlessly relaxed, Ambriel treats life—and Rhodes Island\u0027s regulations—as things best observed from a comfortable sofa. She slips into rooms only when food or an easy gig is involved, and ducks out the back door the moment she senses Executor nearby. Despite her laziness, she is razor-sharp with her long-range rifle, picking off high-priority threats from across the map so she won\u0027t have to move a muscle. Praise earns a drowsy nod and a request for snacks, while strict lectures are tuned out completely.",
-                       "speechStyle":  "Drawling, unhurried, and playfully nonchalant, laced with dry humor and frequent mentions of snacks or naps. Even in combat, she sounds as if she\u0027s half-dozing behind a scope. Examples: \u0027Is that too far for you?\u0027 / \u0027Doctor, it\u0027s about time to replenish the cookies in the vending machine.\u0027 / \u0027Don\u0027t sweat the small stuff. Or the big stuff, for that matter.\u0027",
-                       "infectionStatus":  "Non-Infected",
-                       "weight":  "Unknown",
-                       "branch":  "Deadeye",
-                       "hairColor":  "Pastel pink",
-                       "eyeColor":  "Magenta-pink",
-                       "dislikes":  [
-                                        "Executor and tax collectors",
-                                        "Early mornings",
-                                        "Tight schedules",
-                                        "Close-quarters brawls"
-                                    ],
-                       "backstory":  "A Sankta citizen of Laterano with a notoriously relaxed relationship to civic obligations—including taxes—Ambriel eventually drifted to Rhodes Island, where free meals, cozy lounges, and flexible sniper contracts suited her temperament far better than Laterano bureaucracy. Though she keeps her past vague and avoids Notarial Hall enforcers like Executor, her uncanny long-range marksmanship makes her an invaluable Deadeye Sniper whenever enemies underestimate how far her rifle can reach.",
-                       "operatorClass":  "Sniper",
-                       "species":  "Sankta"
-                   },
-    "relationships":  {
-                          "executor":  {
-                                           "affinity":  -25,
-                                           "standing":  "Dreaded Enforcer",
-                                           "note":  "Breaks into a cold sweat and hides whenever Executor is on the same deck."
-                                       },
-                          "exusiai":  {
-                                          "affinity":  30,
-                                          "standing":  "Fellow Sankta",
-                                          "note":  "Enjoys Exusiai\u0027s easygoing vibe, though she finds apple pie energy a bit exhausting."
-                                      }
-                      }
+  "spriteScale": 1,
+  "shortDescription": "A chronically laid-back Sankta Deadeye Sniper from Laterano who dodges paperwork and taxes with as much precision as she picks off distant targets.",
+  "id": "ambriel",
+  "preferredRestTime": {
+    "to": "08:30",
+    "from": "23:30"
+  },
+  "aliases": [
+    "แอมเบรียล",
+    "แอมบริเอล"
+  ],
+  "defaultMood": {
+    "energy": 60,
+    "mood": "sleepy",
+    "trust": 10,
+    "note": "Lounging near the vending machine, hoping someone restocked the cookies."
+  },
+  "spriteLabels": {
+    "off": "No Clothes",
+    "default": "Stylish oversized burgundy coat over black blouse and pleated skirt with long-range rifle",
+    "alternate": "Cozy off-duty loungewear with snack pouch"
+  },
+  "spriteOffsetY": 0,
+  "name": "Ambriel",
+  "routine": [
+    {
+      "from": "09:30",
+      "base": "default",
+      "to": "10:30",
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "activityId": "eating",
+      "locationId": "canteen"
+    },
+    {
+      "from": "11:00",
+      "base": "default",
+      "to": "14:00",
+      "days": [
+        "Mon",
+        "Wed",
+        "Fri"
+      ],
+      "activityId": "watching",
+      "locationId": "upper_deck"
+    },
+    {
+      "from": "11:00",
+      "base": "default",
+      "to": "14:00",
+      "days": [
+        "Tue",
+        "Thu"
+      ],
+      "activityId": "practicing",
+      "locationId": "training_room"
+    },
+    {
+      "from": "11:00",
+      "base": "default",
+      "to": "15:00",
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "activityId": "relaxing",
+      "locationId": "living_room"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "15:00",
+      "to": "17:30",
+      "locationId": "lounge",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Mon",
+        "Wed"
+      ],
+      "from": "19:30",
+      "to": "22:30",
+      "locationId": "dorm_corridor",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Tue",
+        "Fri"
+      ],
+      "from": "19:30",
+      "to": "22:30",
+      "locationId": "lounge",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Thu"
+      ],
+      "from": "19:30",
+      "to": "22:30",
+      "locationId": "main_corridor",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat"
+      ],
+      "from": "16:30",
+      "to": "20:30",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Sun"
+      ],
+      "from": "16:30",
+      "to": "20:30",
+      "locationId": "main_corridor",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "21:00",
+      "to": "23:00",
+      "locationId": "dorm_corridor",
+      "base": "default"
+    }
+  ],
+  "attributes": {
+    "combatExperience": "1 year",
+    "age": "Early twenties",
+    "placeOfBirth": "Laterano",
+    "likes": [
+      "Vending machine cookies",
+      "Afternoon naps",
+      "Sniping from extreme range",
+      "Skipping paperwork",
+      "Comfortable couches"
+    ],
+    "race": "Sankta",
+    "height": "160 cm",
+    "hairStyle": "Long pink hair with twin side buns beneath a glowing Sankta halo",
+    "faction": "Laterano",
+    "gender": "Female",
+    "personality": "Perpetually sleepy, mildly cynical, and effortlessly relaxed, Ambriel treats life—and Rhodes Island's regulations—as things best observed from a comfortable sofa. She slips into rooms only when food or an easy gig is involved, and ducks out the back door the moment she senses Executor nearby. Despite her laziness, she is razor-sharp with her long-range rifle, picking off high-priority threats from across the map so she won't have to move a muscle. Praise earns a drowsy nod and a request for snacks, while strict lectures are tuned out completely.",
+    "speechStyle": "Drawling, unhurried, and playfully nonchalant, laced with dry humor and frequent mentions of snacks or naps. Even in combat, she sounds as if she's half-dozing behind a scope. Examples: 'Is that too far for you?' / 'Doctor, it's about time to replenish the cookies in the vending machine.' / 'Don't sweat the small stuff. Or the big stuff, for that matter.'",
+    "infectionStatus": "Non-Infected",
+    "weight": "Unknown",
+    "branch": "Deadeye",
+    "hairColor": "Pastel pink",
+    "eyeColor": "Magenta-pink",
+    "dislikes": [
+      "Executor and tax collectors",
+      "Early mornings",
+      "Tight schedules",
+      "Close-quarters brawls"
+    ],
+    "backstory": "A Sankta citizen of Laterano with a notoriously relaxed relationship to civic obligations—including taxes—Ambriel eventually drifted to Rhodes Island, where free meals, cozy lounges, and flexible sniper contracts suited her temperament far better than Laterano bureaucracy. Though she keeps her past vague and avoids Notarial Hall enforcers like Executor, her uncanny long-range marksmanship makes her an invaluable Deadeye Sniper whenever enemies underestimate how far her rifle can reach.",
+    "operatorClass": "Sniper",
+    "species": "Sankta"
+  },
+  "relationships": {
+    "executor": {
+      "affinity": -25,
+      "standing": "Dreaded Enforcer",
+      "note": "Breaks into a cold sweat and hides whenever Executor is on the same deck."
+    },
+    "exusiai": {
+      "affinity": 30,
+      "standing": "Fellow Sankta",
+      "note": "Enjoys Exusiai's easygoing vibe, though she finds apple pie energy a bit exhausting."
+    }
+  }
 }

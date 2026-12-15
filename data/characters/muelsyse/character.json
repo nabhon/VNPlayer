@@ -128,20 +128,6 @@
     },
     {
       "days": [
-        "Mon",
-        "Tue",
-        "Wed",
-        "Thu",
-        "Fri"
-      ],
-      "from": "18:00",
-      "to": "21:00",
-      "locationId": "bar",
-      "base": "default",
-      "activityId": "relaxing"
-    },
-    {
-      "days": [
         "Sat",
         "Sun"
       ],
@@ -164,14 +150,64 @@
     },
     {
       "days": [
-        "Sat",
+        "Mon"
+      ],
+      "from": "18:00",
+      "to": "21:00",
+      "locationId": "bar",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Wed"
+      ],
+      "from": "18:00",
+      "to": "21:00",
+      "locationId": "lounge",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Tue"
+      ],
+      "from": "18:00",
+      "to": "21:00",
+      "locationId": "lounge",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Thu",
+        "Fri"
+      ],
+      "from": "18:00",
+      "to": "21:00",
+      "locationId": "greenhouse",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Sat"
+      ],
+      "from": "18:00",
+      "to": "21:00",
+      "locationId": "greenhouse",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
         "Sun"
       ],
       "from": "18:00",
-      "to": "21:30",
-      "locationId": "upper_deck",
+      "to": "21:00",
+      "locationId": "lounge",
       "base": "default",
-      "activityId": "watching"
+      "activityId": "relaxing"
     }
   ]
 }

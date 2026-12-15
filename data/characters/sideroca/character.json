@@ -134,18 +134,6 @@
     },
     {
       "days": [
-        "Mon",
-        "Wed",
-        "Fri"
-      ],
-      "from": "18:30",
-      "to": "21:00",
-      "locationId": "living_room",
-      "base": "default",
-      "activityId": "relaxing"
-    },
-    {
-      "days": [
         "Sat",
         "Sun"
       ],
@@ -154,6 +142,36 @@
       "locationId": "training_room",
       "base": "default",
       "activityId": "practicing"
+    },
+    {
+      "days": [
+        "Mon",
+        "Wed"
+      ],
+      "from": "18:30",
+      "to": "21:00",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Tue",
+        "Fri"
+      ],
+      "from": "18:30",
+      "to": "21:00",
+      "locationId": "lower_corridor",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Thu"
+      ],
+      "from": "18:30",
+      "to": "21:00",
+      "locationId": "main_corridor",
+      "base": "default"
     },
     {
       "days": [

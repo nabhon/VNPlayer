@@ -129,29 +129,6 @@
     },
     {
       "days": [
-        "Wed"
-      ],
-      "from": "17:30",
-      "to": "18:30",
-      "locationId": "medical_center",
-      "base": "default",
-      "activityId": "working"
-    },
-    {
-      "days": [
-        "Mon",
-        "Tue",
-        "Thu",
-        "Fri"
-      ],
-      "from": "18:00",
-      "to": "20:00",
-      "locationId": "command_corridor",
-      "base": "default",
-      "activityId": "working"
-    },
-    {
-      "days": [
         "Sat",
         "Sun"
       ],
@@ -174,14 +151,72 @@
     },
     {
       "days": [
-        "Sat",
+        "Wed"
+      ],
+      "from": "17:30",
+      "to": "18:30",
+      "locationId": "medical_center",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Thu",
+        "Fri"
+      ],
+      "from": "18:00",
+      "to": "20:00",
+      "locationId": "command_corridor",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon"
+      ],
+      "from": "20:15",
+      "to": "21:45",
+      "locationId": "main_corridor",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Wed"
+      ],
+      "from": "20:15",
+      "to": "21:45",
+      "locationId": "bar",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Thu"
+      ],
+      "from": "20:15",
+      "to": "21:45",
+      "locationId": "meeting_lounge",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Sat"
+      ],
+      "from": "19:00",
+      "to": "21:30",
+      "locationId": "command_corridor",
+      "base": "default"
+    },
+    {
+      "days": [
         "Sun"
       ],
       "from": "19:00",
       "to": "21:30",
-      "locationId": "bar",
+      "locationId": "meeting_lounge",
       "base": "default",
-      "activityId": "relaxing"
+      "activityId": "working"
     }
   ]
 }

@@ -1,186 +1,211 @@
 {
-    "spriteScale":  1,
-    "shortDescription":  "A humble, conscientious Sankta Marksman from Laterano who wields a crossbow instead of a patron firearm and trains tirelessly alongside Op Team A4.",
-    "id":  "adnachiel",
-    "preferredRestTime":  {
-                              "to":  "06:00",
-                              "from":  "22:00"
-                          },
-    "aliases":  [
-                    "แอดนาคีล",
-                    "แอดนาเชล"
-                ],
-    "defaultMood":  {
-                        "energy":  80,
-                        "mood":  "earnest",
-                        "trust":  10,
-                        "note":  "Adjusting his crossbow sights and reviewing squad drill notes."
-                    },
-    "spriteLabels":  {
-                         "off":  "No Clothes",
-                         "default":  "White and navy Op Team A4 jacket over casual shirt with precision crossbow",
-                         "alternate":  "Light field training tunic and scarf"
-                     },
-    "spriteOffsetY":  0,
-    "name":  "Adnachiel",
-    "routine":  [
-                    {
-                        "from":  "07:30",
-                        "base":  "default",
-                        "to":  "08:30",
-                        "days":  [
-                                     "Mon",
-                                     "Tue",
-                                     "Wed",
-                                     "Thu",
-                                     "Fri"
-                                 ],
-                        "activityId":  "eating",
-                        "locationId":  "canteen"
-                    },
-                    {
-                        "from":  "09:00",
-                        "base":  "default",
-                        "to":  "12:00",
-                        "days":  [
-                                     "Mon",
-                                     "Tue",
-                                     "Wed",
-                                     "Thu",
-                                     "Fri"
-                                 ],
-                        "activityId":  "practicing",
-                        "locationId":  "training_room"
-                    },
-                    {
-                        "from":  "14:00",
-                        "base":  "default",
-                        "to":  "16:00",
-                        "days":  [
-                                     "Mon",
-                                     "Thu"
-                                 ],
-                        "activityId":  "working",
-                        "locationId":  "medical_center"
-                    },
-                    {
-                        "from":  "14:00",
-                        "base":  "default",
-                        "to":  "17:30",
-                        "days":  [
-                                     "Tue",
-                                     "Wed",
-                                     "Fri"
-                                 ],
-                        "activityId":  "working",
-                        "locationId":  "meeting_lounge"
-                    },
-                    {
-                        "from":  "18:30",
-                        "base":  "default",
-                        "to":  "21:00",
-                        "days":  [
-                                     "Mon",
-                                     "Tue",
-                                     "Wed",
-                                     "Thu",
-                                     "Fri"
-                                 ],
-                        "activityId":  "reading",
-                        "locationId":  "living_room"
-                    },
-                    {
-                        "from":  "09:30",
-                        "base":  "default",
-                        "to":  "12:30",
-                        "days":  [
-                                     "Sat",
-                                     "Sun"
-                                 ],
-                        "activityId":  "working",
-                        "locationId":  "engineering"
-                    },
-                    {
-                        "from":  "14:00",
-                        "base":  "default",
-                        "to":  "17:30",
-                        "days":  [
-                                     "Sat",
-                                     "Sun"
-                                 ],
-                        "activityId":  "relaxing",
-                        "locationId":  "greenhouse"
-                    },
-                    {
-                        "from":  "18:30",
-                        "base":  "default",
-                        "to":  "21:00",
-                        "days":  [
-                                     "Sat",
-                                     "Sun"
-                                 ],
-                        "activityId":  "relaxing",
-                        "locationId":  "lounge"
-                    }
-                ],
-    "attributes":  {
-                       "combatExperience":  "Half a year",
-                       "age":  "Late teens",
-                       "placeOfBirth":  "Laterano",
-                       "likes":  [
-                                     "Crossbow maintenance",
-                                     "Quiet study",
-                                     "Teamwork with Op Team A4",
-                                     "Sweet pastries",
-                                     "Learning new tactics"
-                                 ],
-                       "race":  "Sankta",
-                       "height":  "171 cm",
-                       "hairStyle":  "Short tousled blond hair beneath a glowing Sankta halo",
-                       "faction":  "Rhodes Island",
-                       "gender":  "Male",
-                       "personality":  "Polite, earnest, and slightly self-conscious, Adnachiel lacks the flashy bravado often associated with Laterano\u0027s Sankta. He enters rooms respectfully, greets everyone warmly, and listens intently when veterans speak. Because he has not yet earned a firearm license and fights with a crossbow, he harbors a quiet inferiority complex that drives him to practice twice as hard as his peers. Under pressure, however, his gentle demeanor gives way to steady, reliable focus; he never panics when his squad needs covering fire. Praise makes him flush and stammer modestly, and he shows care by quietly checking on Ansel, Cardigan, Steward, and Melantha.",
-                       "speechStyle":  "Soft-spoken, courteous, and deferential, often ending sentences with earnest reassurance or self-deprecating questions. In combat, his tone firms up into clear, disciplined callouts. Examples: \u0027Operator Adnachiel, reporting in. I\u0027ll do my best not to hold everyone back!\u0027 / \u0027A lot of people think everyone from Laterano is a natural with guns... Well, I\u0027m an exception. That\u0027s why I use a crossbow instead. Is it weird?\u0027",
-                       "infectionStatus":  "Infected — Stabilized",
-                       "weight":  "Unknown",
-                       "branch":  "Marksman",
-                       "hairColor":  "Blond",
-                       "eyeColor":  "Amber",
-                       "dislikes":  [
-                                        "Holding his teammates back",
-                                        "Arrogance",
-                                        "Being compared unfavorably to gun-wielding Sankta",
-                                        "Unnecessary conflict"
-                                    ],
-                       "backstory":  "Born in Laterano, Adnachiel contracted Oripathy and left his homeland before completing the traditional rites required to wield a patron firearm. Joining Rhodes Island, he was assigned to Op Team A4 under Melantha\u0027s leadership alongside Steward, Ansel, and Cardigan. Though initially insecure about relying on a mechanical crossbow, he earned his teammates\u0027 unwavering trust through diligence, marksmanship training, and calm battlefield support. He continues to study both Laterano history and modern tactical marksmanship while managing his Oripathy.",
-                       "operatorClass":  "Sniper",
-                       "species":  "Sankta"
-                   },
-    "relationships":  {
-                          "melantha":  {
-                                           "affinity":  60,
-                                           "standing":  "Squad Leader",
-                                           "note":  "Deeply respects Melantha\u0027s quiet courage and always watches her back in combat."
-                                       },
-                          "steward":  {
-                                          "affinity":  55,
-                                          "standing":  "Close Teammate",
-                                          "note":  "Relies on Steward\u0027s steady judgment and enjoys quiet study sessions together."
-                                      },
-                          "cardigan":  {
-                                           "affinity":  50,
-                                           "standing":  "Lively Teammate",
-                                           "note":  "Often amused and energized by Cardigan\u0027s boundless enthusiasm."
-                                       },
-                          "ansel":  {
-                                        "affinity":  50,
-                                        "standing":  "Trusted Medic",
-                                        "note":  "Grateful for Ansel\u0027s diligent care during Oripathy checkups and field missions."
-                                    },
-                          "exusiai":  {
-                                          "affinity":  30,
-                                          "standing":  "Admired Senior",
-                                          "note":  "Looks up to Exusiai\u0027s effortless Sankta marksmanship, even if he feels a bit intimidated."
-                                      }
-                      }
+  "spriteScale": 1,
+  "shortDescription": "A humble, conscientious Sankta Marksman from Laterano who wields a crossbow instead of a patron firearm and trains tirelessly alongside Op Team A4.",
+  "id": "adnachiel",
+  "preferredRestTime": {
+    "to": "06:00",
+    "from": "22:00"
+  },
+  "aliases": [
+    "แอดนาคีล",
+    "แอดนาเชล"
+  ],
+  "defaultMood": {
+    "energy": 80,
+    "mood": "earnest",
+    "trust": 10,
+    "note": "Adjusting his crossbow sights and reviewing squad drill notes."
+  },
+  "spriteLabels": {
+    "off": "No Clothes",
+    "default": "White and navy Op Team A4 jacket over casual shirt with precision crossbow",
+    "alternate": "Light field training tunic and scarf"
+  },
+  "spriteOffsetY": 0,
+  "name": "Adnachiel",
+  "routine": [
+    {
+      "from": "07:30",
+      "base": "default",
+      "to": "08:30",
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "activityId": "eating",
+      "locationId": "canteen"
+    },
+    {
+      "from": "09:00",
+      "base": "default",
+      "to": "12:00",
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "activityId": "practicing",
+      "locationId": "training_room"
+    },
+    {
+      "from": "14:00",
+      "base": "default",
+      "to": "16:00",
+      "days": [
+        "Mon",
+        "Thu"
+      ],
+      "activityId": "working",
+      "locationId": "medical_center"
+    },
+    {
+      "from": "14:00",
+      "base": "default",
+      "to": "17:30",
+      "days": [
+        "Tue",
+        "Wed",
+        "Fri"
+      ],
+      "activityId": "working",
+      "locationId": "meeting_lounge"
+    },
+    {
+      "from": "09:30",
+      "base": "default",
+      "to": "12:30",
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "activityId": "working",
+      "locationId": "engineering"
+    },
+    {
+      "from": "14:00",
+      "base": "default",
+      "to": "17:30",
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "activityId": "relaxing",
+      "locationId": "greenhouse"
+    },
+    {
+      "days": [
+        "Mon",
+        "Wed"
+      ],
+      "from": "18:30",
+      "to": "21:00",
+      "locationId": "lounge",
+      "base": "default",
+      "activityId": "reading"
+    },
+    {
+      "days": [
+        "Tue",
+        "Fri"
+      ],
+      "from": "18:30",
+      "to": "21:00",
+      "locationId": "main_corridor",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Thu"
+      ],
+      "from": "18:30",
+      "to": "21:00",
+      "locationId": "dorm_corridor",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat"
+      ],
+      "from": "18:30",
+      "to": "21:00",
+      "locationId": "living_room",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Sun"
+      ],
+      "from": "18:30",
+      "to": "21:00",
+      "locationId": "lounge",
+      "base": "default",
+      "activityId": "relaxing"
+    }
+  ],
+  "attributes": {
+    "combatExperience": "Half a year",
+    "age": "Late teens",
+    "placeOfBirth": "Laterano",
+    "likes": [
+      "Crossbow maintenance",
+      "Quiet study",
+      "Teamwork with Op Team A4",
+      "Sweet pastries",
+      "Learning new tactics"
+    ],
+    "race": "Sankta",
+    "height": "171 cm",
+    "hairStyle": "Short tousled blond hair beneath a glowing Sankta halo",
+    "faction": "Rhodes Island",
+    "gender": "Male",
+    "personality": "Polite, earnest, and slightly self-conscious, Adnachiel lacks the flashy bravado often associated with Laterano's Sankta. He enters rooms respectfully, greets everyone warmly, and listens intently when veterans speak. Because he has not yet earned a firearm license and fights with a crossbow, he harbors a quiet inferiority complex that drives him to practice twice as hard as his peers. Under pressure, however, his gentle demeanor gives way to steady, reliable focus; he never panics when his squad needs covering fire. Praise makes him flush and stammer modestly, and he shows care by quietly checking on Ansel, Cardigan, Steward, and Melantha.",
+    "speechStyle": "Soft-spoken, courteous, and deferential, often ending sentences with earnest reassurance or self-deprecating questions. In combat, his tone firms up into clear, disciplined callouts. Examples: 'Operator Adnachiel, reporting in. I'll do my best not to hold everyone back!' / 'A lot of people think everyone from Laterano is a natural with guns... Well, I'm an exception. That's why I use a crossbow instead. Is it weird?'",
+    "infectionStatus": "Infected — Stabilized",
+    "weight": "Unknown",
+    "branch": "Marksman",
+    "hairColor": "Blond",
+    "eyeColor": "Amber",
+    "dislikes": [
+      "Holding his teammates back",
+      "Arrogance",
+      "Being compared unfavorably to gun-wielding Sankta",
+      "Unnecessary conflict"
+    ],
+    "backstory": "Born in Laterano, Adnachiel contracted Oripathy and left his homeland before completing the traditional rites required to wield a patron firearm. Joining Rhodes Island, he was assigned to Op Team A4 under Melantha's leadership alongside Steward, Ansel, and Cardigan. Though initially insecure about relying on a mechanical crossbow, he earned his teammates' unwavering trust through diligence, marksmanship training, and calm battlefield support. He continues to study both Laterano history and modern tactical marksmanship while managing his Oripathy.",
+    "operatorClass": "Sniper",
+    "species": "Sankta"
+  },
+  "relationships": {
+    "melantha": {
+      "affinity": 60,
+      "standing": "Squad Leader",
+      "note": "Deeply respects Melantha's quiet courage and always watches her back in combat."
+    },
+    "steward": {
+      "affinity": 55,
+      "standing": "Close Teammate",
+      "note": "Relies on Steward's steady judgment and enjoys quiet study sessions together."
+    },
+    "cardigan": {
+      "affinity": 50,
+      "standing": "Lively Teammate",
+      "note": "Often amused and energized by Cardigan's boundless enthusiasm."
+    },
+    "ansel": {
+      "affinity": 50,
+      "standing": "Trusted Medic",
+      "note": "Grateful for Ansel's diligent care during Oripathy checkups and field missions."
+    },
+    "exusiai": {
+      "affinity": 30,
+      "standing": "Admired Senior",
+      "note": "Looks up to Exusiai's effortless Sankta marksmanship, even if he feels a bit intimidated."
+    }
+  }
 }

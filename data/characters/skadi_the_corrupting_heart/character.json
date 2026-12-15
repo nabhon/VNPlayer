@@ -109,34 +109,6 @@
     },
     {
       "days": [
-        "Mon",
-        "Tue",
-        "Wed",
-        "Thu",
-        "Fri"
-      ],
-      "from": "17:00",
-      "to": "20:00",
-      "locationId": "doctor_office",
-      "base": "default",
-      "activityId": "watching"
-    },
-    {
-      "days": [
-        "Mon",
-        "Tue",
-        "Wed",
-        "Thu",
-        "Fri"
-      ],
-      "from": "20:30",
-      "to": "23:30",
-      "locationId": "upper_deck",
-      "base": "default",
-      "activityId": "relaxing"
-    },
-    {
-      "days": [
         "Sat",
         "Sun"
       ],
@@ -148,14 +120,78 @@
     },
     {
       "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "17:00",
+      "to": "19:45",
+      "locationId": "doctor_office",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Mon",
+        "Wed"
+      ],
+      "from": "20:30",
+      "to": "23:30",
+      "locationId": "upper_deck",
+      "base": "default",
+      "activityId": "watching"
+    },
+    {
+      "days": [
+        "Tue",
+        "Fri"
+      ],
+      "from": "20:30",
+      "to": "23:30",
+      "locationId": "lower_deck",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Thu"
+      ],
+      "from": "20:30",
+      "to": "23:30",
+      "locationId": "upper_deck",
+      "base": "default",
+      "activityId": "watching"
+    },
+    {
+      "days": [
         "Sat",
         "Sun"
       ],
       "from": "15:00",
-      "to": "22:00",
+      "to": "18:30",
       "locationId": "greenhouse",
       "base": "default",
       "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Sat"
+      ],
+      "from": "19:30",
+      "to": "22:30",
+      "locationId": "upper_deck",
+      "base": "default",
+      "activityId": "watching"
+    },
+    {
+      "days": [
+        "Sun"
+      ],
+      "from": "19:30",
+      "to": "22:30",
+      "locationId": "lower_deck",
+      "base": "default"
     }
   ]
 }

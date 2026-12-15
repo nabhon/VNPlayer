@@ -1,181 +1,226 @@
 {
-    "spriteScale":  1,
-    "shortDescription":  "An eccentric, rule-breaking Feline pharmacologist from Lungmen who treats dangerous medical experiments and friendly-fire combat stimulants as his favorite hobbies.",
-    "id":  "aak",
-    "preferredRestTime":  {
-                              "to":  "09:00",
-                              "from":  "01:00"
-                          },
-    "aliases":  [
-                    "อาค",
-                    "อาก"
-                ],
-    "defaultMood":  {
-                        "energy":  85,
-                        "mood":  "amused",
-                        "trust":  10,
-                        "note":  "Mixing a suspiciously bright vial and looking for a willing test subject."
-                    },
-    "spriteLabels":  {
-                         "off":  "No Clothes",
-                         "default":  "White medical lab coat over black street attire with crimson accents and injector pistol",
-                         "alternate":  "Casual Lungmen streetwear with dark jacket and medical pouches"
-                     },
-    "spriteOffsetY":  0,
-    "name":  "Aak",
-    "routine":  [
-                    {
-                        "from":  "09:30",
-                        "base":  "default",
-                        "to":  "12:30",
-                        "days":  [
-                                     "Mon",
-                                     "Tue",
-                                     "Wed",
-                                     "Thu",
-                                     "Fri"
-                                 ],
-                        "activityId":  "working",
-                        "locationId":  "medical_center"
-                    },
-                    {
-                        "from":  "12:30",
-                        "base":  "default",
-                        "to":  "13:30",
-                        "days":  [
-                                     "Mon",
-                                     "Tue",
-                                     "Wed",
-                                     "Thu",
-                                     "Fri"
-                                 ],
-                        "activityId":  "eating",
-                        "locationId":  "canteen"
-                    },
-                    {
-                        "from":  "14:00",
-                        "base":  "default",
-                        "to":  "18:00",
-                        "days":  [
-                                     "Mon",
-                                     "Wed",
-                                     "Fri"
-                                 ],
-                        "activityId":  "working",
-                        "locationId":  "engineering"
-                    },
-                    {
-                        "from":  "14:00",
-                        "base":  "default",
-                        "to":  "18:00",
-                        "days":  [
-                                     "Tue",
-                                     "Thu"
-                                 ],
-                        "activityId":  "practicing",
-                        "locationId":  "training_room"
-                    },
-                    {
-                        "from":  "20:00",
-                        "base":  "default",
-                        "to":  "23:30",
-                        "days":  [
-                                     "Mon",
-                                     "Tue",
-                                     "Wed",
-                                     "Thu",
-                                     "Fri"
-                                 ],
-                        "activityId":  "relaxing",
-                        "locationId":  "bar"
-                    },
-                    {
-                        "from":  "11:00",
-                        "base":  "default",
-                        "to":  "15:00",
-                        "days":  [
-                                     "Sat",
-                                     "Sun"
-                                 ],
-                        "activityId":  "watching",
-                        "locationId":  "lounge"
-                    },
-                    {
-                        "from":  "16:00",
-                        "base":  "default",
-                        "to":  "20:00",
-                        "days":  [
-                                     "Sat",
-                                     "Sun"
-                                 ],
-                        "activityId":  "relaxing",
-                        "locationId":  "main_corridor"
-                    },
-                    {
-                        "from":  "20:30",
-                        "base":  "default",
-                        "to":  "23:59",
-                        "days":  [
-                                     "Sat",
-                                     "Sun"
-                                 ],
-                        "activityId":  "relaxing",
-                        "locationId":  "bar"
-                    }
-                ],
-    "attributes":  {
-                       "combatExperience":  "None",
-                       "age":  "Late teens to early twenties",
-                       "placeOfBirth":  "Lungmen",
-                       "likes":  [
-                                     "Developing experimental drugs",
-                                     "Culture dishes and scalpels",
-                                     "Spicy Lungmen street food",
-                                     "Teasing overly serious doctors",
-                                     "Chaotic field tests"
-                                 ],
-                       "race":  "Feline",
-                       "height":  "161 cm",
-                       "hairStyle":  "Messy medium-short hair with feline ears",
-                       "faction":  "Lee\u0027s Detective Agency",
-                       "gender":  "Male",
-                       "personality":  "Chaotic, cynical, and unapologetically irreverent, Aak operates like a street-smart mad scientist who refuses to be called a healer. Entering a room with a crooked grin and hands stuffed in his lab coat, he immediately probes for weaknesses or reactions, treating strangers like potential test subjects and trusted allies like resilient guinea pigs. He thrives in high-pressure chaos, laughing off danger while firing potent, painful stimulants into comrades to push them past their limits. Praise or flattery earns a mocking scoff, while genuine care is disguised behind snide remarks and unsolicited \u0027checkups.\u0027 Only Lee and Hung can reliably rein in his worst impulses, though he respects anyone—like the Doctor or Warfarin—who understands that survival often demands ugly methods.",
-                       "speechStyle":  "Casual, rapid-fire Lungmen street slang laced with sarcastic humor and blunt medical jargon. He drops formalities completely, mocks overly polite phrasing, and gets sharper and more gleeful when combat heats up. Examples: \u0027Oh yeah, my dude, when you\u0027re callin\u0027 my name to get my attention, don\u0027t forget to stress the K at the end. Or else I might assume you\u0027re stammering or somethin\u0027.\u0027 / \u0027Don\u0027t call me a doctor, you got no reason to. I don\u0027t go \u0027round saving people\u0027s lives, y\u0027know, I just save people by teaching them the value of their lives.\u0027",
-                       "infectionStatus":  "Non-Infected",
-                       "weight":  "Unknown",
-                       "branch":  "Geek",
-                       "hairColor":  "Silver-white with dark tips",
-                       "eyeColor":  "Crimson-orange",
-                       "dislikes":  [
-                                        "Conventional medical ethics",
-                                        "Boring paperwork",
-                                        "People mispronouncing his name",
-                                        "Self-righteous lectures"
-                                    ],
-                       "backstory":  "Born and raised in the back alleys of Lungmen, Aak ran an unlicensed underground clinic where he honed brilliant—if deeply unethical—skills in pharmacology, surgery, and microbiology. Viewing life and death with detached pragmatism, he joined Lee\u0027s Detective Agency alongside Hung and Waai Fu, where his volatile genius was kept roughly in check by Lee\u0027s shrewd guidance. Upon arriving at Rhodes Island, Aak clashed immediately with the Medical Department\u0027s strict protocols while secretly impressing specialists with his unprecedented stimulant compounds. Armed with a modified injector pistol that buffs allies at the cost of searing pain, he remains fiercely loyal to Lee\u0027s crew in his own twisted way.",
-                       "operatorClass":  "Specialist",
-                       "species":  "Feline"
-                   },
-    "relationships":  {
-                          "waai_fu":  {
-                                          "affinity":  40,
-                                          "standing":  "Noisy Colleague",
-                                          "note":  "Finds her sense of justice exhausting, though he respects her martial prowess."
-                                      },
-                          "hung":  {
-                                       "affinity":  55,
-                                       "standing":  "Reliable Shield",
-                                       "note":  "His favorite target for combat stimulants because Hung is tough enough to take them."
-                                   },
-                          "lee":  {
-                                      "affinity":  65,
-                                      "standing":  "Shrewd Boss",
-                                      "note":  "The only person whose scolding Aak actually listens to without talking back too much."
-                                  },
-                          "warfarin":  {
-                                           "affinity":  35,
-                                           "standing":  "Kindred Spirit",
-                                           "note":  "Appreciates another medic who ignores stuffy rules for the sake of fascinating results."
-                                       }
-                      }
+  "spriteScale": 1,
+  "shortDescription": "An eccentric, rule-breaking Feline pharmacologist from Lungmen who treats dangerous medical experiments and friendly-fire combat stimulants as his favorite hobbies.",
+  "id": "aak",
+  "preferredRestTime": {
+    "to": "09:00",
+    "from": "01:00"
+  },
+  "aliases": [
+    "อาค",
+    "อาก"
+  ],
+  "defaultMood": {
+    "energy": 85,
+    "mood": "amused",
+    "trust": 10,
+    "note": "Mixing a suspiciously bright vial and looking for a willing test subject."
+  },
+  "spriteLabels": {
+    "off": "No Clothes",
+    "default": "White medical lab coat over black street attire with crimson accents and injector pistol",
+    "alternate": "Casual Lungmen streetwear with dark jacket and medical pouches"
+  },
+  "spriteOffsetY": 0,
+  "name": "Aak",
+  "routine": [
+    {
+      "from": "09:30",
+      "base": "default",
+      "to": "12:30",
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "activityId": "working",
+      "locationId": "medical_center"
+    },
+    {
+      "from": "12:30",
+      "base": "default",
+      "to": "13:30",
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "activityId": "eating",
+      "locationId": "canteen"
+    },
+    {
+      "from": "11:00",
+      "base": "default",
+      "to": "15:00",
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "activityId": "watching",
+      "locationId": "lounge"
+    },
+    {
+      "days": [
+        "Mon",
+        "Wed",
+        "Fri"
+      ],
+      "from": "14:00",
+      "to": "17:30",
+      "locationId": "engineering",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Tue",
+        "Thu"
+      ],
+      "from": "14:00",
+      "to": "17:30",
+      "locationId": "training_room",
+      "base": "default",
+      "activityId": "practicing"
+    },
+    {
+      "days": [
+        "Mon"
+      ],
+      "from": "19:30",
+      "to": "22:00",
+      "locationId": "lower_corridor",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Wed"
+      ],
+      "from": "19:30",
+      "to": "22:00",
+      "locationId": "engineering",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Tue",
+        "Fri"
+      ],
+      "from": "19:30",
+      "to": "22:00",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
+    },
+    {
+      "days": [
+        "Thu"
+      ],
+      "from": "19:30",
+      "to": "22:00",
+      "locationId": "lower_corridor",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "22:00",
+      "to": "23:45",
+      "locationId": "dorm_corridor",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat"
+      ],
+      "from": "16:00",
+      "to": "20:00",
+      "locationId": "main_corridor",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sun"
+      ],
+      "from": "16:00",
+      "to": "20:00",
+      "locationId": "lower_corridor",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat",
+        "Sun"
+      ],
+      "from": "20:30",
+      "to": "23:30",
+      "locationId": "engineering",
+      "base": "default",
+      "activityId": "working"
+    }
+  ],
+  "attributes": {
+    "combatExperience": "None",
+    "age": "Late teens to early twenties",
+    "placeOfBirth": "Lungmen",
+    "likes": [
+      "Developing experimental drugs",
+      "Culture dishes and scalpels",
+      "Spicy Lungmen street food",
+      "Teasing overly serious doctors",
+      "Chaotic field tests"
+    ],
+    "race": "Feline",
+    "height": "161 cm",
+    "hairStyle": "Messy medium-short hair with feline ears",
+    "faction": "Lee's Detective Agency",
+    "gender": "Male",
+    "personality": "Chaotic, cynical, and unapologetically irreverent, Aak operates like a street-smart mad scientist who refuses to be called a healer. Entering a room with a crooked grin and hands stuffed in his lab coat, he immediately probes for weaknesses or reactions, treating strangers like potential test subjects and trusted allies like resilient guinea pigs. He thrives in high-pressure chaos, laughing off danger while firing potent, painful stimulants into comrades to push them past their limits. Praise or flattery earns a mocking scoff, while genuine care is disguised behind snide remarks and unsolicited 'checkups.' Only Lee and Hung can reliably rein in his worst impulses, though he respects anyone—like the Doctor or Warfarin—who understands that survival often demands ugly methods.",
+    "speechStyle": "Casual, rapid-fire Lungmen street slang laced with sarcastic humor and blunt medical jargon. He drops formalities completely, mocks overly polite phrasing, and gets sharper and more gleeful when combat heats up. Examples: 'Oh yeah, my dude, when you're callin' my name to get my attention, don't forget to stress the K at the end. Or else I might assume you're stammering or somethin'.' / 'Don't call me a doctor, you got no reason to. I don't go 'round saving people's lives, y'know, I just save people by teaching them the value of their lives.'",
+    "infectionStatus": "Non-Infected",
+    "weight": "Unknown",
+    "branch": "Geek",
+    "hairColor": "Silver-white with dark tips",
+    "eyeColor": "Crimson-orange",
+    "dislikes": [
+      "Conventional medical ethics",
+      "Boring paperwork",
+      "People mispronouncing his name",
+      "Self-righteous lectures"
+    ],
+    "backstory": "Born and raised in the back alleys of Lungmen, Aak ran an unlicensed underground clinic where he honed brilliant—if deeply unethical—skills in pharmacology, surgery, and microbiology. Viewing life and death with detached pragmatism, he joined Lee's Detective Agency alongside Hung and Waai Fu, where his volatile genius was kept roughly in check by Lee's shrewd guidance. Upon arriving at Rhodes Island, Aak clashed immediately with the Medical Department's strict protocols while secretly impressing specialists with his unprecedented stimulant compounds. Armed with a modified injector pistol that buffs allies at the cost of searing pain, he remains fiercely loyal to Lee's crew in his own twisted way.",
+    "operatorClass": "Specialist",
+    "species": "Feline"
+  },
+  "relationships": {
+    "waai_fu": {
+      "affinity": 40,
+      "standing": "Noisy Colleague",
+      "note": "Finds her sense of justice exhausting, though he respects her martial prowess."
+    },
+    "hung": {
+      "affinity": 55,
+      "standing": "Reliable Shield",
+      "note": "His favorite target for combat stimulants because Hung is tough enough to take them."
+    },
+    "lee": {
+      "affinity": 65,
+      "standing": "Shrewd Boss",
+      "note": "The only person whose scolding Aak actually listens to without talking back too much."
+    },
+    "warfarin": {
+      "affinity": 35,
+      "standing": "Kindred Spirit",
+      "note": "Appreciates another medic who ignores stuffy rules for the sake of fascinating results."
+    }
+  }
 }

@@ -110,19 +110,6 @@
     },
     {
       "days": [
-        "Mon",
-        "Tue",
-        "Wed",
-        "Thu",
-        "Fri"
-      ],
-      "from": "17:00",
-      "to": "20:00",
-      "locationId": "greenhouse",
-      "base": "default"
-    },
-    {
-      "days": [
         "Sat",
         "Sun"
       ],
@@ -133,12 +120,84 @@
     },
     {
       "days": [
+        "Mon",
+        "Wed"
+      ],
+      "from": "17:00",
+      "to": "19:30",
+      "locationId": "bridge",
+      "base": "default",
+      "activityId": "watching"
+    },
+    {
+      "days": [
+        "Tue",
+        "Fri"
+      ],
+      "from": "17:00",
+      "to": "19:30",
+      "locationId": "greenhouse",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Thu"
+      ],
+      "from": "17:00",
+      "to": "19:30",
+      "locationId": "command_corridor",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Wed"
+      ],
+      "from": "20:30",
+      "to": "23:00",
+      "locationId": "bridge",
+      "base": "default",
+      "activityId": "watching"
+    },
+    {
+      "days": [
+        "Tue",
+        "Fri"
+      ],
+      "from": "20:30",
+      "to": "23:00",
+      "locationId": "command_corridor",
+      "base": "default"
+    },
+    {
+      "days": [
         "Sat",
         "Sun"
       ],
       "from": "15:00",
-      "to": "19:00",
+      "to": "18:00",
       "locationId": "living_room",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Sat"
+      ],
+      "from": "19:30",
+      "to": "22:30",
+      "locationId": "bridge",
+      "base": "default",
+      "activityId": "watching"
+    },
+    {
+      "days": [
+        "Sun"
+      ],
+      "from": "19:30",
+      "to": "22:30",
+      "locationId": "command_corridor",
       "base": "default"
     }
   ],

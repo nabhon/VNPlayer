@@ -102,34 +102,6 @@
     },
     {
       "days": [
-        "Mon",
-        "Tue",
-        "Wed",
-        "Thu",
-        "Fri"
-      ],
-      "from": "14:00",
-      "to": "18:00",
-      "locationId": "greenhouse",
-      "base": "default",
-      "activityId": "relaxing"
-    },
-    {
-      "days": [
-        "Mon",
-        "Tue",
-        "Wed",
-        "Thu",
-        "Fri"
-      ],
-      "from": "19:30",
-      "to": "23:30",
-      "locationId": "upper_deck",
-      "base": "default",
-      "activityId": "watching"
-    },
-    {
-      "days": [
         "Sat",
         "Sun"
       ],
@@ -141,12 +113,47 @@
     },
     {
       "days": [
-        "Sat",
-        "Sun"
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
       ],
-      "from": "15:00",
-      "to": "19:00",
+      "from": "14:00",
+      "to": "17:30",
       "locationId": "greenhouse",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Mon",
+        "Wed"
+      ],
+      "from": "19:30",
+      "to": "23:30",
+      "locationId": "upper_deck",
+      "base": "default",
+      "activityId": "watching"
+    },
+    {
+      "days": [
+        "Tue",
+        "Fri"
+      ],
+      "from": "19:30",
+      "to": "23:30",
+      "locationId": "meeting_lounge",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Thu"
+      ],
+      "from": "19:30",
+      "to": "23:30",
+      "locationId": "lounge",
       "base": "default",
       "activityId": "relaxing"
     },
@@ -155,9 +162,29 @@
         "Sat",
         "Sun"
       ],
+      "from": "15:00",
+      "to": "18:00",
+      "locationId": "greenhouse",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Sat"
+      ],
       "from": "20:00",
       "to": "23:30",
       "locationId": "upper_deck",
+      "base": "default",
+      "activityId": "watching"
+    },
+    {
+      "days": [
+        "Sun"
+      ],
+      "from": "20:00",
+      "to": "23:30",
+      "locationId": "meeting_lounge",
       "base": "default",
       "activityId": "relaxing"
     }

@@ -133,20 +133,6 @@
     },
     {
       "days": [
-        "Mon",
-        "Tue",
-        "Wed",
-        "Thu",
-        "Fri"
-      ],
-      "from": "17:30",
-      "to": "20:30",
-      "locationId": "bar",
-      "base": "default",
-      "activityId": "relaxing"
-    },
-    {
-      "days": [
         "Sat",
         "Sun"
       ],
@@ -169,14 +155,66 @@
     },
     {
       "days": [
+        "Mon",
+        "Wed"
+      ],
+      "from": "17:30",
+      "to": "20:30",
+      "locationId": "lounge",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Tue"
+      ],
+      "from": "17:30",
+      "to": "20:30",
+      "locationId": "bar",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Thu",
+        "Fri"
+      ],
+      "from": "17:30",
+      "to": "20:30",
+      "locationId": "meeting_lounge",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
         "Sat",
         "Sun"
       ],
       "from": "15:00",
-      "to": "19:30",
+      "to": "18:00",
       "locationId": "living_room",
       "base": "default",
       "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Sat"
+      ],
+      "from": "18:30",
+      "to": "21:00",
+      "locationId": "lounge",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Sun"
+      ],
+      "from": "18:30",
+      "to": "21:00",
+      "locationId": "canteen",
+      "base": "default",
+      "activityId": "eating"
     }
   ]
 }

@@ -45,9 +45,9 @@
     "alternate": "Classic Guardian Defender plate armor with warhammer and tower shield",
     "off": "No Clothes"
   },
-  "spriteScale": 1.2,
+  "spriteScale": 1.4,
   "spriteOffsetX": -11,
-  "spriteOffsetY": 0,
+  "spriteOffsetY": 9,
   "relationships": {
     "blemishine": {
       "standing": "Protective Older Sister",
@@ -144,40 +144,6 @@
     },
     {
       "days": [
-        "Mon",
-        "Wed",
-        "Fri"
-      ],
-      "from": "16:30",
-      "to": "18:30",
-      "locationId": "medical_center",
-      "base": "default"
-    },
-    {
-      "days": [
-        "Tue",
-        "Thu"
-      ],
-      "from": "16:30",
-      "to": "18:30",
-      "locationId": "doctor_office",
-      "base": "default"
-    },
-    {
-      "days": [
-        "Mon",
-        "Tue",
-        "Wed",
-        "Thu",
-        "Fri"
-      ],
-      "from": "19:00",
-      "to": "22:00",
-      "locationId": "living_room",
-      "base": "default"
-    },
-    {
-      "days": [
         "Sat",
         "Sun"
       ],
@@ -198,12 +164,82 @@
     },
     {
       "days": [
-        "Sat",
+        "Mon",
+        "Wed",
+        "Fri"
+      ],
+      "from": "16:30",
+      "to": "18:30",
+      "locationId": "medical_center",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Tue",
+        "Thu"
+      ],
+      "from": "16:30",
+      "to": "18:30",
+      "locationId": "doctor_office",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Mon"
+      ],
+      "from": "19:00",
+      "to": "21:45",
+      "locationId": "meeting_lounge",
+      "base": "default",
+      "activityId": "working"
+    },
+    {
+      "days": [
+        "Wed"
+      ],
+      "from": "19:00",
+      "to": "21:45",
+      "locationId": "dorm_corridor",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Tue",
+        "Fri"
+      ],
+      "from": "19:00",
+      "to": "21:45",
+      "locationId": "lounge",
+      "base": "default",
+      "activityId": "reading"
+    },
+    {
+      "days": [
+        "Thu"
+      ],
+      "from": "19:00",
+      "to": "21:45",
+      "locationId": "command_corridor",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat"
+      ],
+      "from": "17:30",
+      "to": "21:30",
+      "locationId": "command_corridor",
+      "base": "default"
+    },
+    {
+      "days": [
         "Sun"
       ],
       "from": "17:30",
-      "to": "22:00",
-      "locationId": "greenhouse",
+      "to": "21:30",
+      "locationId": "dorm_corridor",
       "base": "default"
     }
   ],

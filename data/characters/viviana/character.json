@@ -2,7 +2,11 @@
   "id": "viviana",
   "name": "Viviana",
   "shortDescription": "Viviana Droste, the graceful Elafia poet and former Kazimierz 'Candle Knight' who illuminates quiet shadows with candelabrum light Arts and unwavering honor.",
-  "aliases": ["วิเวียนนา", "Candle Knight", "Viviana Droste"],
+  "aliases": [
+    "วิเวียนนา",
+    "Candle Knight",
+    "Viviana Droste"
+  ],
   "attributes": {
     "gender": "Female",
     "race": "Elafia",
@@ -19,8 +23,19 @@
     "eyeColor": "Emerald Green",
     "hairColor": "Copper Blonde",
     "hairStyle": "Long wavy copper-blonde hair framing crowned Elafia antlers",
-    "likes": ["Writing and reading poetry", "Warm candlelight", "Quiet gardens and tea", "Honest chivalry", "Supporting rural education"],
-    "dislikes": ["Commercialized cruelty of the Kazimierz Major", "Political hypocrisy", "Loud, superficial banquets", "Being treated as a mere celebrity"],
+    "likes": [
+      "Writing and reading poetry",
+      "Warm candlelight",
+      "Quiet gardens and tea",
+      "Honest chivalry",
+      "Supporting rural education"
+    ],
+    "dislikes": [
+      "Commercialized cruelty of the Kazimierz Major",
+      "Political hypocrisy",
+      "Loud, superficial banquets",
+      "Being treated as a mere celebrity"
+    ],
     "personality": "Poetic, gentle, and quietly melancholic, Viviana carries the refined grace of a Leithanian noblewoman paired with the steely resolve of a seasoned knight. She prefers solitude, books, and thoughtful conversation over grand social gatherings. Though she once wore the gilded fame of the 'Candle Knight' in Kazimierz, she felt deeply disillusioned by its commercialized brutality until Margaret Nearl's blazing idealism inspired her to reclaim her own path. Beneath her soft-spoken exterior, she is deeply compassionate—quietly donating much of her earnings to rural schools in Leithanien—and holds firm to her moral convictions when friends are threatened.",
     "speechStyle": "Graceful, literary, and unhurried, with a gentle warmth and poetic phrasing that turns sharp and resolute in battle. Example lines: \"Hello, Doctor. I came here after hearing the story from Margaret... Please call me Viviana from now on, Doctor.\" / \"A candle's flame may be small, yet it is enough to push back the night for those nearby.\"",
     "backstory": "Born Viviana Droste as the illegitimate daughter of a Leithanian noble from the House of Hochberg, she spent much of her childhood hidden away in a tower to avoid political scandal. Seeking her own fate in Kazimierz, she rose to stardom as the 'Candle Knight,' wielding light-based Originium Arts through a candelabrum and fencing blade. During the Near Light crisis, her rivalry with Margaret Nearl blossomed into deep mutual respect. After the events of Zwillingsturme im Herbst in Leithanien and collaborating with the Nearl family, she registered with Rhodes Island on Margaret's recommendation as an Arts Fighter Guard."
@@ -61,7 +76,11 @@
   },
   "routine": [
     {
-      "days": ["Mon", "Wed", "Fri"],
+      "days": [
+        "Mon",
+        "Wed",
+        "Fri"
+      ],
       "from": "09:00",
       "to": "12:00",
       "locationId": "training_room",
@@ -69,7 +88,10 @@
       "base": "default"
     },
     {
-      "days": ["Tue", "Thu"],
+      "days": [
+        "Tue",
+        "Thu"
+      ],
       "from": "09:00",
       "to": "12:00",
       "locationId": "greenhouse",
@@ -77,7 +99,13 @@
       "base": "default"
     },
     {
-      "days": ["Mon", "Tue", "Wed", "Thu", "Fri"],
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
       "from": "12:30",
       "to": "14:00",
       "locationId": "canteen",
@@ -85,31 +113,10 @@
       "base": "default"
     },
     {
-      "days": ["Mon", "Wed", "Fri"],
-      "from": "15:00",
-      "to": "18:00",
-      "locationId": "living_room",
-      "activityId": "reading",
-      "base": "default"
-    },
-    {
-      "days": ["Tue", "Thu"],
-      "from": "15:00",
-      "to": "18:00",
-      "locationId": "lounge",
-      "activityId": "relaxing",
-      "base": "default"
-    },
-    {
-      "days": ["Mon", "Tue", "Wed", "Thu", "Fri"],
-      "from": "20:00",
-      "to": "22:00",
-      "locationId": "upper_deck",
-      "activityId": "watching",
-      "base": "default"
-    },
-    {
-      "days": ["Sat", "Sun"],
+      "days": [
+        "Sat",
+        "Sun"
+      ],
       "from": "10:00",
       "to": "13:30",
       "locationId": "greenhouse",
@@ -117,12 +124,79 @@
       "base": "default"
     },
     {
-      "days": ["Sat", "Sun"],
+      "days": [
+        "Mon",
+        "Wed",
+        "Fri"
+      ],
+      "from": "15:00",
+      "to": "17:30",
+      "locationId": "living_room",
+      "base": "default",
+      "activityId": "reading"
+    },
+    {
+      "days": [
+        "Tue",
+        "Thu"
+      ],
+      "from": "15:00",
+      "to": "17:30",
+      "locationId": "lounge",
+      "base": "default",
+      "activityId": "reading"
+    },
+    {
+      "days": [
+        "Mon",
+        "Wed"
+      ],
+      "from": "20:00",
+      "to": "22:00",
+      "locationId": "lounge",
+      "base": "default",
+      "activityId": "reading"
+    },
+    {
+      "days": [
+        "Tue",
+        "Fri"
+      ],
+      "from": "20:00",
+      "to": "22:00",
+      "locationId": "upper_deck",
+      "base": "default",
+      "activityId": "watching"
+    },
+    {
+      "days": [
+        "Thu"
+      ],
+      "from": "20:00",
+      "to": "22:00",
+      "locationId": "living_room",
+      "base": "default",
+      "activityId": "reading"
+    },
+    {
+      "days": [
+        "Sat"
+      ],
+      "from": "15:30",
+      "to": "19:30",
+      "locationId": "lounge",
+      "base": "default",
+      "activityId": "reading"
+    },
+    {
+      "days": [
+        "Sun"
+      ],
       "from": "15:30",
       "to": "19:30",
       "locationId": "living_room",
-      "activityId": "reading",
-      "base": "default"
+      "base": "default",
+      "activityId": "reading"
     }
   ]
 }

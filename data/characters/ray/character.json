@@ -122,29 +122,6 @@
     },
     {
       "days": [
-        "Tue",
-        "Thu"
-      ],
-      "from": "17:30",
-      "to": "19:00",
-      "locationId": "medical_center",
-      "base": "default",
-      "activityId": "working"
-    },
-    {
-      "days": [
-        "Mon",
-        "Wed",
-        "Fri"
-      ],
-      "from": "19:00",
-      "to": "21:30",
-      "locationId": "upper_deck",
-      "base": "default",
-      "activityId": "relaxing"
-    },
-    {
-      "days": [
         "Sat",
         "Sun"
       ],
@@ -156,14 +133,63 @@
     },
     {
       "days": [
-        "Sat",
-        "Sun"
+        "Tue",
+        "Thu"
+      ],
+      "from": "17:30",
+      "to": "19:00",
+      "locationId": "medical_center",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Mon",
+        "Wed"
+      ],
+      "from": "19:00",
+      "to": "21:30",
+      "locationId": "lower_deck",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Fri"
+      ],
+      "from": "19:00",
+      "to": "21:30",
+      "locationId": "upper_deck",
+      "base": "default",
+      "activityId": "watching"
+    },
+    {
+      "days": [
+        "Tue",
+        "Thu"
+      ],
+      "from": "19:30",
+      "to": "21:30",
+      "locationId": "upper_deck",
+      "base": "default",
+      "activityId": "watching"
+    },
+    {
+      "days": [
+        "Sat"
       ],
       "from": "13:00",
       "to": "18:00",
       "locationId": "upper_deck",
       "base": "default",
       "activityId": "watching"
+    },
+    {
+      "days": [
+        "Sun"
+      ],
+      "from": "13:00",
+      "to": "18:00",
+      "locationId": "lower_deck",
+      "base": "default"
     }
   ]
 }

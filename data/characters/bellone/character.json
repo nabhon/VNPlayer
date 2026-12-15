@@ -126,34 +126,6 @@
     },
     {
       "days": [
-        "Mon",
-        "Tue",
-        "Wed",
-        "Thu",
-        "Fri"
-      ],
-      "from": "16:30",
-      "to": "19:00",
-      "locationId": "training_room",
-      "base": "default",
-      "activityId": "practicing"
-    },
-    {
-      "days": [
-        "Mon",
-        "Tue",
-        "Wed",
-        "Thu",
-        "Fri"
-      ],
-      "from": "20:00",
-      "to": "23:00",
-      "locationId": "bar",
-      "base": "default",
-      "activityId": "relaxing"
-    },
-    {
-      "days": [
         "Sat",
         "Sun"
       ],
@@ -176,25 +148,87 @@
     },
     {
       "days": [
-        "Sat",
-        "Sun"
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
       ],
-      "from": "15:00",
+      "from": "16:30",
       "to": "18:30",
-      "locationId": "upper_deck",
+      "locationId": "training_room",
       "base": "default",
-      "activityId": "watching"
+      "activityId": "practicing"
+    },
+    {
+      "days": [
+        "Mon",
+        "Wed"
+      ],
+      "from": "20:00",
+      "to": "22:30",
+      "locationId": "meeting_lounge",
+      "base": "default",
+      "activityId": "reading"
+    },
+    {
+      "days": [
+        "Tue"
+      ],
+      "from": "20:00",
+      "to": "22:30",
+      "locationId": "lounge",
+      "base": "default",
+      "activityId": "reading"
+    },
+    {
+      "days": [
+        "Thu"
+      ],
+      "from": "20:00",
+      "to": "22:30",
+      "locationId": "bar",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Fri"
+      ],
+      "from": "20:00",
+      "to": "22:30",
+      "locationId": "command_corridor",
+      "base": "default"
     },
     {
       "days": [
         "Sat",
         "Sun"
       ],
-      "from": "19:30",
-      "to": "23:00",
-      "locationId": "bar",
+      "from": "15:00",
+      "to": "17:30",
+      "locationId": "upper_deck",
       "base": "default",
-      "activityId": "relaxing"
+      "activityId": "watching"
+    },
+    {
+      "days": [
+        "Sat"
+      ],
+      "from": "19:30",
+      "to": "22:30",
+      "locationId": "command_corridor",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sun"
+      ],
+      "from": "19:30",
+      "to": "22:30",
+      "locationId": "meeting_lounge",
+      "base": "default",
+      "activityId": "reading"
     }
   ]
 }

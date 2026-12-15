@@ -122,20 +122,6 @@
     },
     {
       "days": [
-        "Mon",
-        "Tue",
-        "Wed",
-        "Thu",
-        "Fri"
-      ],
-      "from": "16:30",
-      "to": "20:00",
-      "locationId": "living_room",
-      "base": "default",
-      "activityId": "reading"
-    },
-    {
-      "days": [
         "Sat",
         "Sun"
       ],
@@ -158,14 +144,64 @@
     },
     {
       "days": [
-        "Sat",
-        "Sun"
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "from": "16:30",
+      "to": "18:30",
+      "locationId": "living_room",
+      "base": "default",
+      "activityId": "relaxing"
+    },
+    {
+      "days": [
+        "Mon",
+        "Wed"
+      ],
+      "from": "18:45",
+      "to": "21:00",
+      "locationId": "dorm_corridor",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Tue",
+        "Fri"
+      ],
+      "from": "18:45",
+      "to": "21:00",
+      "locationId": "lower_corridor",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Thu"
+      ],
+      "from": "18:45",
+      "to": "21:00",
+      "locationId": "dorm_corridor",
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sat"
       ],
       "from": "15:30",
       "to": "20:00",
       "locationId": "dorm_corridor",
-      "base": "default",
-      "activityId": "watching"
+      "base": "default"
+    },
+    {
+      "days": [
+        "Sun"
+      ],
+      "from": "15:30",
+      "to": "20:00",
+      "locationId": "lower_corridor",
+      "base": "default"
     }
   ]
 }
