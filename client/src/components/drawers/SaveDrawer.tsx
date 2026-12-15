@@ -27,6 +27,7 @@ export function SaveDrawer({
 }: SaveDrawerProps) {
   const [saves, setSaves] = useState<SaveSlotSummary[]>([]);
   const [activeSaveId, setActiveSaveId] = useState("");
+  const [checkpointName, setCheckpointName] = useState("");
   const [newName, setNewName] = useState("");
   const [playerName, setPlayerName] = useState("Player");
   const [startLocId, setStartLocId] = useState("");
@@ -50,6 +51,38 @@ export function SaveDrawer({
   }, [open, locations]);
 
   if (!open) return null;
+
+  async function handleCreateCheckpoint(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setNotice(null);
+    try {
+      const res = await fetch("/api/saves/checkpoint", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: checkpointName.trim() || undefined,
+        }),
+      });
+      if (!res.ok) throw new Error("Failed to save checkpoint");
+      const data = (await res.json()) as {
+        save: SaveSlotSummary;
+        activeSaveId: string;
+      };
+      setSaves((prev) => [data.save, ...prev]);
+      setActiveSaveId(data.activeSaveId);
+      setCheckpointName("");
+      setNotice(
+        `Saved checkpoint "${data.save.name}". You are still on your current slot—load it anytime to return here.`
+      );
+    } catch (err) {
+      setNotice(
+        err instanceof Error ? err.message : "Failed to save checkpoint"
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault();
@@ -157,6 +190,37 @@ export function SaveDrawer({
               {notice}
             </div>
           )}
+
+          {/* Save Current State as Checkpoint */}
+          <form
+            onSubmit={handleCreateCheckpoint}
+            className="rounded-xl border border-cyan-500/35 bg-cyan-950/20 p-4 space-y-2.5"
+          >
+            <div>
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-cyan-300">
+                Save Checkpoint
+              </h3>
+              <p className="mt-0.5 text-[11px] text-slate-400">
+                Snapshot your current state (time, chats, trust, memories, relationships) into a separate slot so you can return to it later.
+              </p>
+            </div>
+            <div className="flex gap-2 text-xs">
+              <input
+                type="text"
+                value={checkpointName}
+                onChange={(e) => setCheckpointName(e.target.value)}
+                placeholder="Checkpoint name (optional)"
+                className="flex-1 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-white placeholder:text-slate-500"
+              />
+              <button
+                disabled={busy}
+                type="submit"
+                className="shrink-0 rounded-lg bg-cyan-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-cyan-500 disabled:opacity-50 cursor-pointer"
+              >
+                Save Checkpoint
+              </button>
+            </div>
+          </form>
 
           {/* Create New Save */}
           <form

@@ -40,6 +40,30 @@ export function createSaveRoutes(
     }
   });
 
+  saves.post("/checkpoint", async (c) => {
+    const body = (await c.req.json().catch(() => null)) as {
+      name?: string;
+    } | null;
+    try {
+      const save = worldState.createCheckpoint(body?.name);
+      return c.json(
+        {
+          save,
+          activeSaveId: worldState.getActiveSaveId(),
+        },
+        201
+      );
+    } catch (err) {
+      return c.json(
+        {
+          error:
+            err instanceof Error ? err.message : "Failed to create checkpoint",
+        },
+        400
+      );
+    }
+  });
+
   saves.post("/:id/load", async (c) => {
     const id = c.req.param("id");
     const data = await loadAllGameData(dataRoot);

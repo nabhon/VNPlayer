@@ -516,6 +516,26 @@ export class WorldStateManager {
     return { save, scene: this.getScene(characters, locations) };
   }
 
+  createCheckpoint(name?: string): SaveSlotSummary {
+    if (!this.repo) {
+      throw new Error("SQLite repository is not configured");
+    }
+    this.repo.updateSaveWorld(
+      this.activeSaveId,
+      this.currentLocationId,
+      this.clock.day,
+      this.clock.weekdayIndex,
+      this.clock.minuteOfDay
+    );
+    const id = `checkpoint_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    const defaultName = `Checkpoint — Day ${this.clock.day} (${this.clock.weekday} ${this.clock.formattedTime})`;
+    return this.repo.cloneSave(
+      this.activeSaveId,
+      id,
+      name?.trim() || defaultName
+    );
+  }
+
   loadSave(
     saveId: string,
     characters: readonly LoadedCharacter[],

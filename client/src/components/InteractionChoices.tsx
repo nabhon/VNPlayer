@@ -28,6 +28,33 @@ interface Props {
 const action = "cursor-pointer border border-neutral-400/50 bg-neutral-800/85 px-3 py-2 text-xs uppercase tracking-wide text-neutral-100 hover:border-neutral-200 hover:bg-neutral-700/90 focus-visible:outline-neutral-300";
 const row = "ak-choice-bar cursor-pointer px-3 py-3 text-sm sm:text-base text-neutral-100 hover:text-white focus-visible:outline-neutral-300";
 
+function renderChoiceLine(line: string) {
+  const parts: Array<{ text: string; action: boolean }> = [];
+  const re = /\*\*([^*\n]+)\*\*|\*([^*\n]+)\*/g;
+  let last = 0;
+  let match: RegExpExecArray | null;
+  while ((match = re.exec(line)) !== null) {
+    if (match.index > last) {
+      parts.push({ text: line.slice(last, match.index), action: false });
+    }
+    parts.push({ text: (match[1] ?? match[2] ?? "").trim(), action: true });
+    last = re.lastIndex;
+  }
+  if (last < line.length) {
+    parts.push({ text: line.slice(last), action: false });
+  }
+  if (parts.length === 0) return line;
+  return parts.map((part, idx) =>
+    part.action ? (
+      <span key={idx} className="italic text-neutral-400 text-xs sm:text-sm">
+        {part.text}
+      </span>
+    ) : (
+      <span key={idx}>{part.text}</span>
+    )
+  );
+}
+
 // VNStage remounts this control when the conversation context changes.
 export function InteractionChoices({ disabled, language, characterId, participantIds, targetSpeakerId,
   targetName, isRemoteCall, onSend }: Props) {
@@ -121,7 +148,7 @@ export function InteractionChoices({ disabled, language, characterId, participan
           <p className="ak-choice-bar p-4 text-center text-neutral-200" role="status">{thai ? "กำลังเตรียมตัวเลือก…" : "Preparing options…"}</p>
         ) : options.map((line) => (
           <button key={line} type="button" className={row} onClick={() => submit(line)}>
-            {line}
+            {renderChoiceLine(line)}
           </button>
         ))}
         <div className="flex flex-wrap justify-center gap-2">

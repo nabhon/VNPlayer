@@ -197,8 +197,279 @@ export class DatabaseRepository {
 
   deleteSave(id: string): boolean {
     this.db.query("DELETE FROM memory_fts WHERE save_id = ?").run(id);
+    this.db
+      .query("DELETE FROM app_settings WHERE key IN (?, ?)")
+      .run(`companion_override:${id}`, `active_scenario:${id}`);
     const res = this.db.query("DELETE FROM saves WHERE id = ?").run(id);
     return res.changes > 0;
+  }
+
+  cloneSave(sourceSaveId: string, newId: string, newName: string): SaveSlotSummary {
+    const source = this.db
+      .query<SaveRow, [string]>("SELECT * FROM saves WHERE id = ?")
+      .get(sourceSaveId);
+    if (!source) {
+      throw new Error(`Save "${sourceSaveId}" not found`);
+    }
+
+    const tx = this.db.transaction(() => {
+      this.db
+        .query(
+          `INSERT INTO saves (
+            id, name, player_name, current_location_id, day, weekday_index, minute_of_day, active_preset_id
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+        )
+        .run(
+          newId,
+          newName,
+          source.player_name,
+          source.current_location_id,
+          source.day,
+          source.weekday_index,
+          source.minute_of_day,
+          source.active_preset_id
+        );
+
+      this.db
+        .query(
+          `INSERT INTO character_states (
+            save_id, character_id, mood, energy, trust, status_note, current_base, current_face,
+            last_interacted_day, last_interacted_minute, resting_location_id, updated_at
+          )
+          SELECT ?, character_id, mood, energy, trust, status_note, current_base, current_face,
+            last_interacted_day, last_interacted_minute, resting_location_id, updated_at
+          FROM character_states WHERE save_id = ?`
+        )
+        .run(newId, sourceSaveId);
+
+      // Clone chat_messages and remap autoincrement IDs for foreign/logical references
+      const msgIdMap = new Map<number, number>();
+      const sourceMsgs = this.db
+        .query<ChatRow, [string]>(
+          "SELECT * FROM chat_messages WHERE save_id = ? ORDER BY id ASC"
+        )
+        .all(sourceSaveId);
+      const insertMsg = this.db.query(
+        `INSERT INTO chat_messages (
+          save_id, character_id, group_key, speaker_character_id, role, raw_text, beats_json,
+          location_id, day, minute_of_day, created_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      );
+      for (const m of sourceMsgs) {
+        const res = insertMsg.run(
+          newId,
+          m.character_id,
+          m.group_key,
+          m.speaker_character_id,
+          m.role,
+          m.raw_text,
+          m.beats_json,
+          m.location_id,
+          m.day,
+          m.minute_of_day,
+          m.created_at
+        );
+        msgIdMap.set(m.id, Number(res.lastInsertRowid));
+      }
+
+      // Clone character_memories with remapped last_summarized_msg_id
+      const sourceMems = this.db
+        .query<MemoryRow, [string]>(
+          "SELECT * FROM character_memories WHERE save_id = ?"
+        )
+        .all(sourceSaveId);
+      const insertMem = this.db.query(
+        `INSERT INTO character_memories (
+          save_id, character_id, summary, last_summarized_msg_id, updated_at
+        ) VALUES (?, ?, ?, ?, ?)`
+      );
+      for (const mem of sourceMems) {
+        const remappedId =
+          mem.last_summarized_msg_id > 0
+            ? (msgIdMap.get(mem.last_summarized_msg_id) ?? mem.last_summarized_msg_id)
+            : 0;
+        insertMem.run(newId, mem.character_id, mem.summary, remappedId, mem.updated_at);
+      }
+
+      // Clone memory_entries and rebuild memory_fts entries for the new save
+      const sourceEntries = this.db
+        .query<MemoryEntryRow, [string]>(
+          "SELECT * FROM memory_entries WHERE save_id = ? ORDER BY id ASC"
+        )
+        .all(sourceSaveId);
+      const insertEntry = this.db.query(
+        `INSERT INTO memory_entries (
+          save_id, character_id, day, location_id, participants, content, created_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?)`
+      );
+      const insertFts = this.db.query(
+        `INSERT INTO memory_fts (entry_id, save_id, character_id, content) VALUES (?, ?, ?, ?)`
+      );
+      for (const e of sourceEntries) {
+        const res = insertEntry.run(
+          newId,
+          e.character_id,
+          e.day,
+          e.location_id,
+          e.participants,
+          e.content,
+          e.created_at
+        );
+        insertFts.run(Number(res.lastInsertRowid), newId, e.character_id, e.content);
+      }
+
+      this.db
+        .query(
+          `INSERT INTO autonomy_settings (save_id, mode)
+           SELECT ?, mode FROM autonomy_settings WHERE save_id = ?`
+        )
+        .run(newId, sourceSaveId);
+
+      this.db
+        .query(
+          `INSERT INTO npc_overrides (save_id, actor, departure, expires, trip)
+           SELECT ?, actor, departure, expires, trip FROM npc_overrides WHERE save_id = ?`
+        )
+        .run(newId, sourceSaveId);
+
+      this.db
+        .query(
+          `INSERT INTO memory_facts (save_id, source, minute, location, summary, participants)
+           SELECT ?, source, minute, location, summary, participants FROM memory_facts WHERE save_id = ?`
+        )
+        .run(newId, sourceSaveId);
+
+      this.db
+        .query(
+          `INSERT INTO fact_knowledge (save_id, source, actor, learned, basis)
+           SELECT ?, source, actor, learned, basis FROM fact_knowledge WHERE save_id = ?`
+        )
+        .run(newId, sourceSaveId);
+
+      // Clone appointments with remapped source_turn + appointment_members
+      const sourceAppts = this.db
+        .query<
+          {
+            id: string;
+            source_turn: number;
+            start: number;
+            end: number;
+            status: string;
+            payload: string;
+          },
+          [string]
+        >("SELECT id, source_turn, start, end, status, payload FROM appointments WHERE save_id = ?")
+        .all(sourceSaveId);
+      const insertAppt = this.db.query(
+        `INSERT INTO appointments (save_id, id, source_turn, start, end, status, payload)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`
+      );
+      for (const a of sourceAppts) {
+        insertAppt.run(
+          newId,
+          a.id,
+          msgIdMap.get(a.source_turn) ?? a.source_turn,
+          a.start,
+          a.end,
+          a.status,
+          a.payload
+        );
+      }
+
+      this.db
+        .query(
+          `INSERT INTO appointment_members (save_id, appointment_id, actor, arrived)
+           SELECT ?, appointment_id, actor, arrived FROM appointment_members WHERE save_id = ?`
+        )
+        .run(newId, sourceSaveId);
+
+      this.db
+        .query(
+          `INSERT INTO npc_goals (save_id, actor, kind, expires)
+           SELECT ?, actor, kind, expires FROM npc_goals WHERE save_id = ?`
+        )
+        .run(newId, sourceSaveId);
+
+      const sourceTrans = this.db
+        .query<
+          { roster: string; destination: string; context: string; assistant_id: number | null },
+          [string]
+        >(
+          "SELECT roster, destination, context, assistant_id FROM scene_transitions WHERE save_id = ?"
+        )
+        .get(sourceSaveId);
+      if (sourceTrans) {
+        this.db
+          .query(
+            `INSERT INTO scene_transitions (save_id, roster, destination, context, assistant_id)
+             VALUES (?, ?, ?, ?, ?)`
+          )
+          .run(
+            newId,
+            sourceTrans.roster,
+            sourceTrans.destination,
+            sourceTrans.context,
+            sourceTrans.assistant_id != null
+              ? (msgIdMap.get(sourceTrans.assistant_id) ?? sourceTrans.assistant_id)
+              : null
+          );
+      }
+
+      const sourceEncounters = this.db
+        .query<
+          {
+            location_id: string;
+            minute: number;
+            pair: string | null;
+            status: string;
+            claim: string | null;
+            claimed_at: number | null;
+            result: string | null;
+          },
+          [string]
+        >(
+          "SELECT location_id, minute, pair, status, claim, claimed_at, result FROM operator_encounters WHERE save_id = ?"
+        )
+        .all(sourceSaveId);
+      const insertEnc = this.db.query(
+        `INSERT INTO operator_encounters (id, save_id, location_id, minute, pair, status, claim, claimed_at, result)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      );
+      for (const enc of sourceEncounters) {
+        insertEnc.run(
+          crypto.randomUUID(),
+          newId,
+          enc.location_id,
+          enc.minute,
+          enc.pair,
+          enc.status,
+          enc.claim,
+          enc.claimed_at,
+          enc.result
+        );
+      }
+
+      this.db
+        .query(
+          `INSERT INTO character_relationships (
+            save_id, from_character_id, to_character_id, affinity, standing, note, updated_day, updated_at
+          )
+          SELECT ?, from_character_id, to_character_id, affinity, standing, note, updated_day, updated_at
+          FROM character_relationships WHERE save_id = ?`
+        )
+        .run(newId, sourceSaveId);
+
+      // Copy per-save app_settings keys (companion_override, active_scenario)
+      for (const prefix of ["companion_override", "active_scenario"]) {
+        const val = this.getSetting<unknown>(`${prefix}:${sourceSaveId}`);
+        if (val !== null) {
+          this.setSetting(`${prefix}:${newId}`, val);
+        }
+      }
+    });
+
+    tx();
+    return this.getSave(newId)!;
   }
 
   // ---- Character Runtime States ----
