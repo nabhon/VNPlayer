@@ -62,6 +62,7 @@ export interface BuildPromptInput {
   responseLanguage?: ResponseLanguage;
   relationships?: ReadonlyMap<string, CharacterRelationshipState>;
   activeScenario?: ActiveScenario | null;
+  isNarratorMode?: boolean;
 }
 
 export interface BuiltPrompt {
@@ -228,7 +229,11 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
     responseLanguage = "en",
     relationships,
     activeScenario,
+    isNarratorMode: explicitNarratorMode,
   } = input;
+  const isNarratorMode = Boolean(
+    explicitNarratorMode ?? activeScenario?.mode === "narrator"
+  );
 
   const ctx: ContextSettings = {
     ...DEFAULT_CONTEXT_SETTINGS,
@@ -426,7 +431,7 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
       (preset.controlMode === "tools" ? "pauseBeforeMs on a beat)." : 'e.g. <beat face="neutral" speed="slow" pause="450">...</beat>).'));
   }
   if (!isRemoteCall) dynamicParts.push("Subtle optional sprite fx: emphasis, hesitate, lean_in, startled.");
-  if (destinations.indirect.length) {
+  if (!isNarratorMode && destinations.indirect.length) {
     const field = preset.controlMode === "tools" ? "suggestMove.locationId" : "<move location=\"...\">";
     dynamicParts.push(
       `[Travel] Use the final destination ID in ${field}. The game handles all intermediate stops automatically.` +
@@ -438,8 +443,13 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
   if (activeScenario?.prompt?.trim()) {
     dynamicParts.push(
       [
-        `[Active Scenario Mode]`,
+        `[Active Scenario Mode${isNarratorMode ? " — Narrator / NPC-Only Scene" : ""}]`,
         `Current staged situation at ${location.name} (Day ${clock.day} · ${clock.formattedTime}): ${activeScenario.prompt.trim()}`,
+        ...(isNarratorMode
+          ? [
+              `IMPORTANT: ${effectiveUserName} is NOT physically present in this scene. Only the selected operators are here. Never address, look at, or reference ${effectiveUserName} as being in the room. Treat any [NARRATOR] text as an external scene cue/event rather than spoken dialogue.`,
+            ]
+          : []),
         `Stay anchored to this scenario and react naturally in-character to what is happening right now.`,
       ].join("\n")
     );
@@ -465,7 +475,7 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
   );
 
   // Private room invite awareness (face-to-face when not already in own room)
-  if (!isRemoteCall && ownPrivateRoom && location.id !== ownPrivateRoom.id) {
+  if (!isRemoteCall && !isNarratorMode && ownPrivateRoom && location.id !== ownPrivateRoom.id) {
     dynamicParts.push(
       `[Private Quarters] You have your own private room: ${ownPrivateRoom.name} (location id: ${ownPrivateRoom.id}). ${effectiveUserName} cannot enter it from the UI on their own — they can only go there if you choose to invite them via ${preset.controlMode === "tools" ? `suggestMove: { locationId: "${ownPrivateRoom.id}", reason: "..." }` : `<move location="${ownPrivateRoom.id}" reason="..." />`}. You do NOT have to invite or agree if ${effectiveUserName} asks and your Trust (${characterState.trust}%) or mood does not warrant it.`
     );
@@ -550,11 +560,17 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
       .join("\n");
     dynamicParts.push(
       [
-        `[Group Conversation Active]`,
+        isNarratorMode
+          ? `[NPC-Only Scene Active — ${effectiveUserName} Is NOT Present]`
+          : `[Group Conversation Active]`,
         `You are speaking ONLY as ${character.name}. Do NOT write dialogue for other characters.`,
-        `Other NPCs actively in this conversation with you and ${effectiveUserName}:`,
+        isNarratorMode
+          ? `Other operators physically present in this scene with you (${effectiveUserName} is absent):`
+          : `Other NPCs actively in this conversation with you and ${effectiveUserName}:`,
         others,
-        `Feel free to respond directly to what other NPCs say (agree, tease, discuss, or argue) as well as ${effectiveUserName}.`,
+        isNarratorMode
+          ? `Interact ONLY with the other operators listed above (discuss, agree, tease, comfort, or argue directly with them). Do NOT address ${effectiveUserName}, do NOT emit <move> or <appointment>, and keep trust_delta="0" (use <rel> to update relationships with the other operators here).`
+          : `Feel free to respond directly to what other NPCs say (agree, tease, discuss, or argue) as well as ${effectiveUserName}.`,
         "Use your relationships as guidance. You may trail off with a dash to let a listener interject. Never force an exit.",
         preset.controlMode === "tools"
           ? "Set nextSpeaker to another participant ID for a natural interjection, otherwise user. Optional beat.reaction: {character, face, fx} for a silent listener."

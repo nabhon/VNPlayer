@@ -129,6 +129,7 @@ export function createWorldRoutes(
       locationId?: string;
       characterIds?: string[];
       prompt?: string;
+      mode?: "participant" | "narrator";
     } | null;
     if (
       !body?.targetTime ||
@@ -149,6 +150,7 @@ export function createWorldRoutes(
           locationId: body.locationId,
           characterIds: body.characterIds,
           prompt: body.prompt,
+          mode: body.mode,
         },
         data.characters,
         data.locations

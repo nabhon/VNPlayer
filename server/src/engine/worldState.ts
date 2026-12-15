@@ -345,6 +345,7 @@ export class WorldStateManager {
       locationId: string;
       characterIds: string[];
       prompt: string;
+      mode?: "participant" | "narrator";
     },
     characters: readonly LoadedCharacter[],
     locations: readonly LoadedLocation[]
@@ -353,9 +354,13 @@ export class WorldStateManager {
     if (!targetLoc) {
       throw new Error(`Unknown location "${params.locationId}"`);
     }
+    const mode = params.mode === "narrator" ? "narrator" : "participant";
     const uniqueCharIds = [...new Set(params.characterIds)]
       .filter((id) => characters.some((c) => c.id === id))
       .slice(0, 3);
+    if (mode === "narrator" && uniqueCharIds.length < 2) {
+      throw new Error("Narrator Mode requires at least 2 operators");
+    }
     if (uniqueCharIds.length === 0) {
       throw new Error("Select at least one operator for the scenario");
     }
@@ -416,6 +421,7 @@ export class WorldStateManager {
 
     this.activeScenario = {
       id: `scenario_${Date.now()}`,
+      mode,
       prompt: cleanPrompt,
       locationId: targetLoc.id,
       characterIds: uniqueCharIds,
@@ -440,6 +446,43 @@ export class WorldStateManager {
     characters: readonly LoadedCharacter[],
     locations: readonly LoadedLocation[]
   ): RoamSceneState {
+    const ending = this.activeScenario;
+    if (ending?.mode === "narrator" && ending.characterIds.length >= 2) {
+      const groupKey = makeGroupKey(ending.characterIds);
+      const history = this.getGroupChatHistory(groupKey);
+      const sceneLines = history
+        .filter(
+          (e) =>
+            e.role === "assistant" &&
+            (e.day > ending.startedDay ||
+              (e.day === ending.startedDay && e.locationId === ending.locationId))
+        )
+        .slice(-8)
+        .map((e) => {
+          const speakerName =
+            characters.find((c) => c.id === (e.speakerCharacterId ?? e.characterId))?.name ??
+            e.speakerCharacterId ??
+            e.characterId;
+          const text = e.beats?.map((b) => b.dialogue || b.action || "").filter(Boolean).join(" ") || e.rawText;
+          return `${speakerName}: ${text.slice(0, 140)}`;
+        });
+      if (sceneLines.length > 0) {
+        const participantNames = ending.characterIds
+          .map((id) => characters.find((c) => c.id === id)?.name ?? id)
+          .join(", ");
+        const locName = locations.find((l) => l.id === ending.locationId)?.name ?? ending.locationId;
+        const summary = `[Scene at ${locName} (${ending.prompt.slice(0, 120)})] ${sceneLines.join(" | ")}`.slice(0, 750);
+        for (const charId of ending.characterIds) {
+          this.addMemoryEntry({
+            characterId: charId,
+            day: this.clock.day,
+            locationId: ending.locationId,
+            participants: participantNames,
+            content: summary,
+          });
+        }
+      }
+    }
     this.activeScenario = null;
     this.incomingCall = null;
     this.companionOverride = null;
@@ -820,12 +863,15 @@ export class WorldStateManager {
     playerMessage: string | null,
     rawAssistantOutput: string,
     turn: VNTurnResponse,
-    minutesPerTurn = 5
+    minutesPerTurn = 5,
+    options?: { playerMessageRole?: "user" | "system"; isNarratorMode?: boolean }
   ): { characterState: CharacterRuntimeState; clock: WorldClock } {
     const state = this.getCharacterState(speaker);
     const userDay = this.clock.day;
     const userMinute = this.clock.minuteOfDay;
     const userFormatted = this.clock.formattedTime;
+    const msgRole = options?.playerMessageRole ?? "user";
+    const isNarratorMode = Boolean(options?.isNarratorMode);
 
     if (playerMessage !== null) {
       if (this.repo) {
@@ -833,7 +879,7 @@ export class WorldStateManager {
           saveId: this.activeSaveId,
           characterId: speaker.id,
           groupKey,
-          role: "user",
+          role: msgRole,
           rawText: playerMessage,
           locationId,
           day: userDay,
@@ -844,7 +890,7 @@ export class WorldStateManager {
         list.push({
           id: this.nextMessageId++,
           characterId: speaker.id,
-          role: "user",
+          role: msgRole,
           rawText: playerMessage,
           locationId,
           day: userDay,
@@ -866,7 +912,7 @@ export class WorldStateManager {
     if (turn.moodUpdate) {
       if (turn.moodUpdate.mood) state.mood = turn.moodUpdate.mood;
       if (turn.moodUpdate.note) state.statusNote = turn.moodUpdate.note;
-      if (typeof turn.moodUpdate.trustDelta === "number") {
+      if (!isNarratorMode && typeof turn.moodUpdate.trustDelta === "number") {
         state.trust = Math.max(
           0,
           Math.min(MAX_OPERATOR_TRUST, state.trust + turn.moodUpdate.trustDelta)
@@ -897,9 +943,11 @@ export class WorldStateManager {
         minuteOfDay: this.clock.minuteOfDay,
       });
       if (playerMessage) this.schedule?.knowledge.learn(this.activeSaveId, minute(this.clock), groupKey.split("+"), playerMessage);
-      const proposal = this.schedule?.propose(this.scheduleContext(), source, groupKey.split("+"),
-        userDay, turn.appointment);
-      if (proposal && turn.beats.length) turn.beats[turn.beats.length - 1].proposalId = proposal.id;
+      if (!isNarratorMode) {
+        const proposal = this.schedule?.propose(this.scheduleContext(), source, groupKey.split("+"),
+          userDay, turn.appointment);
+        if (proposal && turn.beats.length) turn.beats[turn.beats.length - 1].proposalId = proposal.id;
+      }
       this.repo.upsertCharacterState(this.activeSaveId, state);
       this.persistWorldToDb();
     } else {

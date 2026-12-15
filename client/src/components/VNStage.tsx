@@ -111,6 +111,7 @@ export function VNStage({
 }: VNStageProps) {
   const { svgFilter: spriteLightingFilter, spriteStyle: spriteLightingStyle } =
     useSpriteLighting(location, period);
+  const isNarratorMode = activeScenario?.mode === "narrator";
 
   // Active participants on stage (1 = solo, 2-3 = group conversation)
   const startingRoster =
@@ -362,7 +363,9 @@ export function VNStage({
               participantIds: startingRoster.map((p) => p.characterId),
               targetSpeakerId: startingRoster[0]!.characterId,
               isScenarioOpening: true,
-              message: `[SCENARIO_OPENING] Begin this staged scene immediately in-character at ${location.name}. Scenario: ${autoStartScenarioPrompt} Open the scene naturally in 1-2 short beats.`,
+              message: isNarratorMode
+                ? `[SCENARIO_OPENING] Begin this staged NPC-only scene immediately in-character at ${location.name}. The Doctor is NOT present in this scene. Scenario: ${autoStartScenarioPrompt} Open the scene naturally in 1-2 short beats.`
+                : `[SCENARIO_OPENING] Begin this staged scene immediately in-character at ${location.name}. Scenario: ${autoStartScenarioPrompt} Open the scene naturally in 1-2 short beats.`,
             }),
           });
           if (!groupRes.ok || cancelled) return;
@@ -1061,10 +1064,14 @@ export function VNStage({
           <button
             type="button"
             onClick={onRequestEndScenario}
-            title="End Scenario Mode and return operators to normal routines"
+            title={
+              isNarratorMode
+                ? "End Narrator Scene and save operator memories"
+                : "End Scenario Mode and return operators to normal routines"
+            }
             className="flex h-8 items-center gap-1 border border-amber-400/65 bg-amber-950/75 px-2.5 font-mono text-[10px] font-bold tracking-[0.16em] text-amber-200 uppercase backdrop-blur-md transition hover:border-rose-400 hover:bg-rose-950/80 hover:text-rose-200 cursor-pointer"
           >
-            END
+            {isNarratorMode ? "END NARRATOR" : "END"}
           </button>
         )}
 
@@ -1481,7 +1488,14 @@ export function VNStage({
                     )}
                   </div>
                 ) : <form
-                  onSubmit={handleSend}
+                  onSubmit={(e) => {
+                    if (isNarratorMode && !input.trim()) {
+                      e.preventDefault();
+                      handleNpcExchange(target || undefined);
+                      return;
+                    }
+                    handleSend(e);
+                  }}
                   className="flex items-center gap-2 border-t border-white/15 pt-2 sm:pt-3"
                 >
                   <input
@@ -1495,31 +1509,46 @@ export function VNStage({
                         ? hasMoreBeats
                           ? "Tap text to continue..."
                           : "Waiting..."
-                        : isRemoteCall
-                          ? `Transmit to ${activeSpeaker.name} over PRTS comms...`
-                          : isGroup
-                            ? `Respond to ${participants.map((p) => p.name).join(" & ")}...`
-                            : `Respond to ${activeSpeaker.name}...`
+                        : isNarratorMode
+                          ? "Direct the scene as Narrator (or press NEXT to let them continue)..."
+                          : isRemoteCall
+                            ? `Transmit to ${activeSpeaker.name} over PRTS comms...`
+                            : isGroup
+                              ? `Respond to ${participants.map((p) => p.name).join(" & ")}...`
+                              : `Respond to ${activeSpeaker.name}...`
                     }
                     className="flex-1 min-w-0 bg-white/[0.05] border border-white/15 px-3 sm:px-4 py-1.5 sm:py-2 text-base sm:text-sm text-white placeholder-neutral-500 transition focus:border-cyan-400/80 focus:bg-white/[0.08] focus:outline-none disabled:opacity-50"
                   />
-                  <InteractionChoices
-                    key={JSON.stringify([sending, participantIdsKey, target, location.id, period, language, activeScenario?.id, isRemoteCall])}
-                    disabled={inputLocked || !!pendingMove || !!pendingComeOver}
-                    language={language}
-                    characterId={activeSpeaker.characterId}
-                    participantIds={isGroup ? participants.map((p) => p.characterId) : undefined}
-                    targetSpeakerId={target || undefined}
-                    targetName={participants.find((p) => p.characterId === target)?.name}
-                    isRemoteCall={isRemoteCall}
-                    onSend={sendMessageText}
-                  />
+                  {!isNarratorMode && (
+                    <InteractionChoices
+                      key={JSON.stringify([sending, participantIdsKey, target, location.id, period, language, activeScenario?.id, isRemoteCall])}
+                      disabled={inputLocked || !!pendingMove || !!pendingComeOver}
+                      language={language}
+                      characterId={activeSpeaker.characterId}
+                      participantIds={isGroup ? participants.map((p) => p.characterId) : undefined}
+                      targetSpeakerId={target || undefined}
+                      targetName={participants.find((p) => p.characterId === target)?.name}
+                      isRemoteCall={isRemoteCall}
+                      onSend={sendMessageText}
+                    />
+                  )}
+                  {isNarratorMode && (
+                    <button
+                      type="button"
+                      disabled={inputLocked}
+                      onClick={() => handleNpcExchange(target || undefined)}
+                      title="Let the next operator continue the scene"
+                      className="shrink-0 border border-amber-400/50 bg-amber-500/15 px-3 sm:px-4 py-1.5 sm:py-2 font-mono text-xs font-semibold tracking-widest text-amber-200 uppercase transition hover:border-amber-300 hover:bg-amber-500/25 hover:text-white disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
+                    >
+                      NEXT
+                    </button>
+                  )}
                   <button
                     type="submit"
                     disabled={inputLocked || !input.trim()}
                     className="shrink-0 border border-white/25 bg-white/10 px-3.5 sm:px-5 py-1.5 sm:py-2 font-mono text-xs font-semibold tracking-widest text-white uppercase transition hover:border-cyan-400 hover:bg-cyan-500/20 hover:text-cyan-200 disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
                   >
-                    SEND
+                    {isNarratorMode ? "DIRECT" : "SEND"}
                   </button>
                 </form>}
               </div>

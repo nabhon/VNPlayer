@@ -41,6 +41,7 @@ export function ScenarioModal({
   const [loadingChars, setLoadingChars] = useState(false);
   const [search, setSearch] = useState("");
 
+  const [mode, setMode] = useState<"participant" | "narrator">("participant");
   const [targetTime, setTargetTime] = useState(clock.formattedTime);
   const [locationId, setLocationId] = useState(currentLocationId);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -129,6 +130,10 @@ export function ScenarioModal({
       setError("Please select a sector.");
       return;
     }
+    if (mode === "narrator" && selectedIds.length < 2) {
+      setError("Narrator Mode requires 2 to 3 operators.");
+      return;
+    }
     if (selectedIds.length === 0) {
       setError("Please select 1 to 3 operators.");
       return;
@@ -149,6 +154,7 @@ export function ScenarioModal({
           locationId,
           characterIds: selectedIds,
           prompt: prompt.trim(),
+          mode,
         }),
       });
       if (!res.ok) {
@@ -212,6 +218,53 @@ export function ScenarioModal({
               ALERT // {error}
             </div>
           )}
+
+          {/* Mode Selector */}
+          <div className="space-y-1.5">
+            <label className="font-mono text-[10px] font-bold tracking-[0.18em] text-neutral-300 uppercase">
+              00 // Scenario Mode
+            </label>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setMode("participant");
+                  setError(null);
+                }}
+                className={`border px-3 py-2 text-left transition cursor-pointer ${
+                  mode === "participant"
+                    ? "border-cyan-400/80 bg-cyan-500/15 text-white"
+                    : "border-white/15 bg-black/40 text-neutral-400 hover:border-white/35 hover:text-neutral-200"
+                }`}
+              >
+                <div className="font-mono text-[11px] font-bold uppercase tracking-wider">
+                  Play in Scene
+                </div>
+                <div className="mt-0.5 text-[10px] text-neutral-400">
+                  1–3 operators · You participate in the conversation
+                </div>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMode("narrator");
+                  setError(null);
+                }}
+                className={`border px-3 py-2 text-left transition cursor-pointer ${
+                  mode === "narrator"
+                    ? "border-amber-400/80 bg-amber-500/15 text-white"
+                    : "border-white/15 bg-black/40 text-neutral-400 hover:border-white/35 hover:text-neutral-200"
+                }`}
+              >
+                <div className="font-mono text-[11px] font-bold uppercase tracking-wider">
+                  Narrator Mode
+                </div>
+                <div className="mt-0.5 text-[10px] text-neutral-400">
+                  2–3 operators only · You direct from outside the scene
+                </div>
+              </button>
+            </div>
+          </div>
 
           {/* Row 1: Time & Room */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

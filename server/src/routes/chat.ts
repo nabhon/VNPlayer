@@ -957,8 +957,10 @@ export function createChatRoutes(
       const preset = await configManager.getActivePreset();
       const provider = configManager.getActiveProvider();
       const scene = worldState.getScene(data.characters, data.locations);
+      const activeScenario = worldState.getActiveScenario();
       const isScenarioOpening = Boolean(body.isScenarioOpening);
-      const isScenario = isScenarioOpening || Boolean(worldState.getActiveScenario());
+      const isScenario = isScenarioOpening || Boolean(activeScenario);
+      const isNarratorMode = activeScenario?.mode === "narrator";
       const maxBeats = isScenarioOpening
         ? Math.min(2, preset.maxBeats || 3)
         : preset.maxBeats || 3;
@@ -987,10 +989,9 @@ export function createChatRoutes(
           ...DEFAULT_CONTEXT_SETTINGS,
           ...(preset.context ?? {}),
         };
-        const participantNames = [
-          worldState.getPlayerName(),
-          ...participants.map((p) => p.name),
-        ];
+        const participantNames = isNarratorMode
+          ? participants.map((p) => p.name)
+          : [worldState.getPlayerName(), ...participants.map((p) => p.name)];
         const memory = await maybeAutoSummarizeCharacter({
           worldState,
           provider,
@@ -1043,7 +1044,8 @@ export function createChatRoutes(
           userPersona: configManager.getUserPersona(),
         responseLanguage: configManager.getResponseLanguage(),
         relationships: worldState.getRelationships(),
-        activeScenario: worldState.getActiveScenario(),
+        activeScenario,
+        isNarratorMode,
         });
 
         const providerOutput = await provider.generateTurn({
@@ -1080,6 +1082,12 @@ export function createChatRoutes(
               scene.location.id, false, null, participants
             );
 
+        if (isNarratorMode) {
+          parsed.moveSuggestion = undefined;
+          parsed.comeOverSuggestion = undefined;
+          if (parsed.moodUpdate) parsed.moodUpdate.trustDelta = 0;
+        }
+
         if (parsed.relationshipUpdates?.length) {
         worldState.applyRelationshipUpdates(
           speaker,
@@ -1095,7 +1103,11 @@ export function createChatRoutes(
           playerMessageToStore,
           providerOutput.rawText,
           parsed,
-          minutesToAdvance
+          minutesToAdvance,
+          {
+            playerMessageRole: isNarratorMode ? "system" : "user",
+            isNarratorMode,
+          }
         );
 
         if (parsed.moveSuggestion?.locationId === getPrivateRoomId(speaker.id)) {
@@ -1141,10 +1153,21 @@ export function createChatRoutes(
         body.message.trim(),
         body.targetSpeakerId
       );
+      const rawMsg = body.message.trim();
+      const firstPromptText = joined
+        ? `[The player joins your existing conversation: ${JSON.stringify(joined.transcript)}]\n${rawMsg}`
+        : isNarratorMode && !body.isScenarioOpening
+          ? `[NARRATOR / STAGE DIRECTION] ${rawMsg}`
+          : rawMsg;
+      const firstStoredMessage = body.isScenarioOpening
+        ? null
+        : isNarratorMode
+          ? `[Narrator] ${rawMsg}`
+          : rawMsg;
       const first = await runSpeakerStep(
         firstSpeaker,
-        joined ? `[The player joins your existing conversation: ${JSON.stringify(joined.transcript)}]\n${body.message.trim()}` : body.message.trim(),
-        body.isScenarioOpening ? null : body.message.trim(),
+        firstPromptText,
+        firstStoredMessage,
         body.isScenarioOpening ? 0 : 5
       );
 
@@ -1207,7 +1230,9 @@ export function createChatRoutes(
           pickNextGroupSpeaker(otherCandidates, prevSpeaker.id, prevDialogueText);
 
         const isFinalStep = step === maxFollowUps - 1;
-        const exchangePrompt = `[NPC_EXCHANGE] Respond naturally as ${nextSpeaker.name} directly to what ${prevSpeaker.name} just said (discuss, agree, tease, or argue with them, and feel free to involve ${worldState.getPlayerName()}).${isFinalStep ? ` Wrap up your thought and end with <next speaker="user" /> so ${worldState.getPlayerName()} can jump back in.` : ""}`;
+        const exchangePrompt = isNarratorMode
+          ? `[NPC_EXCHANGE] Respond naturally as ${nextSpeaker.name} directly to what ${prevSpeaker.name} just said (discuss, agree, tease, comfort, or argue with them). ${worldState.getPlayerName()} is NOT present in this scene.${isFinalStep ? ` Wrap up your thought and end with <next speaker="user" /> to pause for the narrator.` : ""}`
+          : `[NPC_EXCHANGE] Respond naturally as ${nextSpeaker.name} directly to what ${prevSpeaker.name} just said (discuss, agree, tease, or argue with them, and feel free to involve ${worldState.getPlayerName()}).${isFinalStep ? ` Wrap up your thought and end with <next speaker="user" /> so ${worldState.getPlayerName()} can jump back in.` : ""}`;
 
         const followUp = await runSpeakerStep(nextSpeaker, exchangePrompt, null, 1);
         turns.push(followUp.turnItem);
@@ -1292,7 +1317,11 @@ export function createChatRoutes(
       groupStates.set(p.id, worldState.getCharacterState(p));
     }
 
-    const exchangePrompt = `[NPC_EXCHANGE] Respond naturally as ${speaker.name} directly to what ${lastSpeakerName} just said (discuss, tease, agree, or disagree with them, and optionally include ${worldState.getPlayerName()}). Do not write dialogue for other characters.`;
+    const activeScenario = worldState.getActiveScenario();
+    const isNarratorMode = activeScenario?.mode === "narrator";
+    const exchangePrompt = isNarratorMode
+      ? `[NPC_EXCHANGE] Respond naturally as ${speaker.name} directly to what ${lastSpeakerName} just said (discuss, tease, agree, comfort, or disagree with them). ${worldState.getPlayerName()} is NOT present in this scene. Do not write dialogue for other characters.`
+      : `[NPC_EXCHANGE] Respond naturally as ${speaker.name} directly to what ${lastSpeakerName} just said (discuss, tease, agree, or disagree with them, and optionally include ${worldState.getPlayerName()}). Do not write dialogue for other characters.`;
 
     const builtPrompt = buildPromptMessages({
       continuity: conversationContext(worldState, scene, participants, exchangePrompt),
@@ -1313,7 +1342,8 @@ export function createChatRoutes(
       userPersona: configManager.getUserPersona(),
       responseLanguage: configManager.getResponseLanguage(),
       relationships: worldState.getRelationships(),
-      activeScenario: worldState.getActiveScenario(),
+      activeScenario,
+      isNarratorMode,
     });
 
     const providerOutput = await provider.generateTurn({
@@ -1351,6 +1381,12 @@ export function createChatRoutes(
           scene.location.id, false, null, participants
         );
 
+    if (isNarratorMode) {
+      parsed.moveSuggestion = undefined;
+      parsed.comeOverSuggestion = undefined;
+      if (parsed.moodUpdate) parsed.moodUpdate.trustDelta = 0;
+    }
+
     if (parsed.relationshipUpdates?.length) {
       worldState.applyRelationshipUpdates(
         speaker,
@@ -1366,7 +1402,8 @@ export function createChatRoutes(
       null, // no user message appended
       providerOutput.rawText,
       parsed,
-      2
+      2,
+      { isNarratorMode }
     );
 
     if (parsed.moveSuggestion?.locationId === getPrivateRoomId(speaker.id)) {

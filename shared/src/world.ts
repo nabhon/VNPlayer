@@ -18,8 +18,11 @@ export type WorldRoamingMode = "routine" | "random";
 
 export type ResponseLanguage = "en" | "th";
 
+export type ScenarioMode = "participant" | "narrator";
+
 export interface ActiveScenario {
   id: string;
+  mode?: ScenarioMode;
   prompt: string;
   locationId: string;
   characterIds: string[];
