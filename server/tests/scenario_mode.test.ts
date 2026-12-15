@@ -288,4 +288,85 @@ describe("Scenario Mode", () => {
       await rm(dir, { recursive: true, force: true });
     }
   });
+
+  test("2-character scenario opening caps beats to 2 per speaker and prevents A->B->A->B chaining", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "vnplayer-scenario-chain-"));
+    try {
+      await seedScenarioWorld(dir);
+      const provider: LLMProvider = {
+        kind: "test",
+        model: "test",
+        async generateTurn(ctx) {
+          const other = ctx.character.id === "texas" ? "Ines" : "Texas";
+          // Always emit 3 beats and mention the other character to try triggering follow-ups
+          return {
+            rawText: [
+              `<beat face="neutral">"Hey ${other}, look at this."</beat>`,
+              `<beat face="neutral">"We should check the corridor."</beat>`,
+              `<beat face="neutral">"Right now."</beat>`,
+            ].join(""),
+          };
+        },
+      };
+
+      const app = createApp({
+        dataRoot: dir,
+        dbPath: ":memory:",
+        provider,
+        worldStateOptions: {
+          initialLocationId: "office",
+          initialDay: 1,
+          initialMinuteOfDay: 600,
+        },
+      });
+
+      await app.request("/api/world/scenario/start", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          locationId: "canteen",
+          characterIds: ["texas", "ines"],
+          targetTime: "20:00",
+          prompt: "Late-night briefing.",
+        }),
+      });
+
+      const openRes = await app.request("/api/chat/group/turn", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          participantIds: ["texas", "ines"],
+          targetSpeakerId: "texas",
+          isScenarioOpening: true,
+          message: "[SCENARIO_OPENING] Begin.",
+        }),
+      });
+      expect(openRes.status).toBe(200);
+      const openData = (await openRes.json()) as GroupTurnResult;
+      // Each of the 2 participants speaks at most once, with <= 2 beats each (max 4 beats total)
+      expect(openData.turns.length).toBe(2);
+      expect(openData.turns[0]!.speakerCharacterId).toBe("texas");
+      expect(openData.turns[1]!.speakerCharacterId).toBe("ines");
+      expect(openData.turns[0]!.beats.length).toBe(2);
+      expect(openData.turns[1]!.beats.length).toBe(2);
+
+      // Regular scenario turn also stops after each participant speaks once (max 2 turns, not 4)
+      const turnRes = await app.request("/api/chat/group/turn", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          participantIds: ["texas", "ines"],
+          targetSpeakerId: "texas",
+          message: "What's the plan?",
+        }),
+      });
+      expect(turnRes.status).toBe(200);
+      const turnData = (await turnRes.json()) as GroupTurnResult;
+      expect(turnData.turns.length).toBe(2);
+      expect(turnData.turns[0]!.speakerCharacterId).toBe("texas");
+      expect(turnData.turns[1]!.speakerCharacterId).toBe("ines");
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
 });

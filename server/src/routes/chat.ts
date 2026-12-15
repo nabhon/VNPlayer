@@ -957,14 +957,22 @@ export function createChatRoutes(
       const preset = await configManager.getActivePreset();
       const provider = configManager.getActiveProvider();
       const scene = worldState.getScene(data.characters, data.locations);
-      const maxBeats = preset.maxBeats || 3;
+      const isScenarioOpening = Boolean(body.isScenarioOpening);
+      const isScenario = isScenarioOpening || Boolean(worldState.getActiveScenario());
+      const maxBeats = isScenarioOpening
+        ? Math.min(2, preset.maxBeats || 3)
+        : preset.maxBeats || 3;
       const groupSettings = configManager.getGroupChatSettings();
       const hasExplicitChain = typeof body.autoChain === "number";
-      const maxFollowUps = hasExplicitChain
+      const baseFollowUps = hasExplicitChain
         ? Math.max(0, Math.min(4, Math.floor(body.autoChain!)))
         : groupSettings.mode === "manual"
           ? 0
           : groupSettings.maxFollowUps;
+      const maxFollowUps =
+        !hasExplicitChain && isScenario
+          ? Math.min(baseFollowUps, participants.length - 1)
+          : baseFollowUps;
 
       async function runSpeakerStep(
         speaker: (typeof participants)[number],
@@ -1141,6 +1149,7 @@ export function createChatRoutes(
       );
 
       const turns: GroupSpeakerTurn[] = [first.turnItem];
+      const spokenIds = new Set<string>([firstSpeaker.id]);
       let latestClock = first.clock;
       let latestDebug = first.debug;
       let prevSpeaker = firstSpeaker;
@@ -1153,8 +1162,8 @@ export function createChatRoutes(
           break;
         }
 
-        const otherCandidates = participants.filter(
-          (p) => p.id !== prevSpeaker.id
+        const otherCandidates = participants.filter((p) =>
+          !hasExplicitChain && isScenario ? !spokenIds.has(p.id) : p.id !== prevSpeaker.id
         );
         if (otherCandidates.length === 0) break;
 
@@ -1202,6 +1211,7 @@ export function createChatRoutes(
 
         const followUp = await runSpeakerStep(nextSpeaker, exchangePrompt, null, 1);
         turns.push(followUp.turnItem);
+        spokenIds.add(nextSpeaker.id);
         latestClock = followUp.clock;
         latestDebug = followUp.debug;
         prevSpeaker = nextSpeaker;

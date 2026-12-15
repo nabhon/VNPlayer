@@ -362,7 +362,7 @@ export function VNStage({
               participantIds: startingRoster.map((p) => p.characterId),
               targetSpeakerId: startingRoster[0]!.characterId,
               isScenarioOpening: true,
-              message: `[SCENARIO_OPENING] Begin this staged scene immediately in-character at ${location.name}. Scenario: ${autoStartScenarioPrompt}`,
+              message: `[SCENARIO_OPENING] Begin this staged scene immediately in-character at ${location.name}. Scenario: ${autoStartScenarioPrompt} Open the scene naturally in 1-2 short beats.`,
             }),
           });
           if (!groupRes.ok || cancelled) return;
