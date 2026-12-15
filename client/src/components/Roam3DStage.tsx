@@ -1,4 +1,5 @@
 import { environmentFor } from "../environment";
+import { addFoundation } from "../renderer3d/roomFoundation";
 import { createLighting, lightingFor } from "../renderer3d/environmentLighting";
 import { RoomBackdrop } from "./RoomBackdrop";
 import { roomFloor } from "../renderer3d/roomFloor";
@@ -253,10 +254,10 @@ export function Roam3DStage({ scene, onSelectNpc }: Roam3DStageProps) {
     camera.position.set(11, 6.2, 11);
     camera.lookAt(0, 0.4, 0);
 
-    const lighting = createLighting(threeScene, lightingRef.current);
+    const scene3d = scene.location.scene3d;
+    const lighting = createLighting(threeScene, lightingRef.current, undefined, scene3d?.lighting, renderer);
 
     // --- Locked 45-deg Isometric Diamond Floor Slab (No Walls) ---
-    const scene3d = scene.location.scene3d;
     const texLoader = new THREE.TextureLoader();
     const disposables: Array<THREE.BufferGeometry | THREE.Material | THREE.Texture> = [];
 
@@ -266,7 +267,6 @@ export function Roam3DStage({ scene, onSelectNpc }: Roam3DStageProps) {
 
     const SLAB_W = 11.4;
     const SLAB_D = 11.4;
-    const SLAB_H = 0.36;
 
     const floorTopMat = new THREE.MeshStandardMaterial({
       map: defaultFloorTex,
@@ -274,23 +274,7 @@ export function Roam3DStage({ scene, onSelectNpc }: Roam3DStageProps) {
       roughness: 0.78,
       metalness: 0.18,
     });
-    const slabSideMat = new THREE.MeshStandardMaterial({
-      color: "#111824",
-      roughness: 0.85,
-      metalness: 0.25,
-    });
-    const slabGeom = new THREE.BoxGeometry(SLAB_W, SLAB_H, SLAB_D);
-    const floorMesh = new THREE.Mesh(slabGeom, [
-      slabSideMat,
-      slabSideMat,
-      floorTopMat,
-      slabSideMat,
-      slabSideMat,
-      slabSideMat,
-    ]);
-    floorMesh.position.set(0, -SLAB_H / 2, 0);
-    threeScene.add(floorMesh);
-    disposables.push(slabGeom, floorTopMat, slabSideMat);
+    addFoundation(threeScene, floorTopMat, disposables);
 
     if (scene3d?.floorTexture) {
       texLoader.load(assetUrlRef.current(scene3d.floorTexture), (tex) => {
@@ -305,24 +289,6 @@ export function Roam3DStage({ scene, onSelectNpc }: Roam3DStageProps) {
         disposables.push(floor);
       });
     }
-
-    // Subtle cyan perimeter trim around the diamond slab
-    const trimLongGeom = new THREE.BoxGeometry(SLAB_W + 0.06, 0.03, 0.04);
-    const trimShortGeom = new THREE.BoxGeometry(0.04, 0.03, SLAB_D + 0.06);
-    const trimMat = new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.5 });
-    const backTrim = new THREE.Mesh(trimLongGeom, trimMat);
-    backTrim.position.set(0, 0.005, -SLAB_D / 2);
-    threeScene.add(backTrim);
-    const frontTrim = new THREE.Mesh(trimLongGeom, trimMat);
-    frontTrim.position.set(0, 0.005, SLAB_D / 2);
-    threeScene.add(frontTrim);
-    const leftTrim = new THREE.Mesh(trimShortGeom, trimMat);
-    leftTrim.position.set(-SLAB_W / 2, 0.005, 0);
-    threeScene.add(leftTrim);
-    const rightTrim = new THREE.Mesh(trimShortGeom, trimMat);
-    rightTrim.position.set(SLAB_W / 2, 0.005, 0);
-    threeScene.add(rightTrim);
-    disposables.push(trimLongGeom, trimShortGeom, trimMat);
 
     // --- Actors ---
     const shadowTex = createShadowTexture();
@@ -361,6 +327,7 @@ export function Roam3DStage({ scene, onSelectNpc }: Roam3DStageProps) {
         loadProp(prop).then(pivot => {
           if (cancelled) return;
           threeScene.add(pivot);
+          lighting.refreshShadows();
           // Register solid floor props as pathfinding obstacles (ignore flat carpets & high wall props)
           const worldBox = new THREE.Box3().setFromObject(pivot);
           const height = worldBox.max.y - worldBox.min.y;
@@ -858,6 +825,7 @@ export function Roam3DStage({ scene, onSelectNpc }: Roam3DStageProps) {
       for (const d of disposables) {
         d.dispose();
       }
+      lighting.dispose();
       renderer.dispose();
       if (dom.parentElement === container) {
         container.removeChild(dom);

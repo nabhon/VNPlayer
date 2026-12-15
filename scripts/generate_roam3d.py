@@ -123,6 +123,49 @@ def scene_urls(scene):
             yield mesh['textureUrl']
 
 
+# Anchor accents to the final layout so they follow changes to furniture positions.
+# Each entry is (prop id, color, height, offset along the prop's facing direction).
+WARM, SCREEN, AMBER, WHITE = '#ffbc76', '#65dfff', '#ff943e', '#c7e8ff'
+ACCENTS = {
+    'bar': [('bar_5', AMBER, 1.75, .65), ('wine_2', '#ff747e', 1.6, .8)],
+    'bridge': [('control_1', SCREEN, 1.6, .85), ('control_3', SCREEN, 1.6, .85),
+               ('workstation_8', WHITE, 1.65, .5)],
+    'canteen': [('counter_1', WARM, 1.9, .7), ('counter_16', WARM, 1.9, .7)],
+    'command_corridor': [('display_1', SCREEN, 1.5, .8), ('display_5', SCREEN, 1.5, .8)],
+    'doctor_office': [('desk_main', WARM, 1.75, .45), ('extra_night_6', WARM, 1.25, .25)],
+    'doctor_quarters': [('night_2', WARM, 1.3, .3), ('console_5', SCREEN, 1.55, .75)],
+    'dorm_corridor': [('console_4', WHITE, 1.5, .8)],
+    'engineering': [('reactor_1', AMBER, 1.8, 1), ('workstation_8', SCREEN, 1.6, .55)],
+    'greenhouse': [('grow_1', '#bbffb0', 1.85, .9), ('grow_4', '#ffdf91', 1.85, .9)],
+    'living_room': [('display_1', SCREEN, 1.6, .85), ('counter_8', WARM, 1.85, .6)],
+    'lounge': [('counter_4', WARM, 1.9, .6), ('coffee_14', '#ffda99', 1.65, 0)],
+    'lower_corridor': [('console_10', SCREEN, 1.55, .75), ('radio_5', AMBER, 1.4, .6)],
+    'lower_deck': [('server_1', SCREEN, 1.55, .8), ('radio_15', AMBER, 1.5, .6)],
+    'main_corridor': [('console_1', WHITE, 1.65, .8), ('console_9', SCREEN, 1.65, .8)],
+    'medical_center': [('monitor_2', SCREEN, 1.55, .55), ('monitor_12', SCREEN, 1.55, .55),
+                       ('labdesk_14', WHITE, 1.85, .5)],
+    'meeting_lounge': [('night_15', WARM, 1.35, .35), ('night_16', WARM, 1.35, .35)],
+    'prts_comms': [('server_1', SCREEN, 1.65, .8), ('server_9', SCREEN, 1.65, .8),
+                   ('control_7', '#afaaff', 1.65, .65)],
+    'training_room': [('bag_2', WARM, 2.4, .9), ('water_13', WHITE, 1.65, .6)],
+    'upper_deck': [('radio_12', AMBER, 1.5, .6), ('radio_13', AMBER, 1.5, .6)],
+    'warehouse': [('rack_2', AMBER, 2.2, 1), ('rack_15', WARM, 2.2, 1)],
+}
+
+
+def room_lighting(room, props):
+    by_id = {p['id']: p for p in props}
+    lights = []
+    for key, color, y, offset in ACCENTS.get(room, []):
+        prop = by_id[key]
+        angle = prop.get('rotY', 0)
+        lights.append(dict(id=key, type='point', color=color,
+                           x=round(prop['x'] - math.sin(angle)*offset, 3), y=y,
+                           z=round(prop['z'] - math.cos(angle)*offset, 3),
+                           intensity=round(1.15*y*y, 2), distance=round(y+2, 2)))
+    return dict(lights=lights)
+
+
 def generate(room, old, selector, floors, source, reference, used_floors):
     assets = {}
     def url(path):
@@ -174,7 +217,7 @@ def generate(room, old, selector, floors, source, reference, used_floors):
     if sum(p['anim']=='Relax' for p in points)<3:
         raise ValueError(f'{room}: insufficient floor space')
     scene = dict(style='outdoor' if room=='upper_deck' else 'indoor',
-                 floorTexture=url(chosen), props=props, waypoints=points)
+                 floorTexture=url(chosen), props=props, waypoints=points, lighting=room_lighting(room, props))
     return scene, assets
 
 

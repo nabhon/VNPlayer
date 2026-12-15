@@ -34,7 +34,19 @@ export interface Location3DWaypoint {
   anim?: "Relax" | "Sit" | "Sleep";
 }
 
+export interface Location3DLight {
+  id: string;
+  type: "point";
+  color: string;
+  x: number;
+  y: number;
+  z: number;
+  intensity: number;
+  distance: number;
+}
+
 export interface Location3DScene {
+  lighting?: { lights: Location3DLight[] };
   style: "indoor" | "outdoor";
   floorTexture?: string;
   wallTexture?: string;

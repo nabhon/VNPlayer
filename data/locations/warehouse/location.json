@@ -589,6 +589,30 @@
         "facing": 1,
         "anim": "Relax"
       }
-    ]
+    ],
+    "lighting": {
+      "lights": [
+        {
+          "id": "rack_2",
+          "type": "point",
+          "color": "#ff943e",
+          "x": -3.8,
+          "y": 2.2,
+          "z": -1.6,
+          "intensity": 5.57,
+          "distance": 4.2
+        },
+        {
+          "id": "rack_15",
+          "type": "point",
+          "color": "#ffbc76",
+          "x": 2.0,
+          "y": 2.2,
+          "z": 0.1,
+          "intensity": 5.57,
+          "distance": 4.2
+        }
+      ]
+    }
   }
 }

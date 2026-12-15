@@ -337,6 +337,30 @@
         "facing": 1,
         "anim": "Relax"
       }
-    ]
+    ],
+    "lighting": {
+      "lights": [
+        {
+          "id": "console_1",
+          "type": "point",
+          "color": "#c7e8ff",
+          "x": -3.2,
+          "y": 1.65,
+          "z": -3.0,
+          "intensity": 3.13,
+          "distance": 3.65
+        },
+        {
+          "id": "console_9",
+          "type": "point",
+          "color": "#65dfff",
+          "x": -3.2,
+          "y": 1.65,
+          "z": 0.6,
+          "intensity": 3.13,
+          "distance": 3.65
+        }
+      ]
+    }
   }
 }

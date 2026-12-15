@@ -315,6 +315,40 @@
         "facing": 1,
         "anim": "Relax"
       }
-    ]
+    ],
+    "lighting": {
+      "lights": [
+        {
+          "id": "monitor_2",
+          "type": "point",
+          "color": "#65dfff",
+          "x": -1.0,
+          "y": 1.55,
+          "z": -3.45,
+          "intensity": 2.76,
+          "distance": 3.55
+        },
+        {
+          "id": "monitor_12",
+          "type": "point",
+          "color": "#65dfff",
+          "x": -2.75,
+          "y": 1.55,
+          "z": 3.0,
+          "intensity": 2.76,
+          "distance": 3.55
+        },
+        {
+          "id": "labdesk_14",
+          "type": "point",
+          "color": "#c7e8ff",
+          "x": 0.0,
+          "y": 1.85,
+          "z": 3.0,
+          "intensity": 3.94,
+          "distance": 3.85
+        }
+      ]
+    }
   }
 }

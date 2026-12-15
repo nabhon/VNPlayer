@@ -479,6 +479,30 @@
         "facing": 1,
         "anim": "Relax"
       }
-    ]
+    ],
+    "lighting": {
+      "lights": [
+        {
+          "id": "counter_4",
+          "type": "point",
+          "color": "#ffbc76",
+          "x": 1.0,
+          "y": 1.9,
+          "z": -4.1,
+          "intensity": 4.15,
+          "distance": 3.9
+        },
+        {
+          "id": "coffee_14",
+          "type": "point",
+          "color": "#ffda99",
+          "x": -2.0,
+          "y": 1.65,
+          "z": 2.0,
+          "intensity": 3.13,
+          "distance": 3.65
+        }
+      ]
+    }
   }
 }

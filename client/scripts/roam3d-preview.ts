@@ -3,6 +3,7 @@ import { createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { RoomBackdrop } from "../src/components/RoomBackdrop";
 import { environmentFor } from "../src/environment";
+import { addFoundation } from "../src/renderer3d/roomFoundation";
 import { createLighting, lightingFor } from "../src/renderer3d/environmentLighting";
 import { furnitureLoader } from "../src/renderer3d/furniture";
 import { roomFloor } from "../src/renderer3d/roomFloor";
@@ -25,7 +26,6 @@ async function review() {
   const shade = new THREE.MeshBasicMaterial({
     map: new THREE.CanvasTexture(canvas), transparent: true, depthWrite: false,
   });
-  const side = new THREE.MeshBasicMaterial({ color: 0x334455 });
   for (const row of rows) {
     const figure = document.createElement("figure");
     const caption = document.createElement("figcaption");
@@ -33,7 +33,8 @@ async function review() {
     document.querySelector("main")!.append(figure);
     const scene = new THREE.Scene();
     const location = { ...row, id: row.label };
-    createLighting(scene, lightingFor(environmentFor(location), row.period ?? "afternoon"));
+    const rig = createLighting(scene, lightingFor(environmentFor(location), row.period ?? "afternoon"),
+      undefined, row.lighting, row.size ? undefined : renderer);
     const resources: { dispose(): void }[] = [];
     const load = furnitureLoader(url, resource => resources.push(resource));
     const props = await Promise.all(row.props.map(load));
@@ -62,12 +63,11 @@ async function review() {
       const texture = await textureLoader.loadAsync(url(row.floorTexture));
       texture.colorSpace = THREE.SRGBColorSpace;
       const map = roomFloor(texture, row.floorTexture.replaceAll("\\","/"));
-      const top = new THREE.MeshStandardMaterial({ map, color: row.floorColor ?? "#ffffff" });
-      const slab = new THREE.BoxGeometry(11.4,.36,11.4);
-      const floor = new THREE.Mesh(slab,[side,side,top,side,side,side]);
-      floor.position.y = -.18;
-      scene.add(floor);
-      resources.push(map,slab,top);
+      const top = new THREE.MeshStandardMaterial({
+        map, color: row.floorColor ?? "#ffffff", roughness: .78, metalness: .18,
+      });
+      addFoundation(scene, top, resources);
+      resources.push(map);
     }
     const [w,h,d] = row.size ?? [0,0,0];
     const k = row.size ? Math.max(.1, (w+d)*.29 + h*.6, (w+d)*.24) : 4.57;
@@ -91,6 +91,7 @@ async function review() {
       caption.textContent += " · " + row.period;
       figure.append(room, caption);
     } else figure.append(target, caption);
+    rig.dispose();
     resources.forEach(r => r.dispose());
   }
   renderer.dispose();

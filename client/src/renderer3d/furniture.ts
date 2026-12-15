@@ -48,7 +48,10 @@ export function furnitureLoader(
     const [original, mat] = await Promise.all([mesh, material(part)]);
     const group = original.clone();
     group.traverse(child => {
-      if (child instanceof THREE.Mesh) child.material = mat;
+      if (child instanceof THREE.Mesh) {
+        child.material = mat;
+        child.castShadow = child.receiveShadow = true;
+      }
     });
     if (part.matrix) {
       group.matrix.fromArray(part.matrix);
