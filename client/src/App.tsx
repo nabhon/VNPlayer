@@ -32,6 +32,49 @@ function LoadingNotice() {
   );
 }
 
+const TALK_SESSION_KEY = "vn.activeTalkSession";
+
+interface PersistedTalkSession {
+  saveId: string;
+  locationId: string;
+  characterId: string;
+  participantIds: string[];
+  isRemoteCall?: boolean;
+  remoteLocationName?: string | null;
+  remoteNpc?: PresentNpc | null;
+  scenarioId?: string | null;
+}
+
+function readPersistedTalkSession(): PersistedTalkSession | null {
+  try {
+    const raw = localStorage.getItem(TALK_SESSION_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<PersistedTalkSession>;
+    if (!parsed.saveId || !parsed.characterId || !Array.isArray(parsed.participantIds)) {
+      return null;
+    }
+    return parsed as PersistedTalkSession;
+  } catch {
+    return null;
+  }
+}
+
+function writePersistedTalkSession(session: PersistedTalkSession): void {
+  try {
+    localStorage.setItem(TALK_SESSION_KEY, JSON.stringify(session));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function clearPersistedTalkSession(): void {
+  try {
+    localStorage.removeItem(TALK_SESSION_KEY);
+  } catch {
+    // ignore storage errors
+  }
+}
+
 export function App() {
   const revision = useRef(0);
   const [loading, setLoading] = useState(false);
@@ -54,6 +97,12 @@ export function App() {
     remoteLocationName: string | null;
     initialOpenResult: OpenConversationResult | null;
   } | null>(null);
+  const [restoredTalk, setRestoredTalk] = useState<{
+    participants?: PresentNpc[];
+    isRestored: boolean;
+  } | null>(null);
+  const [liveParticipantIds, setLiveParticipantIds] = useState<string[]>([]);
+  const restoredTalkRef = useRef(false);
 
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [trackerOpen, setTrackerOpen] = useState(false);
@@ -133,6 +182,71 @@ export function App() {
       commit();
     }
   }, []);
+
+  // Restore active Talk Mode session once after a page refresh / mobile tab reload
+  useEffect(() => {
+    if (!scene || restoredTalkRef.current) return;
+    restoredTalkRef.current = true;
+    const saved = readPersistedTalkSession();
+    if (!saved || saved.saveId !== scene.saveId) return;
+
+    if (saved.isRemoteCall && saved.remoteNpc) {
+      setActiveCall({
+        isRemoteCall: true,
+        remoteLocationName: saved.remoteLocationName ?? null,
+        initialOpenResult: null,
+      });
+      setRestoredTalk({ isRestored: true });
+      setActiveNpc(saved.remoteNpc);
+      return;
+    }
+
+    if (saved.locationId !== scene.location.id) {
+      clearPersistedTalkSession();
+      return;
+    }
+    if (saved.scenarioId && scene.activeScenario?.id !== saved.scenarioId) {
+      clearPersistedTalkSession();
+      return;
+    }
+
+    const roster = saved.participantIds
+      .map((id) => scene.presentNpcs.find((n) => n.characterId === id))
+      .filter((n): n is PresentNpc => Boolean(n));
+    const primary =
+      roster[0] ?? scene.presentNpcs.find((n) => n.characterId === saved.characterId);
+    if (!primary) {
+      clearPersistedTalkSession();
+      return;
+    }
+    setActiveCall(null);
+    setRestoredTalk({
+      participants: roster.length > 1 ? roster : undefined,
+      isRestored: true,
+    });
+    setActiveNpc(primary);
+  }, [scene]);
+
+  // Persist active Talk Mode session so mobile browser tab eviction doesn't kick user to Roam
+  useEffect(() => {
+    if (!scene || !activeNpc || playback) return;
+    const participantIds =
+      liveParticipantIds.length > 0
+        ? liveParticipantIds
+        : (scenarioLaunch?.participants ?? restoredTalk?.participants ?? [activeNpc]).map(
+            (p) => p.characterId
+          );
+    writePersistedTalkSession({
+      saveId: scene.saveId,
+      locationId: scene.location.id,
+      characterId: activeNpc.characterId,
+      participantIds,
+      isRemoteCall: Boolean(activeCall?.isRemoteCall),
+      remoteLocationName: activeCall?.remoteLocationName ?? null,
+      remoteNpc: activeCall?.isRemoteCall ? activeNpc : null,
+      scenarioId: scene.activeScenario?.id ?? null,
+    });
+  }, [scene, activeNpc, playback, liveParticipantIds, scenarioLaunch, restoredTalk, activeCall]);
 
   useEffect(() => {
     if (!busy) {
@@ -325,10 +439,13 @@ export function App() {
   }, []);
 
   const handleLeaveVN = useCallback(() => {
+    clearPersistedTalkSession();
     setPlayback(undefined);
     setActiveNpc(null);
     setActiveCall(null);
     setScenarioLaunch(null);
+    setRestoredTalk(null);
+    setLiveParticipantIds([]);
     fetchScene();
   }, [fetchScene]);
 
@@ -429,10 +546,13 @@ export function App() {
       const res = await fetch("/api/world/scenario/end", { method: "POST" });
       if (!res.ok) throw new Error("Failed to end scenario");
       const nextScene = (await res.json()) as RoamSceneState;
+      clearPersistedTalkSession();
       setScene(nextScene);
       setActiveNpc(null);
       setActiveCall(null);
       setScenarioLaunch(null);
+      setRestoredTalk(null);
+      setLiveParticipantIds([]);
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to end scenario");
@@ -477,7 +597,11 @@ export function App() {
           <VNStage
             key={scenarioLaunch?.key ?? activeNpc.characterId}
             npc={activeNpc}
-            initialParticipants={scenarioLaunch?.participants ?? playback?.roster}
+            initialParticipants={
+              scenarioLaunch?.participants ??
+              restoredTalk?.participants ??
+              playback?.roster
+            }
             encounter={playback?.record}
             replay={playback?.replay}
             presentNpcs={scene.presentNpcs}
@@ -491,6 +615,8 @@ export function App() {
             initialOpenResult={activeCall?.initialOpenResult ?? null}
             activeScenario={scene.activeScenario ?? null}
             autoStartScenarioPrompt={scenarioLaunch?.prompt ?? null}
+            isRestored={Boolean(restoredTalk?.isRestored)}
+            onParticipantsChange={setLiveParticipantIds}
             onClockUpdate={handleClockUpdate}
             onAcceptMove={handleAcceptMoveInVN}
             onAcceptComeOver={handleAcceptComeOver}
@@ -513,6 +639,8 @@ export function App() {
             }
             onSelectNpc={(npc) => {
               setActiveCall(null);
+              setRestoredTalk(null);
+              setLiveParticipantIds([npc.characterId]);
               setActiveNpc(npc);
             }}
           />
@@ -587,8 +715,11 @@ export function App() {
         locations={scene?.allLocations ?? []}
         onClose={() => setSavesOpen(false)}
         onSceneLoaded={(nextScene) => {
+          clearPersistedTalkSession();
           setScene(nextScene);
           setActiveNpc(null);
+          setRestoredTalk(null);
+          setLiveParticipantIds([]);
         }}
       />
       {editorsOpen && (

@@ -45,6 +45,8 @@ export interface VNStageProps {
   initialOpenResult?: OpenConversationResult | null;
   activeScenario?: ActiveScenario | null;
   autoStartScenarioPrompt?: string | null;
+  isRestored?: boolean;
+  onParticipantsChange?: (participantIds: string[]) => void;
   onClockUpdate: (clock: WorldClock) => void;
   onAcceptMove: (
     targetLocationId: string,
@@ -103,6 +105,8 @@ export function VNStage({
   initialOpenResult = null,
   activeScenario = null,
   autoStartScenarioPrompt = null,
+  isRestored = false,
+  onParticipantsChange,
   onClockUpdate,
   onAcceptMove,
   onAcceptComeOver,
@@ -171,8 +175,27 @@ export function VNStage({
   const [revealed, setRevealed] = useState(false);
   const finishTyping = useCallback(() => setRevealed(true), []);
 
-  // Input & move state
-  const [input, setInput] = useState("");
+  // Input & move state (persist unsent draft across mobile tab reloads)
+  const draftKey = `vn.draft:${startingRoster.map((p) => p.characterId).sort().join("+")}`;
+  const [input, setInput] = useState(() => {
+    try {
+      return sessionStorage.getItem(draftKey) ?? "";
+    } catch {
+      return "";
+    }
+  });
+  useEffect(() => {
+    try {
+      if (input) sessionStorage.setItem(draftKey, input);
+      else sessionStorage.removeItem(draftKey);
+    } catch {
+      // ignore storage errors
+    }
+  }, [draftKey, input]);
+
+  useEffect(() => {
+    onParticipantsChange?.(participants.map((p) => p.characterId));
+  }, [participants, onParticipantsChange]);
   const [sending, setSending] = useState(false);
   const [moving, setMoving] = useState(false);
   const [pendingMove, setPendingMove] = useState<LocationMoveSuggestion | null>(
@@ -220,14 +243,14 @@ export function VNStage({
     );
   }, [npc]);
 
-  const refreshHistory = useCallback(async () => {
+  const refreshHistory = useCallback(async (): Promise<ChatHistoryEntry[] | null> => {
     try {
       if (participants.length > 1) {
         const idsParam = participants.map((p) => p.characterId).join(",");
         const res = await fetch(
           `/api/chat/group/history?participants=${encodeURIComponent(idsParam)}`
         );
-        if (!res.ok) return;
+        if (!res.ok) return null;
         const data = (await res.json()) as {
           history: ChatHistoryEntry[];
           characterStates: Record<string, CharacterRuntimeState>;
@@ -245,11 +268,12 @@ export function VNStage({
           }
           return next;
         });
+        return data.history;
       } else {
         const res = await fetch(
           `/api/chat/history/${encodeURIComponent(activeSpeaker.characterId)}`
         );
-        if (!res.ok) return;
+        if (!res.ok) return null;
         const data = (await res.json()) as {
           characterState: CharacterRuntimeState;
           history: ChatHistoryEntry[];
@@ -274,9 +298,11 @@ export function VNStage({
             face: data.characterState.currentFace,
           },
         }));
+        return data.history;
       }
     } catch {
       // Non-fatal
+      return null;
     }
   }, [participants, activeSpeaker.characterId, activeSpeaker.base]);
 
@@ -344,15 +370,49 @@ export function VNStage({
       }
       setSending(true);
       try {
-        await refreshHistory();
+        const loadedHistory = await refreshHistory();
+        if (cancelled) return;
         if (
           initialOpenResult &&
           initialOpenResult.characterId === npc.characterId
         ) {
-          if (!cancelled) {
-            await applyOpenData(initialOpenResult);
-          }
+          await applyOpenData(initialOpenResult);
           return;
+        }
+        // Restored session after mobile tab reload / refresh: resume last beat directly without re-opening
+        if (
+          (isRestored || (!autoStartScenarioPrompt && startingRoster.length > 1)) &&
+          loadedHistory &&
+          loadedHistory.length > 0
+        ) {
+          const lastAssistant = [...loadedHistory]
+            .reverse()
+            .find((e) => e.role === "assistant" && e.beats && e.beats.length > 0);
+          if (lastAssistant?.beats && lastAssistant.beats.length > 0) {
+            const speakerId =
+              lastAssistant.speakerCharacterId ??
+              lastAssistant.characterId ??
+              npc.characterId;
+            const queued: QueuedBeat[] = lastAssistant.beats.map((b) => ({
+              speakerCharacterId: speakerId,
+              beat: { ...b, fx: undefined, reaction: undefined },
+            }));
+            const lastIdx = queued.length - 1;
+            const lastBeat = queued[lastIdx]!.beat;
+            setActiveSpeakerId(speakerId);
+            setBeatQueue(queued);
+            setBeatIndex(lastIdx);
+            setSpriteStates((prev) => ({
+              ...prev,
+              [speakerId]: {
+                base: prev[speakerId]?.base ?? npc.base,
+                face: lastBeat.face,
+                pos: !isRemoteCall && lastBeat.pos ? lastBeat.pos : (prev[speakerId]?.pos ?? "normal"),
+              },
+            }));
+            setRevealed(true);
+            return;
+          }
         }
         // Multi-character Scenario auto-opening (2-3 participants)
         if (autoStartScenarioPrompt && startingRoster.length > 1) {
