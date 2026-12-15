@@ -361,6 +361,88 @@
         "z": -2,
         "objUrl": "/assets/locations/lounge/props/furni_tradeLounge_chair_01.obj",
         "textureUrl": "/assets/locations/lounge/props/TX_tradeLounge_furni_01.png"
+      },
+      {
+        "id": "decor_coffee_3_lamp",
+        "scale": 0.1850815,
+        "rotY": -1.5708,
+        "x": -3.062,
+        "y": 0.253,
+        "z": -2.0696,
+        "surface": {
+          "parentId": "coffee_3",
+          "offsetX": -0.0696,
+          "offsetZ": 0.062
+        },
+        "objUrl": "/assets/locations/lounge/props/furni_midAutumn_handLamp_01.obj",
+        "textureUrl": "/assets/locations/lounge/props/detail_TX_midAutumn_furni_01.png"
+      },
+      {
+        "id": "decor_counter_4_basket",
+        "scale": 0.1371898,
+        "rotY": 3.1416,
+        "x": 0.5434,
+        "y": 0.572,
+        "z": -4.7025,
+        "surface": {
+          "parentId": "counter_4",
+          "offsetX": 0.4566,
+          "offsetZ": 0.0025
+        },
+        "objUrl": "/assets/locations/lounge/props/furni_TempleFair_basket_01.obj",
+        "textureUrl": "/assets/locations/lounge/props/detail_TX_TempleFair_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/lounge/props/furni_TempleFair_basket_02.obj",
+            "textureUrl": "/assets/locations/lounge/props/detail_TX_TempleFair_furni_02.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "decor_counter_4_magazines",
+        "scale": 0.1760839,
+        "rotY": 3.1416,
+        "x": 1.4434,
+        "y": 0.572,
+        "z": -4.9275,
+        "surface": {
+          "parentId": "counter_4",
+          "offsetX": -0.4434,
+          "offsetZ": 0.2275
+        },
+        "objUrl": "/assets/locations/lounge/props/furni_musicalStore_basket_01.obj",
+        "textureUrl": "/assets/locations/lounge/props/detail_TX_musicalStore_furni_01.png"
+      },
+      {
+        "id": "decor_coffee_7_vase",
+        "scale": 0.1433716,
+        "rotY": 3.1416,
+        "x": 2.0546,
+        "y": 0.253,
+        "z": 0.753,
+        "surface": {
+          "parentId": "coffee_7",
+          "offsetX": -0.0546,
+          "offsetZ": 0.047
+        },
+        "objUrl": "/assets/locations/lounge/props/furni_perfumer_vase_01.obj",
+        "textureUrl": "/assets/locations/lounge/props/detail_TX_perfumer_furni_01.png"
+      },
+      {
+        "id": "decor_coffee_14_water",
+        "scale": 0.126178,
+        "rotY": -1.5708,
+        "x": -2.047,
+        "y": 0.253,
+        "z": 1.9304,
+        "surface": {
+          "parentId": "coffee_14",
+          "offsetX": -0.0696,
+          "offsetZ": 0.047
+        },
+        "objUrl": "/assets/locations/lounge/props/furni_nightView_bottles_01.obj",
+        "textureUrl": "/assets/locations/lounge/props/detail_TX_nightView_furni_01.png"
       }
     ],
     "waypoints": [

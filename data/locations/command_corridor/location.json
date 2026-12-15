@@ -193,6 +193,68 @@
         "z": -4.5,
         "objUrl": "/assets/locations/command_corridor/props/furni_rhineLab_accessControl_01.obj",
         "textureUrl": "/assets/locations/command_corridor/props/TX_rhineLab_furni_01.png"
+      },
+      {
+        "id": "decor_radio_8_files",
+        "scale": 0.1415485,
+        "rotY": 3.1416,
+        "x": 4.2471,
+        "y": 1.127,
+        "z": 1.7031,
+        "surface": {
+          "parentId": "radio_8",
+          "offsetX": -0.2471,
+          "offsetZ": 0.1969
+        },
+        "objUrl": "/assets/locations/command_corridor/props/furni_office_storageBox_01.obj",
+        "textureUrl": "/assets/locations/command_corridor/props/detail_TX_office_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/command_corridor/props/furni_office_storageBox_02.obj",
+            "textureUrl": "/assets/locations/command_corridor/props/detail_TX_office_furni_03.png",
+            "cutout": true
+          },
+          {
+            "objUrl": "/assets/locations/command_corridor/props/furni_office_storageBox_03.obj",
+            "textureUrl": "/assets/locations/command_corridor/props/detail_TX_office_furni_02.png"
+          }
+        ]
+      },
+      {
+        "id": "decor_radio_9_pencils",
+        "scale": 0.1560667,
+        "rotY": 3.1416,
+        "x": -4.5073,
+        "y": 1.102,
+        "z": -4.4934,
+        "surface": {
+          "parentId": "radio_9",
+          "offsetX": 0.0073,
+          "offsetZ": -0.0066
+        },
+        "objUrl": "/assets/locations/command_corridor/props/furni_classroom_stationeryHolder_01.obj",
+        "textureUrl": "/assets/locations/command_corridor/props/detail_TX_classroom_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/command_corridor/props/furni_classroom_stationeryHolder_02.obj",
+            "textureUrl": "/assets/locations/command_corridor/props/detail_TX_classroom_furni_01.png"
+          }
+        ]
+      },
+      {
+        "id": "decor_radio_8_water",
+        "scale": 0.126178,
+        "rotY": 3.1416,
+        "x": 4.2021,
+        "y": 1.127,
+        "z": 2.0181,
+        "surface": {
+          "parentId": "radio_8",
+          "offsetX": -0.2021,
+          "offsetZ": -0.1181
+        },
+        "objUrl": "/assets/locations/command_corridor/props/furni_nightView_bottles_01.obj",
+        "textureUrl": "/assets/locations/command_corridor/props/detail_TX_nightView_furni_01.png"
       }
     ],
     "waypoints": [

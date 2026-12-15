@@ -48,7 +48,7 @@ async function review() {
           Math.abs(bounds.min.y - prop.position.y) > .002 || bounds.isEmpty()) {
         throw new Error("Incorrect prefab bounds: " + row.label + " " + row.props[index].objUrl);
       }
-      if (!row.size && d.y >= .08) {
+      if (!row.detail && !row.size && !row.props[index].surface && d.y >= .08) {
         const { x, z } = prop.position;
         const plane = new THREE.PlaneGeometry(Math.min(d.x+.9,11.4-2*Math.abs(x)),
                                               Math.min(d.z+.9,11.4-2*Math.abs(z)));
@@ -70,11 +70,18 @@ async function review() {
       resources.push(map);
     }
     const [w,h,d] = row.size ?? [0,0,0];
-    const k = row.size ? Math.max(.1, (w+d)*.29 + h*.6, (w+d)*.24) : 4.57;
+    const focus = new THREE.Vector3(0, row.size ? h/2 : .4, 0);
+    let k = row.size ? Math.max(.1, (w+d)*.29 + h*.6, (w+d)*.24) : 4.57;
+    if (row.detail) {
+      const box = new THREE.Box3();
+      for (const item of props.slice(1)) box.expandByObject(item);
+      box.getCenter(focus);
+      const span = box.getSize(new THREE.Vector3());
+      k = Math.max(.64, .25*(span.x+span.z) + .6*span.y);
+    }
     const camera = new THREE.OrthographicCamera(-k*480/258,k*480/258,k,-k,.01,100);
-    const y = row.size ? h/2 : .4;
-    camera.position.set(11,y+5.8,11);
-    camera.lookAt(0,y,0);
+    camera.position.set(11,5.8,11).add(focus);
+    camera.lookAt(focus);
     renderer.render(scene,camera);
     const target = document.createElement("canvas");
     target.width = 480;

@@ -16,6 +16,8 @@ def main():
     parser.add_argument('--output', type=Path, default=ROOT/'data/roam3d-preview.html')
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--models', help='Case-insensitive regex on theme or prefab id')
+    mode.add_argument('--details', nargs='*', metavar='ROOM',
+                      help='Close-ups of decorated surfaces in selected rooms (default all)')
     mode.add_argument('--floors', action='store_true')
     parser.add_argument('--page', type=int, default=1, help='Model results, 60 at a time')
     parser.add_argument('--lighting', nargs='+', metavar='ROOM', help='Compare four periods per room')
@@ -50,6 +52,8 @@ def main():
                 rows.append(dict(label=floor['id'], floorTexture=add(root/floor['path']), props=[]))
     else:
         for path in sorted(LOCATIONS.glob('*/location.json')):
+            if args.details and path.parent.name not in args.details:
+                continue
             if args.lighting and path.parent.name not in args.lighting:
                 continue
             location = json.loads(path.read_text('utf8'))
@@ -57,6 +61,17 @@ def main():
             for url in scene_urls(scene):
                 src = path.parent/'props'/Path(url).name
                 files.setdefault(src.name, src)
+            if args.details is not None:
+                groups = {}
+                for prop in scene['props']:
+                    if 'surface' in prop:
+                        groups.setdefault(prop['surface']['parentId'], []).append(prop)
+                for parent in scene['props']:
+                    if parent['id'] in groups:
+                        items = groups[parent['id']]
+                        rows.append(dict(label=path.parent.name + ' / ' + parent['id'],
+                                         props=[parent, *items], detail=True))
+                continue
             background = path.parent/location['background']
             files[background.name] = background
             for period in (['morning','afternoon','evening','night'] if args.lighting else ['afternoon']):

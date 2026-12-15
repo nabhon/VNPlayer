@@ -27,7 +27,7 @@ interface ActorHandle {
   root: THREE.Group;
   hitbox: THREE.Mesh;
   spine: SpineThreeMesh | null;
-  fallbackMesh: THREE.Mesh | null;
+  fallback: THREE.Group | null;
   state: "idle" | "walk" | "interact";
   timer: number;
   path: Array<{ x: number; y: number; z: number }>;
@@ -323,11 +323,24 @@ export function Roam3DStage({ scene, onSelectNpc }: Roam3DStageProps) {
         else disposables.push(resource);
       });
 
+      const details = scene3d.props.filter(prop => prop.surface);
       for (const prop of scene3d.props) {
+        if (prop.surface) continue;
         loadProp(prop).then(pivot => {
           if (cancelled) return;
           threeScene.add(pivot);
           lighting.refreshShadows();
+          // Wait for the support. Its footprint and floor shadow cover the details too.
+          for (const item of details) {
+            if (item.surface?.parentId !== prop.id) continue;
+            loadProp(item).then(detail => {
+              if (cancelled) return;
+              threeScene.add(detail);
+              lighting.refreshShadows();
+            }).catch(error => {
+              if (!cancelled) console.warn("Failed to load decoration", item.id, error);
+            });
+          }
           // Register solid floor props as pathfinding obstacles (ignore flat carpets & high wall props)
           const worldBox = new THREE.Box3().setFromObject(pivot);
           const height = worldBox.max.y - worldBox.min.y;
@@ -422,7 +435,7 @@ export function Roam3DStage({ scene, onSelectNpc }: Roam3DStageProps) {
         root,
         hitbox,
         spine: null,
-        fallbackMesh: null,
+        fallback: null,
         state: "idle",
         timer: 3.0 + Math.random() * 5.0,
         path: [],
@@ -484,8 +497,9 @@ export function Roam3DStage({ scene, onSelectNpc }: Roam3DStageProps) {
           mat.color = lighting.tint;
           const plane = new THREE.Mesh(geom, mat);
           plane.position.set(0, 1.0, 0);
-          root.add(plane);
-          handle.fallbackMesh = plane;
+          handle.fallback = new THREE.Group();
+          handle.fallback.add(plane);
+          root.add(handle.fallback);
           disposables.push(geom, mat, tex);
           setLoadedCount((c) => c + 1);
         });
@@ -647,6 +661,7 @@ export function Roam3DStage({ scene, onSelectNpc }: Roam3DStageProps) {
     window.addEventListener("resize", onResize);
 
     // --- Main Animation Loop ---
+    const viewDirection = camera.getWorldDirection(new THREE.Vector3());
     const clock = new THREE.Clock();
     let rafId = 0;
     let lastTagUpdate = 0;
@@ -657,7 +672,8 @@ export function Roam3DStage({ scene, onSelectNpc }: Roam3DStageProps) {
       lighting.update(lightingRef.current, performance.now());
 
       // Update each chibi's AI wander + Spine skeleton + Y-axis billboard toward camera
-      for (const actor of actors) {
+      for (let i = 0; i < actors.length; i++) {
+        const actor = actors[i]!;
         if (actor.spine && !actor.npc.resting) {
           actor.timer -= dt;
           if (actor.state === "walk") {
@@ -772,9 +788,14 @@ export function Roam3DStage({ scene, onSelectNpc }: Roam3DStageProps) {
           camera.position.x - actor.root.position.x,
           camera.position.z - actor.root.position.z
         );
-        // Depth-sort transparent chibis by distance from camera
-        const camDistSq = camera.position.distanceToSquared(actor.root.position);
-        actor.root.renderOrder = Math.round(10000 - camDistSq * 10);
+        // Three sorts transparent meshes by their nearest Group first. Keep roots
+        // (and shadows) at zero, then draw each visual as one uninterrupted group.
+        const visual = actor.spine ?? actor.fallback;
+        if (visual) {
+          const depth = camera.far - actor.root.position.dot(viewDirection);
+          // Break equal-depth ties so two operators' Spine slots never interleave.
+          visual.renderOrder = Math.round(depth * 1000) * actors.length + i + 1;
+        }
         actor.spine?.update(dt);
       }
 

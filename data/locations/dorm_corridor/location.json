@@ -148,6 +148,36 @@
             "cutout": true
           }
         ]
+      },
+      {
+        "id": "decor_rack_5_lamp",
+        "scale": 0.1850815,
+        "rotY": 1.5708,
+        "x": 4.026,
+        "y": 1.389,
+        "z": -0.2747,
+        "surface": {
+          "parentId": "rack_5",
+          "offsetX": -0.5253,
+          "offsetZ": 0.026
+        },
+        "objUrl": "/assets/locations/dorm_corridor/props/furni_midAutumn_handLamp_01.obj",
+        "textureUrl": "/assets/locations/dorm_corridor/props/detail_TX_midAutumn_furni_01.png"
+      },
+      {
+        "id": "decor_rack_6_vase",
+        "scale": 0.1433716,
+        "rotY": 1.5708,
+        "x": 4.011,
+        "y": 1.389,
+        "z": 1.8103,
+        "surface": {
+          "parentId": "rack_6",
+          "offsetX": -0.5103,
+          "offsetZ": 0.011
+        },
+        "objUrl": "/assets/locations/dorm_corridor/props/furni_perfumer_vase_01.obj",
+        "textureUrl": "/assets/locations/dorm_corridor/props/detail_TX_perfumer_furni_01.png"
       }
     ],
     "waypoints": [

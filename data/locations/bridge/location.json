@@ -349,6 +349,72 @@
           -0.69,
           1.0
         ]
+      },
+      {
+        "id": "decor_control_1_water",
+        "scale": 0.126178,
+        "rotY": 3.1416,
+        "x": -3.7775,
+        "y": 0.681,
+        "z": -4.1954,
+        "surface": {
+          "parentId": "control_1",
+          "offsetX": 0.7775,
+          "offsetZ": 0.1954
+        },
+        "objUrl": "/assets/locations/bridge/props/furni_nightView_bottles_01.obj",
+        "textureUrl": "/assets/locations/bridge/props/detail_TX_nightView_furni_01.png"
+      },
+      {
+        "id": "decor_control_3_flask",
+        "scale": 0.1707894,
+        "rotY": 3.1416,
+        "x": 2.2375,
+        "y": 0.681,
+        "z": -4.1804,
+        "surface": {
+          "parentId": "control_3",
+          "offsetX": 0.7625,
+          "offsetZ": 0.1804
+        },
+        "objUrl": "/assets/locations/bridge/props/furni_prison_thermos_01.obj",
+        "textureUrl": "/assets/locations/bridge/props/detail_TX_prison_furni_01.png"
+      },
+      {
+        "id": "decor_control_5_pencils",
+        "scale": 0.1560667,
+        "rotY": -1.5708,
+        "x": -3.9954,
+        "y": 0.681,
+        "z": 1.0775,
+        "surface": {
+          "parentId": "control_5",
+          "offsetX": 0.7775,
+          "offsetZ": 0.1954
+        },
+        "objUrl": "/assets/locations/bridge/props/furni_classroom_stationeryHolder_01.obj",
+        "textureUrl": "/assets/locations/bridge/props/detail_TX_classroom_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/bridge/props/furni_classroom_stationeryHolder_02.obj",
+            "textureUrl": "/assets/locations/bridge/props/detail_TX_classroom_furni_01.png"
+          }
+        ]
+      },
+      {
+        "id": "decor_control_11_water",
+        "scale": 0.126178,
+        "rotY": 3.1416,
+        "x": 0.2225,
+        "y": 0.681,
+        "z": 0.8046,
+        "surface": {
+          "parentId": "control_11",
+          "offsetX": 0.7775,
+          "offsetZ": 0.1954
+        },
+        "objUrl": "/assets/locations/bridge/props/furni_nightView_bottles_01.obj",
+        "textureUrl": "/assets/locations/bridge/props/detail_TX_nightView_furni_01.png"
       }
     ],
     "waypoints": [

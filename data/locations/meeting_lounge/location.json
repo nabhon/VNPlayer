@@ -375,6 +375,106 @@
         "z": -2,
         "objUrl": "/assets/locations/meeting_lounge/props/furni_s1_nightstand_01.obj",
         "textureUrl": "/assets/locations/meeting_lounge/props/TX_IKEAbw_IKEA_furni_01.png"
+      },
+      {
+        "id": "decor_coffee_4_folder",
+        "scale": 0.1457729,
+        "rotY": 3.1416,
+        "x": -0.4063,
+        "y": 0.402,
+        "z": -1.4073,
+        "surface": {
+          "parentId": "coffee_4",
+          "offsetX": 0.4063,
+          "offsetZ": 0.0073
+        },
+        "objUrl": "/assets/locations/meeting_lounge/props/furni_rhineLab_folder_O_01.obj",
+        "textureUrl": "/assets/locations/meeting_lounge/props/detail_TX_rhineLab_furni_03.png",
+        "matrix": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.01,
+          0.0,
+          1.0
+        ],
+        "cutout": true
+      },
+      {
+        "id": "decor_night_16_flask",
+        "scale": 0.1707894,
+        "rotY": 3.1416,
+        "x": 2.9968,
+        "y": 0.489,
+        "z": -1.9934,
+        "surface": {
+          "parentId": "night_16",
+          "offsetX": 0.0032,
+          "offsetZ": -0.0066
+        },
+        "objUrl": "/assets/locations/meeting_lounge/props/furni_prison_thermos_01.obj",
+        "textureUrl": "/assets/locations/meeting_lounge/props/detail_TX_prison_furni_01.png"
+      },
+      {
+        "id": "decor_coffee_7_notes",
+        "scale": 0.1267678,
+        "rotY": -1.5708,
+        "x": 0.0977,
+        "y": 0.402,
+        "z": 1.4213,
+        "surface": {
+          "parentId": "coffee_7",
+          "offsetX": 0.4213,
+          "offsetZ": -0.0977
+        },
+        "objUrl": "/assets/locations/meeting_lounge/props/furni_yanPrivateSchool_books_01.obj",
+        "textureUrl": "/assets/locations/meeting_lounge/props/detail_TX_yanPrivateSchool_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/meeting_lounge/props/furni_yanPrivateSchool_books_02.obj",
+            "textureUrl": "/assets/locations/meeting_lounge/props/detail_TX_yanPrivateSchool_furni_01.png"
+          }
+        ]
+      },
+      {
+        "id": "decor_coffee_7_water",
+        "scale": 0.126178,
+        "rotY": -1.5708,
+        "x": -0.2023,
+        "y": 0.402,
+        "z": 1.5263,
+        "surface": {
+          "parentId": "coffee_7",
+          "offsetX": 0.5263,
+          "offsetZ": 0.2023
+        },
+        "objUrl": "/assets/locations/meeting_lounge/props/furni_nightView_bottles_01.obj",
+        "textureUrl": "/assets/locations/meeting_lounge/props/detail_TX_nightView_furni_01.png"
+      },
+      {
+        "id": "decor_night_15_vase",
+        "scale": 0.1433716,
+        "rotY": -1.5708,
+        "x": -2.9934,
+        "y": 0.489,
+        "z": -1.9968,
+        "surface": {
+          "parentId": "night_15",
+          "offsetX": 0.0032,
+          "offsetZ": -0.0066
+        },
+        "objUrl": "/assets/locations/meeting_lounge/props/furni_perfumer_vase_01.obj",
+        "textureUrl": "/assets/locations/meeting_lounge/props/detail_TX_perfumer_furni_01.png"
       }
     ],
     "waypoints": [

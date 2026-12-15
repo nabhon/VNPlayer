@@ -261,6 +261,68 @@
         "z": 3.7,
         "objUrl": "/assets/locations/medical_center/props/furni_icu_stool_01.obj",
         "textureUrl": "/assets/locations/medical_center/props/TX_icu_furni_01.png"
+      },
+      {
+        "id": "decor_labdesk_14_files",
+        "scale": 0.1415485,
+        "rotY": 3.1416,
+        "x": 0.7172,
+        "y": 0.827,
+        "z": 2.2637,
+        "surface": {
+          "parentId": "labdesk_14",
+          "offsetX": -0.7172,
+          "offsetZ": 0.2363
+        },
+        "objUrl": "/assets/locations/medical_center/props/furni_office_storageBox_01.obj",
+        "textureUrl": "/assets/locations/medical_center/props/detail_TX_office_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/medical_center/props/furni_office_storageBox_02.obj",
+            "textureUrl": "/assets/locations/medical_center/props/detail_TX_office_furni_03.png",
+            "cutout": true
+          },
+          {
+            "objUrl": "/assets/locations/medical_center/props/furni_office_storageBox_03.obj",
+            "textureUrl": "/assets/locations/medical_center/props/detail_TX_office_furni_02.png"
+          }
+        ]
+      },
+      {
+        "id": "decor_labdesk_14_pencils",
+        "scale": 0.1560667,
+        "rotY": 3.1416,
+        "x": -1.2178,
+        "y": 0.868,
+        "z": 2.1137,
+        "surface": {
+          "parentId": "labdesk_14",
+          "offsetX": 1.2178,
+          "offsetZ": 0.3863
+        },
+        "objUrl": "/assets/locations/medical_center/props/furni_classroom_stationeryHolder_01.obj",
+        "textureUrl": "/assets/locations/medical_center/props/detail_TX_classroom_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/medical_center/props/furni_classroom_stationeryHolder_02.obj",
+            "textureUrl": "/assets/locations/medical_center/props/detail_TX_classroom_furni_01.png"
+          }
+        ]
+      },
+      {
+        "id": "decor_labdesk_14_tissues",
+        "scale": 0.0803154,
+        "rotY": 3.1416,
+        "x": -1.2778,
+        "y": 0.827,
+        "z": 2.4587,
+        "surface": {
+          "parentId": "labdesk_14",
+          "offsetX": 1.2778,
+          "offsetZ": 0.0413
+        },
+        "objUrl": "/assets/locations/medical_center/props/furni_observation_incubator_01.obj",
+        "textureUrl": "/assets/locations/medical_center/props/detail_TX_observation_furni_01.png"
       }
     ],
     "waypoints": [

@@ -4,7 +4,6 @@ Requires Pillow and NumPy. Edit roam3d_rooms.py after reviewing --analyze output
 import argparse
 import json
 import math
-import shutil
 from collections import Counter, defaultdict
 from functools import lru_cache
 from pathlib import Path
@@ -14,6 +13,7 @@ from PIL import Image, ImageDraw
 from build_furniture_catalog import parse_obj_bounds
 from roam3d_rooms import DETAILS, ROOMS
 from roam3d_catalog import build_index
+from roam3d_decorations import decorate, mini_texture
 from roam3d_selection import Selector, measure, palette, select_floor
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -166,19 +166,27 @@ def room_lighting(room, props):
     return dict(lights=lights)
 
 
-def generate(room, old, selector, floors, source, reference, used_floors):
+def generate(room, old, selector, models, floors, source, reference, used_floors):
     assets = {}
-    def url(path):
+    def url(path, mini=False):
         path = source / path
-        if not path.is_file() or assets.setdefault(path.name,path) != path:
-            raise ValueError(f'{room}: missing or conflicting asset {path}')
-        return f'/assets/locations/{room}/props/{path.name}'
+        name = 'detail_' + path.name if mini else path.name
+        if not path.is_file():
+            raise ValueError(f'{room}: missing asset {path}')
+        asset = mini_texture(path) if mini else path
+        if assets.setdefault(name, asset) != asset:
+            raise ValueError(f'{room}: conflicting asset {name}')
+        return f'/assets/locations/{room}/props/{name}'
+
+    def resolve(ref):
+        name = Path(ref).name
+        return assets.get(name, LOCATIONS/room/'props'/name)
 
     floor, layout = ROOMS[room]
     props, points, boxes = [], [], []
     # Preserve the original hand-authored office and replace only our additions.
     if room == 'doctor_office':
-        props.extend(p for p in old['props'] if not p['id'].startswith('extra_'))
+        props.extend(p for p in old['props'] if 'surface' not in p and not p['id'].startswith('extra_'))
         points.extend(dict(p) for p in old['waypoints'] if not p['id'].startswith(('wp_extra_', 'wp_floor_')))
         for wp in points:
             if wp['id'] in ('wp_sofa_left','wp_sofa_right'):
@@ -191,10 +199,10 @@ def generate(room, old, selector, floors, source, reference, used_floors):
                     w,d = d,w
                 boxes.append((prop['x'],prop['z'],w/2,d/2))
     selected = fit(layout + DETAILS[room], room, selector, source, boxes, points)
-    for prop, model in selected:
+    def append(prop, model):
         meshes = []
         for part in model['parts']:
-            mesh = dict(objUrl=url(part['obj']), textureUrl=url(part['texture']))
+            mesh = dict(objUrl=url(part['obj']), textureUrl=url(part['texture'], mini='surface' in prop))
             for key in ('matrix','cutout'):
                 if key in part:
                     mesh[key] = part[key]
@@ -203,6 +211,10 @@ def generate(room, old, selector, floors, source, reference, used_floors):
         if len(meshes) > 1:
             prop['parts'] = meshes[1:]
         props.append(prop)
+    for prop, model in selected:
+        append(prop, model)
+    for prop, model in decorate(room, props, models, source, resolve):
+        append(prop, model)
     selector.usage.update({model['id'] for _,model in selected})
     chosen = select_floor(room, floor, floors, reference, source, used_floors)
     used_floors[Path(chosen).name] += 1
@@ -224,19 +236,24 @@ def generate(room, old, selector, floors, source, reference, used_floors):
 def usage_report(plans):
     usage = defaultdict(Counter)
     textures, floors = Counter(), Counter()
-    parts = 0
+    parts = details = 0
     for path, _, scene, _ in plans:
         room = path.parent.name
         floors[Path(scene['floorTexture']).name] += 1
         for prop in scene['props']:
+            details += int('surface' in prop)
             usage[Path(prop['objUrl']).name][room] += 1
             for mesh in [prop, *prop.get('parts', [])]:
                 textures[Path(mesh['textureUrl']).name] += 1
                 parts += 1
     counts = dict(rooms=len(plans), placements=sum(sum(v.values()) for v in usage.values()),
-                  meshes=parts, primaryModels=len(usage), furnitureTextures=len(textures),
+                  meshes=parts, decorations=details, primaryModels=len(usage), furnitureTextures=len(textures),
                   floors=len(floors))
     return dict(counts=counts, modelsByRoom=usage, textureUses=textures, floorUses=floors)
+
+
+def asset_bytes(asset):
+    return asset if isinstance(asset, bytes) else asset.read_bytes()
 
 
 def main():
@@ -255,7 +272,9 @@ def main():
     if summary['stats'] != catalog['stats']:
         parser.error('Catalog summary is stale')
     source = Path(catalog['sourceRoot'])
-    selector = Selector(build_index(catalog, ROOT/'data/roam3d-index.json'))
+    index = build_index(catalog, ROOT/'data/roam3d-index.json')
+    models = {m['id']: m for m in index}
+    selector = Selector(index)
     used_floors = Counter()
     files = sorted(LOCATIONS.glob('*/location.json'))
     if args.location and args.location not in {p.parent.name for p in files}:
@@ -275,7 +294,7 @@ def main():
         if args.analyze:
             continue
         try:
-            scene, assets = generate(room,data.get('scene3d'),selector,catalog['floors'],source,
+            scene, assets = generate(room,data.get('scene3d'),selector,models,catalog['floors'],source,
                                      reference,used_floors)
             # Keep reuse penalties stable when writing one room.
             if args.location and args.location != room:
@@ -286,11 +305,12 @@ def main():
                 dest = path.parent/'props'/Path(ref).name
                 src = assets.get(dest.name)
                 if dest.exists():
-                    if src and dest.read_bytes()!=src.read_bytes():
+                    if src and dest.read_bytes()!=asset_bytes(src):
                         raise ValueError(f'Conflicting asset {dest}')
                 elif args.validate or not src:
                     raise ValueError(f'Missing {dest}')
-            print(room, Path(scene['floorTexture']).name, len(scene['props']), 'props')
+            print(room, len(scene['props']), 'props, details:',
+                  ', '.join(p['id'][6:] for p in scene['props'] if 'surface' in p))
             plans.append((path,data,scene,assets))
         except (ValueError,KeyError) as exc:
             errors.append(f'{room}: {exc}')
@@ -309,7 +329,7 @@ def main():
             folder.mkdir(exist_ok=True)
             for name,src in assets.items():
                 if not (folder/name).exists():
-                    shutil.copyfile(src,folder/name)
+                    (folder/name).write_bytes(asset_bytes(src))
             if data.get('scene3d') != scene:
                 data['scene3d'] = scene
                 temp = path.with_suffix('.json.tmp')

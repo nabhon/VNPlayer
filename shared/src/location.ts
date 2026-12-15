@@ -15,6 +15,8 @@ export interface Location3DMesh {
 }
 
 export interface Location3DProp extends Location3DMesh {
+  /** Non-blocking tabletop item. Generator resolves local offsets to world x/y/z. */
+  surface?: { parentId: string; offsetX: number; offsetZ: number };
   id: string;
   /** Additional meshes sharing the primary mesh's pivot and collision box. */
   parts?: Location3DMesh[];

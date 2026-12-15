@@ -304,6 +304,108 @@
         "z": -4.9,
         "objUrl": "/assets/locations/bar/props/furni_beerhouse_wineRack_01.obj",
         "textureUrl": "/assets/locations/bar/props/TX_beerhouse_furni_01.png"
+      },
+      {
+        "id": "decor_bar_5_ice",
+        "scale": 0.2000626,
+        "rotY": 3.1416,
+        "x": -0.8057,
+        "y": 0.663,
+        "z": -3.2517,
+        "surface": {
+          "parentId": "bar_5",
+          "offsetX": -0.6943,
+          "offsetZ": 0.2517
+        },
+        "objUrl": "/assets/locations/bar/props/furni_pizzeria_icebucket_01.obj",
+        "textureUrl": "/assets/locations/bar/props/detail_TX_pizzeria_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/bar/props/furni_pizzeria_icebucket_02.obj",
+            "textureUrl": "/assets/locations/bar/props/detail_TX_pizzeria_furni_01.png"
+          },
+          {
+            "objUrl": "/assets/locations/bar/props/furni_pizzeria_icebucket_03.obj",
+            "textureUrl": "/assets/locations/bar/props/detail_TX_pizzeria_furni_01.png"
+          }
+        ]
+      },
+      {
+        "id": "decor_bar_5_lamp",
+        "scale": 0.1850815,
+        "rotY": 3.1416,
+        "x": -2.3057,
+        "y": 0.663,
+        "z": -2.9517,
+        "surface": {
+          "parentId": "bar_5",
+          "offsetX": 0.8057,
+          "offsetZ": -0.0483
+        },
+        "objUrl": "/assets/locations/bar/props/furni_midAutumn_handLamp_01.obj",
+        "textureUrl": "/assets/locations/bar/props/detail_TX_midAutumn_furni_01.png"
+      },
+      {
+        "id": "decor_coffee_9_snacks",
+        "scale": 0.1672909,
+        "rotY": -1.5708,
+        "x": -2.9001,
+        "y": 0.41,
+        "z": 2.307,
+        "surface": {
+          "parentId": "coffee_9",
+          "offsetX": 0.307,
+          "offsetZ": 0.1001
+        },
+        "objUrl": "/assets/locations/bar/props/furni_teaCanteen_snackBox_01.obj",
+        "textureUrl": "/assets/locations/bar/props/detail_TX_teaCanteen_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/bar/props/furni_teaCanteen_snackBox_02.obj",
+            "textureUrl": "/assets/locations/bar/props/detail_TX_teaCanteen_furni_02.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "decor_coffee_9_ice",
+        "scale": 0.2000626,
+        "rotY": -1.5708,
+        "x": -2.7201,
+        "y": 0.41,
+        "z": 1.557,
+        "surface": {
+          "parentId": "coffee_9",
+          "offsetX": -0.443,
+          "offsetZ": -0.0799
+        },
+        "objUrl": "/assets/locations/bar/props/furni_pizzeria_icebucket_01.obj",
+        "textureUrl": "/assets/locations/bar/props/detail_TX_pizzeria_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/bar/props/furni_pizzeria_icebucket_02.obj",
+            "textureUrl": "/assets/locations/bar/props/detail_TX_pizzeria_furni_01.png"
+          },
+          {
+            "objUrl": "/assets/locations/bar/props/furni_pizzeria_icebucket_03.obj",
+            "textureUrl": "/assets/locations/bar/props/detail_TX_pizzeria_furni_01.png"
+          }
+        ]
+      },
+      {
+        "id": "decor_coffee_15_water",
+        "scale": 0.126178,
+        "rotY": 3.1416,
+        "x": 2.8696,
+        "y": 0.253,
+        "z": 0.953,
+        "surface": {
+          "parentId": "coffee_15",
+          "offsetX": -0.0696,
+          "offsetZ": 0.047
+        },
+        "objUrl": "/assets/locations/bar/props/furni_nightView_bottles_01.obj",
+        "textureUrl": "/assets/locations/bar/props/detail_TX_nightView_furni_01.png"
       }
     ],
     "waypoints": [

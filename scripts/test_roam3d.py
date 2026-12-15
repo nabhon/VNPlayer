@@ -1,5 +1,6 @@
 """Run with python -m unittest discover -s scripts -p test_roam3d.py."""
 import json
+import math
 import tempfile
 import unittest
 from collections import Counter
@@ -10,7 +11,78 @@ from PIL import Image
 
 from generate_roam3d import navigation, scene_urls, usage_report
 from roam3d_catalog import bundle_models
+from roam3d_surfaces import Surfaces, parent_geometry, world_position
+from roam3d_decorations import ROOM_DETAILS
 from roam3d_selection import Selector, measure, select_floor
+
+
+class SurfaceTests(unittest.TestCase):
+    @staticmethod
+    def quad(left, right, y):
+        return [[(left,y,-.5), (right,y,-.5), (right,y,.5)],
+                [(left,y,-.5), (right,y,.5), (left,y,.5)]]
+
+    def test_clearance_and_reservation(self):
+        # A raised screen splits a desk into two usable regions.
+        surface = Surfaces(np.array(self.quad(-.6,.6,.7) + self.quad(-.1,.1,1.2)))
+        self.assertIsNone(surface.place(.7, .5))
+        self.assertIsNone(surface.place(.38, .84, max_shift=.15))
+        left = surface.place(.38, .84, (-.2,0))
+        right = surface.place(.38, .84, (-.2,0))
+        self.assertLess(left[0], -.29)
+        self.assertGreater(right[0], .29)
+        self.assertEqual(left[1], .7)
+        self.assertIsNone(surface.place(.38, .84))
+
+    def test_no_support_over_gaps_or_slopes(self):
+        gap = self.quad(-.5,-.05,.5) + self.quad(.05,.5,.5)
+        self.assertIsNone(Surfaces(np.array(gap)).place(.5,.4))
+        ramp = np.array(self.quad(-.5,.5,.5))
+        ramp[:,:,1] += ramp[:,:,0] * .3
+        self.assertIsNone(Surfaces(ramp).place(.2,.2))
+
+    def test_transformed_prefab_and_parent_rotation(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder)/'top.obj'
+            path.write_text('v -1 0 -1\nv 1 0 -1\nv 1 0 1\nv -1 0 1\nf 1 2 3 4\n')
+            matrix = np.eye(4)
+            matrix[1,3] = 1.5
+            prop = dict(objUrl='top.obj', scale=.5, rotY=-math.pi/2, x=-3, y=.2, z=1,
+                        parts=[dict(objUrl='top.obj', matrix=matrix.T.flatten().tolist())])
+            surface = Surfaces(parent_geometry(prop, lambda _: path))
+            self.assertEqual(surface.place(.3,.3)[1], .75)
+            self.assertEqual(world_position(prop, (.1,.75,-.25)), dict(x=-2.75,y=.951,z=1.1))
+
+    def test_shipped_details_fit_and_obey_budget(self):
+        root = Path(__file__).resolve().parents[1]/'data'/'locations'
+        for room in ROOM_DETAILS:
+            with self.subTest(room=room):
+                folder = root/room
+                props = json.loads((folder/'location.json').read_text('utf8'))['scene3d']['props']
+                parents = {p['id']: p for p in props if 'surface' not in p}
+                details = [p for p in props if 'surface' in p]
+                self.assertTrue(details)
+                self.assertEqual(len(set(p['id'] for p in props)), len(props))
+                self.assertLessEqual(sum(1+len(p.get('parts', [])) for p in details), 10)
+                surfaces = {}
+                def resolve(url):
+                    return folder/'props'/Path(url).name
+                for item in details:
+                    mount = item['surface']
+                    key = mount['parentId']
+                    parent = parents[key]
+                    if key not in surfaces:
+                        surfaces[key] = Surfaces(parent_geometry(parent, resolve))
+                    self.assertEqual(item['rotY'], parent.get('rotY', 0))
+                    mesh = parent_geometry(item, resolve)
+                    w, _, d = np.ptp(mesh.reshape(-1,3), axis=0)
+                    local = surfaces[key].place(w, d, (mount['offsetX'], mount['offsetZ']))
+                    self.assertIsNotNone(local, item['id'])
+                    for axis, value in world_position(parent, local).items():
+                        self.assertAlmostEqual(item[axis], value, places=4, msg=item['id'])
+                    for part in [item, *item.get('parts', [])]:
+                        with Image.open(resolve(part['textureUrl'])) as texture:
+                            self.assertLessEqual(max(texture.size), 256)
 
 
 class PipelineTests(unittest.TestCase):

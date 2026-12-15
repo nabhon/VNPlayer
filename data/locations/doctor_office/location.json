@@ -218,6 +218,128 @@
             "cutout": true
           }
         ]
+      },
+      {
+        "id": "decor_desk_main_folder",
+        "scale": 0.1457729,
+        "rotY": 0,
+        "x": -2.2867,
+        "y": 0.826,
+        "z": -3.3145,
+        "surface": {
+          "parentId": "desk_main",
+          "offsetX": -0.2867,
+          "offsetZ": -0.1145
+        },
+        "objUrl": "/assets/locations/doctor_office/props/furni_rhineLab_folder_O_01.obj",
+        "textureUrl": "/assets/locations/doctor_office/props/detail_TX_rhineLab_furni_03.png",
+        "matrix": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.01,
+          0.0,
+          1.0
+        ],
+        "cutout": true
+      },
+      {
+        "id": "decor_desk_main_pencils",
+        "scale": 0.1560667,
+        "rotY": 0,
+        "x": -1.3867,
+        "y": 0.826,
+        "z": -3.3745,
+        "surface": {
+          "parentId": "desk_main",
+          "offsetX": 0.6133,
+          "offsetZ": -0.1745
+        },
+        "objUrl": "/assets/locations/doctor_office/props/furni_classroom_stationeryHolder_01.obj",
+        "textureUrl": "/assets/locations/doctor_office/props/detail_TX_classroom_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/doctor_office/props/furni_classroom_stationeryHolder_02.obj",
+            "textureUrl": "/assets/locations/doctor_office/props/detail_TX_classroom_furni_01.png"
+          }
+        ]
+      },
+      {
+        "id": "decor_desk_main_flask",
+        "scale": 0.1707894,
+        "rotY": 0,
+        "x": -2.6467,
+        "y": 0.826,
+        "z": -3.4645,
+        "surface": {
+          "parentId": "desk_main",
+          "offsetX": -0.6467,
+          "offsetZ": -0.2645
+        },
+        "objUrl": "/assets/locations/doctor_office/props/furni_prison_thermos_01.obj",
+        "textureUrl": "/assets/locations/doctor_office/props/detail_TX_prison_furni_01.png"
+      },
+      {
+        "id": "decor_table_lounge_books",
+        "scale": 0.1455918,
+        "rotY": 0,
+        "x": 2.054,
+        "y": 0.348,
+        "z": -1.9449,
+        "surface": {
+          "parentId": "table_lounge",
+          "offsetX": -0.346,
+          "offsetZ": 0.0551
+        },
+        "objUrl": "/assets/locations/doctor_office/props/furni_spirit_book_01.obj",
+        "textureUrl": "/assets/locations/doctor_office/props/detail_TX_spirit_furni_01.png"
+      },
+      {
+        "id": "decor_table_lounge_tissues",
+        "scale": 0.0803154,
+        "rotY": 0,
+        "x": 2.804,
+        "y": 0.348,
+        "z": -2.0049,
+        "surface": {
+          "parentId": "table_lounge",
+          "offsetX": 0.404,
+          "offsetZ": -0.0049
+        },
+        "objUrl": "/assets/locations/doctor_office/props/furni_observation_incubator_01.obj",
+        "textureUrl": "/assets/locations/doctor_office/props/detail_TX_observation_furni_01.png"
+      },
+      {
+        "id": "decor_extra_coffee_8_plant",
+        "scale": 0.1575414,
+        "rotY": -1.5708,
+        "x": -1.9951,
+        "y": 0.348,
+        "z": 2.294,
+        "surface": {
+          "parentId": "extra_coffee_8",
+          "offsetX": 0.194,
+          "offsetZ": -0.0049
+        },
+        "objUrl": "/assets/locations/doctor_office/props/furni_college_pottedPlant_01.obj",
+        "textureUrl": "/assets/locations/doctor_office/props/detail_TX_college_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/doctor_office/props/furni_college_pottedPlant_02.obj",
+            "textureUrl": "/assets/locations/doctor_office/props/detail_TX_college_furni_03.png",
+            "cutout": true
+          }
+        ]
       }
     ],
     "waypoints": [

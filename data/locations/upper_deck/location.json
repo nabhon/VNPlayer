@@ -307,6 +307,92 @@
           -0.99999998,
           1.0
         ]
+      },
+      {
+        "id": "decor_crate_9_lantern",
+        "scale": 0.1947074,
+        "rotY": 3.1416,
+        "x": 3.2135,
+        "y": 0.591,
+        "z": -3.0045,
+        "surface": {
+          "parentId": "crate_9",
+          "offsetX": -0.2135,
+          "offsetZ": 0.0045
+        },
+        "objUrl": "/assets/locations/upper_deck/props/furni_abyssal_handLamp_01.obj",
+        "textureUrl": "/assets/locations/upper_deck/props/detail_TX_abyssal_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/upper_deck/props/furni_abyssal_handLamp_02.obj",
+            "textureUrl": "/assets/locations/upper_deck/props/detail_TX_abyssal_furni_02.png"
+          }
+        ]
+      },
+      {
+        "id": "decor_crate_9_tools",
+        "scale": 0.1121572,
+        "rotY": 3.1416,
+        "x": 2.7485,
+        "y": 0.591,
+        "z": -3.0045,
+        "surface": {
+          "parentId": "crate_9",
+          "offsetX": 0.2515,
+          "offsetZ": 0.0045
+        },
+        "objUrl": "/assets/locations/upper_deck/props/furni_dormW_toolbox_01.obj",
+        "textureUrl": "/assets/locations/upper_deck/props/detail_TX_dormW_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/upper_deck/props/furni_dormW_toolbox_02.obj",
+            "textureUrl": "/assets/locations/upper_deck/props/detail_TX_dormW_furni_03.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "decor_crate_11_hatbox",
+        "scale": 0.2119251,
+        "rotY": 3.1416,
+        "x": 4.2585,
+        "y": 0.591,
+        "z": -2.0045,
+        "surface": {
+          "parentId": "crate_11",
+          "offsetX": -0.2585,
+          "offsetZ": 0.0045
+        },
+        "objUrl": "/assets/locations/upper_deck/props/furni_trainStation_hatBox_01.obj",
+        "textureUrl": "/assets/locations/upper_deck/props/detail_TX_trainStation_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/upper_deck/props/furni_trainStation_hatBox_02.obj",
+            "textureUrl": "/assets/locations/upper_deck/props/detail_TX_trainStation_furni_01.png"
+          }
+        ]
+      },
+      {
+        "id": "decor_crate_11_satchel",
+        "scale": 0.2002,
+        "rotY": 3.1416,
+        "x": 3.7635,
+        "y": 0.591,
+        "z": -2.0045,
+        "surface": {
+          "parentId": "crate_11",
+          "offsetX": 0.2365,
+          "offsetZ": 0.0045
+        },
+        "objUrl": "/assets/locations/upper_deck/props/furni_postOffice_bag_01.obj",
+        "textureUrl": "/assets/locations/upper_deck/props/detail_TX_postOffice_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/upper_deck/props/furni_postOffice_bag_02.obj",
+            "textureUrl": "/assets/locations/upper_deck/props/detail_TX_postOffice_furni_02.png",
+            "cutout": true
+          }
+        ]
       }
     ],
     "waypoints": [

@@ -285,6 +285,83 @@
             "cutout": true
           }
         ]
+      },
+      {
+        "id": "decor_console_1_files",
+        "scale": 0.1415485,
+        "rotY": -1.5708,
+        "x": -3.5458,
+        "y": 0.656,
+        "z": -2.7099,
+        "surface": {
+          "parentId": "console_1",
+          "offsetX": 0.2901,
+          "offsetZ": -0.4542
+        },
+        "objUrl": "/assets/locations/main_corridor/props/furni_office_storageBox_01.obj",
+        "textureUrl": "/assets/locations/main_corridor/props/detail_TX_office_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/main_corridor/props/furni_office_storageBox_02.obj",
+            "textureUrl": "/assets/locations/main_corridor/props/detail_TX_office_furni_03.png",
+            "cutout": true
+          },
+          {
+            "objUrl": "/assets/locations/main_corridor/props/furni_office_storageBox_03.obj",
+            "textureUrl": "/assets/locations/main_corridor/props/detail_TX_office_furni_02.png"
+          }
+        ]
+      },
+      {
+        "id": "decor_console_4_pencils",
+        "scale": 0.1560667,
+        "rotY": 1.5708,
+        "x": 3.5158,
+        "y": 0.656,
+        "z": -2.2601,
+        "surface": {
+          "parentId": "console_4",
+          "offsetX": 0.2601,
+          "offsetZ": -0.4842
+        },
+        "objUrl": "/assets/locations/main_corridor/props/furni_classroom_stationeryHolder_01.obj",
+        "textureUrl": "/assets/locations/main_corridor/props/detail_TX_classroom_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/main_corridor/props/furni_classroom_stationeryHolder_02.obj",
+            "textureUrl": "/assets/locations/main_corridor/props/detail_TX_classroom_furni_01.png"
+          }
+        ]
+      },
+      {
+        "id": "decor_workstation_7_lamp",
+        "scale": 0.1850815,
+        "rotY": 3.1416,
+        "x": -0.9065,
+        "y": 0.602,
+        "z": -5.0049,
+        "surface": {
+          "parentId": "workstation_7",
+          "offsetX": -0.5935,
+          "offsetZ": 0.6049
+        },
+        "objUrl": "/assets/locations/main_corridor/props/furni_midAutumn_handLamp_01.obj",
+        "textureUrl": "/assets/locations/main_corridor/props/detail_TX_midAutumn_furni_01.png"
+      },
+      {
+        "id": "decor_console_9_tissues",
+        "scale": 0.0803154,
+        "rotY": -1.5708,
+        "x": -3.5158,
+        "y": 0.656,
+        "z": 0.8601,
+        "surface": {
+          "parentId": "console_9",
+          "offsetX": 0.2601,
+          "offsetZ": -0.4842
+        },
+        "objUrl": "/assets/locations/main_corridor/props/furni_observation_incubator_01.obj",
+        "textureUrl": "/assets/locations/main_corridor/props/detail_TX_observation_furni_01.png"
       }
     ],
     "waypoints": [

@@ -307,6 +307,111 @@
           -0.99999998,
           1.0
         ]
+      },
+      {
+        "id": "decor_crate_6_tools",
+        "scale": 0.1121572,
+        "rotY": -1.5708,
+        "x": -4.0002,
+        "y": 1.361,
+        "z": 3.0002,
+        "surface": {
+          "parentId": "crate_6",
+          "offsetX": 0.0002,
+          "offsetZ": 0.0002
+        },
+        "objUrl": "/assets/locations/engineering/props/furni_dormW_toolbox_01.obj",
+        "textureUrl": "/assets/locations/engineering/props/detail_TX_dormW_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/engineering/props/furni_dormW_toolbox_02.obj",
+            "textureUrl": "/assets/locations/engineering/props/detail_TX_dormW_furni_03.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "decor_cart_16_files",
+        "scale": 0.1415485,
+        "rotY": 3.1416,
+        "x": 3.0034,
+        "y": 0.748,
+        "z": 3.0394,
+        "surface": {
+          "parentId": "cart_16",
+          "offsetX": -0.0034,
+          "offsetZ": -0.0394
+        },
+        "objUrl": "/assets/locations/engineering/props/furni_office_storageBox_01.obj",
+        "textureUrl": "/assets/locations/engineering/props/detail_TX_office_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/engineering/props/furni_office_storageBox_02.obj",
+            "textureUrl": "/assets/locations/engineering/props/detail_TX_office_furni_03.png",
+            "cutout": true
+          },
+          {
+            "objUrl": "/assets/locations/engineering/props/furni_office_storageBox_03.obj",
+            "textureUrl": "/assets/locations/engineering/props/detail_TX_office_furni_02.png"
+          }
+        ]
+      },
+      {
+        "id": "decor_workstation_2_flask",
+        "scale": 0.1707894,
+        "rotY": 3.1416,
+        "x": 0.5935,
+        "y": 0.602,
+        "z": -4.6049,
+        "surface": {
+          "parentId": "workstation_2",
+          "offsetX": -0.5935,
+          "offsetZ": 0.6049
+        },
+        "objUrl": "/assets/locations/engineering/props/furni_prison_thermos_01.obj",
+        "textureUrl": "/assets/locations/engineering/props/detail_TX_prison_furni_01.png"
+      },
+      {
+        "id": "decor_crate_13_lantern",
+        "scale": 0.1947074,
+        "rotY": -1.5708,
+        "x": -2.9012,
+        "y": 0.271,
+        "z": -1.2473,
+        "surface": {
+          "parentId": "crate_13",
+          "offsetX": -0.2473,
+          "offsetZ": -0.3988
+        },
+        "objUrl": "/assets/locations/engineering/props/furni_abyssal_handLamp_01.obj",
+        "textureUrl": "/assets/locations/engineering/props/detail_TX_abyssal_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/engineering/props/furni_abyssal_handLamp_02.obj",
+            "textureUrl": "/assets/locations/engineering/props/detail_TX_abyssal_furni_02.png"
+          }
+        ]
+      },
+      {
+        "id": "decor_workstation_8_pencils",
+        "scale": 0.1560667,
+        "rotY": 3.1416,
+        "x": 1.6949,
+        "y": 0.656,
+        "z": -1.0158,
+        "surface": {
+          "parentId": "workstation_8",
+          "offsetX": 0.3051,
+          "offsetZ": -0.4842
+        },
+        "objUrl": "/assets/locations/engineering/props/furni_classroom_stationeryHolder_01.obj",
+        "textureUrl": "/assets/locations/engineering/props/detail_TX_classroom_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/engineering/props/furni_classroom_stationeryHolder_02.obj",
+            "textureUrl": "/assets/locations/engineering/props/detail_TX_classroom_furni_01.png"
+          }
+        ]
       }
     ],
     "waypoints": [

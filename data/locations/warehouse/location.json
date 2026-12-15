@@ -551,6 +551,101 @@
           -0.99999998,
           1.0
         ]
+      },
+      {
+        "id": "decor_crate_8_parts",
+        "scale": 0.1796252,
+        "rotY": 3.1416,
+        "x": -3.0002,
+        "y": 1.361,
+        "z": -3.0002,
+        "surface": {
+          "parentId": "crate_8",
+          "offsetX": 0.0002,
+          "offsetZ": 0.0002
+        },
+        "objUrl": "/assets/locations/warehouse/props/furni_act36d0_MaterialBox_01.obj",
+        "textureUrl": "/assets/locations/warehouse/props/detail_TX_act36d0_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/warehouse/props/furni_act36d0_MaterialBox_02.obj",
+            "textureUrl": "/assets/locations/warehouse/props/detail_TX_act36d0_furni_03.png"
+          },
+          {
+            "objUrl": "/assets/locations/warehouse/props/furni_act36d0_MaterialBox_03.obj",
+            "textureUrl": "/assets/locations/warehouse/props/detail_TX_act36d0_furni_01.png"
+          },
+          {
+            "objUrl": "/assets/locations/warehouse/props/furni_act36d0_MaterialBox_04.obj",
+            "textureUrl": "/assets/locations/warehouse/props/detail_TX_act36d0_furni_02.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "decor_crate_17_satchel",
+        "scale": 0.2002,
+        "rotY": -1.5708,
+        "x": -3.0002,
+        "y": 1.361,
+        "z": 0.9002,
+        "surface": {
+          "parentId": "crate_17",
+          "offsetX": 0.0002,
+          "offsetZ": 0.0002
+        },
+        "objUrl": "/assets/locations/warehouse/props/furni_postOffice_bag_01.obj",
+        "textureUrl": "/assets/locations/warehouse/props/detail_TX_postOffice_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/warehouse/props/furni_postOffice_bag_02.obj",
+            "textureUrl": "/assets/locations/warehouse/props/detail_TX_postOffice_furni_02.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "decor_crate_22_hatbox",
+        "scale": 0.2119251,
+        "rotY": -1.5708,
+        "x": -1.8502,
+        "y": 1.361,
+        "z": 3.1002,
+        "surface": {
+          "parentId": "crate_22",
+          "offsetX": 0.0002,
+          "offsetZ": 0.0002
+        },
+        "objUrl": "/assets/locations/warehouse/props/furni_trainStation_hatBox_01.obj",
+        "textureUrl": "/assets/locations/warehouse/props/detail_TX_trainStation_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/warehouse/props/furni_trainStation_hatBox_02.obj",
+            "textureUrl": "/assets/locations/warehouse/props/detail_TX_trainStation_furni_01.png"
+          }
+        ]
+      },
+      {
+        "id": "decor_crate_26_tools",
+        "scale": 0.1121572,
+        "rotY": 3.1416,
+        "x": 3.0035,
+        "y": 0.591,
+        "z": 1.8955,
+        "surface": {
+          "parentId": "crate_26",
+          "offsetX": -0.0035,
+          "offsetZ": 0.0045
+        },
+        "objUrl": "/assets/locations/warehouse/props/furni_dormW_toolbox_01.obj",
+        "textureUrl": "/assets/locations/warehouse/props/detail_TX_dormW_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/warehouse/props/furni_dormW_toolbox_02.obj",
+            "textureUrl": "/assets/locations/warehouse/props/detail_TX_dormW_furni_03.png",
+            "cutout": true
+          }
+        ]
       }
     ],
     "waypoints": [

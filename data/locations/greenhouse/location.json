@@ -507,6 +507,108 @@
             "textureUrl": "/assets/locations/greenhouse/props/TX_fNearl_furni_01.png"
           }
         ]
+      },
+      {
+        "id": "decor_coffee_10_watering",
+        "scale": 0.2133472,
+        "rotY": -1.5708,
+        "x": -1.0073,
+        "y": 0.402,
+        "z": 2.0213,
+        "surface": {
+          "parentId": "coffee_10",
+          "offsetX": 0.4213,
+          "offsetZ": 0.0073
+        },
+        "objUrl": "/assets/locations/greenhouse/props/furni_fNearl_wateringCan_01.obj",
+        "textureUrl": "/assets/locations/greenhouse/props/detail_TX_fNearl_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/greenhouse/props/furni_fNearl_wateringCan_02.obj",
+            "textureUrl": "/assets/locations/greenhouse/props/detail_TX_fNearl_furni_01.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "decor_grow_4_planter",
+        "scale": 0.1095371,
+        "rotY": 3.1416,
+        "x": 2.5465,
+        "y": 0.486,
+        "z": -4.6427,
+        "surface": {
+          "parentId": "grow_4",
+          "offsetX": -0.5465,
+          "offsetZ": 0.1427
+        },
+        "objUrl": "/assets/locations/greenhouse/props/furni_mis_pottedPlant_01.obj",
+        "textureUrl": "/assets/locations/greenhouse/props/detail_TX_mis_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/greenhouse/props/furni_mis_pottedPlant_02.obj",
+            "textureUrl": "/assets/locations/greenhouse/props/detail_TX_mis_furni_02.png",
+            "cutout": true
+          },
+          {
+            "objUrl": "/assets/locations/greenhouse/props/furni_mis_pottedPlant_03.obj",
+            "textureUrl": "/assets/locations/greenhouse/props/detail_TX_mis_furni_03.png"
+          }
+        ]
+      },
+      {
+        "id": "decor_coffee_23_sunflowers",
+        "scale": 0.1841444,
+        "rotY": -1.5708,
+        "x": 2.4927,
+        "y": 0.402,
+        "z": -0.0937,
+        "surface": {
+          "parentId": "coffee_23",
+          "offsetX": 0.4063,
+          "offsetZ": 0.0073
+        },
+        "objUrl": "/assets/locations/greenhouse/props/furni_fNearl_potted_01.obj",
+        "textureUrl": "/assets/locations/greenhouse/props/detail_TX_fNearl_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/greenhouse/props/furni_fNearl_potted_02.obj",
+            "textureUrl": "/assets/locations/greenhouse/props/detail_TX_fNearl_furni_01.png",
+            "cutout": true
+          },
+          {
+            "objUrl": "/assets/locations/greenhouse/props/furni_fNearl_potted_03.obj",
+            "textureUrl": "/assets/locations/greenhouse/props/detail_TX_fNearl_furni_01.png"
+          },
+          {
+            "objUrl": "/assets/locations/greenhouse/props/furni_fNearl_potted_04.obj",
+            "textureUrl": "/assets/locations/greenhouse/props/detail_TX_fNearl_furni_01.png",
+            "cutout": true
+          },
+          {
+            "objUrl": "/assets/locations/greenhouse/props/furni_fNearl_potted_05.obj",
+            "textureUrl": "/assets/locations/greenhouse/props/detail_TX_fNearl_furni_01.png",
+            "matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              0.03,
+              0.0,
+              1.0
+            ],
+            "cutout": true
+          }
+        ]
       }
     ],
     "waypoints": [

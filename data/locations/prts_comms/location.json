@@ -305,6 +305,98 @@
         "z": -4,
         "objUrl": "/assets/locations/prts_comms/props/furni_rhineLab_accessControl_01.obj",
         "textureUrl": "/assets/locations/prts_comms/props/TX_rhineLab_furni_01.png"
+      },
+      {
+        "id": "decor_workstation_4_flask",
+        "scale": 0.1707894,
+        "rotY": 3.1416,
+        "x": -0.5065,
+        "y": 0.602,
+        "z": -4.6049,
+        "surface": {
+          "parentId": "workstation_4",
+          "offsetX": -0.5935,
+          "offsetZ": 0.6049
+        },
+        "objUrl": "/assets/locations/prts_comms/props/furni_prison_thermos_01.obj",
+        "textureUrl": "/assets/locations/prts_comms/props/detail_TX_prison_furni_01.png"
+      },
+      {
+        "id": "decor_workstation_5_tissues",
+        "scale": 0.0803154,
+        "rotY": 3.1416,
+        "x": 0.7949,
+        "y": 0.656,
+        "z": -3.5158,
+        "surface": {
+          "parentId": "workstation_5",
+          "offsetX": 0.3051,
+          "offsetZ": -0.4842
+        },
+        "objUrl": "/assets/locations/prts_comms/props/furni_observation_incubator_01.obj",
+        "textureUrl": "/assets/locations/prts_comms/props/detail_TX_observation_furni_01.png"
+      },
+      {
+        "id": "decor_control_7_files",
+        "scale": 0.1415485,
+        "rotY": 3.1416,
+        "x": -0.2301,
+        "y": 0.598,
+        "z": -1.6073,
+        "surface": {
+          "parentId": "control_7",
+          "offsetX": 0.2301,
+          "offsetZ": 0.0073
+        },
+        "objUrl": "/assets/locations/prts_comms/props/furni_office_storageBox_01.obj",
+        "textureUrl": "/assets/locations/prts_comms/props/detail_TX_office_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/prts_comms/props/furni_office_storageBox_02.obj",
+            "textureUrl": "/assets/locations/prts_comms/props/detail_TX_office_furni_03.png",
+            "cutout": true
+          },
+          {
+            "objUrl": "/assets/locations/prts_comms/props/furni_office_storageBox_03.obj",
+            "textureUrl": "/assets/locations/prts_comms/props/detail_TX_office_furni_02.png"
+          }
+        ]
+      },
+      {
+        "id": "decor_control_12_pencils",
+        "scale": 0.1560667,
+        "rotY": -1.5708,
+        "x": -2.2773,
+        "y": 0.598,
+        "z": 1.6001,
+        "surface": {
+          "parentId": "control_12",
+          "offsetX": -0.3999,
+          "offsetZ": -0.0227
+        },
+        "objUrl": "/assets/locations/prts_comms/props/furni_classroom_stationeryHolder_01.obj",
+        "textureUrl": "/assets/locations/prts_comms/props/detail_TX_classroom_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/prts_comms/props/furni_classroom_stationeryHolder_02.obj",
+            "textureUrl": "/assets/locations/prts_comms/props/detail_TX_classroom_furni_01.png"
+          }
+        ]
+      },
+      {
+        "id": "decor_control_13_books",
+        "scale": 0.1455918,
+        "rotY": 3.1416,
+        "x": 2.1149,
+        "y": 0.598,
+        "z": 1.9927,
+        "surface": {
+          "parentId": "control_13",
+          "offsetX": 0.1851,
+          "offsetZ": 0.0073
+        },
+        "objUrl": "/assets/locations/prts_comms/props/furni_spirit_book_01.obj",
+        "textureUrl": "/assets/locations/prts_comms/props/detail_TX_spirit_furni_01.png"
       }
     ],
     "waypoints": [

@@ -322,6 +322,146 @@
             "textureUrl": "/assets/locations/canteen/props/TX_rhodesKitchen_furni_03.png"
           }
         ]
+      },
+      {
+        "id": "decor_counter_1_produce",
+        "scale": 0.1015844,
+        "rotY": 3.1416,
+        "x": -3.8311,
+        "y": 0.673,
+        "z": -4.802,
+        "surface": {
+          "parentId": "counter_1",
+          "offsetX": 1.8311,
+          "offsetZ": 0.002
+        },
+        "objUrl": "/assets/locations/canteen/props/furni_countryside_basket_01.obj",
+        "textureUrl": "/assets/locations/canteen/props/detail_TX_countryside_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/canteen/props/furni_countryside_basket_02.obj",
+            "textureUrl": "/assets/locations/canteen/props/detail_TX_countryside_furni_01.png"
+          },
+          {
+            "objUrl": "/assets/locations/canteen/props/furni_countryside_basket_03.obj",
+            "textureUrl": "/assets/locations/canteen/props/detail_TX_countryside_furni_02.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "decor_counter_16_herbs",
+        "scale": 0.1144351,
+        "rotY": -1.5708,
+        "x": -4.902,
+        "y": 0.673,
+        "z": 2.8311,
+        "surface": {
+          "parentId": "counter_16",
+          "offsetX": 1.8311,
+          "offsetZ": 0.002
+        },
+        "objUrl": "/assets/locations/canteen/props/furni_rhodesKitchen_spicesPlant_01.obj",
+        "textureUrl": "/assets/locations/canteen/props/detail_TX_rhodesKitchen_furni_01.png",
+        "matrix": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          -0.045,
+          1.0
+        ],
+        "parts": [
+          {
+            "objUrl": "/assets/locations/canteen/props/furni_rhodesKitchen_spicesPlant_02.obj",
+            "textureUrl": "/assets/locations/canteen/props/detail_TX_rhodesKitchen_furni_02.png",
+            "matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              -0.045,
+              1.0
+            ],
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "decor_desk_4_water",
+        "scale": 0.126178,
+        "rotY": 3.1416,
+        "x": -2.1943,
+        "y": 0.535,
+        "z": -1.0059,
+        "surface": {
+          "parentId": "desk_4",
+          "offsetX": -0.4057,
+          "offsetZ": 0.0059
+        },
+        "objUrl": "/assets/locations/canteen/props/furni_nightView_bottles_01.obj",
+        "textureUrl": "/assets/locations/canteen/props/detail_TX_nightView_furni_01.png"
+      },
+      {
+        "id": "decor_desk_10_water",
+        "scale": 0.126178,
+        "rotY": 3.1416,
+        "x": -3.0493,
+        "y": 0.535,
+        "z": 2.3841,
+        "surface": {
+          "parentId": "desk_10",
+          "offsetX": 0.4493,
+          "offsetZ": 0.2159
+        },
+        "objUrl": "/assets/locations/canteen/props/furni_nightView_bottles_01.obj",
+        "textureUrl": "/assets/locations/canteen/props/detail_TX_nightView_furni_01.png"
+      },
+      {
+        "id": "decor_desk_7_fruit",
+        "scale": 0.1113046,
+        "rotY": 3.1416,
+        "x": 3.0057,
+        "y": 0.535,
+        "z": -1.2759,
+        "surface": {
+          "parentId": "desk_7",
+          "offsetX": -0.4057,
+          "offsetZ": 0.2759
+        },
+        "objUrl": "/assets/locations/canteen/props/furni_samiRoom_basket_01.obj",
+        "textureUrl": "/assets/locations/canteen/props/detail_TX_samiRoom_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/locations/canteen/props/furni_samiRoom_basket_02.obj",
+            "textureUrl": "/assets/locations/canteen/props/detail_TX_samiRoom_furni_02.png",
+            "cutout": true
+          },
+          {
+            "objUrl": "/assets/locations/canteen/props/furni_samiRoom_basket_03.obj",
+            "textureUrl": "/assets/locations/canteen/props/detail_TX_samiRoom_furni_01.png"
+          }
+        ]
       }
     ],
     "waypoints": [

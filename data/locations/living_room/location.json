@@ -310,6 +310,81 @@
             "textureUrl": "/assets/locations/living_room/props/TX_eliteLounge_furni_01.png"
           }
         ]
+      },
+      {
+        "id": "decor_coffee_5_chess",
+        "scale": 0.1386279,
+        "rotY": -1.5708,
+        "x": -3.0044,
+        "y": 0.346,
+        "z": 0.6731,
+        "surface": {
+          "parentId": "coffee_5",
+          "offsetX": -0.3269,
+          "offsetZ": 0.0044
+        },
+        "objUrl": "/assets/locations/living_room/props/furni_MemoryCloister_chess_01.obj",
+        "textureUrl": "/assets/locations/living_room/props/detail_TX_MemoryCloister_furni_01.png"
+      },
+      {
+        "id": "decor_coffee_7_magazines",
+        "scale": 0.1760839,
+        "rotY": -1.5708,
+        "x": 2.4056,
+        "y": 0.346,
+        "z": 1.6631,
+        "surface": {
+          "parentId": "coffee_7",
+          "offsetX": 0.6631,
+          "offsetZ": 0.0944
+        },
+        "objUrl": "/assets/locations/living_room/props/furni_musicalStore_basket_01.obj",
+        "textureUrl": "/assets/locations/living_room/props/detail_TX_musicalStore_furni_01.png"
+      },
+      {
+        "id": "decor_counter_8_globe",
+        "scale": 0.1363362,
+        "rotY": 3.1416,
+        "x": -0.4044,
+        "y": 0.646,
+        "z": -2.2026,
+        "surface": {
+          "parentId": "counter_8",
+          "offsetX": 0.4044,
+          "offsetZ": 0.2026
+        },
+        "objUrl": "/assets/locations/living_room/props/furni_nightView_globe_01.obj",
+        "textureUrl": "/assets/locations/living_room/props/detail_TX_nightView_furni_01.png"
+      },
+      {
+        "id": "decor_counter_8_books",
+        "scale": 0.1455918,
+        "rotY": 3.1416,
+        "x": 0.0756,
+        "y": 0.646,
+        "z": -1.8576,
+        "surface": {
+          "parentId": "counter_8",
+          "offsetX": -0.0756,
+          "offsetZ": -0.1424
+        },
+        "objUrl": "/assets/locations/living_room/props/furni_spirit_book_01.obj",
+        "textureUrl": "/assets/locations/living_room/props/detail_TX_spirit_furni_01.png"
+      },
+      {
+        "id": "decor_control_9_water",
+        "scale": 0.126178,
+        "rotY": 3.1416,
+        "x": -0.2751,
+        "y": 0.598,
+        "z": -3.8873,
+        "surface": {
+          "parentId": "control_9",
+          "offsetX": 0.2751,
+          "offsetZ": -0.1127
+        },
+        "objUrl": "/assets/locations/living_room/props/furni_nightView_bottles_01.obj",
+        "textureUrl": "/assets/locations/living_room/props/detail_TX_nightView_furni_01.png"
       }
     ],
     "waypoints": [
