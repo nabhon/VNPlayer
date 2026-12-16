@@ -130,10 +130,6 @@ export function ScenarioModal({
       setError("Please select a sector.");
       return;
     }
-    if (mode === "narrator" && selectedIds.length < 2) {
-      setError("Narrator Mode requires 2 to 3 operators.");
-      return;
-    }
     if (selectedIds.length === 0) {
       setError("Please select 1 to 3 operators.");
       return;
@@ -260,7 +256,7 @@ export function ScenarioModal({
                   Narrator Mode
                 </div>
                 <div className="mt-0.5 text-[10px] text-neutral-400">
-                  2–3 operators only · You direct from outside the scene
+                  1–3 operators · You direct from outside the scene
                 </div>
               </button>
             </div>

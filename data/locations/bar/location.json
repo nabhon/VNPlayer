@@ -3,6 +3,7 @@
   "name": "Operator Bar & Lounge",
   "description": "A dimly lit, relaxed recreation bar tucked off the central concourse. Shelves of specialty drinks, soft amber lighting, and quiet booths offer off-duty operators a place to unwind and talk after long shifts.",
   "background": "bar.png",
+  "environment": "interior",
   "sector": "CENTRAL DECK",
   "connectedLocationIds": [
     "main_corridor"

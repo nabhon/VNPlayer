@@ -441,13 +441,14 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
 
   // Active Scenario Mode directive (staged custom scene)
   if (activeScenario?.prompt?.trim()) {
+    const isSoloNarrator = isNarratorMode && activeScenario.characterIds.length === 1;
     dynamicParts.push(
       [
         `[Active Scenario Mode${isNarratorMode ? " — Narrator / NPC-Only Scene" : ""}]`,
         `Current staged situation at ${location.name} (Day ${clock.day} · ${clock.formattedTime}): ${activeScenario.prompt.trim()}`,
         ...(isNarratorMode
           ? [
-              `IMPORTANT: ${effectiveUserName} is NOT physically present in this scene. Only the selected operators are here. Never address, look at, or reference ${effectiveUserName} as being in the room. Treat any [NARRATOR] text as an external scene cue/event rather than spoken dialogue.`,
+              `IMPORTANT: ${effectiveUserName} is NOT physically present in this scene. ${isSoloNarrator ? "You are alone here." : "Only the selected operators are here."} Never address, look at, or reference ${effectiveUserName} as being in the room. Treat any [NARRATOR] text as an external scene cue/event rather than spoken dialogue.`,
             ]
           : []),
         `Stay anchored to this scenario and react naturally in-character to what is happening right now.`,
@@ -576,6 +577,14 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
           ? "Set nextSpeaker to another participant ID for a natural interjection, otherwise user. Optional beat.reaction: {character, face, fx} for a silent listener."
           : 'End with <next speaker="character_id" /> for a natural interjection, otherwise <next speaker="user" />. Inside a beat optionally add <reaction character="listener_id" face="happy" fx="nod" /> for a silent listener.',
         "Use only other participants for reactions, at most one per beat and two per response.",
+      ].join("\n")
+    );
+  } else if (isNarratorMode) {
+    dynamicParts.push(
+      [
+        `[Solo Narrator Scene Active — ${effectiveUserName} Is NOT Present]`,
+        `You are alone in this scene as ${character.name}. React naturally through internal thoughts, actions, or muttering aloud to the narrator cues.`,
+        `Do NOT address ${effectiveUserName}, do NOT emit <move> or <appointment>, and keep trust_delta="0".`,
       ].join("\n")
     );
   }

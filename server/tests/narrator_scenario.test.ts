@@ -138,15 +138,15 @@ describe("Narrator Scenario Mode", () => {
         },
       });
 
-      // Narrator mode must reject < 2 characters
+      // Narrator mode still rejects 0 characters
       const badRes = await app.request("/api/world/scenario/start", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           locationId: "bar",
-          characterIds: ["texas"],
+          characterIds: [],
           targetTime: "21:00",
-          prompt: "Solo test",
+          prompt: "Empty test",
           mode: "narrator",
         }),
       });
@@ -226,6 +226,108 @@ describe("Narrator Scenario Mode", () => {
       expect(inesMem.entries.length).toBeGreaterThanOrEqual(1);
       expect(texasMem.entries[0]!.participants).toBe("Texas, Ines");
       expect(texasMem.entries[0]!.content).toContain("thunder");
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  test("allows 1-character solo Narrator Mode with direct, continue, isolated history, and memory", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "vnplayer-narrator-solo-"));
+    try {
+      await seedWorld(dir);
+      const capturedPrompts: string[] = [];
+      const provider: LLMProvider = {
+        kind: "test",
+        model: "test",
+        async generateTurn(ctx) {
+          capturedPrompts.push(ctx.messages.map((m) => m.content).join("\n---\n"));
+          return {
+            rawText:
+              '<beat face="neutral">*Texas sets down her glass and listens to the rain alone.* "Quiet night."</beat><state mood="calm" trust_delta="8" energy_delta="0" note="Alone at the bar" />',
+          };
+        },
+        async summarize() {
+          return "- Solo narrator summary";
+        },
+        async testConnection() {
+          return { ok: true, message: "ok" };
+        },
+      };
+
+      const app = createApp({
+        dataRoot: dir,
+        dbPath: ":memory:",
+        provider,
+        worldStateOptions: {
+          initialLocationId: "office",
+          initialDay: 1,
+          initialMinuteOfDay: 600,
+        },
+      });
+
+      const startRes = await app.request("/api/world/scenario/start", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          locationId: "bar",
+          characterIds: ["texas"],
+          targetTime: "21:00",
+          prompt: "Texas sits alone at the quiet bar watching the rain.",
+          mode: "narrator",
+        }),
+      });
+      expect(startRes.status).toBe(200);
+      const started = (await startRes.json()) as RoamSceneState;
+      expect(started.activeScenario?.mode).toBe("narrator");
+      expect(started.activeScenario?.characterIds).toEqual(["texas"]);
+
+      const turnRes = await app.request("/api/chat/group/turn", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          participantIds: ["texas"],
+          message: "A distant train whistle echoes through the rain.",
+        }),
+      });
+      expect(turnRes.status).toBe(200);
+      const turnData = (await turnRes.json()) as GroupTurnResult;
+      expect(turnData.turns.length).toBe(1);
+      expect(turnData.turns[0]!.characterState.trust).toBe(10);
+      expect(capturedPrompts[0]).toContain("NOT physically present in this scene");
+      expect(capturedPrompts[0]).toContain("Solo Narrator Scene Active");
+
+      // NEXT / continue works for 1-character narrator mode
+      const contRes = await app.request("/api/chat/group/continue", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          participantIds: ["texas"],
+          lastSpeakerId: "texas",
+        }),
+      });
+      expect(contRes.status).toBe(200);
+
+      // Narrator history is stored under narrator:texas and does NOT pollute 1-on-1 history
+      const groupHist = (await (
+        await app.request("/api/chat/group/history?participants=texas")
+      ).json()) as { history: Array<{ role: string; rawText: string }> };
+      expect(groupHist.history.length).toBeGreaterThanOrEqual(2);
+      expect(groupHist.history[0]!.role).toBe("system");
+
+      const directHist = (await (
+        await app.request("/api/chat/history/texas")
+      ).json()) as { history: Array<{ role: string; rawText: string }> };
+      expect(directHist.history.length).toBe(0);
+
+      // Ending solo narrator scenario records memory for Texas
+      const endRes = await app.request("/api/world/scenario/end", { method: "POST" });
+      expect(endRes.status).toBe(200);
+
+      const texasMem = (await (
+        await app.request("/api/chat/memory/texas")
+      ).json()) as { entries: MemoryEntry[] };
+      expect(texasMem.entries.length).toBeGreaterThanOrEqual(1);
+      expect(texasMem.entries[0]!.participants).toBe("Texas");
     } finally {
       await rm(dir, { recursive: true, force: true });
     }

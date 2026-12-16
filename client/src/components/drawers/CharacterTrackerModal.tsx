@@ -18,6 +18,9 @@ export interface CharacterTrackerModalProps {
   onCallCharacter: (
     ch: CharacterDirectoryEntry
   ) => Promise<{ answered: boolean; missedCallsTonight?: number; message?: string }>;
+  onVisitCharacter: (
+    ch: CharacterDirectoryEntry
+  ) => Promise<{ answered: boolean; missedCallsTonight?: number; message?: string }>;
   onSceneChanged: () => void;
 }
 
@@ -34,6 +37,7 @@ export function CharacterTrackerModal({
   onClose,
   onTalkCharacter,
   onCallCharacter,
+  onVisitCharacter,
   onSceneChanged,
 }: CharacterTrackerModalProps) {
   const [characters, setCharacters] = useState<CharacterDirectoryEntry[]>([]);
@@ -44,6 +48,7 @@ export function CharacterTrackerModal({
   const [loading, setLoading] = useState(false);
   const [shuffling, setShuffling] = useState(false);
   const [callingId, setCallingId] = useState<string | null>(null);
+  const [visitingId, setVisitingId] = useState<string | null>(null);
   const [callNotice, setCallNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -165,6 +170,28 @@ export function CharacterTrackerModal({
     }
   }
 
+  async function handleVisit(ch: CharacterDirectoryEntry) {
+    setVisitingId(ch.characterId);
+    setError(null);
+    setCallNotice(null);
+    try {
+      const outcome = await onVisitCharacter(ch);
+      if (outcome.answered) {
+        onClose();
+      } else {
+        setCallNotice(
+          outcome.message ??
+            `NO ANSWER // ${ch.name} did not open the door (${outcome.missedCallsTonight ?? 1} missed tonight).`
+        );
+        await loadDirectory();
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Room visit failed");
+    } finally {
+      setVisitingId(null);
+    }
+  }
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-2.5 sm:p-4 backdrop-blur-sm"
@@ -261,33 +288,14 @@ export function CharacterTrackerModal({
                 const trustTier = getTrustTierLabel(ch.trust);
                 const moralePct = Math.max(0, Math.min(100, ch.energy));
                 const moraleTier = getMoraleStatusLabel(ch.energy);
+                const canVisitRoom =
+                  !isHere &&
+                  (Boolean(ch.isInPrivateRoom) ||
+                    Boolean(ch.isResting) ||
+                    (ch.currentLocationId === null &&
+                      ch.currentLocationName !== "In transit"));
 
-                async function handleToggleRest(ch: CharacterDirectoryEntry) {
-    setShuffling(true);
-    setError(null);
-    try {
-      const res = await fetch("/api/world/rest-assign", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          characterId: ch.characterId,
-          locationId: ch.isResting ? null : restLocations[0]?.id,
-        }),
-      });
-      if (!res.ok) {
-        const body = (await res.json().catch(() => null)) as { error?: string } | null;
-        throw new Error(body?.error ?? "Failed to update rest assignment");
-      }
-      await loadDirectory();
-      onSceneChanged();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Rest update failed");
-    } finally {
-      setShuffling(false);
-    }
-  }
-
-  return (
+                return (
                   <div
                     key={ch.characterId}
                     className={`relative flex gap-3.5 border p-3.5 transition ${
@@ -542,15 +550,44 @@ export function CharacterTrackerModal({
                               TALK
                             </button>
                           ) : (
-                            <button
-                              type="button"
-                              disabled={shuffling || callingId !== null}
-                              onClick={() => handleCall(ch)}
-                              title={`Open long-distance PRTS comms call with ${ch.name}`}
-                              className="inline-flex items-center gap-1 border border-cyan-400/55 bg-cyan-500/15 px-2.5 py-1 font-mono text-[10px] font-semibold tracking-wider text-cyan-200 uppercase hover:border-cyan-300 hover:bg-cyan-500/30 transition cursor-pointer disabled:opacity-45"
-                            >
-                              {callingId === ch.characterId ? "CALLING..." : "CALL"}
-                            </button>
+                            <>
+                              {canVisitRoom && (
+                                <button
+                                  type="button"
+                                  disabled={
+                                    shuffling ||
+                                    callingId !== null ||
+                                    visitingId !== null
+                                  }
+                                  onClick={() => handleVisit(ch)}
+                                  title={
+                                    ch.isResting && !ch.isInPrivateRoom && ch.currentLocationName
+                                      ? `Visit ${ch.name} at ${ch.currentLocationName}`
+                                      : `Knock on ${ch.name}'s room to visit`
+                                  }
+                                  className="inline-flex items-center gap-1 border border-indigo-400/60 bg-indigo-500/20 px-2.5 py-1 font-mono text-[10px] font-semibold tracking-wider text-indigo-200 uppercase hover:border-indigo-300 hover:bg-indigo-500/35 transition cursor-pointer disabled:opacity-45"
+                                >
+                                  {visitingId === ch.characterId
+                                    ? "KNOCKING..."
+                                    : ch.isResting && !ch.isInPrivateRoom
+                                      ? "VISIT"
+                                      : "VISIT ROOM"}
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                disabled={
+                                  shuffling ||
+                                  callingId !== null ||
+                                  visitingId !== null
+                                }
+                                onClick={() => handleCall(ch)}
+                                title={`Open long-distance PRTS comms call with ${ch.name}`}
+                                className="inline-flex items-center gap-1 border border-cyan-400/55 bg-cyan-500/15 px-2.5 py-1 font-mono text-[10px] font-semibold tracking-wider text-cyan-200 uppercase hover:border-cyan-300 hover:bg-cyan-500/30 transition cursor-pointer disabled:opacity-45"
+                              >
+                                {callingId === ch.characterId ? "CALLING..." : "CALL"}
+                              </button>
+                            </>
                           )}
                         </div>
                       </div>

@@ -898,7 +898,11 @@ export function createChatRoutes(
       return c.json({ error: "No valid participants found" }, 404);
     }
 
-    const groupKey = makeGroupKey(participants.map((p) => p.id));
+    const isNarratorMode = worldState.getActiveScenario()?.mode === "narrator";
+    const groupKey = resolveGroupKey(
+      participants.map((p) => p.id),
+      isNarratorMode
+    );
     const history = worldState.getGroupChatHistory(groupKey);
     const characterStates: Record<string, CharacterRuntimeState> = {};
     for (const p of participants) {
@@ -919,6 +923,13 @@ export function createChatRoutes(
     return c.json({ stopped: Boolean(chain) });
   });
 
+  function resolveGroupKey(participantIds: readonly string[], isNarratorMode: boolean): string {
+    if (isNarratorMode && participantIds.length === 1) {
+      return `narrator:${participantIds[0]!.trim()}`;
+    }
+    return makeGroupKey(participantIds);
+  }
+
   chat.post("/group/turn", async (c) => {
     const body = (await c.req.json().catch(() => null)) as {
       chainId?: string;
@@ -931,8 +942,15 @@ export function createChatRoutes(
       isScenarioOpening?: boolean;
     } | null;
 
-    if (!Array.isArray(body?.participantIds) || body.participantIds.length < 2) {
-      return c.json({ error: "Group turn requires at least 2 participantIds" }, 400);
+    const activeScenario = worldState.getActiveScenario();
+    const isNarratorMode = activeScenario?.mode === "narrator";
+    const minParticipants = isNarratorMode ? 1 : 2;
+
+    if (!Array.isArray(body?.participantIds) || body.participantIds.length < minParticipants) {
+      return c.json(
+        { error: `Group turn requires at least ${minParticipants} participantIds` },
+        400
+      );
     }
     if (!body?.message || typeof body.message !== "string" || !body.message.trim()) {
       return c.json({ error: "Message cannot be empty" }, 400);
@@ -946,21 +964,25 @@ export function createChatRoutes(
       const participants = body.participantIds
         .map((id) => data.characters.find((ch) => ch.id === id))
         .filter((ch): ch is NonNullable<typeof ch> => Boolean(ch));
-      if (participants.length < 2) {
-        return c.json({ error: "At least 2 valid characters are required" }, 404);
+      if (participants.length < minParticipants) {
+        return c.json(
+          { error: `At least ${minParticipants} valid characters are required` },
+          404
+        );
       }
 
       if (body.targetSpeakerId && !participants.some((p) => p.id === body.targetSpeakerId)) {
         return c.json({ error: "Select a current participant" }, 400);
       }
-      const groupKey = makeGroupKey(participants.map((p) => p.id));
+      const groupKey = resolveGroupKey(
+        participants.map((p) => p.id),
+        isNarratorMode
+      );
       const preset = await configManager.getActivePreset();
       const provider = configManager.getActiveProvider();
       const scene = worldState.getScene(data.characters, data.locations);
-      const activeScenario = worldState.getActiveScenario();
       const isScenarioOpening = Boolean(body.isScenarioOpening);
       const isScenario = isScenarioOpening || Boolean(activeScenario);
-      const isNarratorMode = activeScenario?.mode === "narrator";
       const maxBeats = isScenarioOpening
         ? Math.min(2, preset.maxBeats || 3)
         : preset.maxBeats || 3;
@@ -1273,19 +1295,32 @@ export function createChatRoutes(
       targetSpeakerId?: string;
     } | null;
 
-    if (!Array.isArray(body?.participantIds) || body.participantIds.length < 2) {
-      return c.json({ error: "Group continue requires at least 2 participantIds" }, 400);
+    const activeScenario = worldState.getActiveScenario();
+    const isNarratorMode = activeScenario?.mode === "narrator";
+    const minParticipants = isNarratorMode ? 1 : 2;
+
+    if (!Array.isArray(body?.participantIds) || body.participantIds.length < minParticipants) {
+      return c.json(
+        { error: `Group continue requires at least ${minParticipants} participantIds` },
+        400
+      );
     }
 
     const data = await loadAllGameData(dataRoot);
     const participants = body.participantIds
       .map((id) => data.characters.find((ch) => ch.id === id))
       .filter((ch): ch is NonNullable<typeof ch> => Boolean(ch));
-    if (participants.length < 2) {
-      return c.json({ error: "At least 2 valid characters are required" }, 404);
+    if (participants.length < minParticipants) {
+      return c.json(
+        { error: `At least ${minParticipants} valid characters are required` },
+        404
+      );
     }
 
-    const groupKey = makeGroupKey(participants.map((p) => p.id));
+    const groupKey = resolveGroupKey(
+      participants.map((p) => p.id),
+      isNarratorMode
+    );
     const history = worldState.getGroupChatHistory(groupKey);
     const lastAssistant = [...history]
       .reverse()
@@ -1317,10 +1352,10 @@ export function createChatRoutes(
       groupStates.set(p.id, worldState.getCharacterState(p));
     }
 
-    const activeScenario = worldState.getActiveScenario();
-    const isNarratorMode = activeScenario?.mode === "narrator";
     const exchangePrompt = isNarratorMode
-      ? `[NPC_EXCHANGE] Respond naturally as ${speaker.name} directly to what ${lastSpeakerName} just said (discuss, tease, agree, comfort, or disagree with them). ${worldState.getPlayerName()} is NOT present in this scene. Do not write dialogue for other characters.`
+      ? participants.length === 1
+        ? `[NPC_EXCHANGE] Continue the scene naturally as ${speaker.name} alone at ${scene.location.name} (internal thoughts, actions, or muttering aloud). ${worldState.getPlayerName()} is NOT present in this scene. Do not invent other characters speaking.`
+        : `[NPC_EXCHANGE] Respond naturally as ${speaker.name} directly to what ${lastSpeakerName} just said (discuss, tease, agree, comfort, or disagree with them). ${worldState.getPlayerName()} is NOT present in this scene. Do not write dialogue for other characters.`
       : `[NPC_EXCHANGE] Respond naturally as ${speaker.name} directly to what ${lastSpeakerName} just said (discuss, tease, agree, or disagree with them, and optionally include ${worldState.getPlayerName()}). Do not write dialogue for other characters.`;
 
     const builtPrompt = buildPromptMessages({
@@ -1454,19 +1489,32 @@ export function createChatRoutes(
       speakerCharacterId?: string;
     } | null;
 
-    if (!Array.isArray(body?.participantIds) || body.participantIds.length < 2) {
-      return c.json({ error: "Group regenerate requires at least 2 participantIds" }, 400);
+    const activeScenario = worldState.getActiveScenario();
+    const isNarratorMode = activeScenario?.mode === "narrator";
+    const minParticipants = isNarratorMode ? 1 : 2;
+
+    if (!Array.isArray(body?.participantIds) || body.participantIds.length < minParticipants) {
+      return c.json(
+        { error: `Group regenerate requires at least ${minParticipants} participantIds` },
+        400
+      );
     }
 
     const data = await loadAllGameData(dataRoot);
     const participants = body.participantIds
       .map((id) => data.characters.find((ch) => ch.id === id))
       .filter((ch): ch is NonNullable<typeof ch> => Boolean(ch));
-    if (participants.length < 2) {
-      return c.json({ error: "At least 2 valid characters are required" }, 404);
+    if (participants.length < minParticipants) {
+      return c.json(
+        { error: `At least ${minParticipants} valid characters are required` },
+        404
+      );
     }
 
-    const groupKey = makeGroupKey(participants.map((p) => p.id));
+    const groupKey = resolveGroupKey(
+      participants.map((p) => p.id),
+      isNarratorMode
+    );
     const history = worldState.getGroupChatHistory(groupKey);
     if (history.length === 0) {
       return c.json({ error: "No previous group turn to regenerate" }, 400);
@@ -1483,14 +1531,15 @@ export function createChatRoutes(
     const trimmedHistory =
       last.role === "assistant" ? history.slice(0, -1) : history;
     const lastEntry = trimmedHistory[trimmedHistory.length - 1];
-    const promptText =
-      lastEntry?.role === "user"
-        ? lastEntry.rawText
-        : `[NPC_EXCHANGE] Respond naturally as ${speaker.name} to the ongoing group conversation.`;
-    const historyBefore =
-      lastEntry?.role === "user"
-        ? trimmedHistory.slice(0, -1)
-        : trimmedHistory;
+    const isPromptEntry =
+      lastEntry?.role === "user" ||
+      (isNarratorMode && lastEntry?.role === "system");
+    const promptText = isPromptEntry
+      ? lastEntry!.rawText
+      : `[NPC_EXCHANGE] Respond naturally as ${speaker.name} to the ongoing ${participants.length === 1 ? "solo" : "group"} conversation.`;
+    const historyBefore = isPromptEntry
+      ? trimmedHistory.slice(0, -1)
+      : trimmedHistory;
 
     const preset = await configManager.getActivePreset();
     const provider = configManager.getActiveProvider();

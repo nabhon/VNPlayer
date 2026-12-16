@@ -525,4 +525,114 @@ describe("Auto-Populated Private Rooms & Preferred Rest Time", () => {
       await rm(dir, { recursive: true, force: true });
     }
   });
+
+  test("POST /api/world/visit-room lets player visit off-duty or resting characters with knock check, and rejects on-duty", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "vnplayer-visit-room-"));
+    try {
+      await seedPrivateRoomWorld(dir);
+      const provider = new PrivateRoomTestProvider();
+
+      // 1. On-duty at 10:00 -> rejected with 400
+      const onDutyApp = createApp({
+        dataRoot: dir,
+        dbPath: ":memory:",
+        provider,
+        worldStateOptions: {
+          initialLocationId: "office",
+          initialDay: 1,
+          initialMinuteOfDay: 10 * 60,
+        },
+      });
+      const onDutyRes = await onDutyApp.request("/api/world/visit-room", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ characterId: "hana" }),
+      });
+      expect(onDutyRes.status).toBe(400);
+
+      // 2. Off-duty at 19:00 (after 08:00-18:00 shift, before 22:00 rest) -> answered & enters room_hana
+      const offDutyApp = createApp({
+        dataRoot: dir,
+        dbPath: ":memory:",
+        provider,
+        worldStateOptions: {
+          initialLocationId: "office",
+          initialDay: 1,
+          initialMinuteOfDay: 19 * 60,
+        },
+      });
+      const offDutyRes = await offDutyApp.request("/api/world/visit-room", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ characterId: "hana" }),
+      });
+      expect(offDutyRes.status).toBe(200);
+      const offDutyData = (await offDutyRes.json()) as {
+        answered: boolean;
+        scene?: RoamSceneState;
+      };
+      expect(offDutyData.answered).toBe(true);
+      expect(offDutyData.scene?.location.id).toBe("room_hana");
+      expect(
+        offDutyData.scene?.presentNpcs.find((n) => n.characterId === "hana")
+          ?.resting
+      ).toBe(false);
+
+      // 3. Resting at night (23:00): high RNG roll -> unanswered, low RNG roll -> answered
+      let roll = 0.99;
+      const nightApp = createApp({
+        dataRoot: dir,
+        dbPath: ":memory:",
+        provider,
+        worldStateOptions: {
+          initialLocationId: "office",
+          initialDay: 1,
+          initialMinuteOfDay: 23 * 60,
+          rng: () => roll,
+        },
+      });
+
+      const missedRes = await nightApp.request("/api/world/visit-room", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ characterId: "hana" }),
+      });
+      expect(missedRes.status).toBe(200);
+      const missedData = (await missedRes.json()) as {
+        answered: boolean;
+        missedCallsTonight: number;
+        scene?: RoamSceneState;
+      };
+      expect(missedData.answered).toBe(false);
+      expect(missedData.missedCallsTonight).toBe(1);
+      expect(missedData.scene).toBeUndefined();
+
+      const stillOffice = (await (
+        await nightApp.request("/api/world/scene")
+      ).json()) as RoamSceneState;
+      expect(stillOffice.location.id).toBe("office");
+      expect(stillOffice.clock.minuteOfDay).toBe(23 * 60 + 2);
+
+      roll = 0.01;
+      const answeredRes = await nightApp.request("/api/world/visit-room", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ characterId: "hana" }),
+      });
+      expect(answeredRes.status).toBe(200);
+      const answeredData = (await answeredRes.json()) as {
+        answered: boolean;
+        missedCallsTonight: number;
+        scene?: RoamSceneState;
+      };
+      expect(answeredData.answered).toBe(true);
+      expect(answeredData.missedCallsTonight).toBe(0);
+      expect(answeredData.scene?.location.id).toBe("room_hana");
+      expect(
+        answeredData.scene?.presentNpcs.some((n) => n.characterId === "hana")
+      ).toBe(true);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
 });

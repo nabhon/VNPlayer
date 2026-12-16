@@ -220,6 +220,7 @@ export function VNStage({
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   const isGroup = !isRemoteCall && participants.length > 1;
+  const usesGroupEndpoints = isGroup || isNarratorMode;
   const activeSpeaker =
     participants.find((p) => p.characterId === activeSpeakerId) ??
     participants[0]!;
@@ -245,7 +246,7 @@ export function VNStage({
 
   const refreshHistory = useCallback(async (): Promise<ChatHistoryEntry[] | null> => {
     try {
-      if (participants.length > 1) {
+      if (usesGroupEndpoints) {
         const idsParam = participants.map((p) => p.characterId).join(",");
         const res = await fetch(
           `/api/chat/group/history?participants=${encodeURIComponent(idsParam)}`
@@ -304,7 +305,7 @@ export function VNStage({
       // Non-fatal
       return null;
     }
-  }, [participants, activeSpeaker.characterId, activeSpeaker.base]);
+  }, [participants, usesGroupEndpoints, activeSpeaker.characterId, activeSpeaker.base]);
 
   // Initial solo opening / resume when first entering VNStage
   useEffect(() => {
@@ -414,8 +415,8 @@ export function VNStage({
             return;
           }
         }
-        // Multi-character Scenario auto-opening (2-3 participants)
-        if (autoStartScenarioPrompt && startingRoster.length > 1) {
+        // Multi-character or Narrator Scenario auto-opening (1-3 participants)
+        if (autoStartScenarioPrompt && (startingRoster.length > 1 || isNarratorMode)) {
           const groupRes = await fetch("/api/chat/group/turn", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -674,7 +675,7 @@ export function VNStage({
     setInput("");
 
     try {
-      if (isGroup) {
+      if (usesGroupEndpoints) {
         // getRandomValues also works on phones using a local HTTP address.
         const requestId = crypto.getRandomValues(new Uint32Array(4)).join("-");
         setChainId(requestId);
@@ -808,7 +809,7 @@ export function VNStage({
   }
 
   async function handleNpcExchange(targetSpeakerId?: string) {
-    if (!isGroup || inputLocked) return;
+    if (!usesGroupEndpoints || inputLocked) return;
     setSending(true);
     setError(null);
     setPendingMove(null);
@@ -845,7 +846,7 @@ export function VNStage({
     setPendingMove(null);
     setPendingComeOver(null);
     try {
-      if (isGroup) {
+      if (usesGroupEndpoints) {
         const res = await fetch("/api/chat/group/regenerate", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -896,7 +897,7 @@ export function VNStage({
   }
 
   async function handleDeleteLast() {
-    if (sending || history.length === 0 || isGroup) return;
+    if (sending || history.length === 0 || usesGroupEndpoints) return;
     const res = await fetch(
       `/api/chat/last/${encodeURIComponent(activeSpeaker.characterId)}`,
       { method: "DELETE" }
@@ -1671,7 +1672,7 @@ export function VNStage({
                 </div>
               </div>
               <div className="flex shrink-0 items-center gap-2 font-mono">
-                {!isGroup && history.length > 0 && (
+                {!usesGroupEndpoints && history.length > 0 && (
                   <button
                     type="button"
                     onClick={handleDeleteLast}

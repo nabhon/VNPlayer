@@ -97,6 +97,16 @@ export interface RemoteCallAttemptResult {
   clock: WorldClock;
 }
 
+export interface RoomVisitAttemptResult {
+  answered: boolean;
+  pickupChance: number;
+  missedCallsTonight: number;
+  priorMissedCallsTonight: number;
+  clock: WorldClock;
+  message?: string;
+  scene?: RoamSceneState;
+}
+
 export class WorldStateManager {
   readonly schedule?: Schedule;
   private actors: readonly LoadedCharacter[] = [];
@@ -358,9 +368,6 @@ export class WorldStateManager {
     const uniqueCharIds = [...new Set(params.characterIds)]
       .filter((id) => characters.some((c) => c.id === id))
       .slice(0, 3);
-    if (mode === "narrator" && uniqueCharIds.length < 2) {
-      throw new Error("Narrator Mode requires at least 2 operators");
-    }
     if (uniqueCharIds.length === 0) {
       throw new Error("Select at least one operator for the scenario");
     }
@@ -447,8 +454,11 @@ export class WorldStateManager {
     locations: readonly LoadedLocation[]
   ): RoamSceneState {
     const ending = this.activeScenario;
-    if (ending?.mode === "narrator" && ending.characterIds.length >= 2) {
-      const groupKey = makeGroupKey(ending.characterIds);
+    if (ending?.mode === "narrator" && ending.characterIds.length >= 1) {
+      const groupKey =
+        ending.characterIds.length === 1
+          ? `narrator:${ending.characterIds[0]}`
+          : makeGroupKey(ending.characterIds);
       const history = this.getGroupChatHistory(groupKey);
       const sceneLines = history
         .filter(
@@ -942,9 +952,10 @@ export class WorldStateManager {
         day: this.clock.day,
         minuteOfDay: this.clock.minuteOfDay,
       });
-      if (playerMessage) this.schedule?.knowledge.learn(this.activeSaveId, minute(this.clock), groupKey.split("+"), playerMessage);
+      const participantIds = groupKey.replace(/^narrator:/, "").split("+");
+      if (playerMessage) this.schedule?.knowledge.learn(this.activeSaveId, minute(this.clock), participantIds, playerMessage);
       if (!isNarratorMode) {
-        const proposal = this.schedule?.propose(this.scheduleContext(), source, groupKey.split("+"),
+        const proposal = this.schedule?.propose(this.scheduleContext(), source, participantIds,
           userDay, turn.appointment);
         if (proposal && turn.beats.length) turn.beats[turn.beats.length - 1].proposalId = proposal.id;
       }
@@ -1514,6 +1525,145 @@ export class WorldStateManager {
       missedCallsTonight: 0,
       priorMissedCallsTonight: priorMissed,
       clock: this.clock,
+    };
+  }
+
+  visitCharacterRoom(
+    characterId: string,
+    characters: readonly LoadedCharacter[],
+    locations: readonly LoadedLocation[],
+    roamingMode?: WorldRoamingMode
+  ): RoomVisitAttemptResult {
+    this.ensureCharacterStates(characters);
+    const char = characters.find((c) => c.id === characterId);
+    if (!char) {
+      throw new Error(`Unknown operator "${characterId}"`);
+    }
+
+    const mode = this.resolveRoamingMode(roamingMode);
+    const state = this.getCharacterState(char);
+    const placements = this.schedule?.placements(this.scheduleContext());
+    const isScenarioLocked =
+      this.activeScenario?.characterIds.includes(char.id) ?? false;
+    const isCompanion =
+      this.companionOverride?.characterIds.includes(char.id) ?? false;
+    const pinnedLocationId = isScenarioLocked
+      ? this.activeScenario!.locationId
+      : isCompanion
+        ? this.companionOverride!.locationId
+        : null;
+    const placement = resolveCharacterPlacement(
+      char,
+      locations,
+      this.clock,
+      state,
+      {
+        roamingMode: mode,
+        shuffleSeed: this.shuffleSeed,
+        companionLocationId: pinnedLocationId,
+        placements,
+      }
+    );
+
+    const ownRoomId = getPrivateRoomId(char.id);
+    const isInPrivateRoom = placement.locationId === ownRoomId;
+    const isRestingAtPublicSector = Boolean(state.restingLocationId);
+    const isOffDuty = placement.locationId === null && !placements?.has(char.id);
+
+    if (!isInPrivateRoom && !isRestingAtPublicSector && !isOffDuty) {
+      throw new Error(
+        `${char.name} is currently on duty and cannot be visited in their room.`
+      );
+    }
+
+    const target =
+      (isRestingAtPublicSector
+        ? locations.find((l) => l.id === state.restingLocationId)
+        : undefined) ?? locations.find((l) => l.id === ownRoomId);
+    if (!target) {
+      throw new Error(`No room found for ${char.name}`);
+    }
+
+    const alreadyThere = this.currentLocationId === target.id;
+    let attempt: RemoteCallAttemptResult = {
+      answered: true,
+      pickupChance: 1,
+      missedCallsTonight: 0,
+      priorMissedCallsTonight: 0,
+      clock: this.clock,
+    };
+
+    if (!alreadyThere) {
+      attempt = this.attemptRemoteCall(char);
+      if (!attempt.answered) {
+        return {
+          answered: false,
+          pickupChance: attempt.pickupChance,
+          missedCallsTonight: attempt.missedCallsTonight,
+          priorMissedCallsTonight: attempt.priorMissedCallsTonight,
+          clock: attempt.clock,
+          message: `No answer at ${target.name} — ${char.name} did not open the door (${attempt.missedCallsTonight} missed tonight).`,
+        };
+      }
+    }
+
+    const current = this.currentLocationId
+      ? locations.find((l) => l.id === this.currentLocationId)
+      : null;
+    let effectiveTravel = 0;
+    if (!alreadyThere) {
+      const routeMinutes =
+        current && !target.isPrivateRoom
+          ? findLocationRoute(current, target, locations, this.clock.minuteOfDay)
+              ?.totalMinutes
+          : undefined;
+      effectiveTravel =
+        typeof routeMinutes === "number"
+          ? routeMinutes
+          : typeof target.travelMinutes === "number"
+            ? target.travelMinutes
+            : 10;
+    }
+
+    this.privateRoomInvite = null;
+    this.remoteMeetupInvite = null;
+    this.companionOverride = {
+      characterIds: [char.id],
+      locationId: target.id,
+    };
+    this.persistCompanionOverride();
+
+    if (!alreadyThere) {
+      this.encounters?.dismiss(this.activeSaveId);
+      this.currentLocationId = target.id;
+      const reason = isOffDuty ? "off-duty" : "resting";
+      this.repo?.setTransition(
+        this.activeSaveId,
+        makeGroupKey([char.id]),
+        target.id,
+        `${this.playerName} knocked on ${target.name} and came in to visit while you were ${reason}.`
+      );
+      if (effectiveTravel > 0) {
+        this.advanceTo(
+          advanceClock(this.clock, effectiveTravel),
+          "travel",
+          characters,
+          locations
+        );
+        this.applyPassiveRestRecovery(effectiveTravel, characters, locations);
+      }
+      this.persistWorldToDb();
+      this.invalidateSceneCache();
+    }
+
+    const scene = this.getScene(characters, locations);
+    return {
+      answered: true,
+      pickupChance: attempt.pickupChance,
+      missedCallsTonight: 0,
+      priorMissedCallsTonight: attempt.priorMissedCallsTonight,
+      clock: scene.clock,
+      scene,
     };
   }
 

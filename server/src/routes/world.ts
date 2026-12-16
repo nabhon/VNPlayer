@@ -227,6 +227,30 @@ export function createWorldRoutes(
     }
   });
 
+  world.post("/visit-room", async (c) => {
+    const body = (await c.req.json().catch(() => null)) as {
+      characterId?: string;
+    } | null;
+    if (!body?.characterId || typeof body.characterId !== "string") {
+      return c.json({ error: "Missing characterId" }, 400);
+    }
+    const data = await loadAllGameData(dataRoot);
+    const roamingMode = configManager?.getRoamingMode() ?? "routine";
+    try {
+      const result = worldState.visitCharacterRoom(
+        body.characterId,
+        data.characters,
+        data.locations,
+        roamingMode
+      );
+      return c.json(result);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Failed to visit operator";
+      const status = msg.startsWith("Unknown operator") ? 404 : 400;
+      return c.json({ error: msg }, status);
+    }
+  });
+
   world.post("/rest-assign", async (c) => {
     const body = (await c.req.json().catch(() => null)) as {
       characterId?: string;

@@ -404,6 +404,79 @@ export function App() {
     [handleClockUpdate]
   );
 
+  const handleVisitCharacter = useCallback(
+    async (
+      ch: CharacterDirectoryEntry
+    ): Promise<{ answered: boolean; missedCallsTonight?: number; message?: string }> => {
+      setBusy(true);
+      try {
+        const res = await fetch("/api/world/visit-room", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ characterId: ch.characterId }),
+        });
+        if (!res.ok) {
+          const errBody = (await res.json().catch(() => null)) as {
+            error?: string;
+          } | null;
+          throw new Error(errBody?.error ?? `Visit failed (${res.status})`);
+        }
+        const data = (await res.json()) as {
+          answered: boolean;
+          missedCallsTonight?: number;
+          message?: string;
+          clock: WorldClock;
+          scene?: RoamSceneState;
+        };
+        handleClockUpdate(data.clock);
+        if (!data.answered || !data.scene) {
+          const missed = data.missedCallsTonight ?? 1;
+          return {
+            answered: false,
+            missedCallsTonight: missed,
+            message:
+              data.message ??
+              `No answer — ${ch.name} did not open the door (${missed} missed tonight).`,
+          };
+        }
+
+        const nextScene = data.scene;
+        const present = nextScene.presentNpcs.find(
+          (n) => n.characterId === ch.characterId
+        );
+        const targetNpc: PresentNpc = present ?? {
+          characterId: ch.characterId,
+          name: ch.name,
+          base: ch.base,
+          face: ch.face,
+          availableBases: ch.availableBases,
+          availableFaces: ch.availableFaces,
+          spriteScale: ch.spriteScale ?? 1,
+          spriteOffsetX: ch.spriteOffsetX ?? 0,
+          spriteOffsetY: ch.spriteOffsetY ?? 0,
+          mood: ch.mood,
+          slot: {
+            id: "tracker_visit",
+            xPercent: 50,
+            yPercent: 64,
+            scale: 1,
+            zIndex: 1,
+          },
+        };
+        setScene(nextScene);
+        setActiveCall(null);
+        setRestoredTalk(null);
+        setLiveParticipantIds([targetNpc.characterId]);
+        setActiveNpc(targetNpc);
+        setError(null);
+        return { answered: true };
+      } finally {
+        setBusy(false);
+      }
+    },
+    [handleClockUpdate]
+  );
+
   const handleAcceptComeOver = useCallback(async (characterId: string) => {
     setBusy(true);
     try {
@@ -702,6 +775,7 @@ export function App() {
           setActiveNpc(targetNpc);
         }}
         onCallCharacter={handleCallCharacter}
+        onVisitCharacter={handleVisitCharacter}
         onSceneChanged={fetchScene}
       />
 
