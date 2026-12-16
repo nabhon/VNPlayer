@@ -39,6 +39,8 @@ off.webp
 !data/presets/**
 !data/lorebooks/
 !data/lorebooks/**
+!data/personas/
+!data/personas/**
 *.db
 
 # Logs & OS files
