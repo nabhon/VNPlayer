@@ -35,15 +35,39 @@
   "scene3d": {
     "style": "indoor",
     "floorTexture": "/assets/locations/meeting_lounge/props/TX_beerhouse_floor_01.png",
+    "lighting": {
+      "lights": [
+        {
+          "id": "night_15",
+          "type": "point",
+          "color": "#ffbc76",
+          "x": -2.65,
+          "y": 1.35,
+          "z": -2,
+          "intensity": 2.1,
+          "distance": 3.35
+        },
+        {
+          "id": "night_16",
+          "type": "point",
+          "color": "#ffbc76",
+          "x": 3,
+          "y": 1.35,
+          "z": -1.65,
+          "intensity": 2.1,
+          "distance": 3.35
+        }
+      ]
+    },
     "props": [
       {
         "id": "books_1",
-        "scale": 0.34,
-        "rotY": 3.1416,
-        "x": -3,
-        "z": -4.9,
         "objUrl": "/assets/locations/meeting_lounge/props/furni_fNearl_cabinet_L_01.obj",
         "textureUrl": "/assets/locations/meeting_lounge/props/TX_fNearl_furni_01.png",
+        "x": -3,
+        "z": -4.9,
+        "scale": 0.34,
+        "rotY": 3.1416,
         "parts": [
           {
             "objUrl": "/assets/locations/meeting_lounge/props/furni_fNearl_cabinet_L_02.obj",
@@ -54,12 +78,12 @@
       },
       {
         "id": "plant_2",
-        "scale": 0.34,
-        "rotY": -1.5708,
-        "x": -4.8,
-        "z": -3,
         "objUrl": "/assets/locations/meeting_lounge/props/furni_fNearl_potted_01.obj",
         "textureUrl": "/assets/locations/meeting_lounge/props/TX_fNearl_furni_01.png",
+        "x": -4.8,
+        "z": -3,
+        "scale": 0.34,
+        "rotY": -1.5708,
         "parts": [
           {
             "objUrl": "/assets/locations/meeting_lounge/props/furni_fNearl_potted_02.obj",
@@ -79,22 +103,22 @@
             "objUrl": "/assets/locations/meeting_lounge/props/furni_fNearl_potted_05.obj",
             "textureUrl": "/assets/locations/meeting_lounge/props/TX_fNearl_furni_01.png",
             "matrix": [
-              1.0,
-              0.0,
-              0.0,
-              0.0,
-              0.0,
-              1.0,
-              0.0,
-              0.0,
-              0.0,
-              0.0,
-              1.0,
-              0.0,
-              0.0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
               0.03,
-              0.0,
-              1.0
+              0,
+              1
             ],
             "cutout": true
           }
@@ -102,12 +126,12 @@
       },
       {
         "id": "sofa_3",
-        "scale": 0.34,
-        "rotY": 3.1416,
-        "x": 0,
-        "z": -3,
         "objUrl": "/assets/locations/meeting_lounge/props/furni_fNearl_sofa_M_01.obj",
         "textureUrl": "/assets/locations/meeting_lounge/props/TX_fNearl_furni_01.png",
+        "x": 0,
+        "z": -3,
+        "scale": 0.34,
+        "rotY": 3.1416,
         "parts": [
           {
             "objUrl": "/assets/locations/meeting_lounge/props/furni_fNearl_sofa_M_02.obj",
@@ -118,12 +142,12 @@
       },
       {
         "id": "coffee_4",
-        "scale": 0.34,
-        "rotY": 3.1416,
-        "x": 0,
-        "z": -1.4,
         "objUrl": "/assets/locations/meeting_lounge/props/furni_fNearl_coffeeTable_01.obj",
         "textureUrl": "/assets/locations/meeting_lounge/props/TX_fNearl_furni_01.png",
+        "x": 0,
+        "z": -1.4,
+        "scale": 0.34,
+        "rotY": 3.1416,
         "parts": [
           {
             "objUrl": "/assets/locations/meeting_lounge/props/furni_fNearl_coffeeTable_02.obj",
@@ -138,12 +162,12 @@
       },
       {
         "id": "sofa_5",
-        "scale": 0.34,
-        "rotY": -1.5708,
-        "x": -3,
-        "z": 0,
         "objUrl": "/assets/locations/meeting_lounge/props/furni_fNearl_sofa_M_01.obj",
         "textureUrl": "/assets/locations/meeting_lounge/props/TX_fNearl_furni_01.png",
+        "x": -3,
+        "z": 0,
+        "scale": 0.34,
+        "rotY": -1.5708,
         "parts": [
           {
             "objUrl": "/assets/locations/meeting_lounge/props/furni_fNearl_sofa_M_02.obj",
@@ -154,12 +178,12 @@
       },
       {
         "id": "sofa_6",
-        "scale": 0.34,
-        "rotY": 1.5708,
-        "x": 3,
-        "z": 0,
         "objUrl": "/assets/locations/meeting_lounge/props/furni_fNearl_sofa_M_01.obj",
         "textureUrl": "/assets/locations/meeting_lounge/props/TX_fNearl_furni_01.png",
+        "x": 3,
+        "z": 0,
+        "scale": 0.34,
+        "rotY": 1.5708,
         "parts": [
           {
             "objUrl": "/assets/locations/meeting_lounge/props/furni_fNearl_sofa_M_02.obj",
@@ -170,12 +194,12 @@
       },
       {
         "id": "coffee_7",
-        "scale": 0.34,
-        "rotY": -1.5708,
-        "x": 0,
-        "z": 1,
         "objUrl": "/assets/locations/meeting_lounge/props/furni_fNearl_coffeeTable_01.obj",
         "textureUrl": "/assets/locations/meeting_lounge/props/TX_fNearl_furni_01.png",
+        "x": 0,
+        "z": 1,
+        "scale": 0.34,
+        "rotY": -1.5708,
         "parts": [
           {
             "objUrl": "/assets/locations/meeting_lounge/props/furni_fNearl_coffeeTable_02.obj",
@@ -190,12 +214,12 @@
       },
       {
         "id": "plant_8",
-        "scale": 0.34,
-        "rotY": 3.1416,
-        "x": 4,
-        "z": -4,
         "objUrl": "/assets/locations/meeting_lounge/props/furni_fNearl_potted_01.obj",
         "textureUrl": "/assets/locations/meeting_lounge/props/TX_fNearl_furni_01.png",
+        "x": 4,
+        "z": -4,
+        "scale": 0.34,
+        "rotY": 3.1416,
         "parts": [
           {
             "objUrl": "/assets/locations/meeting_lounge/props/furni_fNearl_potted_02.obj",
@@ -215,22 +239,22 @@
             "objUrl": "/assets/locations/meeting_lounge/props/furni_fNearl_potted_05.obj",
             "textureUrl": "/assets/locations/meeting_lounge/props/TX_fNearl_furni_01.png",
             "matrix": [
-              1.0,
-              0.0,
-              0.0,
-              0.0,
-              0.0,
-              1.0,
-              0.0,
-              0.0,
-              0.0,
-              0.0,
-              1.0,
-              0.0,
-              0.0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
               0.03,
-              0.0,
-              1.0
+              0,
+              1
             ],
             "cutout": true
           }
@@ -238,68 +262,68 @@
       },
       {
         "id": "rug_9",
-        "scale": 0.34,
-        "rotY": 3.1416,
-        "x": 0,
-        "z": -2,
-        "y": 0.01,
         "objUrl": "/assets/locations/meeting_lounge/props/furni_bauhaus_carpet_01.obj",
         "textureUrl": "/assets/locations/meeting_lounge/props/TX_bauhaus_furni_01.png",
         "matrix": [
-          1.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          1.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          1.0,
-          0.0,
-          0.0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
           0.01,
-          0.0,
-          1.0
-        ]
+          0,
+          1
+        ],
+        "x": 0,
+        "y": 0.01,
+        "z": -2,
+        "scale": 0.34,
+        "rotY": 3.1416
       },
       {
         "id": "rug_10",
-        "scale": 0.34,
-        "rotY": -1.5708,
-        "x": 0,
-        "z": 1,
-        "y": 0.01,
         "objUrl": "/assets/locations/meeting_lounge/props/furni_bauhaus_carpet_01.obj",
         "textureUrl": "/assets/locations/meeting_lounge/props/TX_bauhaus_furni_01.png",
         "matrix": [
-          1.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          1.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          1.0,
-          0.0,
-          0.0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
           0.01,
-          0.0,
-          1.0
-        ]
+          0,
+          1
+        ],
+        "x": 0,
+        "y": 0.01,
+        "z": 1,
+        "scale": 0.34,
+        "rotY": -1.5708
       },
       {
         "id": "plant_11",
-        "scale": 0.34,
-        "rotY": -1.5708,
-        "x": -4,
-        "z": 2,
         "objUrl": "/assets/locations/meeting_lounge/props/furni_restaurant_bonsai_01.obj",
         "textureUrl": "/assets/locations/meeting_lounge/props/TX_restaurant_furni_01.png",
+        "x": -4,
+        "z": 2,
+        "scale": 0.34,
+        "rotY": -1.5708,
         "parts": [
           {
             "objUrl": "/assets/locations/meeting_lounge/props/furni_restaurant_bonsai_02.obj",
@@ -309,12 +333,12 @@
       },
       {
         "id": "plant_12",
-        "scale": 0.34,
-        "rotY": 3.1416,
-        "x": 4,
-        "z": 2,
         "objUrl": "/assets/locations/meeting_lounge/props/furni_restaurant_pottedPlant_01.obj",
         "textureUrl": "/assets/locations/meeting_lounge/props/TX_restaurant_furni_01.png",
+        "x": 4,
+        "z": 2,
+        "scale": 0.34,
+        "rotY": 3.1416,
         "parts": [
           {
             "objUrl": "/assets/locations/meeting_lounge/props/furni_restaurant_pottedPlant_02.obj",
@@ -328,12 +352,12 @@
       },
       {
         "id": "sofa_13",
-        "scale": 0.34,
-        "rotY": 0,
-        "x": 0,
-        "z": 2.5,
         "objUrl": "/assets/locations/meeting_lounge/props/furni_fNearl_sofa_M_01.obj",
         "textureUrl": "/assets/locations/meeting_lounge/props/TX_fNearl_furni_01.png",
+        "x": 0,
+        "z": 2.5,
+        "scale": 0.34,
+        "rotY": 0,
         "parts": [
           {
             "objUrl": "/assets/locations/meeting_lounge/props/furni_fNearl_sofa_M_02.obj",
@@ -344,12 +368,12 @@
       },
       {
         "id": "books_14",
-        "scale": 0.34,
-        "rotY": 3.1416,
-        "x": 1,
-        "z": -4.9,
         "objUrl": "/assets/locations/meeting_lounge/props/furni_fNearl_cabinet_L_01.obj",
         "textureUrl": "/assets/locations/meeting_lounge/props/TX_fNearl_furni_01.png",
+        "x": 1,
+        "z": -4.9,
+        "scale": 0.34,
+        "rotY": 3.1416,
         "parts": [
           {
             "objUrl": "/assets/locations/meeting_lounge/props/furni_fNearl_cabinet_L_02.obj",
@@ -360,85 +384,85 @@
       },
       {
         "id": "night_15",
-        "scale": 34,
-        "rotY": -1.5708,
+        "objUrl": "/assets/locations/meeting_lounge/props/furni_s1_nightstand_01.obj",
+        "textureUrl": "/assets/locations/meeting_lounge/props/TX_IKEAbw_IKEA_furni_01.png",
         "x": -3,
         "z": -2,
-        "objUrl": "/assets/locations/meeting_lounge/props/furni_s1_nightstand_01.obj",
-        "textureUrl": "/assets/locations/meeting_lounge/props/TX_IKEAbw_IKEA_furni_01.png"
+        "scale": 34,
+        "rotY": -1.5708
       },
       {
         "id": "night_16",
-        "scale": 34,
-        "rotY": 3.1416,
+        "objUrl": "/assets/locations/meeting_lounge/props/furni_s1_nightstand_01.obj",
+        "textureUrl": "/assets/locations/meeting_lounge/props/TX_IKEAbw_IKEA_furni_01.png",
         "x": 3,
         "z": -2,
-        "objUrl": "/assets/locations/meeting_lounge/props/furni_s1_nightstand_01.obj",
-        "textureUrl": "/assets/locations/meeting_lounge/props/TX_IKEAbw_IKEA_furni_01.png"
+        "scale": 34,
+        "rotY": 3.1416
       },
       {
         "id": "decor_coffee_4_folder",
-        "scale": 0.1457729,
-        "rotY": 3.1416,
+        "objUrl": "/assets/locations/meeting_lounge/props/furni_rhineLab_folder_O_01.obj",
+        "textureUrl": "/assets/locations/meeting_lounge/props/detail_TX_rhineLab_furni_03.png",
+        "matrix": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0.01,
+          0,
+          1
+        ],
+        "cutout": true,
         "x": -0.4063,
         "y": 0.402,
         "z": -1.4073,
+        "scale": 0.1458,
+        "rotY": 3.1416,
         "surface": {
           "parentId": "coffee_4",
           "offsetX": 0.4063,
           "offsetZ": 0.0073
-        },
-        "objUrl": "/assets/locations/meeting_lounge/props/furni_rhineLab_folder_O_01.obj",
-        "textureUrl": "/assets/locations/meeting_lounge/props/detail_TX_rhineLab_furni_03.png",
-        "matrix": [
-          1.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          1.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          1.0,
-          0.0,
-          0.0,
-          0.01,
-          0.0,
-          1.0
-        ],
-        "cutout": true
+        }
       },
       {
         "id": "decor_night_16_flask",
-        "scale": 0.1707894,
-        "rotY": 3.1416,
+        "objUrl": "/assets/locations/meeting_lounge/props/furni_prison_thermos_01.obj",
+        "textureUrl": "/assets/locations/meeting_lounge/props/detail_TX_prison_furni_01.png",
         "x": 2.9968,
         "y": 0.489,
         "z": -1.9934,
+        "scale": 0.1708,
+        "rotY": 3.1416,
         "surface": {
           "parentId": "night_16",
           "offsetX": 0.0032,
           "offsetZ": -0.0066
-        },
-        "objUrl": "/assets/locations/meeting_lounge/props/furni_prison_thermos_01.obj",
-        "textureUrl": "/assets/locations/meeting_lounge/props/detail_TX_prison_furni_01.png"
+        }
       },
       {
         "id": "decor_coffee_7_notes",
-        "scale": 0.1267678,
-        "rotY": -1.5708,
+        "objUrl": "/assets/locations/meeting_lounge/props/furni_yanPrivateSchool_books_01.obj",
+        "textureUrl": "/assets/locations/meeting_lounge/props/detail_TX_yanPrivateSchool_furni_01.png",
         "x": 0.0977,
         "y": 0.402,
         "z": 1.4213,
+        "scale": 0.1268,
+        "rotY": -1.5708,
         "surface": {
           "parentId": "coffee_7",
           "offsetX": 0.4213,
           "offsetZ": -0.0977
         },
-        "objUrl": "/assets/locations/meeting_lounge/props/furni_yanPrivateSchool_books_01.obj",
-        "textureUrl": "/assets/locations/meeting_lounge/props/detail_TX_yanPrivateSchool_furni_01.png",
         "parts": [
           {
             "objUrl": "/assets/locations/meeting_lounge/props/furni_yanPrivateSchool_books_02.obj",
@@ -448,40 +472,40 @@
       },
       {
         "id": "decor_coffee_7_water",
-        "scale": 0.126178,
-        "rotY": -1.5708,
+        "objUrl": "/assets/locations/meeting_lounge/props/furni_nightView_bottles_01.obj",
+        "textureUrl": "/assets/locations/meeting_lounge/props/detail_TX_nightView_furni_01.png",
         "x": -0.2023,
         "y": 0.402,
         "z": 1.5263,
+        "scale": 0.1262,
+        "rotY": -1.5708,
         "surface": {
           "parentId": "coffee_7",
           "offsetX": 0.5263,
           "offsetZ": 0.2023
-        },
-        "objUrl": "/assets/locations/meeting_lounge/props/furni_nightView_bottles_01.obj",
-        "textureUrl": "/assets/locations/meeting_lounge/props/detail_TX_nightView_furni_01.png"
+        }
       },
       {
         "id": "decor_night_15_vase",
-        "scale": 0.1433716,
-        "rotY": -1.5708,
+        "objUrl": "/assets/locations/meeting_lounge/props/furni_perfumer_vase_01.obj",
+        "textureUrl": "/assets/locations/meeting_lounge/props/detail_TX_perfumer_furni_01.png",
         "x": -2.9934,
         "y": 0.489,
         "z": -1.9968,
+        "scale": 0.1434,
+        "rotY": -1.5708,
         "surface": {
           "parentId": "night_15",
           "offsetX": 0.0032,
           "offsetZ": -0.0066
-        },
-        "objUrl": "/assets/locations/meeting_lounge/props/furni_perfumer_vase_01.obj",
-        "textureUrl": "/assets/locations/meeting_lounge/props/detail_TX_perfumer_furni_01.png"
+        }
       }
     ],
     "waypoints": [
       {
         "id": "wp_sofa_3_0",
         "anim": "Sit",
-        "y": 0.3,
+        "y": 0.5,
         "x": 0.6,
         "z": -2.54,
         "facing": -1
@@ -489,7 +513,7 @@
       {
         "id": "wp_sofa_3_1",
         "anim": "Sit",
-        "y": 0.3,
+        "y": 0.52,
         "x": -0.6,
         "z": -2.54,
         "facing": -1
@@ -497,7 +521,7 @@
       {
         "id": "wp_sofa_5_0",
         "anim": "Sit",
-        "y": 0.3,
+        "y": 0.5,
         "x": -2.54,
         "z": -0.6,
         "facing": 1
@@ -505,7 +529,7 @@
       {
         "id": "wp_sofa_5_1",
         "anim": "Sit",
-        "y": 0.3,
+        "y": 0.52,
         "x": -2.54,
         "z": 0.6,
         "facing": 1
@@ -513,7 +537,7 @@
       {
         "id": "wp_sofa_6_0",
         "anim": "Sit",
-        "y": 0.3,
+        "y": 0.5,
         "x": 2.54,
         "z": 0.6,
         "facing": -1
@@ -521,7 +545,7 @@
       {
         "id": "wp_sofa_6_1",
         "anim": "Sit",
-        "y": 0.3,
+        "y": 0.52,
         "x": 2.54,
         "z": -0.6,
         "facing": -1
@@ -529,7 +553,7 @@
       {
         "id": "wp_sofa_13_0",
         "anim": "Sit",
-        "y": 0.3,
+        "y": 0.5,
         "x": -0.6,
         "z": 2.04,
         "facing": 1
@@ -537,7 +561,7 @@
       {
         "id": "wp_sofa_13_1",
         "anim": "Sit",
-        "y": 0.3,
+        "y": 0.46,
         "x": 0.6,
         "z": 2.04,
         "facing": 1
@@ -584,30 +608,6 @@
         "facing": 1,
         "anim": "Relax"
       }
-    ],
-    "lighting": {
-      "lights": [
-        {
-          "id": "night_15",
-          "type": "point",
-          "color": "#ffbc76",
-          "x": -2.65,
-          "y": 1.35,
-          "z": -2.0,
-          "intensity": 2.1,
-          "distance": 3.35
-        },
-        {
-          "id": "night_16",
-          "type": "point",
-          "color": "#ffbc76",
-          "x": 3.0,
-          "y": 1.35,
-          "z": -1.65,
-          "intensity": 2.1,
-          "distance": 3.35
-        }
-      ]
-    }
+    ]
   }
 }

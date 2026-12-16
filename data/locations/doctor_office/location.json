@@ -35,12 +35,36 @@
   "scene3d": {
     "style": "indoor",
     "floorTexture": "/assets/locations/doctor_office/props/TX_s2_floor_02.png",
+    "lighting": {
+      "lights": [
+        {
+          "id": "desk_main",
+          "type": "point",
+          "color": "#ffbc76",
+          "x": -2,
+          "y": 1.75,
+          "z": -3.65,
+          "intensity": 3.52,
+          "distance": 3.75
+        },
+        {
+          "id": "extra_night_6",
+          "type": "point",
+          "color": "#ffbc76",
+          "x": 4.4,
+          "y": 1.25,
+          "z": -1.75,
+          "intensity": 1.8,
+          "distance": 3.25
+        }
+      ]
+    },
     "props": [
       {
         "id": "bookcase_left",
         "objUrl": "/assets/locations/doctor_office/props/furni_s1_bookcase_01.obj",
         "textureUrl": "/assets/locations/doctor_office/props/TX_IKEAbw_IKEA_furni_01.png",
-        "x": -5.0,
+        "x": -5,
         "z": -1.2,
         "scale": 34,
         "rotY": -1.5708
@@ -49,7 +73,7 @@
         "id": "desk_main",
         "objUrl": "/assets/locations/doctor_office/props/furni_s1_comdesk_01.obj",
         "textureUrl": "/assets/locations/doctor_office/props/TX_IKEAbw_IKEA_furni_01.png",
-        "x": -2.0,
+        "x": -2,
         "z": -3.2,
         "scale": 42,
         "rotY": 0
@@ -58,7 +82,7 @@
         "id": "chair_desk",
         "objUrl": "/assets/locations/doctor_office/props/furni_office_chair_01.obj",
         "textureUrl": "/assets/locations/doctor_office/props/TX_office_furni_01.png",
-        "x": -2.0,
+        "x": -2,
         "z": -4.15,
         "scale": 0.34,
         "rotY": 3.1416
@@ -69,7 +93,7 @@
         "textureUrl": "/assets/locations/doctor_office/props/TX_IKEAbw_IKEA_furni_01.png",
         "x": 2.4,
         "y": 0.01,
-        "z": -2.0,
+        "z": -2,
         "scale": 36,
         "rotY": 0
       },
@@ -87,27 +111,27 @@
         "objUrl": "/assets/locations/doctor_office/props/furni_s1_coffeetable_01.obj",
         "textureUrl": "/assets/locations/doctor_office/props/TX_IKEAbw_IKEA_furni_01.png",
         "x": 2.4,
-        "z": -2.0,
+        "z": -2,
         "scale": 34,
         "rotY": 0
       },
       {
         "id": "extra_books_1",
-        "scale": 34,
-        "rotY": -1.5708,
+        "objUrl": "/assets/locations/doctor_office/props/furni_s1_bookcase_01.obj",
+        "textureUrl": "/assets/locations/doctor_office/props/TX_IKEAbw_IKEA_furni_01.png",
         "x": -5,
         "z": 2,
-        "objUrl": "/assets/locations/doctor_office/props/furni_s1_bookcase_01.obj",
-        "textureUrl": "/assets/locations/doctor_office/props/TX_IKEAbw_IKEA_furni_01.png"
+        "scale": 34,
+        "rotY": -1.5708
       },
       {
         "id": "extra_plant_2",
-        "scale": 0.34,
-        "rotY": -1.5708,
-        "x": -4.8,
-        "z": -4,
         "objUrl": "/assets/locations/doctor_office/props/furni_office_houseplant_01.obj",
         "textureUrl": "/assets/locations/doctor_office/props/TX_office_furni_01.png",
+        "x": -4.8,
+        "z": -4,
+        "scale": 0.34,
+        "rotY": -1.5708,
         "parts": [
           {
             "objUrl": "/assets/locations/doctor_office/props/furni_office_houseplant_02.obj",
@@ -118,12 +142,12 @@
       },
       {
         "id": "extra_plant_3",
-        "scale": 0.34,
-        "rotY": 3.1416,
-        "x": 0.1,
-        "z": -4.5,
         "objUrl": "/assets/locations/doctor_office/props/furni_office_houseplant_01.obj",
         "textureUrl": "/assets/locations/doctor_office/props/TX_office_furni_01.png",
+        "x": 0.1,
+        "z": -4.5,
+        "scale": 0.34,
+        "rotY": 3.1416,
         "parts": [
           {
             "objUrl": "/assets/locations/doctor_office/props/furni_office_houseplant_02.obj",
@@ -134,12 +158,12 @@
       },
       {
         "id": "extra_plant_4",
-        "scale": 0.34,
-        "rotY": 3.1416,
-        "x": 4.6,
-        "z": -4,
         "objUrl": "/assets/locations/doctor_office/props/furni_office_houseplant_01.obj",
         "textureUrl": "/assets/locations/doctor_office/props/TX_office_furni_01.png",
+        "x": 4.6,
+        "z": -4,
+        "scale": 0.34,
+        "rotY": 3.1416,
         "parts": [
           {
             "objUrl": "/assets/locations/doctor_office/props/furni_office_houseplant_02.obj",
@@ -150,58 +174,58 @@
       },
       {
         "id": "extra_sofa_5",
-        "scale": 34,
-        "rotY": 0,
+        "objUrl": "/assets/locations/doctor_office/props/furni_s1_sofa_01.obj",
+        "textureUrl": "/assets/locations/doctor_office/props/TX_IKEAbw_IKEA_furni_01.png",
         "x": 2.4,
         "z": -0.5,
-        "objUrl": "/assets/locations/doctor_office/props/furni_s1_sofa_01.obj",
-        "textureUrl": "/assets/locations/doctor_office/props/TX_IKEAbw_IKEA_furni_01.png"
+        "scale": 34,
+        "rotY": 0
       },
       {
         "id": "extra_night_6",
-        "scale": 34,
-        "rotY": 3.1416,
+        "objUrl": "/assets/locations/doctor_office/props/furni_s1_comcabinet_01.obj",
+        "textureUrl": "/assets/locations/doctor_office/props/TX_IKEAbw_IKEA_furni_01.png",
         "x": 4.4,
         "z": -2,
-        "objUrl": "/assets/locations/doctor_office/props/furni_s1_comcabinet_01.obj",
-        "textureUrl": "/assets/locations/doctor_office/props/TX_IKEAbw_IKEA_furni_01.png"
+        "scale": 34,
+        "rotY": 3.1416
       },
       {
         "id": "extra_sofa_7",
-        "scale": 34,
-        "rotY": 0,
+        "objUrl": "/assets/locations/doctor_office/props/furni_s1_sofa_01.obj",
+        "textureUrl": "/assets/locations/doctor_office/props/TX_IKEAbw_IKEA_furni_01.png",
         "x": -2,
         "z": 3.5,
-        "objUrl": "/assets/locations/doctor_office/props/furni_s1_sofa_01.obj",
-        "textureUrl": "/assets/locations/doctor_office/props/TX_IKEAbw_IKEA_furni_01.png"
+        "scale": 34,
+        "rotY": 0
       },
       {
         "id": "extra_coffee_8",
-        "scale": 34,
-        "rotY": -1.5708,
+        "objUrl": "/assets/locations/doctor_office/props/furni_s1_coffeetable_01.obj",
+        "textureUrl": "/assets/locations/doctor_office/props/TX_IKEAbw_IKEA_furni_01.png",
         "x": -2,
         "z": 2.1,
-        "objUrl": "/assets/locations/doctor_office/props/furni_s1_coffeetable_01.obj",
-        "textureUrl": "/assets/locations/doctor_office/props/TX_IKEAbw_IKEA_furni_01.png"
+        "scale": 34,
+        "rotY": -1.5708
       },
       {
         "id": "extra_rug_9",
-        "scale": 34,
-        "rotY": -1.5708,
-        "x": -2,
-        "z": 2.6,
-        "y": 0.01,
         "objUrl": "/assets/locations/doctor_office/props/furni_s1_carpet_01.obj",
-        "textureUrl": "/assets/locations/doctor_office/props/TX_IKEAbw_IKEA_furni_01.png"
+        "textureUrl": "/assets/locations/doctor_office/props/TX_IKEAbw_IKEA_furni_01.png",
+        "x": -2,
+        "y": 0.01,
+        "z": 2.6,
+        "scale": 34,
+        "rotY": -1.5708
       },
       {
         "id": "extra_plant_10",
-        "scale": 0.34,
-        "rotY": -1.5708,
-        "x": -4,
-        "z": 3.8,
         "objUrl": "/assets/locations/doctor_office/props/furni_knights_pottedPlant_01.obj",
         "textureUrl": "/assets/locations/doctor_office/props/TX_knights_furni_01.png",
+        "x": -4,
+        "z": 3.8,
+        "scale": 0.34,
+        "rotY": -1.5708,
         "parts": [
           {
             "objUrl": "/assets/locations/doctor_office/props/furni_knights_pottedPlant_02.obj",
@@ -221,52 +245,52 @@
       },
       {
         "id": "decor_desk_main_folder",
-        "scale": 0.1457729,
-        "rotY": 0,
+        "objUrl": "/assets/locations/doctor_office/props/furni_rhineLab_folder_O_01.obj",
+        "textureUrl": "/assets/locations/doctor_office/props/detail_TX_rhineLab_furni_03.png",
+        "matrix": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0.01,
+          0,
+          1
+        ],
+        "cutout": true,
         "x": -2.2867,
         "y": 0.826,
         "z": -3.3145,
+        "scale": 0.1458,
+        "rotY": 0,
         "surface": {
           "parentId": "desk_main",
           "offsetX": -0.2867,
           "offsetZ": -0.1145
-        },
-        "objUrl": "/assets/locations/doctor_office/props/furni_rhineLab_folder_O_01.obj",
-        "textureUrl": "/assets/locations/doctor_office/props/detail_TX_rhineLab_furni_03.png",
-        "matrix": [
-          1.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          1.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          1.0,
-          0.0,
-          0.0,
-          0.01,
-          0.0,
-          1.0
-        ],
-        "cutout": true
+        }
       },
       {
         "id": "decor_desk_main_pencils",
-        "scale": 0.1560667,
-        "rotY": 0,
+        "objUrl": "/assets/locations/doctor_office/props/furni_classroom_stationeryHolder_01.obj",
+        "textureUrl": "/assets/locations/doctor_office/props/detail_TX_classroom_furni_01.png",
         "x": -1.3867,
         "y": 0.826,
         "z": -3.3745,
+        "scale": 0.1561,
+        "rotY": 0,
         "surface": {
           "parentId": "desk_main",
           "offsetX": 0.6133,
           "offsetZ": -0.1745
         },
-        "objUrl": "/assets/locations/doctor_office/props/furni_classroom_stationeryHolder_01.obj",
-        "textureUrl": "/assets/locations/doctor_office/props/detail_TX_classroom_furni_01.png",
         "parts": [
           {
             "objUrl": "/assets/locations/doctor_office/props/furni_classroom_stationeryHolder_02.obj",
@@ -276,63 +300,63 @@
       },
       {
         "id": "decor_desk_main_flask",
-        "scale": 0.1707894,
-        "rotY": 0,
+        "objUrl": "/assets/locations/doctor_office/props/furni_prison_thermos_01.obj",
+        "textureUrl": "/assets/locations/doctor_office/props/detail_TX_prison_furni_01.png",
         "x": -2.6467,
         "y": 0.826,
         "z": -3.4645,
+        "scale": 0.1708,
+        "rotY": 0,
         "surface": {
           "parentId": "desk_main",
           "offsetX": -0.6467,
           "offsetZ": -0.2645
-        },
-        "objUrl": "/assets/locations/doctor_office/props/furni_prison_thermos_01.obj",
-        "textureUrl": "/assets/locations/doctor_office/props/detail_TX_prison_furni_01.png"
+        }
       },
       {
         "id": "decor_table_lounge_books",
-        "scale": 0.1455918,
-        "rotY": 0,
+        "objUrl": "/assets/locations/doctor_office/props/furni_spirit_book_01.obj",
+        "textureUrl": "/assets/locations/doctor_office/props/detail_TX_spirit_furni_01.png",
         "x": 2.054,
         "y": 0.348,
         "z": -1.9449,
+        "scale": 0.1456,
+        "rotY": 0,
         "surface": {
           "parentId": "table_lounge",
           "offsetX": -0.346,
           "offsetZ": 0.0551
-        },
-        "objUrl": "/assets/locations/doctor_office/props/furni_spirit_book_01.obj",
-        "textureUrl": "/assets/locations/doctor_office/props/detail_TX_spirit_furni_01.png"
+        }
       },
       {
         "id": "decor_table_lounge_tissues",
-        "scale": 0.0803154,
-        "rotY": 0,
+        "objUrl": "/assets/locations/doctor_office/props/furni_observation_incubator_01.obj",
+        "textureUrl": "/assets/locations/doctor_office/props/detail_TX_observation_furni_01.png",
         "x": 2.804,
         "y": 0.348,
         "z": -2.0049,
+        "scale": 0.0803,
+        "rotY": 0,
         "surface": {
           "parentId": "table_lounge",
           "offsetX": 0.404,
           "offsetZ": -0.0049
-        },
-        "objUrl": "/assets/locations/doctor_office/props/furni_observation_incubator_01.obj",
-        "textureUrl": "/assets/locations/doctor_office/props/detail_TX_observation_furni_01.png"
+        }
       },
       {
         "id": "decor_extra_coffee_8_plant",
-        "scale": 0.1575414,
-        "rotY": -1.5708,
+        "objUrl": "/assets/locations/doctor_office/props/furni_college_pottedPlant_01.obj",
+        "textureUrl": "/assets/locations/doctor_office/props/detail_TX_college_furni_01.png",
         "x": -1.9951,
         "y": 0.348,
         "z": 2.294,
+        "scale": 0.1575,
+        "rotY": -1.5708,
         "surface": {
           "parentId": "extra_coffee_8",
           "offsetX": 0.194,
           "offsetZ": -0.0049
         },
-        "objUrl": "/assets/locations/doctor_office/props/furni_college_pottedPlant_01.obj",
-        "textureUrl": "/assets/locations/doctor_office/props/detail_TX_college_furni_01.png",
         "parts": [
           {
             "objUrl": "/assets/locations/doctor_office/props/furni_college_pottedPlant_02.obj",
@@ -345,7 +369,7 @@
     "waypoints": [
       {
         "id": "wp_desk_front",
-        "x": -2.0,
+        "x": -2,
         "z": -1.85,
         "facing": 1,
         "anim": "Relax"
@@ -354,7 +378,7 @@
         "id": "wp_sofa_left",
         "x": 1.9,
         "z": -3.18,
-        "y": 0.3,
+        "y": 0.44,
         "facing": -1,
         "anim": "Sit"
       },
@@ -362,13 +386,13 @@
         "id": "wp_sofa_right",
         "x": 2.9,
         "z": -3.18,
-        "y": 0.3,
+        "y": 0.5,
         "facing": -1,
         "anim": "Sit"
       },
       {
         "id": "wp_center_floor",
-        "x": 0.0,
+        "x": 0,
         "z": 1.6,
         "facing": 1,
         "anim": "Relax"
@@ -383,7 +407,7 @@
       {
         "id": "wp_extra_sofa_5_0",
         "anim": "Sit",
-        "y": 0.3,
+        "y": 0.48,
         "x": 1.8,
         "z": -0.9,
         "facing": 1
@@ -391,15 +415,15 @@
       {
         "id": "wp_extra_sofa_5_1",
         "anim": "Sit",
-        "y": 0.3,
-        "x": 3.0,
+        "y": 0.48,
+        "x": 3,
         "z": -0.9,
         "facing": 1
       },
       {
         "id": "wp_extra_sofa_7_0",
         "anim": "Sit",
-        "y": 0.3,
+        "y": 0.44,
         "x": -2.6,
         "z": 3.1,
         "facing": 1
@@ -407,7 +431,7 @@
       {
         "id": "wp_extra_sofa_7_1",
         "anim": "Sit",
-        "y": 0.3,
+        "y": 0.46,
         "x": -1.4,
         "z": 3.1,
         "facing": 1
@@ -447,30 +471,6 @@
         "facing": 1,
         "anim": "Relax"
       }
-    ],
-    "lighting": {
-      "lights": [
-        {
-          "id": "desk_main",
-          "type": "point",
-          "color": "#ffbc76",
-          "x": -2.0,
-          "y": 1.75,
-          "z": -3.65,
-          "intensity": 3.52,
-          "distance": 3.75
-        },
-        {
-          "id": "extra_night_6",
-          "type": "point",
-          "color": "#ffbc76",
-          "x": 4.4,
-          "y": 1.25,
-          "z": -1.75,
-          "intensity": 1.8,
-          "distance": 3.25
-        }
-      ]
-    }
+    ]
   }
 }

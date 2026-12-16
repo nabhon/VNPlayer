@@ -167,7 +167,7 @@
         "x": 0,
         "z": -3.1,
         "scale": 0.34,
-        "rotY": 0
+        "rotY": 1.3788
       },
       {
         "id": "control_5",
@@ -253,18 +253,18 @@
         "objUrl": "/assets/locations/bridge/props/furni_carnival_chair_01.obj",
         "textureUrl": "/assets/locations/bridge/props/TX_carnival_furni_01.png",
         "x": -2.6,
-        "z": -2.85,
+        "z": -3.15,
         "scale": 0.34,
-        "rotY": 0
+        "rotY": 1.4312
       },
       {
         "id": "chair_10",
         "objUrl": "/assets/locations/bridge/props/furni_carnival_chair_01.obj",
         "textureUrl": "/assets/locations/bridge/props/TX_carnival_furni_01.png",
         "x": 3,
-        "z": -3.4,
+        "z": -3.2,
         "scale": 0.34,
-        "rotY": 0
+        "rotY": 1.3614
       },
       {
         "id": "control_11",
@@ -457,7 +457,7 @@
         "anim": "Sit",
         "y": 0.5,
         "x": 0,
-        "z": -3.44,
+        "z": -3.3,
         "facing": 1
       },
       {
@@ -472,24 +472,24 @@
         "id": "wp_chair_9_0",
         "anim": "Sit",
         "y": 0.5,
-        "x": -2.4,
-        "z": -2.85,
+        "x": -2.568,
+        "z": -3.346,
         "facing": 1
       },
       {
         "id": "wp_chair_10_0",
         "anim": "Sit",
         "y": 0.54,
-        "x": 3,
-        "z": -3.74,
+        "x": 3.1,
+        "z": -3.3,
         "facing": 1
       },
       {
         "id": "wp_chair_12_0",
         "anim": "Sit",
-        "y": 0.3,
-        "x": 1,
-        "z": 1.86,
+        "y": 0.52,
+        "x": 1.1,
+        "z": 2.1,
         "facing": 1
       },
       {

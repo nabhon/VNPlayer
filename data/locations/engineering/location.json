@@ -35,24 +35,48 @@
   "scene3d": {
     "style": "indoor",
     "floorTexture": "/assets/locations/engineering/props/TX_specimen_floor_01.png",
+    "lighting": {
+      "lights": [
+        {
+          "id": "reactor_1",
+          "type": "point",
+          "color": "#ff943e",
+          "x": -3.8,
+          "y": 1.8,
+          "z": -2.8,
+          "intensity": 3.73,
+          "distance": 3.8
+        },
+        {
+          "id": "workstation_8",
+          "type": "point",
+          "color": "#65dfff",
+          "x": 2,
+          "y": 1.6,
+          "z": -0.95,
+          "intensity": 2.94,
+          "distance": 3.6
+        }
+      ]
+    },
     "props": [
       {
         "id": "reactor_1",
-        "scale": 0.34,
-        "rotY": 3.1416,
+        "objUrl": "/assets/locations/engineering/props/furni_elite_roboticArm_01.obj",
+        "textureUrl": "/assets/locations/engineering/props/TX_elite_furni_01.png",
         "x": -3.8,
         "z": -3.8,
-        "objUrl": "/assets/locations/engineering/props/furni_elite_roboticArm_01.obj",
-        "textureUrl": "/assets/locations/engineering/props/TX_elite_furni_01.png"
+        "scale": 0.34,
+        "rotY": 3.1416
       },
       {
         "id": "workstation_2",
-        "scale": 0.34,
-        "rotY": 3.1416,
-        "x": 0,
-        "z": -4,
         "objUrl": "/assets/locations/engineering/props/furni_closureRoom_computerdesk_01.obj",
         "textureUrl": "/assets/locations/engineering/props/TX_closureRoom_furni_01.png",
+        "x": 0,
+        "z": -4,
+        "scale": 0.34,
+        "rotY": 3.1416,
         "parts": [
           {
             "objUrl": "/assets/locations/engineering/props/furni_closureRoom_computerdesk_02.obj",
@@ -66,12 +90,12 @@
       },
       {
         "id": "rack_3",
-        "scale": 0.34,
-        "rotY": 3.1416,
-        "x": 3,
-        "z": -4.8,
         "objUrl": "/assets/locations/engineering/props/furni_closureRoom_cabinet_01.obj",
         "textureUrl": "/assets/locations/engineering/props/TX_closureRoom_furni_01.png",
+        "x": 3,
+        "z": -4.8,
+        "scale": 0.34,
+        "rotY": 3.1416,
         "parts": [
           {
             "objUrl": "/assets/locations/engineering/props/furni_closureRoom_cabinet_02.obj",
@@ -89,66 +113,66 @@
       },
       {
         "id": "equipment_4",
-        "scale": 0.34,
-        "rotY": -1.5708,
+        "objUrl": "/assets/locations/engineering/props/furni_elite_sawingMachine_01.obj",
+        "textureUrl": "/assets/locations/engineering/props/TX_elite_furni_01.png",
         "x": -4,
         "z": 1,
-        "objUrl": "/assets/locations/engineering/props/furni_elite_sawingMachine_01.obj",
-        "textureUrl": "/assets/locations/engineering/props/TX_elite_furni_01.png"
+        "scale": 0.34,
+        "rotY": -1.5708
       },
       {
         "id": "chair_5",
-        "scale": 0.34,
-        "rotY": 1.5708,
+        "objUrl": "/assets/locations/engineering/props/furni_elite_stool_01.obj",
+        "textureUrl": "/assets/locations/engineering/props/TX_elite_furni_01.png",
         "x": -2.7,
         "z": 1,
-        "objUrl": "/assets/locations/engineering/props/furni_elite_stool_01.obj",
-        "textureUrl": "/assets/locations/engineering/props/TX_elite_furni_01.png"
+        "scale": 0.34,
+        "rotY": 1.5708
       },
       {
         "id": "crate_6",
-        "scale": 0.34,
-        "rotY": -1.5708,
-        "x": -4,
-        "z": 3,
         "objUrl": "/assets/locations/engineering/props/furni_warehouse_boxes_02.obj",
         "textureUrl": "/assets/locations/engineering/props/TX_warehourse_furni_01.png",
         "matrix": [
           0.01,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
+          0,
+          0,
+          0,
+          0,
           0.01,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
+          0,
+          0,
+          0,
+          0,
           0.01,
-          0.0,
+          0,
           -1.99999996,
-          0.0,
+          0,
           -2.12999995,
-          1.0
-        ]
+          1
+        ],
+        "x": -4,
+        "z": 3,
+        "scale": 0.34,
+        "rotY": -1.5708
       },
       {
         "id": "cart_7",
-        "scale": 0.34,
-        "rotY": 3.1416,
+        "objUrl": "/assets/locations/engineering/props/furni_safetyZone_roboticArmVehicle_01.obj",
+        "textureUrl": "/assets/locations/engineering/props/TX_safetyZone_furni_01.png",
         "x": 4,
         "z": -1,
-        "objUrl": "/assets/locations/engineering/props/furni_safetyZone_roboticArmVehicle_01.obj",
-        "textureUrl": "/assets/locations/engineering/props/TX_safetyZone_furni_01.png"
+        "scale": 0.34,
+        "rotY": 3.1416
       },
       {
         "id": "workstation_8",
-        "scale": 0.34,
-        "rotY": 3.1416,
-        "x": 2,
-        "z": -1.5,
         "objUrl": "/assets/locations/engineering/props/furni_closureRoom_equipmentdesk_01.obj",
         "textureUrl": "/assets/locations/engineering/props/TX_closureRoom_furni_01.png",
+        "x": 2,
+        "z": -1.5,
+        "scale": 0.34,
+        "rotY": 3.1416,
         "parts": [
           {
             "objUrl": "/assets/locations/engineering/props/furni_closureRoom_equipmentdesk_02.obj",
@@ -167,21 +191,21 @@
       },
       {
         "id": "chair_9",
-        "scale": 0.34,
-        "rotY": 0,
+        "objUrl": "/assets/locations/engineering/props/furni_elite_stool_01.obj",
+        "textureUrl": "/assets/locations/engineering/props/TX_elite_furni_01.png",
         "x": 2,
         "z": 0.1,
-        "objUrl": "/assets/locations/engineering/props/furni_elite_stool_01.obj",
-        "textureUrl": "/assets/locations/engineering/props/TX_elite_furni_01.png"
+        "scale": 0.34,
+        "rotY": 0
       },
       {
         "id": "equipment_10",
-        "scale": 0.34,
-        "rotY": -1.5708,
-        "x": -1.8,
-        "z": 2,
         "objUrl": "/assets/locations/engineering/props/furni_closureRoom_workbench_01.obj",
         "textureUrl": "/assets/locations/engineering/props/TX_closureRoom_furni_01.png",
+        "x": -1.8,
+        "z": 2,
+        "scale": 0.34,
+        "rotY": -1.5708,
         "parts": [
           {
             "objUrl": "/assets/locations/engineering/props/furni_closureRoom_workbench_02.obj",
@@ -195,21 +219,21 @@
       },
       {
         "id": "chair_11",
-        "scale": 0.34,
-        "rotY": 0,
+        "objUrl": "/assets/locations/engineering/props/furni_elite_stool_01.obj",
+        "textureUrl": "/assets/locations/engineering/props/TX_elite_furni_01.png",
         "x": -1.8,
         "z": 3.2,
-        "objUrl": "/assets/locations/engineering/props/furni_elite_stool_01.obj",
-        "textureUrl": "/assets/locations/engineering/props/TX_elite_furni_01.png"
+        "scale": 0.34,
+        "rotY": 0
       },
       {
         "id": "rack_12",
-        "scale": 0.34,
-        "rotY": -1.5708,
-        "x": -4.8,
-        "z": -1,
         "objUrl": "/assets/locations/engineering/props/furni_closureRoom_cabinet_01.obj",
         "textureUrl": "/assets/locations/engineering/props/TX_closureRoom_furni_01.png",
+        "x": -4.8,
+        "z": -1,
+        "scale": 0.34,
+        "rotY": -1.5708,
         "parts": [
           {
             "objUrl": "/assets/locations/engineering/props/furni_closureRoom_cabinet_02.obj",
@@ -227,48 +251,48 @@
       },
       {
         "id": "crate_13",
-        "scale": 0.34,
-        "rotY": -1.5708,
+        "objUrl": "/assets/locations/engineering/props/furni_safetyZone_box_01.obj",
+        "textureUrl": "/assets/locations/engineering/props/TX_safetyZone_furni_01.png",
         "x": -3.3,
         "z": -1,
-        "objUrl": "/assets/locations/engineering/props/furni_safetyZone_box_01.obj",
-        "textureUrl": "/assets/locations/engineering/props/TX_safetyZone_furni_01.png"
+        "scale": 0.34,
+        "rotY": -1.5708
       },
       {
         "id": "crate_14",
-        "scale": 0.34,
-        "rotY": 3.1416,
-        "x": 4,
-        "z": -3,
         "objUrl": "/assets/locations/engineering/props/furni_warehouse_boxes_02.obj",
         "textureUrl": "/assets/locations/engineering/props/TX_warehourse_furni_01.png",
         "matrix": [
           0.01,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
+          0,
+          0,
+          0,
+          0,
           0.01,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
+          0,
+          0,
+          0,
+          0,
           0.01,
-          0.0,
+          0,
           -1.99999996,
-          0.0,
+          0,
           -2.12999995,
-          1.0
-        ]
+          1
+        ],
+        "x": 4,
+        "z": -3,
+        "scale": 0.34,
+        "rotY": 3.1416
       },
       {
         "id": "crate_15",
-        "scale": 0.34,
-        "rotY": 3.1416,
-        "x": 3,
-        "z": -3,
         "objUrl": "/assets/locations/engineering/props/furni_vcWarRoom_box_01.obj",
         "textureUrl": "/assets/locations/engineering/props/TX_vcWarRoom_furni_01.png",
+        "x": 3,
+        "z": -3,
+        "scale": 0.34,
+        "rotY": 3.1416,
         "parts": [
           {
             "objUrl": "/assets/locations/engineering/props/furni_vcWarRoom_box_02.obj",
@@ -283,45 +307,45 @@
       },
       {
         "id": "cart_16",
-        "scale": 0.34,
-        "rotY": 3.1416,
-        "x": 3,
-        "z": 3,
         "objUrl": "/assets/locations/engineering/props/furni_warehouse_trolley_01.obj",
         "textureUrl": "/assets/locations/engineering/props/TX_warehourse_furni_01.png",
         "matrix": [
           0.01,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
+          0,
+          0,
+          0,
+          0,
           0.01,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
+          0,
+          0,
+          0,
+          0,
           0.01,
-          0.0,
+          0,
           -2.99999993,
-          0.0,
+          0,
           -0.99999998,
-          1.0
-        ]
+          1
+        ],
+        "x": 3,
+        "z": 3,
+        "scale": 0.34,
+        "rotY": 3.1416
       },
       {
         "id": "decor_crate_6_tools",
-        "scale": 0.1121572,
-        "rotY": -1.5708,
+        "objUrl": "/assets/locations/engineering/props/furni_dormW_toolbox_01.obj",
+        "textureUrl": "/assets/locations/engineering/props/detail_TX_dormW_furni_01.png",
         "x": -4.0002,
         "y": 1.361,
         "z": 3.0002,
+        "scale": 0.1122,
+        "rotY": -1.5708,
         "surface": {
           "parentId": "crate_6",
           "offsetX": 0.0002,
           "offsetZ": 0.0002
         },
-        "objUrl": "/assets/locations/engineering/props/furni_dormW_toolbox_01.obj",
-        "textureUrl": "/assets/locations/engineering/props/detail_TX_dormW_furni_01.png",
         "parts": [
           {
             "objUrl": "/assets/locations/engineering/props/furni_dormW_toolbox_02.obj",
@@ -332,18 +356,18 @@
       },
       {
         "id": "decor_cart_16_files",
-        "scale": 0.1415485,
-        "rotY": 3.1416,
+        "objUrl": "/assets/locations/engineering/props/furni_office_storageBox_01.obj",
+        "textureUrl": "/assets/locations/engineering/props/detail_TX_office_furni_01.png",
         "x": 3.0034,
         "y": 0.748,
         "z": 3.0394,
+        "scale": 0.1415,
+        "rotY": 3.1416,
         "surface": {
           "parentId": "cart_16",
           "offsetX": -0.0034,
           "offsetZ": -0.0394
         },
-        "objUrl": "/assets/locations/engineering/props/furni_office_storageBox_01.obj",
-        "textureUrl": "/assets/locations/engineering/props/detail_TX_office_furni_01.png",
         "parts": [
           {
             "objUrl": "/assets/locations/engineering/props/furni_office_storageBox_02.obj",
@@ -358,33 +382,33 @@
       },
       {
         "id": "decor_workstation_2_flask",
-        "scale": 0.1707894,
-        "rotY": 3.1416,
+        "objUrl": "/assets/locations/engineering/props/furni_prison_thermos_01.obj",
+        "textureUrl": "/assets/locations/engineering/props/detail_TX_prison_furni_01.png",
         "x": 0.5935,
         "y": 0.602,
         "z": -4.6049,
+        "scale": 0.1708,
+        "rotY": 3.1416,
         "surface": {
           "parentId": "workstation_2",
           "offsetX": -0.5935,
           "offsetZ": 0.6049
-        },
-        "objUrl": "/assets/locations/engineering/props/furni_prison_thermos_01.obj",
-        "textureUrl": "/assets/locations/engineering/props/detail_TX_prison_furni_01.png"
+        }
       },
       {
         "id": "decor_crate_13_lantern",
-        "scale": 0.1947074,
-        "rotY": -1.5708,
+        "objUrl": "/assets/locations/engineering/props/furni_abyssal_handLamp_01.obj",
+        "textureUrl": "/assets/locations/engineering/props/detail_TX_abyssal_furni_01.png",
         "x": -2.9012,
         "y": 0.271,
         "z": -1.2473,
+        "scale": 0.1947,
+        "rotY": -1.5708,
         "surface": {
           "parentId": "crate_13",
           "offsetX": -0.2473,
           "offsetZ": -0.3988
         },
-        "objUrl": "/assets/locations/engineering/props/furni_abyssal_handLamp_01.obj",
-        "textureUrl": "/assets/locations/engineering/props/detail_TX_abyssal_furni_01.png",
         "parts": [
           {
             "objUrl": "/assets/locations/engineering/props/furni_abyssal_handLamp_02.obj",
@@ -394,18 +418,18 @@
       },
       {
         "id": "decor_workstation_8_pencils",
-        "scale": 0.1560667,
-        "rotY": 3.1416,
+        "objUrl": "/assets/locations/engineering/props/furni_classroom_stationeryHolder_01.obj",
+        "textureUrl": "/assets/locations/engineering/props/detail_TX_classroom_furni_01.png",
         "x": 1.6949,
         "y": 0.656,
         "z": -1.0158,
+        "scale": 0.1561,
+        "rotY": 3.1416,
         "surface": {
           "parentId": "workstation_8",
           "offsetX": 0.3051,
           "offsetZ": -0.4842
         },
-        "objUrl": "/assets/locations/engineering/props/furni_classroom_stationeryHolder_01.obj",
-        "textureUrl": "/assets/locations/engineering/props/detail_TX_classroom_furni_01.png",
         "parts": [
           {
             "objUrl": "/assets/locations/engineering/props/furni_classroom_stationeryHolder_02.obj",
@@ -418,25 +442,25 @@
       {
         "id": "wp_chair_5_0",
         "anim": "Sit",
-        "y": 0.3,
-        "x": -2.89,
-        "z": 1.0,
+        "y": 0.32,
+        "x": -3.6,
+        "z": -0.6,
         "facing": -1
       },
       {
         "id": "wp_chair_9_0",
         "anim": "Sit",
-        "y": 0.3,
-        "x": 2.0,
-        "z": -0.09,
+        "y": 0.6,
+        "x": 2.2,
+        "z": 0.2,
         "facing": 1
       },
       {
         "id": "wp_chair_11_0",
         "anim": "Sit",
-        "y": 0.3,
-        "x": -1.8,
-        "z": 3.01,
+        "y": 0.56,
+        "x": -1.6,
+        "z": 3.3,
         "facing": 1
       },
       {
@@ -467,30 +491,6 @@
         "facing": 1,
         "anim": "Relax"
       }
-    ],
-    "lighting": {
-      "lights": [
-        {
-          "id": "reactor_1",
-          "type": "point",
-          "color": "#ff943e",
-          "x": -3.8,
-          "y": 1.8,
-          "z": -2.8,
-          "intensity": 3.73,
-          "distance": 3.8
-        },
-        {
-          "id": "workstation_8",
-          "type": "point",
-          "color": "#65dfff",
-          "x": 2.0,
-          "y": 1.6,
-          "z": -0.95,
-          "intensity": 2.94,
-          "distance": 3.6
-        }
-      ]
-    }
+    ]
   }
 }

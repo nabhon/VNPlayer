@@ -35,15 +35,49 @@
   "scene3d": {
     "style": "indoor",
     "floorTexture": "/assets/locations/medical_center/props/TX_perfumer_floor_01.png",
+    "lighting": {
+      "lights": [
+        {
+          "id": "monitor_2",
+          "type": "point",
+          "color": "#65dfff",
+          "x": -1,
+          "y": 1.55,
+          "z": -3.45,
+          "intensity": 2.76,
+          "distance": 3.55
+        },
+        {
+          "id": "monitor_12",
+          "type": "point",
+          "color": "#65dfff",
+          "x": -2.75,
+          "y": 1.55,
+          "z": 3,
+          "intensity": 2.76,
+          "distance": 3.55
+        },
+        {
+          "id": "labdesk_14",
+          "type": "point",
+          "color": "#c7e8ff",
+          "x": 0,
+          "y": 1.85,
+          "z": 3,
+          "intensity": 3.94,
+          "distance": 3.85
+        }
+      ]
+    },
     "props": [
       {
         "id": "patient_1",
-        "scale": 0.34,
-        "rotY": 3.1416,
-        "x": -3,
-        "z": -4,
         "objUrl": "/assets/locations/medical_center/props/furni_icu_bed_01.obj",
         "textureUrl": "/assets/locations/medical_center/props/TX_icu_furni_01.png",
+        "x": -3,
+        "z": -4,
+        "scale": 0.34,
+        "rotY": -2.4958,
         "parts": [
           {
             "objUrl": "/assets/locations/medical_center/props/furni_icu_bed_02.obj",
@@ -54,13 +88,13 @@
       },
       {
         "id": "monitor_2",
-        "scale": 0.34,
-        "rotY": 3.1416,
-        "x": -1,
-        "z": -4,
         "objUrl": "/assets/locations/medical_center/props/furni_icu_ventilator_01.obj",
         "textureUrl": "/assets/locations/medical_center/props/TX_icu_furni_01.png",
         "cutout": true,
+        "x": -1,
+        "z": -4,
+        "scale": 0.34,
+        "rotY": 3.1416,
         "parts": [
           {
             "objUrl": "/assets/locations/medical_center/props/furni_icu_ventilator_02.obj",
@@ -70,12 +104,12 @@
       },
       {
         "id": "patient_3",
-        "scale": 0.34,
-        "rotY": 3.1416,
-        "x": 2,
-        "z": -4,
         "objUrl": "/assets/locations/medical_center/props/furni_icu_bed_01.obj",
         "textureUrl": "/assets/locations/medical_center/props/TX_icu_furni_01.png",
+        "x": 2,
+        "z": -4,
+        "scale": 0.34,
+        "rotY": 3.1416,
         "parts": [
           {
             "objUrl": "/assets/locations/medical_center/props/furni_icu_bed_02.obj",
@@ -86,13 +120,13 @@
       },
       {
         "id": "monitor_4",
-        "scale": 0.34,
-        "rotY": 3.1416,
-        "x": 4,
-        "z": -4,
         "objUrl": "/assets/locations/medical_center/props/furni_icu_ventilator_01.obj",
         "textureUrl": "/assets/locations/medical_center/props/TX_icu_furni_01.png",
         "cutout": true,
+        "x": 4,
+        "z": -4,
+        "scale": 0.34,
+        "rotY": 3.1416,
         "parts": [
           {
             "objUrl": "/assets/locations/medical_center/props/furni_icu_ventilator_02.obj",
@@ -102,12 +136,12 @@
       },
       {
         "id": "patient_5",
-        "scale": 0.34,
-        "rotY": -1.5708,
-        "x": -4.5,
-        "z": 0,
         "objUrl": "/assets/locations/medical_center/props/furni_icu_bed_01.obj",
         "textureUrl": "/assets/locations/medical_center/props/TX_icu_furni_01.png",
+        "x": -4.5,
+        "z": 0,
+        "scale": 0.34,
+        "rotY": -1.5708,
         "parts": [
           {
             "objUrl": "/assets/locations/medical_center/props/furni_icu_bed_02.obj",
@@ -118,12 +152,12 @@
       },
       {
         "id": "patient_6",
-        "scale": 0.34,
-        "rotY": -1.5708,
-        "x": -4.5,
-        "z": 3,
         "objUrl": "/assets/locations/medical_center/props/furni_icu_bed_01.obj",
         "textureUrl": "/assets/locations/medical_center/props/TX_icu_furni_01.png",
+        "x": -4.5,
+        "z": 3,
+        "scale": 0.34,
+        "rotY": -1.5708,
         "parts": [
           {
             "objUrl": "/assets/locations/medical_center/props/furni_icu_bed_02.obj",
@@ -134,12 +168,12 @@
       },
       {
         "id": "cart_7",
-        "scale": 0.34,
-        "rotY": 3.1416,
-        "x": 2,
-        "z": -1,
         "objUrl": "/assets/locations/medical_center/props/furni_icu_trolley_01.obj",
         "textureUrl": "/assets/locations/medical_center/props/TX_icu_furni_01.png",
+        "x": 2,
+        "z": -1,
+        "scale": 0.34,
+        "rotY": 3.1416,
         "parts": [
           {
             "objUrl": "/assets/locations/medical_center/props/furni_icu_trolley_02.obj",
@@ -150,12 +184,12 @@
       },
       {
         "id": "chair_8",
-        "scale": 0.34,
-        "rotY": 1.5708,
-        "x": 4,
-        "z": -1,
         "objUrl": "/assets/locations/medical_center/props/furni_icu_chair_01.obj",
         "textureUrl": "/assets/locations/medical_center/props/TX_icu_furni_01.png",
+        "x": 4,
+        "z": -1,
+        "scale": 0.34,
+        "rotY": 1.9548,
         "parts": [
           {
             "objUrl": "/assets/locations/medical_center/props/furni_icu_chair_02.obj",
@@ -166,12 +200,12 @@
       },
       {
         "id": "patient_9",
-        "scale": 0.34,
-        "rotY": 1.5708,
-        "x": 4.5,
-        "z": 1,
         "objUrl": "/assets/locations/medical_center/props/furni_icu_bed_01.obj",
         "textureUrl": "/assets/locations/medical_center/props/TX_icu_furni_01.png",
+        "x": 4.5,
+        "z": 1,
+        "scale": 0.34,
+        "rotY": 1.5708,
         "parts": [
           {
             "objUrl": "/assets/locations/medical_center/props/furni_icu_bed_02.obj",
@@ -182,12 +216,12 @@
       },
       {
         "id": "patient_10",
-        "scale": 0.34,
-        "rotY": 1.5708,
-        "x": 4.5,
-        "z": 4,
         "objUrl": "/assets/locations/medical_center/props/furni_icu_bed_01.obj",
         "textureUrl": "/assets/locations/medical_center/props/TX_icu_furni_01.png",
+        "x": 4.5,
+        "z": 4,
+        "scale": 0.34,
+        "rotY": 1.5708,
         "parts": [
           {
             "objUrl": "/assets/locations/medical_center/props/furni_icu_bed_02.obj",
@@ -198,13 +232,13 @@
       },
       {
         "id": "monitor_11",
-        "scale": 0.34,
-        "rotY": -1.5708,
-        "x": -3.3,
-        "z": 0,
         "objUrl": "/assets/locations/medical_center/props/furni_icu_ventilator_01.obj",
         "textureUrl": "/assets/locations/medical_center/props/TX_icu_furni_01.png",
         "cutout": true,
+        "x": -3.3,
+        "z": 0,
+        "scale": 0.34,
+        "rotY": -1.5708,
         "parts": [
           {
             "objUrl": "/assets/locations/medical_center/props/furni_icu_ventilator_02.obj",
@@ -214,13 +248,13 @@
       },
       {
         "id": "monitor_12",
-        "scale": 0.34,
-        "rotY": -1.5708,
-        "x": -3.3,
-        "z": 3,
         "objUrl": "/assets/locations/medical_center/props/furni_icu_ventilator_01.obj",
         "textureUrl": "/assets/locations/medical_center/props/TX_icu_furni_01.png",
         "cutout": true,
+        "x": -3.3,
+        "z": 3,
+        "scale": 0.34,
+        "rotY": -1.5708,
         "parts": [
           {
             "objUrl": "/assets/locations/medical_center/props/furni_icu_ventilator_02.obj",
@@ -230,22 +264,22 @@
       },
       {
         "id": "cart_13",
-        "scale": 0.34,
-        "rotY": -1.5708,
+        "objUrl": "/assets/locations/medical_center/props/furni_rhineLab_trolley_01.obj",
+        "textureUrl": "/assets/locations/medical_center/props/TX_rhineLab_furni_01.png",
         "x": -1.6,
         "z": -1,
-        "objUrl": "/assets/locations/medical_center/props/furni_rhineLab_trolley_01.obj",
-        "textureUrl": "/assets/locations/medical_center/props/TX_rhineLab_furni_01.png"
+        "scale": 0.34,
+        "rotY": -1.5708
       },
       {
         "id": "labdesk_14",
-        "scale": 0.34,
-        "rotY": 3.1416,
-        "x": 0,
-        "z": 2.5,
         "objUrl": "/assets/locations/medical_center/props/furni_icu_desk_01.obj",
         "textureUrl": "/assets/locations/medical_center/props/TX_icu_furni_01.png",
         "cutout": true,
+        "x": 0,
+        "z": 2.5,
+        "scale": 0.34,
+        "rotY": 3.1416,
         "parts": [
           {
             "objUrl": "/assets/locations/medical_center/props/furni_icu_desk_02.obj",
@@ -255,27 +289,27 @@
       },
       {
         "id": "chair_15",
-        "scale": 0.34,
-        "rotY": 0,
+        "objUrl": "/assets/locations/medical_center/props/furni_icu_stool_01.obj",
+        "textureUrl": "/assets/locations/medical_center/props/TX_icu_furni_01.png",
         "x": 0,
         "z": 3.7,
-        "objUrl": "/assets/locations/medical_center/props/furni_icu_stool_01.obj",
-        "textureUrl": "/assets/locations/medical_center/props/TX_icu_furni_01.png"
+        "scale": 0.34,
+        "rotY": 0
       },
       {
         "id": "decor_labdesk_14_files",
-        "scale": 0.1415485,
-        "rotY": 3.1416,
+        "objUrl": "/assets/locations/medical_center/props/furni_office_storageBox_01.obj",
+        "textureUrl": "/assets/locations/medical_center/props/detail_TX_office_furni_01.png",
         "x": 0.7172,
         "y": 0.827,
         "z": 2.2637,
+        "scale": 0.1415,
+        "rotY": 3.1416,
         "surface": {
           "parentId": "labdesk_14",
           "offsetX": -0.7172,
           "offsetZ": 0.2363
         },
-        "objUrl": "/assets/locations/medical_center/props/furni_office_storageBox_01.obj",
-        "textureUrl": "/assets/locations/medical_center/props/detail_TX_office_furni_01.png",
         "parts": [
           {
             "objUrl": "/assets/locations/medical_center/props/furni_office_storageBox_02.obj",
@@ -290,18 +324,18 @@
       },
       {
         "id": "decor_labdesk_14_pencils",
-        "scale": 0.1560667,
-        "rotY": 3.1416,
+        "objUrl": "/assets/locations/medical_center/props/furni_classroom_stationeryHolder_01.obj",
+        "textureUrl": "/assets/locations/medical_center/props/detail_TX_classroom_furni_01.png",
         "x": -1.2178,
         "y": 0.868,
         "z": 2.1137,
+        "scale": 0.1561,
+        "rotY": 3.1416,
         "surface": {
           "parentId": "labdesk_14",
           "offsetX": 1.2178,
           "offsetZ": 0.3863
         },
-        "objUrl": "/assets/locations/medical_center/props/furni_classroom_stationeryHolder_01.obj",
-        "textureUrl": "/assets/locations/medical_center/props/detail_TX_classroom_furni_01.png",
         "parts": [
           {
             "objUrl": "/assets/locations/medical_center/props/furni_classroom_stationeryHolder_02.obj",
@@ -311,35 +345,35 @@
       },
       {
         "id": "decor_labdesk_14_tissues",
-        "scale": 0.0803154,
-        "rotY": 3.1416,
+        "objUrl": "/assets/locations/medical_center/props/furni_observation_incubator_01.obj",
+        "textureUrl": "/assets/locations/medical_center/props/detail_TX_observation_furni_01.png",
         "x": -1.2778,
         "y": 0.827,
         "z": 2.4587,
+        "scale": 0.0803,
+        "rotY": 3.1416,
         "surface": {
           "parentId": "labdesk_14",
           "offsetX": 1.2778,
           "offsetZ": 0.0413
-        },
-        "objUrl": "/assets/locations/medical_center/props/furni_observation_incubator_01.obj",
-        "textureUrl": "/assets/locations/medical_center/props/detail_TX_observation_furni_01.png"
+        }
       }
     ],
     "waypoints": [
       {
         "id": "wp_chair_8_0",
         "anim": "Sit",
-        "y": 0.3,
-        "x": 3.53,
-        "z": -1.0,
+        "y": 0.6,
+        "x": 3.8,
+        "z": -0.9,
         "facing": -1
       },
       {
         "id": "wp_chair_15_0",
         "anim": "Sit",
-        "y": 0.3,
-        "x": 0.0,
-        "z": 3.46,
+        "y": 0.54,
+        "x": 0.2,
+        "z": 3.8,
         "facing": 1
       },
       {
@@ -376,41 +410,23 @@
         "z": -3.5,
         "facing": 1,
         "anim": "Relax"
+      },
+      {
+        "id": "wp_patient_3_0",
+        "x": 2.2,
+        "z": -3.9,
+        "y": 0.96,
+        "facing": 1,
+        "anim": "Sleep"
+      },
+      {
+        "id": "wp_patient_1_0",
+        "x": -2.8,
+        "z": -4,
+        "y": 0.96,
+        "facing": 1,
+        "anim": "Sleep"
       }
-    ],
-    "lighting": {
-      "lights": [
-        {
-          "id": "monitor_2",
-          "type": "point",
-          "color": "#65dfff",
-          "x": -1.0,
-          "y": 1.55,
-          "z": -3.45,
-          "intensity": 2.76,
-          "distance": 3.55
-        },
-        {
-          "id": "monitor_12",
-          "type": "point",
-          "color": "#65dfff",
-          "x": -2.75,
-          "y": 1.55,
-          "z": 3.0,
-          "intensity": 2.76,
-          "distance": 3.55
-        },
-        {
-          "id": "labdesk_14",
-          "type": "point",
-          "color": "#c7e8ff",
-          "x": 0.0,
-          "y": 1.85,
-          "z": 3.0,
-          "intensity": 3.94,
-          "distance": 3.85
-        }
-      ]
-    }
+    ]
   }
 }

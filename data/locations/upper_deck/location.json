@@ -34,15 +34,39 @@
   "scene3d": {
     "style": "outdoor",
     "floorTexture": "/assets/locations/upper_deck/props/TX_cultureroom_floor_01.png",
+    "lighting": {
+      "lights": [
+        {
+          "id": "radio_12",
+          "type": "point",
+          "color": "#ff943e",
+          "x": -4.4,
+          "y": 1.5,
+          "z": -4.7,
+          "intensity": 2.59,
+          "distance": 3.5
+        },
+        {
+          "id": "radio_13",
+          "type": "point",
+          "color": "#ff943e",
+          "x": 2,
+          "y": 1.5,
+          "z": -3.4,
+          "intensity": 2.59,
+          "distance": 3.5
+        }
+      ]
+    },
     "props": [
       {
         "id": "scope_1",
-        "scale": 0.34,
-        "rotY": 3.1416,
-        "x": -4,
-        "z": -4.5,
         "objUrl": "/assets/locations/upper_deck/props/furni_Airship_telescope_01.obj",
         "textureUrl": "/assets/locations/upper_deck/props/TX_Airship_furni_01.png",
+        "x": -5.1,
+        "z": -4.9,
+        "scale": 0.34,
+        "rotY": 3.1416,
         "parts": [
           {
             "objUrl": "/assets/locations/upper_deck/props/furni_Airship_telescope_02.obj",
@@ -57,39 +81,39 @@
       },
       {
         "id": "radio_2",
-        "scale": 0.34,
-        "rotY": 3.1416,
-        "x": 0,
-        "z": -4,
         "objUrl": "/assets/locations/upper_deck/props/furni_drop_generator_03.obj",
         "textureUrl": "/assets/locations/upper_deck/props/TX_drop_furni_b.png",
         "matrix": [
           0.01,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
+          0,
+          0,
+          0,
+          0,
           0.01,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
+          0,
+          0,
+          0,
+          0,
           0.01,
-          0.0,
+          0,
           -0.99999998,
-          0.0,
+          0,
           -0.99999998,
-          1.0
-        ]
+          1
+        ],
+        "x": 4.3,
+        "z": -5.2,
+        "scale": 0.34,
+        "rotY": 3.1416
       },
       {
         "id": "scope_3",
-        "scale": 0.34,
-        "rotY": 3.1416,
-        "x": 4,
-        "z": -4.7,
         "objUrl": "/assets/locations/upper_deck/props/furni_Airship_telescope_01.obj",
         "textureUrl": "/assets/locations/upper_deck/props/TX_Airship_furni_01.png",
+        "x": 5.3,
+        "z": -4.7,
+        "scale": 0.34,
+        "rotY": 3.1416,
         "parts": [
           {
             "objUrl": "/assets/locations/upper_deck/props/furni_Airship_telescope_02.obj",
@@ -104,12 +128,12 @@
       },
       {
         "id": "crate_4",
-        "scale": 0.34,
-        "rotY": -1.5708,
-        "x": -4,
-        "z": 2,
         "objUrl": "/assets/locations/upper_deck/props/furni_Airship_decklocker_01.obj",
         "textureUrl": "/assets/locations/upper_deck/props/TX_Airship_furni_01.png",
+        "x": -4,
+        "z": 2,
+        "scale": 0.34,
+        "rotY": -1.5708,
         "parts": [
           {
             "objUrl": "/assets/locations/upper_deck/props/furni_Airship_decklocker_02.obj",
@@ -124,12 +148,12 @@
       },
       {
         "id": "crate_5",
-        "scale": 0.34,
-        "rotY": -1.5708,
-        "x": -3,
-        "z": 2,
         "objUrl": "/assets/locations/upper_deck/props/furni_Airship_decklocker_01.obj",
         "textureUrl": "/assets/locations/upper_deck/props/TX_Airship_furni_01.png",
+        "x": -3,
+        "z": 2,
+        "scale": 0.34,
+        "rotY": -1.5708,
         "parts": [
           {
             "objUrl": "/assets/locations/upper_deck/props/furni_Airship_decklocker_02.obj",
@@ -144,12 +168,12 @@
       },
       {
         "id": "crate_6",
-        "scale": 0.34,
-        "rotY": -1.5708,
-        "x": -4,
-        "z": 3,
         "objUrl": "/assets/locations/upper_deck/props/furni_vcWarRoom_box_01.obj",
         "textureUrl": "/assets/locations/upper_deck/props/TX_vcWarRoom_furni_01.png",
+        "x": -4,
+        "z": 3,
+        "scale": 0.34,
+        "rotY": -1.5708,
         "parts": [
           {
             "objUrl": "/assets/locations/upper_deck/props/furni_vcWarRoom_box_02.obj",
@@ -164,12 +188,12 @@
       },
       {
         "id": "crate_7",
-        "scale": 0.34,
-        "rotY": -1.5708,
-        "x": -3,
-        "z": 3,
         "objUrl": "/assets/locations/upper_deck/props/furni_Airship_decklocker_01.obj",
         "textureUrl": "/assets/locations/upper_deck/props/TX_Airship_furni_01.png",
+        "x": -3,
+        "z": 3,
+        "scale": 0.34,
+        "rotY": -1.5708,
         "parts": [
           {
             "objUrl": "/assets/locations/upper_deck/props/furni_Airship_decklocker_02.obj",
@@ -184,144 +208,144 @@
       },
       {
         "id": "crate_8",
-        "scale": 0.34,
-        "rotY": -1.5708,
+        "objUrl": "/assets/locations/upper_deck/props/furni_shuttle_container_01.obj",
+        "textureUrl": "/assets/locations/upper_deck/props/TX_shuttle_furni_01.png",
         "x": -4,
         "z": 1,
-        "objUrl": "/assets/locations/upper_deck/props/furni_shuttle_container_01.obj",
-        "textureUrl": "/assets/locations/upper_deck/props/TX_shuttle_furni_01.png"
+        "scale": 0.34,
+        "rotY": -1.5708
       },
       {
         "id": "crate_9",
-        "scale": 0.34,
-        "rotY": 3.1416,
-        "x": 3,
-        "z": -3,
         "objUrl": "/assets/locations/upper_deck/props/_furni_drop_box_02.obj",
         "textureUrl": "/assets/locations/upper_deck/props/TX_drop_furni_a.png",
         "matrix": [
           0.01,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
+          0,
+          0,
+          0,
+          0,
           0.01,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
+          0,
+          0,
+          0,
+          0,
           0.01,
-          0.0,
+          0,
           -1.99999996,
-          0.0,
+          0,
           -0.99999998,
-          1.0
-        ]
+          1
+        ],
+        "x": 3,
+        "z": -3,
+        "scale": 0.34,
+        "rotY": 3.1416
       },
       {
         "id": "crate_10",
-        "scale": 0.34,
-        "rotY": 3.1416,
+        "objUrl": "/assets/locations/upper_deck/props/furni_shuttle_container_01.obj",
+        "textureUrl": "/assets/locations/upper_deck/props/TX_shuttle_furni_01.png",
         "x": 4,
         "z": -3,
-        "objUrl": "/assets/locations/upper_deck/props/furni_shuttle_container_01.obj",
-        "textureUrl": "/assets/locations/upper_deck/props/TX_shuttle_furni_01.png"
+        "scale": 0.34,
+        "rotY": 3.1416
       },
       {
         "id": "crate_11",
-        "scale": 0.34,
-        "rotY": 3.1416,
-        "x": 4,
-        "z": -2,
         "objUrl": "/assets/locations/upper_deck/props/_furni_drop_box_01.obj",
         "textureUrl": "/assets/locations/upper_deck/props/TX_drop_furni_a.png",
         "matrix": [
           0.01,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
+          0,
+          0,
+          0,
+          0,
           0.01,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
+          0,
+          0,
+          0,
+          0,
           0.01,
-          0.0,
+          0,
           -1.99999996,
-          0.0,
+          0,
           -0.99999998,
-          1.0
-        ]
+          1
+        ],
+        "x": 4,
+        "z": -2,
+        "scale": 0.34,
+        "rotY": 3.1416
       },
       {
         "id": "radio_12",
-        "scale": 0.34,
-        "rotY": 3.1416,
-        "x": -2,
-        "z": -4,
         "objUrl": "/assets/locations/upper_deck/props/furni_drop_generator_01.obj",
         "textureUrl": "/assets/locations/upper_deck/props/TX_drop_furni_b.png",
         "matrix": [
           0.01,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
+          0,
+          0,
+          0,
+          0,
           0.01,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
+          0,
+          0,
+          0,
+          0,
           0.01,
-          0.0,
+          0,
           -0.99999998,
-          0.0,
+          0,
           -0.99999998,
-          1.0
-        ]
+          1
+        ],
+        "x": -4.4,
+        "z": -5.3,
+        "scale": 0.34,
+        "rotY": 3.1416
       },
       {
         "id": "radio_13",
-        "scale": 0.34,
-        "rotY": 3.1416,
-        "x": 2,
-        "z": -4,
         "objUrl": "/assets/locations/upper_deck/props/furni_drop_generator_02.obj",
         "textureUrl": "/assets/locations/upper_deck/props/TX_drop_furni_b.png",
         "matrix": [
           0.01,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
+          0,
+          0,
+          0,
+          0,
           0.01,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
+          0,
+          0,
+          0,
+          0,
           0.01,
-          0.0,
+          0,
           -0.99999998,
-          0.0,
+          0,
           -0.99999998,
-          1.0
-        ]
+          1
+        ],
+        "x": 2,
+        "z": -4,
+        "scale": 0.34,
+        "rotY": 3.1416
       },
       {
         "id": "decor_crate_9_lantern",
-        "scale": 0.1947074,
-        "rotY": 3.1416,
+        "objUrl": "/assets/locations/upper_deck/props/furni_abyssal_handLamp_01.obj",
+        "textureUrl": "/assets/locations/upper_deck/props/detail_TX_abyssal_furni_01.png",
         "x": 3.2135,
         "y": 0.591,
         "z": -3.0045,
+        "scale": 0.1947,
+        "rotY": 3.1416,
         "surface": {
           "parentId": "crate_9",
           "offsetX": -0.2135,
           "offsetZ": 0.0045
         },
-        "objUrl": "/assets/locations/upper_deck/props/furni_abyssal_handLamp_01.obj",
-        "textureUrl": "/assets/locations/upper_deck/props/detail_TX_abyssal_furni_01.png",
         "parts": [
           {
             "objUrl": "/assets/locations/upper_deck/props/furni_abyssal_handLamp_02.obj",
@@ -331,18 +355,18 @@
       },
       {
         "id": "decor_crate_9_tools",
-        "scale": 0.1121572,
-        "rotY": 3.1416,
+        "objUrl": "/assets/locations/upper_deck/props/furni_dormW_toolbox_01.obj",
+        "textureUrl": "/assets/locations/upper_deck/props/detail_TX_dormW_furni_01.png",
         "x": 2.7485,
         "y": 0.591,
         "z": -3.0045,
+        "scale": 0.1122,
+        "rotY": 3.1416,
         "surface": {
           "parentId": "crate_9",
           "offsetX": 0.2515,
           "offsetZ": 0.0045
         },
-        "objUrl": "/assets/locations/upper_deck/props/furni_dormW_toolbox_01.obj",
-        "textureUrl": "/assets/locations/upper_deck/props/detail_TX_dormW_furni_01.png",
         "parts": [
           {
             "objUrl": "/assets/locations/upper_deck/props/furni_dormW_toolbox_02.obj",
@@ -353,18 +377,18 @@
       },
       {
         "id": "decor_crate_11_hatbox",
-        "scale": 0.2119251,
-        "rotY": 3.1416,
+        "objUrl": "/assets/locations/upper_deck/props/furni_trainStation_hatBox_01.obj",
+        "textureUrl": "/assets/locations/upper_deck/props/detail_TX_trainStation_furni_01.png",
         "x": 4.2585,
         "y": 0.591,
         "z": -2.0045,
+        "scale": 0.2119,
+        "rotY": 3.1416,
         "surface": {
           "parentId": "crate_11",
           "offsetX": -0.2585,
           "offsetZ": 0.0045
         },
-        "objUrl": "/assets/locations/upper_deck/props/furni_trainStation_hatBox_01.obj",
-        "textureUrl": "/assets/locations/upper_deck/props/detail_TX_trainStation_furni_01.png",
         "parts": [
           {
             "objUrl": "/assets/locations/upper_deck/props/furni_trainStation_hatBox_02.obj",
@@ -374,18 +398,18 @@
       },
       {
         "id": "decor_crate_11_satchel",
-        "scale": 0.2002,
-        "rotY": 3.1416,
+        "objUrl": "/assets/locations/upper_deck/props/furni_postOffice_bag_01.obj",
+        "textureUrl": "/assets/locations/upper_deck/props/detail_TX_postOffice_furni_01.png",
         "x": 3.7635,
         "y": 0.591,
         "z": -2.0045,
+        "scale": 0.2002,
+        "rotY": 3.1416,
         "surface": {
           "parentId": "crate_11",
           "offsetX": 0.2365,
           "offsetZ": 0.0045
         },
-        "objUrl": "/assets/locations/upper_deck/props/furni_postOffice_bag_01.obj",
-        "textureUrl": "/assets/locations/upper_deck/props/detail_TX_postOffice_furni_01.png",
         "parts": [
           {
             "objUrl": "/assets/locations/upper_deck/props/furni_postOffice_bag_02.obj",
@@ -445,30 +469,6 @@
         "facing": 1,
         "anim": "Relax"
       }
-    ],
-    "lighting": {
-      "lights": [
-        {
-          "id": "radio_12",
-          "type": "point",
-          "color": "#ff943e",
-          "x": -2.0,
-          "y": 1.5,
-          "z": -3.4,
-          "intensity": 2.59,
-          "distance": 3.5
-        },
-        {
-          "id": "radio_13",
-          "type": "point",
-          "color": "#ff943e",
-          "x": 2.0,
-          "y": 1.5,
-          "z": -3.4,
-          "intensity": 2.59,
-          "distance": 3.5
-        }
-      ]
-    }
+    ]
   }
 }

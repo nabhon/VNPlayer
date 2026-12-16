@@ -35,15 +35,39 @@
   "scene3d": {
     "style": "indoor",
     "floorTexture": "/assets/locations/warehouse/props/TX_s2_floor_02.png",
+    "lighting": {
+      "lights": [
+        {
+          "id": "rack_2",
+          "type": "point",
+          "color": "#ff943e",
+          "x": -3.8,
+          "y": 2.2,
+          "z": -1.6,
+          "intensity": 5.57,
+          "distance": 4.2
+        },
+        {
+          "id": "rack_15",
+          "type": "point",
+          "color": "#ffbc76",
+          "x": 2,
+          "y": 2.2,
+          "z": 0.1,
+          "intensity": 5.57,
+          "distance": 4.2
+        }
+      ]
+    },
     "props": [
       {
         "id": "rack_1",
-        "scale": 0.34,
-        "rotY": -1.5708,
-        "x": -4.8,
-        "z": -4,
         "objUrl": "/assets/locations/warehouse/props/furni_warehouse_storageshelf_01.obj",
         "textureUrl": "/assets/locations/warehouse/props/TX_warehourse_furni_01.png",
+        "x": -4.8,
+        "z": -4,
+        "scale": 0.34,
+        "rotY": -1.5708,
         "parts": [
           {
             "objUrl": "/assets/locations/warehouse/props/furni_warehouse_storageshelf_02.obj",
@@ -54,12 +78,12 @@
       },
       {
         "id": "rack_2",
-        "scale": 0.34,
-        "rotY": -1.5708,
-        "x": -4.8,
-        "z": -1.6,
         "objUrl": "/assets/locations/warehouse/props/furni_warehouse_storageshelf_01.obj",
         "textureUrl": "/assets/locations/warehouse/props/TX_warehourse_furni_01.png",
+        "x": -4.8,
+        "z": -1.6,
+        "scale": 0.34,
+        "rotY": -1.5708,
         "parts": [
           {
             "objUrl": "/assets/locations/warehouse/props/furni_warehouse_storageshelf_02.obj",
@@ -70,12 +94,12 @@
       },
       {
         "id": "rack_3",
-        "scale": 0.34,
-        "rotY": -1.5708,
-        "x": -4.8,
-        "z": 0.8,
         "objUrl": "/assets/locations/warehouse/props/furni_warehouse_storageshelf_01.obj",
         "textureUrl": "/assets/locations/warehouse/props/TX_warehourse_furni_01.png",
+        "x": -4.8,
+        "z": 0.8,
+        "scale": 0.34,
+        "rotY": -1.5708,
         "parts": [
           {
             "objUrl": "/assets/locations/warehouse/props/furni_warehouse_storageshelf_02.obj",
@@ -86,12 +110,12 @@
       },
       {
         "id": "rack_4",
-        "scale": 0.34,
-        "rotY": -1.5708,
-        "x": -4.8,
-        "z": 3.2,
         "objUrl": "/assets/locations/warehouse/props/furni_warehouse_storageshelf_01.obj",
         "textureUrl": "/assets/locations/warehouse/props/TX_warehourse_furni_01.png",
+        "x": -4.8,
+        "z": 3.2,
+        "scale": 0.34,
+        "rotY": -1.5708,
         "parts": [
           {
             "objUrl": "/assets/locations/warehouse/props/furni_warehouse_storageshelf_02.obj",
@@ -102,12 +126,12 @@
       },
       {
         "id": "rack_5",
-        "scale": 0.34,
-        "rotY": 3.1416,
-        "x": -2,
-        "z": -4.8,
         "objUrl": "/assets/locations/warehouse/props/furni_warehouse_storageshelf_01.obj",
         "textureUrl": "/assets/locations/warehouse/props/TX_warehourse_furni_01.png",
+        "x": -2,
+        "z": -4.8,
+        "scale": 0.34,
+        "rotY": 3.1416,
         "parts": [
           {
             "objUrl": "/assets/locations/warehouse/props/furni_warehouse_storageshelf_02.obj",
@@ -118,12 +142,12 @@
       },
       {
         "id": "rack_6",
-        "scale": 0.34,
-        "rotY": 3.1416,
-        "x": 0.4,
-        "z": -4.8,
         "objUrl": "/assets/locations/warehouse/props/furni_warehouse_storageshelf_01.obj",
         "textureUrl": "/assets/locations/warehouse/props/TX_warehourse_furni_01.png",
+        "x": 0.4,
+        "z": -4.8,
+        "scale": 0.34,
+        "rotY": 3.1416,
         "parts": [
           {
             "objUrl": "/assets/locations/warehouse/props/furni_warehouse_storageshelf_02.obj",
@@ -134,12 +158,12 @@
       },
       {
         "id": "rack_7",
-        "scale": 0.34,
-        "rotY": 3.1416,
-        "x": 2.8,
-        "z": -4.8,
         "objUrl": "/assets/locations/warehouse/props/furni_warehouse_storageshelf_01.obj",
         "textureUrl": "/assets/locations/warehouse/props/TX_warehourse_furni_01.png",
+        "x": 2.8,
+        "z": -4.8,
+        "scale": 0.34,
+        "rotY": 3.1416,
         "parts": [
           {
             "objUrl": "/assets/locations/warehouse/props/furni_warehouse_storageshelf_02.obj",
@@ -150,66 +174,66 @@
       },
       {
         "id": "crate_8",
-        "scale": 0.34,
-        "rotY": 3.1416,
-        "x": -3,
-        "z": -3,
         "objUrl": "/assets/locations/warehouse/props/furni_warehouse_boxes_02.obj",
         "textureUrl": "/assets/locations/warehouse/props/TX_warehourse_furni_01.png",
         "matrix": [
           0.01,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
+          0,
+          0,
+          0,
+          0,
           0.01,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
+          0,
+          0,
+          0,
+          0,
           0.01,
-          0.0,
+          0,
           -1.99999996,
-          0.0,
+          0,
           -2.12999995,
-          1.0
-        ]
+          1
+        ],
+        "x": -3,
+        "z": -3,
+        "scale": 0.34,
+        "rotY": 3.1416
       },
       {
         "id": "crate_9",
-        "scale": 0.34,
-        "rotY": -1.5708,
-        "x": -3,
-        "z": -2,
         "objUrl": "/assets/locations/warehouse/props/furni_warehouse_boxes_02.obj",
         "textureUrl": "/assets/locations/warehouse/props/TX_warehourse_furni_01.png",
         "matrix": [
           0.01,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
+          0,
+          0,
+          0,
+          0,
           0.01,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
+          0,
+          0,
+          0,
+          0,
           0.01,
-          0.0,
+          0,
           -1.99999996,
-          0.0,
+          0,
           -2.12999995,
-          1.0
-        ]
+          1
+        ],
+        "x": -3,
+        "z": -2,
+        "scale": 0.34,
+        "rotY": -1.5708
       },
       {
         "id": "crate_10",
-        "scale": 0.34,
-        "rotY": 3.1416,
-        "x": 3,
-        "z": -2,
         "objUrl": "/assets/locations/warehouse/props/furni_penguin_boxes_01.obj",
         "textureUrl": "/assets/locations/warehouse/props/TX_penguin_furni_01.png",
+        "x": 3,
+        "z": -2,
+        "scale": 0.34,
+        "rotY": 3.1416,
         "parts": [
           {
             "objUrl": "/assets/locations/warehouse/props/furni_penguin_boxes_02.obj",
@@ -219,12 +243,12 @@
       },
       {
         "id": "crate_11",
-        "scale": 0.34,
-        "rotY": 3.1416,
-        "x": 3,
-        "z": -1,
         "objUrl": "/assets/locations/warehouse/props/furni_office_storageBox_01.obj",
         "textureUrl": "/assets/locations/warehouse/props/TX_office_furni_01.png",
+        "x": 3,
+        "z": -1,
+        "scale": 0.34,
+        "rotY": 3.1416,
         "parts": [
           {
             "objUrl": "/assets/locations/warehouse/props/furni_office_storageBox_02.obj",
@@ -239,12 +263,12 @@
       },
       {
         "id": "crate_12",
-        "scale": 0.34,
-        "rotY": 3.1416,
-        "x": 4,
-        "z": -1,
         "objUrl": "/assets/locations/warehouse/props/furni_office_storageBox_01.obj",
         "textureUrl": "/assets/locations/warehouse/props/TX_office_furni_01.png",
+        "x": 4,
+        "z": -1,
+        "scale": 0.34,
+        "rotY": 3.1416,
         "parts": [
           {
             "objUrl": "/assets/locations/warehouse/props/furni_office_storageBox_02.obj",
@@ -259,12 +283,12 @@
       },
       {
         "id": "crate_13",
-        "scale": 0.34,
-        "rotY": 3.1416,
-        "x": 3,
-        "z": 3,
         "objUrl": "/assets/locations/warehouse/props/furni_shipRoom_box_01.obj",
         "textureUrl": "/assets/locations/warehouse/props/TX_shipRoom_furni_01.png",
+        "x": 3,
+        "z": 3,
+        "scale": 0.34,
+        "rotY": 3.1416,
         "parts": [
           {
             "objUrl": "/assets/locations/warehouse/props/furni_shipRoom_box_02.obj",
@@ -287,12 +311,12 @@
       },
       {
         "id": "rack_14",
-        "scale": 0.34,
-        "rotY": -1.5708,
-        "x": 1,
-        "z": -2,
         "objUrl": "/assets/locations/warehouse/props/furni_warehouse_storageshelf_01.obj",
         "textureUrl": "/assets/locations/warehouse/props/TX_warehourse_furni_01.png",
+        "x": 1,
+        "z": -2,
+        "scale": 0.34,
+        "rotY": -1.5708,
         "parts": [
           {
             "objUrl": "/assets/locations/warehouse/props/furni_warehouse_storageshelf_02.obj",
@@ -303,12 +327,12 @@
       },
       {
         "id": "rack_15",
-        "scale": 0.34,
-        "rotY": -1.5708,
-        "x": 1,
-        "z": 0.1,
         "objUrl": "/assets/locations/warehouse/props/furni_warehouse_storageshelf_01.obj",
         "textureUrl": "/assets/locations/warehouse/props/TX_warehourse_furni_01.png",
+        "x": 1,
+        "z": 0.1,
+        "scale": 0.34,
+        "rotY": -1.5708,
         "parts": [
           {
             "objUrl": "/assets/locations/warehouse/props/furni_warehouse_storageshelf_02.obj",
@@ -319,12 +343,12 @@
       },
       {
         "id": "rack_16",
-        "scale": 0.34,
-        "rotY": -1.5708,
-        "x": 1,
-        "z": 2.2,
         "objUrl": "/assets/locations/warehouse/props/furni_warehouse_storageshelf_01.obj",
         "textureUrl": "/assets/locations/warehouse/props/TX_warehourse_furni_01.png",
+        "x": 1,
+        "z": 2.2,
+        "scale": 0.34,
+        "rotY": -1.5708,
         "parts": [
           {
             "objUrl": "/assets/locations/warehouse/props/furni_warehouse_storageshelf_02.obj",
@@ -335,93 +359,93 @@
       },
       {
         "id": "crate_17",
-        "scale": 0.34,
-        "rotY": -1.5708,
-        "x": -3,
-        "z": 0.9,
         "objUrl": "/assets/locations/warehouse/props/furni_warehouse_boxes_02.obj",
         "textureUrl": "/assets/locations/warehouse/props/TX_warehourse_furni_01.png",
         "matrix": [
           0.01,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
+          0,
+          0,
+          0,
+          0,
           0.01,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
+          0,
+          0,
+          0,
+          0,
           0.01,
-          0.0,
+          0,
           -1.99999996,
-          0.0,
+          0,
           -2.12999995,
-          1.0
-        ]
+          1
+        ],
+        "x": -3,
+        "z": 0.9,
+        "scale": 0.34,
+        "rotY": -1.5708
       },
       {
         "id": "crate_18",
-        "scale": 0.34,
-        "rotY": -1.5708,
-        "x": -3,
-        "z": 2,
         "objUrl": "/assets/locations/warehouse/props/furni_warehouse_boxes_02.obj",
         "textureUrl": "/assets/locations/warehouse/props/TX_warehourse_furni_01.png",
         "matrix": [
           0.01,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
+          0,
+          0,
+          0,
+          0,
           0.01,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
+          0,
+          0,
+          0,
+          0,
           0.01,
-          0.0,
+          0,
           -1.99999996,
-          0.0,
+          0,
           -2.12999995,
-          1.0
-        ]
+          1
+        ],
+        "x": -3,
+        "z": 2,
+        "scale": 0.34,
+        "rotY": -1.5708
       },
       {
         "id": "crate_19",
-        "scale": 0.34,
-        "rotY": -1.5708,
-        "x": -3,
-        "z": 3.1,
         "objUrl": "/assets/locations/warehouse/props/furni_warehouse_boxes_02.obj",
         "textureUrl": "/assets/locations/warehouse/props/TX_warehourse_furni_01.png",
         "matrix": [
           0.01,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
+          0,
+          0,
+          0,
+          0,
           0.01,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
+          0,
+          0,
+          0,
+          0,
           0.01,
-          0.0,
+          0,
           -1.99999996,
-          0.0,
+          0,
           -2.12999995,
-          1.0
-        ]
+          1
+        ],
+        "x": -3,
+        "z": 3.1,
+        "scale": 0.34,
+        "rotY": -1.5708
       },
       {
         "id": "crate_20",
-        "scale": 0.34,
-        "rotY": -1.5708,
-        "x": -1.85,
-        "z": 0.9,
         "objUrl": "/assets/locations/warehouse/props/furni_penguin_boxes_01.obj",
         "textureUrl": "/assets/locations/warehouse/props/TX_penguin_furni_01.png",
+        "x": -1.85,
+        "z": 0.9,
+        "scale": 0.34,
+        "rotY": -1.5708,
         "parts": [
           {
             "objUrl": "/assets/locations/warehouse/props/furni_penguin_boxes_02.obj",
@@ -431,12 +455,12 @@
       },
       {
         "id": "crate_21",
-        "scale": 0.34,
-        "rotY": -1.5708,
-        "x": -1.85,
-        "z": 2,
         "objUrl": "/assets/locations/warehouse/props/furni_office_storageBox_01.obj",
         "textureUrl": "/assets/locations/warehouse/props/TX_office_furni_01.png",
+        "x": -1.85,
+        "z": 2,
+        "scale": 0.34,
+        "rotY": -1.5708,
         "parts": [
           {
             "objUrl": "/assets/locations/warehouse/props/furni_office_storageBox_02.obj",
@@ -451,39 +475,39 @@
       },
       {
         "id": "crate_22",
-        "scale": 0.34,
-        "rotY": -1.5708,
-        "x": -1.85,
-        "z": 3.1,
         "objUrl": "/assets/locations/warehouse/props/furni_warehouse_boxes_02.obj",
         "textureUrl": "/assets/locations/warehouse/props/TX_warehourse_furni_01.png",
         "matrix": [
           0.01,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
+          0,
+          0,
+          0,
+          0,
           0.01,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
+          0,
+          0,
+          0,
+          0,
           0.01,
-          0.0,
+          0,
           -1.99999996,
-          0.0,
+          0,
           -2.12999995,
-          1.0
-        ]
+          1
+        ],
+        "x": -1.85,
+        "z": 3.1,
+        "scale": 0.34,
+        "rotY": -1.5708
       },
       {
         "id": "crate_23",
-        "scale": 0.34,
-        "rotY": 3.1416,
-        "x": 4.1,
-        "z": 3.2,
         "objUrl": "/assets/locations/warehouse/props/furni_office_storageBox_01.obj",
         "textureUrl": "/assets/locations/warehouse/props/TX_office_furni_01.png",
+        "x": 4.1,
+        "z": 3.2,
+        "scale": 0.34,
+        "rotY": 3.1416,
         "parts": [
           {
             "objUrl": "/assets/locations/warehouse/props/furni_office_storageBox_02.obj",
@@ -498,12 +522,12 @@
       },
       {
         "id": "crate_24",
-        "scale": 0.34,
-        "rotY": 3.1416,
-        "x": 4.1,
-        "z": 2,
         "objUrl": "/assets/locations/warehouse/props/furni_office_storageBox_01.obj",
         "textureUrl": "/assets/locations/warehouse/props/TX_office_furni_01.png",
+        "x": 4.1,
+        "z": 2,
+        "scale": 0.34,
+        "rotY": 3.1416,
         "parts": [
           {
             "objUrl": "/assets/locations/warehouse/props/furni_office_storageBox_02.obj",
@@ -518,54 +542,54 @@
       },
       {
         "id": "crate_25",
-        "scale": 0.34,
-        "rotY": 3.1416,
+        "objUrl": "/assets/locations/warehouse/props/furni_shuttle_container_01.obj",
+        "textureUrl": "/assets/locations/warehouse/props/TX_shuttle_furni_01.png",
         "x": 4.1,
         "z": -2,
-        "objUrl": "/assets/locations/warehouse/props/furni_shuttle_container_01.obj",
-        "textureUrl": "/assets/locations/warehouse/props/TX_shuttle_furni_01.png"
+        "scale": 0.34,
+        "rotY": 3.1416
       },
       {
         "id": "crate_26",
-        "scale": 0.34,
-        "rotY": 3.1416,
-        "x": 3,
-        "z": 1.9,
         "objUrl": "/assets/locations/warehouse/props/_furni_drop_box_03.obj",
         "textureUrl": "/assets/locations/warehouse/props/TX_drop_furni_a.png",
         "matrix": [
           0.01,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
+          0,
+          0,
+          0,
+          0,
           0.01,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
+          0,
+          0,
+          0,
+          0,
           0.01,
-          0.0,
+          0,
           -1.99999996,
-          0.0,
+          0,
           -0.99999998,
-          1.0
-        ]
+          1
+        ],
+        "x": 3,
+        "z": 1.9,
+        "scale": 0.34,
+        "rotY": 3.1416
       },
       {
         "id": "decor_crate_8_parts",
-        "scale": 0.1796252,
-        "rotY": 3.1416,
+        "objUrl": "/assets/locations/warehouse/props/furni_act36d0_MaterialBox_01.obj",
+        "textureUrl": "/assets/locations/warehouse/props/detail_TX_act36d0_furni_01.png",
         "x": -3.0002,
         "y": 1.361,
         "z": -3.0002,
+        "scale": 0.1796,
+        "rotY": 3.1416,
         "surface": {
           "parentId": "crate_8",
           "offsetX": 0.0002,
           "offsetZ": 0.0002
         },
-        "objUrl": "/assets/locations/warehouse/props/furni_act36d0_MaterialBox_01.obj",
-        "textureUrl": "/assets/locations/warehouse/props/detail_TX_act36d0_furni_01.png",
         "parts": [
           {
             "objUrl": "/assets/locations/warehouse/props/furni_act36d0_MaterialBox_02.obj",
@@ -584,18 +608,18 @@
       },
       {
         "id": "decor_crate_17_satchel",
-        "scale": 0.2002,
-        "rotY": -1.5708,
+        "objUrl": "/assets/locations/warehouse/props/furni_postOffice_bag_01.obj",
+        "textureUrl": "/assets/locations/warehouse/props/detail_TX_postOffice_furni_01.png",
         "x": -3.0002,
         "y": 1.361,
         "z": 0.9002,
+        "scale": 0.2002,
+        "rotY": -1.5708,
         "surface": {
           "parentId": "crate_17",
           "offsetX": 0.0002,
           "offsetZ": 0.0002
         },
-        "objUrl": "/assets/locations/warehouse/props/furni_postOffice_bag_01.obj",
-        "textureUrl": "/assets/locations/warehouse/props/detail_TX_postOffice_furni_01.png",
         "parts": [
           {
             "objUrl": "/assets/locations/warehouse/props/furni_postOffice_bag_02.obj",
@@ -606,18 +630,18 @@
       },
       {
         "id": "decor_crate_22_hatbox",
-        "scale": 0.2119251,
-        "rotY": -1.5708,
+        "objUrl": "/assets/locations/warehouse/props/furni_trainStation_hatBox_01.obj",
+        "textureUrl": "/assets/locations/warehouse/props/detail_TX_trainStation_furni_01.png",
         "x": -1.8502,
         "y": 1.361,
         "z": 3.1002,
+        "scale": 0.2119,
+        "rotY": -1.5708,
         "surface": {
           "parentId": "crate_22",
           "offsetX": 0.0002,
           "offsetZ": 0.0002
         },
-        "objUrl": "/assets/locations/warehouse/props/furni_trainStation_hatBox_01.obj",
-        "textureUrl": "/assets/locations/warehouse/props/detail_TX_trainStation_furni_01.png",
         "parts": [
           {
             "objUrl": "/assets/locations/warehouse/props/furni_trainStation_hatBox_02.obj",
@@ -627,18 +651,18 @@
       },
       {
         "id": "decor_crate_26_tools",
-        "scale": 0.1121572,
-        "rotY": 3.1416,
+        "objUrl": "/assets/locations/warehouse/props/furni_dormW_toolbox_01.obj",
+        "textureUrl": "/assets/locations/warehouse/props/detail_TX_dormW_furni_01.png",
         "x": 3.0035,
         "y": 0.591,
         "z": 1.8955,
+        "scale": 0.1122,
+        "rotY": 3.1416,
         "surface": {
           "parentId": "crate_26",
           "offsetX": -0.0035,
           "offsetZ": 0.0045
         },
-        "objUrl": "/assets/locations/warehouse/props/furni_dormW_toolbox_01.obj",
-        "textureUrl": "/assets/locations/warehouse/props/detail_TX_dormW_furni_01.png",
         "parts": [
           {
             "objUrl": "/assets/locations/warehouse/props/furni_dormW_toolbox_02.obj",
@@ -651,8 +675,8 @@
     "waypoints": [
       {
         "id": "wp_floor_0",
-        "x": 0,
-        "z": 0,
+        "x": -3.2,
+        "z": 4.7,
         "facing": 1,
         "anim": "Relax"
       },
@@ -665,49 +689,25 @@
       },
       {
         "id": "wp_floor_2",
-        "x": -2,
-        "z": -2,
+        "x": -3.2,
+        "z": -4.3,
         "facing": 1,
         "anim": "Relax"
       },
       {
         "id": "wp_floor_3",
-        "x": 0,
-        "z": -3.5,
+        "x": 1.8,
+        "z": -3.6,
         "facing": 1,
         "anim": "Relax"
       },
       {
         "id": "wp_floor_4",
-        "x": -3,
-        "z": 0,
+        "x": -3.6,
+        "z": -0.5,
         "facing": 1,
         "anim": "Relax"
       }
-    ],
-    "lighting": {
-      "lights": [
-        {
-          "id": "rack_2",
-          "type": "point",
-          "color": "#ff943e",
-          "x": -3.8,
-          "y": 2.2,
-          "z": -1.6,
-          "intensity": 5.57,
-          "distance": 4.2
-        },
-        {
-          "id": "rack_15",
-          "type": "point",
-          "color": "#ffbc76",
-          "x": 2.0,
-          "y": 2.2,
-          "z": 0.1,
-          "intensity": 5.57,
-          "distance": 4.2
-        }
-      ]
-    }
+    ]
   }
 }

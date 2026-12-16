@@ -35,15 +35,39 @@
   "scene3d": {
     "style": "indoor",
     "floorTexture": "/assets/locations/living_room/props/TX_niansroom_floor_01.png",
+    "lighting": {
+      "lights": [
+        {
+          "id": "display_1",
+          "type": "point",
+          "color": "#65dfff",
+          "x": -3.6,
+          "y": 1.6,
+          "z": -3.15,
+          "intensity": 2.94,
+          "distance": 3.6
+        },
+        {
+          "id": "counter_8",
+          "type": "point",
+          "color": "#ffbc76",
+          "x": 0,
+          "y": 1.85,
+          "z": -1.4,
+          "intensity": 3.94,
+          "distance": 3.85
+        }
+      ]
+    },
     "props": [
       {
         "id": "display_1",
-        "scale": 0.34,
-        "rotY": 3.1416,
-        "x": -3.6,
-        "z": -4,
         "objUrl": "/assets/locations/living_room/props/furni_videoStudio_monitor_01.obj",
         "textureUrl": "/assets/locations/living_room/props/TX_videoStudio_furni_01.png",
+        "x": -3.6,
+        "z": -4,
+        "scale": 0.34,
+        "rotY": 3.1416,
         "parts": [
           {
             "objUrl": "/assets/locations/living_room/props/furni_videoStudio_monitor_02.obj",
@@ -53,12 +77,12 @@
       },
       {
         "id": "display_2",
-        "scale": 0.34,
-        "rotY": 3.1416,
-        "x": 3.6,
-        "z": -4,
         "objUrl": "/assets/locations/living_room/props/furni_videoStudio_monitor_01.obj",
         "textureUrl": "/assets/locations/living_room/props/TX_videoStudio_furni_01.png",
+        "x": 3.6,
+        "z": -4,
+        "scale": 0.34,
+        "rotY": 3.1416,
         "parts": [
           {
             "objUrl": "/assets/locations/living_room/props/furni_videoStudio_monitor_02.obj",
@@ -68,39 +92,39 @@
       },
       {
         "id": "radio_3",
-        "scale": 0.34,
-        "rotY": 3.1416,
-        "x": 4,
-        "z": -2,
         "objUrl": "/assets/locations/living_room/props/furni_drop_generator_01.obj",
         "textureUrl": "/assets/locations/living_room/props/TX_drop_furni_b.png",
         "matrix": [
           0.01,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
+          0,
+          0,
+          0,
+          0,
           0.01,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
+          0,
+          0,
+          0,
+          0,
           0.01,
-          0.0,
+          0,
           -0.99999998,
-          0.0,
+          0,
           -0.99999998,
-          1.0
-        ]
+          1
+        ],
+        "x": 4,
+        "z": -2,
+        "scale": 0.34,
+        "rotY": 3.1416
       },
       {
         "id": "sofa_4",
-        "scale": 0.34,
-        "rotY": -1.5708,
-        "x": -4.5,
-        "z": 1,
         "objUrl": "/assets/locations/living_room/props/furni_eliteLounge_couch_01.obj",
         "textureUrl": "/assets/locations/living_room/props/TX_eliteLounge_furni_01.png",
+        "x": -4.5,
+        "z": 1,
+        "scale": 0.34,
+        "rotY": -1.5708,
         "parts": [
           {
             "objUrl": "/assets/locations/living_room/props/furni_eliteLounge_couch_02.obj",
@@ -115,12 +139,12 @@
       },
       {
         "id": "coffee_5",
-        "scale": 0.34,
-        "rotY": -1.5708,
-        "x": -3,
-        "z": 1,
         "objUrl": "/assets/locations/living_room/props/furniM_basicRoom_teatable_01.obj",
         "textureUrl": "/assets/locations/living_room/props/TX_basicRoom_furniM_01.png",
+        "x": -3,
+        "z": 1,
+        "scale": 0.34,
+        "rotY": -1.5708,
         "parts": [
           {
             "objUrl": "/assets/locations/living_room/props/furniM_basicRoom_teatable_02.obj",
@@ -130,12 +154,12 @@
       },
       {
         "id": "sofa_6",
-        "scale": 0.34,
-        "rotY": 1.5708,
-        "x": 4,
-        "z": 1,
         "objUrl": "/assets/locations/living_room/props/furni_eliteLounge_couch_01.obj",
         "textureUrl": "/assets/locations/living_room/props/TX_eliteLounge_furni_01.png",
+        "x": 4,
+        "z": 1,
+        "scale": 0.34,
+        "rotY": 1.5708,
         "parts": [
           {
             "objUrl": "/assets/locations/living_room/props/furni_eliteLounge_couch_02.obj",
@@ -150,12 +174,12 @@
       },
       {
         "id": "coffee_7",
-        "scale": 0.34,
-        "rotY": -1.5708,
-        "x": 2.5,
-        "z": 1,
         "objUrl": "/assets/locations/living_room/props/furniM_basicRoom_teatable_01.obj",
         "textureUrl": "/assets/locations/living_room/props/TX_basicRoom_furniM_01.png",
+        "x": 2.5,
+        "z": 1,
+        "scale": 0.34,
+        "rotY": -1.5708,
         "parts": [
           {
             "objUrl": "/assets/locations/living_room/props/furniM_basicRoom_teatable_02.obj",
@@ -165,21 +189,21 @@
       },
       {
         "id": "counter_8",
-        "scale": 0.34,
-        "rotY": 3.1416,
+        "objUrl": "/assets/locations/living_room/props/furni_office_table_01.obj",
+        "textureUrl": "/assets/locations/living_room/props/TX_office_furni_01.png",
         "x": 0,
         "z": -2,
-        "objUrl": "/assets/locations/living_room/props/furni_office_table_01.obj",
-        "textureUrl": "/assets/locations/living_room/props/TX_office_furni_01.png"
+        "scale": 0.34,
+        "rotY": 3.1416
       },
       {
         "id": "control_9",
-        "scale": 0.34,
-        "rotY": 3.1416,
-        "x": 0,
-        "z": -4,
         "objUrl": "/assets/locations/living_room/props/furni_closureRoom_officedesk_01.obj",
         "textureUrl": "/assets/locations/living_room/props/TX_closureRoom_furni_01.png",
+        "x": 0,
+        "z": -4,
+        "scale": 0.34,
+        "rotY": 3.1416,
         "parts": [
           {
             "objUrl": "/assets/locations/living_room/props/furni_closureRoom_officedesk_02.obj",
@@ -189,70 +213,70 @@
       },
       {
         "id": "rug_10",
-        "scale": 0.34,
-        "rotY": -1.5708,
-        "x": -3.5,
-        "z": 1,
-        "y": 0.01,
         "objUrl": "/assets/locations/living_room/props/furni_BSsafehouse_carpet_02.obj",
         "textureUrl": "/assets/locations/living_room/props/TX_BSsafehouse_furni_02.png",
         "matrix": [
-          1.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          1.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          1.0,
-          0.0,
-          0.0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
           0.01,
-          0.0,
-          1.0
+          0,
+          1
         ],
-        "cutout": true
+        "cutout": true,
+        "x": -3.5,
+        "y": 0.01,
+        "z": 1,
+        "scale": 0.34,
+        "rotY": -1.5708
       },
       {
         "id": "rug_11",
-        "scale": 0.34,
-        "rotY": -1.5708,
-        "x": 3.3,
-        "z": 1,
-        "y": 0.01,
         "objUrl": "/assets/locations/living_room/props/furni_BSsafehouse_carpet_02.obj",
         "textureUrl": "/assets/locations/living_room/props/TX_BSsafehouse_furni_02.png",
         "matrix": [
-          1.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          1.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          1.0,
-          0.0,
-          0.0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
           0.01,
-          0.0,
-          1.0
+          0,
+          1
         ],
-        "cutout": true
+        "cutout": true,
+        "x": 3.3,
+        "y": 0.01,
+        "z": 1,
+        "scale": 0.34,
+        "rotY": -1.5708
       },
       {
         "id": "plant_12",
-        "scale": 0.34,
-        "rotY": -1.5708,
-        "x": -4.7,
-        "z": -2,
         "objUrl": "/assets/locations/living_room/props/furniM_basicRoom_plant_02.obj",
         "textureUrl": "/assets/locations/living_room/props/TX_basicRoom_furniM_01.png",
+        "x": -4.7,
+        "z": -2,
+        "scale": 0.34,
+        "rotY": -1.5708,
         "parts": [
           {
             "objUrl": "/assets/locations/living_room/props/furniM_basicRoom_plant_03.obj",
@@ -267,12 +291,12 @@
       },
       {
         "id": "plant_13",
-        "scale": 0.34,
-        "rotY": 3.1416,
-        "x": 4.6,
-        "z": -2,
         "objUrl": "/assets/locations/living_room/props/furni_office_houseplant_01.obj",
         "textureUrl": "/assets/locations/living_room/props/TX_office_furni_01.png",
+        "x": 4.6,
+        "z": -2,
+        "scale": 0.34,
+        "rotY": 3.1416,
         "parts": [
           {
             "objUrl": "/assets/locations/living_room/props/furni_office_houseplant_02.obj",
@@ -283,12 +307,12 @@
       },
       {
         "id": "chair_14",
-        "scale": 0.34,
-        "rotY": 0,
-        "x": -1.5,
-        "z": -0.8,
         "objUrl": "/assets/locations/living_room/props/furni_eliteLounge_roundStool_01.obj",
         "textureUrl": "/assets/locations/living_room/props/TX_eliteLounge_furni_01.png",
+        "x": -1.5,
+        "z": -0.8,
+        "scale": 0.34,
+        "rotY": 0,
         "parts": [
           {
             "objUrl": "/assets/locations/living_room/props/furni_eliteLounge_roundStool_02.obj",
@@ -298,12 +322,12 @@
       },
       {
         "id": "chair_15",
-        "scale": 0.34,
-        "rotY": 0,
-        "x": 1.5,
-        "z": -0.8,
         "objUrl": "/assets/locations/living_room/props/furni_eliteLounge_roundStool_01.obj",
         "textureUrl": "/assets/locations/living_room/props/TX_eliteLounge_furni_01.png",
+        "x": 1.5,
+        "z": -0.8,
+        "scale": 0.34,
+        "rotY": 0,
         "parts": [
           {
             "objUrl": "/assets/locations/living_room/props/furni_eliteLounge_roundStool_02.obj",
@@ -313,95 +337,95 @@
       },
       {
         "id": "decor_coffee_5_chess",
-        "scale": 0.1386279,
-        "rotY": -1.5708,
+        "objUrl": "/assets/locations/living_room/props/furni_MemoryCloister_chess_01.obj",
+        "textureUrl": "/assets/locations/living_room/props/detail_TX_MemoryCloister_furni_01.png",
         "x": -3.0044,
         "y": 0.346,
         "z": 0.6731,
+        "scale": 0.1386,
+        "rotY": -1.5708,
         "surface": {
           "parentId": "coffee_5",
           "offsetX": -0.3269,
           "offsetZ": 0.0044
-        },
-        "objUrl": "/assets/locations/living_room/props/furni_MemoryCloister_chess_01.obj",
-        "textureUrl": "/assets/locations/living_room/props/detail_TX_MemoryCloister_furni_01.png"
+        }
       },
       {
         "id": "decor_coffee_7_magazines",
-        "scale": 0.1760839,
-        "rotY": -1.5708,
+        "objUrl": "/assets/locations/living_room/props/furni_musicalStore_basket_01.obj",
+        "textureUrl": "/assets/locations/living_room/props/detail_TX_musicalStore_furni_01.png",
         "x": 2.4056,
         "y": 0.346,
         "z": 1.6631,
+        "scale": 0.1761,
+        "rotY": -1.5708,
         "surface": {
           "parentId": "coffee_7",
           "offsetX": 0.6631,
           "offsetZ": 0.0944
-        },
-        "objUrl": "/assets/locations/living_room/props/furni_musicalStore_basket_01.obj",
-        "textureUrl": "/assets/locations/living_room/props/detail_TX_musicalStore_furni_01.png"
+        }
       },
       {
         "id": "decor_counter_8_globe",
-        "scale": 0.1363362,
-        "rotY": 3.1416,
+        "objUrl": "/assets/locations/living_room/props/furni_nightView_globe_01.obj",
+        "textureUrl": "/assets/locations/living_room/props/detail_TX_nightView_furni_01.png",
         "x": -0.4044,
         "y": 0.646,
         "z": -2.2026,
+        "scale": 0.1363,
+        "rotY": 3.1416,
         "surface": {
           "parentId": "counter_8",
           "offsetX": 0.4044,
           "offsetZ": 0.2026
-        },
-        "objUrl": "/assets/locations/living_room/props/furni_nightView_globe_01.obj",
-        "textureUrl": "/assets/locations/living_room/props/detail_TX_nightView_furni_01.png"
+        }
       },
       {
         "id": "decor_counter_8_books",
-        "scale": 0.1455918,
-        "rotY": 3.1416,
+        "objUrl": "/assets/locations/living_room/props/furni_spirit_book_01.obj",
+        "textureUrl": "/assets/locations/living_room/props/detail_TX_spirit_furni_01.png",
         "x": 0.0756,
         "y": 0.646,
         "z": -1.8576,
+        "scale": 0.1456,
+        "rotY": 3.1416,
         "surface": {
           "parentId": "counter_8",
           "offsetX": -0.0756,
           "offsetZ": -0.1424
-        },
-        "objUrl": "/assets/locations/living_room/props/furni_spirit_book_01.obj",
-        "textureUrl": "/assets/locations/living_room/props/detail_TX_spirit_furni_01.png"
+        }
       },
       {
         "id": "decor_control_9_water",
-        "scale": 0.126178,
-        "rotY": 3.1416,
+        "objUrl": "/assets/locations/living_room/props/furni_nightView_bottles_01.obj",
+        "textureUrl": "/assets/locations/living_room/props/detail_TX_nightView_furni_01.png",
         "x": -0.2751,
         "y": 0.598,
         "z": -3.8873,
+        "scale": 0.1262,
+        "rotY": 3.1416,
         "surface": {
           "parentId": "control_9",
           "offsetX": 0.2751,
           "offsetZ": -0.1127
-        },
-        "objUrl": "/assets/locations/living_room/props/furni_nightView_bottles_01.obj",
-        "textureUrl": "/assets/locations/living_room/props/detail_TX_nightView_furni_01.png"
+        }
       }
     ],
     "waypoints": [
       {
         "id": "wp_sofa_4_0",
         "anim": "Sit",
-        "y": 0.3,
-        "x": -4.09,
-        "z": 0.4,
+        "y": 0.44,
+        "x": -4.2,
+        "z": 0.5,
         "facing": 1
       },
       {
         "id": "wp_sofa_4_1",
         "anim": "Sit",
-        "y": 0.3,
-        "x": -4.09,
-        "z": 1.6,
+        "y": 0.42,
+        "x": -4.3,
+        "z": 1.7,
         "facing": 1
       },
       {
@@ -415,25 +439,25 @@
       {
         "id": "wp_sofa_6_1",
         "anim": "Sit",
-        "y": 0.3,
-        "x": 3.59,
-        "z": 0.4,
+        "y": 0.48,
+        "x": 3.8,
+        "z": 0.7,
         "facing": -1
       },
       {
         "id": "wp_chair_14_0",
         "anim": "Sit",
-        "y": 0.3,
-        "x": -1.5,
-        "z": -0.99,
+        "y": 0.52,
+        "x": -1.4,
+        "z": -0.8,
         "facing": 1
       },
       {
         "id": "wp_chair_15_0",
         "anim": "Sit",
-        "y": 0.3,
-        "x": 1.5,
-        "z": -0.99,
+        "y": 0.6,
+        "x": 1.7,
+        "z": -0.8,
         "facing": 1
       },
       {
@@ -457,30 +481,6 @@
         "facing": 1,
         "anim": "Relax"
       }
-    ],
-    "lighting": {
-      "lights": [
-        {
-          "id": "display_1",
-          "type": "point",
-          "color": "#65dfff",
-          "x": -3.6,
-          "y": 1.6,
-          "z": -3.15,
-          "intensity": 2.94,
-          "distance": 3.6
-        },
-        {
-          "id": "counter_8",
-          "type": "point",
-          "color": "#ffbc76",
-          "x": 0.0,
-          "y": 1.85,
-          "z": -1.4,
-          "intensity": 3.94,
-          "distance": 3.85
-        }
-      ]
-    }
+    ]
   }
 }

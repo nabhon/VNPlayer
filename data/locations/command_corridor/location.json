@@ -38,69 +38,93 @@
   "scene3d": {
     "style": "indoor",
     "floorTexture": "/assets/locations/command_corridor/props/TX_icu_floor_01.png",
+    "lighting": {
+      "lights": [
+        {
+          "id": "display_1",
+          "type": "point",
+          "color": "#65dfff",
+          "x": -3.7,
+          "y": 1.5,
+          "z": -3,
+          "intensity": 2.59,
+          "distance": 3.5
+        },
+        {
+          "id": "display_5",
+          "type": "point",
+          "color": "#65dfff",
+          "x": -3.7,
+          "y": 1.5,
+          "z": 1.7,
+          "intensity": 2.59,
+          "distance": 3.5
+        }
+      ]
+    },
     "props": [
       {
         "id": "display_1",
-        "scale": 0.34,
-        "rotY": -1.5708,
-        "x": -4.5,
-        "z": -3,
         "objUrl": "/assets/locations/command_corridor/props/furni_medic_display_01.obj",
         "textureUrl": "/assets/locations/command_corridor/props/TX_Cabin_furni_01.png",
         "matrix": [
           0.01,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
+          0,
+          0,
+          0,
+          0,
           0.01,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
+          0,
+          0,
+          0,
+          0,
           0.01,
-          0.0,
+          0,
           -3.99999991,
-          0.0,
+          0,
           -0.69,
-          1.0
-        ]
+          1
+        ],
+        "x": -4.5,
+        "z": -3,
+        "scale": 0.34,
+        "rotY": -1.5708
       },
       {
         "id": "console_2",
-        "scale": 0.34,
-        "rotY": -1.5708,
-        "x": -4.5,
-        "z": 0,
         "objUrl": "/assets/locations/command_corridor/props/furni_medic_control_01.obj",
         "textureUrl": "/assets/locations/command_corridor/props/TX_Cabin_furni_01.png",
         "matrix": [
           0.01,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
+          0,
+          0,
+          0,
+          0,
           0.01,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
+          0,
+          0,
+          0,
+          0,
           0.01,
-          0.0,
+          0,
           -1.99999996,
-          0.0,
+          0,
           -1.99999996,
-          1.0
-        ]
+          1
+        ],
+        "x": -4.5,
+        "z": 0,
+        "scale": 0.34,
+        "rotY": -1.5708
       },
       {
         "id": "plant_3",
-        "scale": 0.34,
-        "rotY": -1.5708,
-        "x": -4.5,
-        "z": 3.6,
         "objUrl": "/assets/locations/command_corridor/props/furni_office_houseplant_01.obj",
         "textureUrl": "/assets/locations/command_corridor/props/TX_office_furni_01.png",
+        "x": -4.5,
+        "z": 3.6,
+        "scale": 0.34,
+        "rotY": -1.5708,
         "parts": [
           {
             "objUrl": "/assets/locations/command_corridor/props/furni_office_houseplant_02.obj",
@@ -111,48 +135,48 @@
       },
       {
         "id": "water_4",
-        "scale": 0.34,
-        "rotY": 1.5708,
+        "objUrl": "/assets/locations/command_corridor/props/furni_office_waterDispenser_01.obj",
+        "textureUrl": "/assets/locations/command_corridor/props/TX_office_furni_01.png",
         "x": 4,
         "z": -3,
-        "objUrl": "/assets/locations/command_corridor/props/furni_office_waterDispenser_01.obj",
-        "textureUrl": "/assets/locations/command_corridor/props/TX_office_furni_01.png"
+        "scale": 0.34,
+        "rotY": 1.5708
       },
       {
         "id": "display_5",
-        "scale": 0.34,
-        "rotY": -1.5708,
-        "x": -4.5,
-        "z": 1.7,
         "objUrl": "/assets/locations/command_corridor/props/furni_medic_display_01.obj",
         "textureUrl": "/assets/locations/command_corridor/props/TX_Cabin_furni_01.png",
         "matrix": [
           0.01,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
+          0,
+          0,
+          0,
+          0,
           0.01,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
+          0,
+          0,
+          0,
+          0,
           0.01,
-          0.0,
+          0,
           -3.99999991,
-          0.0,
+          0,
           -0.69,
-          1.0
-        ]
+          1
+        ],
+        "x": -4.5,
+        "z": 1.7,
+        "scale": 0.34,
+        "rotY": -1.5708
       },
       {
         "id": "plant_6",
-        "scale": 0.34,
-        "rotY": 1.5708,
-        "x": 4,
-        "z": 3,
         "objUrl": "/assets/locations/command_corridor/props/furni_office_houseplant_01.obj",
         "textureUrl": "/assets/locations/command_corridor/props/TX_office_furni_01.png",
+        "x": 4,
+        "z": 3,
+        "scale": 0.34,
+        "rotY": 1.5708,
         "parts": [
           {
             "objUrl": "/assets/locations/command_corridor/props/furni_office_houseplant_02.obj",
@@ -163,12 +187,12 @@
       },
       {
         "id": "sofa_7",
-        "scale": 0.34,
-        "rotY": 1.5708,
-        "x": 4,
-        "z": 0,
         "objUrl": "/assets/locations/command_corridor/props/furni_receptionRoom_bench_01.obj",
         "textureUrl": "/assets/locations/command_corridor/props/TX_receptionRoom_furni_01.png",
+        "x": 4,
+        "z": 0,
+        "scale": 0.34,
+        "rotY": 1.5708,
         "parts": [
           {
             "objUrl": "/assets/locations/command_corridor/props/furni_receptionRoom_bench_02.obj",
@@ -178,36 +202,36 @@
       },
       {
         "id": "radio_8",
-        "scale": 0.34,
-        "rotY": 3.1416,
+        "objUrl": "/assets/locations/command_corridor/props/furni_office_printer_01.obj",
+        "textureUrl": "/assets/locations/command_corridor/props/TX_office_furni_01.png",
         "x": 4,
         "z": 1.9,
-        "objUrl": "/assets/locations/command_corridor/props/furni_office_printer_01.obj",
-        "textureUrl": "/assets/locations/command_corridor/props/TX_office_furni_01.png"
+        "scale": 0.34,
+        "rotY": 3.1416
       },
       {
         "id": "radio_9",
-        "scale": 0.34,
-        "rotY": 3.1416,
+        "objUrl": "/assets/locations/command_corridor/props/furni_rhineLab_accessControl_01.obj",
+        "textureUrl": "/assets/locations/command_corridor/props/TX_rhineLab_furni_01.png",
         "x": -4.5,
         "z": -4.5,
-        "objUrl": "/assets/locations/command_corridor/props/furni_rhineLab_accessControl_01.obj",
-        "textureUrl": "/assets/locations/command_corridor/props/TX_rhineLab_furni_01.png"
+        "scale": 0.34,
+        "rotY": 3.1416
       },
       {
         "id": "decor_radio_8_files",
-        "scale": 0.1415485,
-        "rotY": 3.1416,
+        "objUrl": "/assets/locations/command_corridor/props/furni_office_storageBox_01.obj",
+        "textureUrl": "/assets/locations/command_corridor/props/detail_TX_office_furni_01.png",
         "x": 4.2471,
         "y": 1.127,
         "z": 1.7031,
+        "scale": 0.1415,
+        "rotY": 3.1416,
         "surface": {
           "parentId": "radio_8",
           "offsetX": -0.2471,
           "offsetZ": 0.1969
         },
-        "objUrl": "/assets/locations/command_corridor/props/furni_office_storageBox_01.obj",
-        "textureUrl": "/assets/locations/command_corridor/props/detail_TX_office_furni_01.png",
         "parts": [
           {
             "objUrl": "/assets/locations/command_corridor/props/furni_office_storageBox_02.obj",
@@ -222,18 +246,18 @@
       },
       {
         "id": "decor_radio_9_pencils",
-        "scale": 0.1560667,
-        "rotY": 3.1416,
+        "objUrl": "/assets/locations/command_corridor/props/furni_classroom_stationeryHolder_01.obj",
+        "textureUrl": "/assets/locations/command_corridor/props/detail_TX_classroom_furni_01.png",
         "x": -4.5073,
         "y": 1.102,
         "z": -4.4934,
+        "scale": 0.1561,
+        "rotY": 3.1416,
         "surface": {
           "parentId": "radio_9",
           "offsetX": 0.0073,
           "offsetZ": -0.0066
         },
-        "objUrl": "/assets/locations/command_corridor/props/furni_classroom_stationeryHolder_01.obj",
-        "textureUrl": "/assets/locations/command_corridor/props/detail_TX_classroom_furni_01.png",
         "parts": [
           {
             "objUrl": "/assets/locations/command_corridor/props/furni_classroom_stationeryHolder_02.obj",
@@ -243,27 +267,27 @@
       },
       {
         "id": "decor_radio_8_water",
-        "scale": 0.126178,
-        "rotY": 3.1416,
+        "objUrl": "/assets/locations/command_corridor/props/furni_nightView_bottles_01.obj",
+        "textureUrl": "/assets/locations/command_corridor/props/detail_TX_nightView_furni_01.png",
         "x": 4.2021,
         "y": 1.127,
         "z": 2.0181,
+        "scale": 0.1262,
+        "rotY": 3.1416,
         "surface": {
           "parentId": "radio_8",
           "offsetX": -0.2021,
           "offsetZ": -0.1181
-        },
-        "objUrl": "/assets/locations/command_corridor/props/furni_nightView_bottles_01.obj",
-        "textureUrl": "/assets/locations/command_corridor/props/detail_TX_nightView_furni_01.png"
+        }
       }
     ],
     "waypoints": [
       {
         "id": "wp_sofa_7_0",
         "anim": "Sit",
-        "y": 0.3,
-        "x": 3.7,
-        "z": 0.0,
+        "y": 0.38,
+        "x": 3.9,
+        "z": 0,
         "facing": -1
       },
       {
@@ -322,30 +346,6 @@
         "facing": 1,
         "anim": "Relax"
       }
-    ],
-    "lighting": {
-      "lights": [
-        {
-          "id": "display_1",
-          "type": "point",
-          "color": "#65dfff",
-          "x": -3.7,
-          "y": 1.5,
-          "z": -3.0,
-          "intensity": 2.59,
-          "distance": 3.5
-        },
-        {
-          "id": "display_5",
-          "type": "point",
-          "color": "#65dfff",
-          "x": -3.7,
-          "y": 1.5,
-          "z": 1.7,
-          "intensity": 2.59,
-          "distance": 3.5
-        }
-      ]
-    }
+    ]
   }
 }

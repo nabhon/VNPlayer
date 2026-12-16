@@ -38,15 +38,39 @@
   "scene3d": {
     "style": "indoor",
     "floorTexture": "/assets/locations/lower_corridor/props/TX_shuttle_floor_01.png",
+    "lighting": {
+      "lights": [
+        {
+          "id": "console_10",
+          "type": "point",
+          "color": "#65dfff",
+          "x": 3.25,
+          "y": 1.55,
+          "z": 2,
+          "intensity": 2.76,
+          "distance": 3.55
+        },
+        {
+          "id": "radio_5",
+          "type": "point",
+          "color": "#ff943e",
+          "x": 4,
+          "y": 1.4,
+          "z": -2.4,
+          "intensity": 2.25,
+          "distance": 3.4
+        }
+      ]
+    },
     "props": [
       {
         "id": "rack_1",
-        "scale": 0.34,
-        "rotY": -1.5708,
-        "x": -4.8,
-        "z": -3,
         "objUrl": "/assets/locations/lower_corridor/props/furni_vcWarRoom_cabinet_01.obj",
         "textureUrl": "/assets/locations/lower_corridor/props/TX_vcWarRoom_furni_01.png",
+        "x": -4.8,
+        "z": -3,
+        "scale": 0.34,
+        "rotY": -1.5708,
         "parts": [
           {
             "objUrl": "/assets/locations/lower_corridor/props/furni_vcWarRoom_cabinet_02.obj",
@@ -57,12 +81,12 @@
       },
       {
         "id": "crate_2",
-        "scale": 0.34,
-        "rotY": -1.5708,
-        "x": -4,
-        "z": -1,
         "objUrl": "/assets/locations/lower_corridor/props/furni_Airship_decklocker_01.obj",
         "textureUrl": "/assets/locations/lower_corridor/props/TX_Airship_furni_01.png",
+        "x": -4,
+        "z": -1,
+        "scale": 0.34,
+        "rotY": -1.5708,
         "parts": [
           {
             "objUrl": "/assets/locations/lower_corridor/props/furni_Airship_decklocker_02.obj",
@@ -77,12 +101,12 @@
       },
       {
         "id": "crate_3",
-        "scale": 0.34,
-        "rotY": -1.5708,
-        "x": -4,
-        "z": 0,
         "objUrl": "/assets/locations/lower_corridor/props/furni_vcWarRoom_box_01.obj",
         "textureUrl": "/assets/locations/lower_corridor/props/TX_vcWarRoom_furni_01.png",
+        "x": -4,
+        "z": 0,
+        "scale": 0.34,
+        "rotY": -1.5708,
         "parts": [
           {
             "objUrl": "/assets/locations/lower_corridor/props/furni_vcWarRoom_box_02.obj",
@@ -97,12 +121,12 @@
       },
       {
         "id": "crate_4",
-        "scale": 0.34,
-        "rotY": 3.1416,
-        "x": 3,
-        "z": -3,
         "objUrl": "/assets/locations/lower_corridor/props/furni_Airship_decklocker_01.obj",
         "textureUrl": "/assets/locations/lower_corridor/props/TX_Airship_furni_01.png",
+        "x": 3,
+        "z": -3,
+        "scale": 0.34,
+        "rotY": 3.1416,
         "parts": [
           {
             "objUrl": "/assets/locations/lower_corridor/props/furni_Airship_decklocker_02.obj",
@@ -117,21 +141,21 @@
       },
       {
         "id": "radio_5",
-        "scale": 0.34,
-        "rotY": 3.1416,
+        "objUrl": "/assets/locations/lower_corridor/props/furni_vcWarRoom_floorlamp_01.obj",
+        "textureUrl": "/assets/locations/lower_corridor/props/TX_vcWarRoom_furni_01.png",
         "x": 4,
         "z": -3,
-        "objUrl": "/assets/locations/lower_corridor/props/furni_vcWarRoom_floorlamp_01.obj",
-        "textureUrl": "/assets/locations/lower_corridor/props/TX_vcWarRoom_furni_01.png"
+        "scale": 0.34,
+        "rotY": 3.1416
       },
       {
         "id": "rack_6",
-        "scale": 0.34,
-        "rotY": 3.1416,
-        "x": 4,
-        "z": -4.6,
         "objUrl": "/assets/locations/lower_corridor/props/furni_vcWarRoom_cabinet_01.obj",
         "textureUrl": "/assets/locations/lower_corridor/props/TX_vcWarRoom_furni_01.png",
+        "x": 4,
+        "z": -4.6,
+        "scale": 0.34,
+        "rotY": 3.1416,
         "parts": [
           {
             "objUrl": "/assets/locations/lower_corridor/props/furni_vcWarRoom_cabinet_02.obj",
@@ -142,21 +166,21 @@
       },
       {
         "id": "crate_7",
-        "scale": 0.34,
-        "rotY": 3.1416,
+        "objUrl": "/assets/locations/lower_corridor/props/furni_shuttle_container_01.obj",
+        "textureUrl": "/assets/locations/lower_corridor/props/TX_shuttle_furni_01.png",
         "x": 4,
         "z": -1.9,
-        "objUrl": "/assets/locations/lower_corridor/props/furni_shuttle_container_01.obj",
-        "textureUrl": "/assets/locations/lower_corridor/props/TX_shuttle_furni_01.png"
+        "scale": 0.34,
+        "rotY": 3.1416
       },
       {
         "id": "crate_8",
-        "scale": 0.34,
-        "rotY": 3.1416,
-        "x": 3,
-        "z": -2,
         "objUrl": "/assets/locations/lower_corridor/props/furni_vcWarRoom_box_01.obj",
         "textureUrl": "/assets/locations/lower_corridor/props/TX_vcWarRoom_furni_01.png",
+        "x": 3,
+        "z": -2,
+        "scale": 0.34,
+        "rotY": 3.1416,
         "parts": [
           {
             "objUrl": "/assets/locations/lower_corridor/props/furni_vcWarRoom_box_02.obj",
@@ -171,60 +195,60 @@
       },
       {
         "id": "sofa_9",
-        "scale": 0.34,
-        "rotY": -1.5708,
+        "objUrl": "/assets/locations/lower_corridor/props/furni_shuttle_bench_01.obj",
+        "textureUrl": "/assets/locations/lower_corridor/props/TX_shuttle_furni_01.png",
         "x": -4.6,
         "z": 2,
-        "objUrl": "/assets/locations/lower_corridor/props/furni_shuttle_bench_01.obj",
-        "textureUrl": "/assets/locations/lower_corridor/props/TX_shuttle_furni_01.png"
+        "scale": 0.34,
+        "rotY": -1.5708
       },
       {
         "id": "console_10",
-        "scale": 0.34,
-        "rotY": 1.5708,
+        "objUrl": "/assets/locations/lower_corridor/props/furni_shuttle_console_01.obj",
+        "textureUrl": "/assets/locations/lower_corridor/props/TX_shuttle_furni_01.png",
         "x": 4,
         "z": 2,
-        "objUrl": "/assets/locations/lower_corridor/props/furni_shuttle_console_01.obj",
-        "textureUrl": "/assets/locations/lower_corridor/props/TX_shuttle_furni_01.png"
+        "scale": 0.34,
+        "rotY": 1.5708
       },
       {
         "id": "radio_11",
-        "scale": 0.34,
-        "rotY": 3.1416,
+        "objUrl": "/assets/locations/lower_corridor/props/furni_vcWarRoom_pushRod_01.obj",
+        "textureUrl": "/assets/locations/lower_corridor/props/TX_vcWarRoom_furni_01.png",
         "x": 4,
         "z": 0.5,
-        "objUrl": "/assets/locations/lower_corridor/props/furni_vcWarRoom_pushRod_01.obj",
-        "textureUrl": "/assets/locations/lower_corridor/props/TX_vcWarRoom_furni_01.png"
+        "scale": 0.34,
+        "rotY": 3.1416
       },
       {
         "id": "decor_radio_11_flask",
-        "scale": 0.1707894,
-        "rotY": 3.1416,
+        "objUrl": "/assets/locations/lower_corridor/props/furni_prison_thermos_01.obj",
+        "textureUrl": "/assets/locations/lower_corridor/props/detail_TX_prison_furni_01.png",
         "x": 3.781,
         "y": 0.566,
         "z": 0.3649,
+        "scale": 0.1708,
+        "rotY": 3.1416,
         "surface": {
           "parentId": "radio_11",
           "offsetX": 0.219,
           "offsetZ": 0.1351
-        },
-        "objUrl": "/assets/locations/lower_corridor/props/furni_prison_thermos_01.obj",
-        "textureUrl": "/assets/locations/lower_corridor/props/detail_TX_prison_furni_01.png"
+        }
       },
       {
         "id": "decor_console_10_lantern",
-        "scale": 0.1947074,
-        "rotY": 1.5708,
+        "objUrl": "/assets/locations/lower_corridor/props/furni_abyssal_handLamp_01.obj",
+        "textureUrl": "/assets/locations/lower_corridor/props/detail_TX_abyssal_furni_01.png",
         "x": 4.0605,
         "y": 1.774,
         "z": 1.9298,
+        "scale": 0.1947,
+        "rotY": 1.5708,
         "surface": {
           "parentId": "console_10",
           "offsetX": 0.0702,
           "offsetZ": 0.0605
         },
-        "objUrl": "/assets/locations/lower_corridor/props/furni_abyssal_handLamp_01.obj",
-        "textureUrl": "/assets/locations/lower_corridor/props/detail_TX_abyssal_furni_01.png",
         "parts": [
           {
             "objUrl": "/assets/locations/lower_corridor/props/furni_abyssal_handLamp_02.obj",
@@ -237,7 +261,7 @@
       {
         "id": "wp_sofa_9_0",
         "anim": "Sit",
-        "y": 0.3,
+        "y": 0.48,
         "x": -4.38,
         "z": 1.41,
         "facing": 1
@@ -245,7 +269,7 @@
       {
         "id": "wp_sofa_9_1",
         "anim": "Sit",
-        "y": 0.3,
+        "y": 0.48,
         "x": -4.38,
         "z": 2.59,
         "facing": 1
@@ -306,30 +330,6 @@
         "facing": 1,
         "anim": "Relax"
       }
-    ],
-    "lighting": {
-      "lights": [
-        {
-          "id": "console_10",
-          "type": "point",
-          "color": "#65dfff",
-          "x": 3.25,
-          "y": 1.55,
-          "z": 2.0,
-          "intensity": 2.76,
-          "distance": 3.55
-        },
-        {
-          "id": "radio_5",
-          "type": "point",
-          "color": "#ff943e",
-          "x": 4.0,
-          "y": 1.4,
-          "z": -2.4,
-          "intensity": 2.25,
-          "distance": 3.4
-        }
-      ]
-    }
+    ]
   }
 }

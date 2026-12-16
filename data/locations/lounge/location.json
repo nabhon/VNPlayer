@@ -35,15 +35,39 @@
   "scene3d": {
     "style": "indoor",
     "floorTexture": "/assets/locations/lounge/props/TX_s2_floor_01.png",
+    "lighting": {
+      "lights": [
+        {
+          "id": "counter_4",
+          "type": "point",
+          "color": "#ffbc76",
+          "x": 1,
+          "y": 1.9,
+          "z": -4.1,
+          "intensity": 4.15,
+          "distance": 3.9
+        },
+        {
+          "id": "coffee_14",
+          "type": "point",
+          "color": "#ffda99",
+          "x": -2,
+          "y": 1.65,
+          "z": 2,
+          "intensity": 3.13,
+          "distance": 3.65
+        }
+      ]
+    },
     "props": [
       {
         "id": "plant_1",
-        "scale": 0.34,
-        "rotY": 3.1416,
-        "x": -4.7,
-        "z": -4.7,
         "objUrl": "/assets/locations/lounge/props/furni_tradeLounge_pottedplant_01.obj",
         "textureUrl": "/assets/locations/lounge/props/TX_tradeLounge_furni_01.png",
+        "x": -4.7,
+        "z": -4.7,
+        "scale": 0.34,
+        "rotY": 3.1416,
         "parts": [
           {
             "objUrl": "/assets/locations/lounge/props/furni_tradeLounge_pottedplant_02.obj",
@@ -58,12 +82,12 @@
       },
       {
         "id": "sofa_2",
-        "scale": 0.34,
-        "rotY": -1.5708,
-        "x": -4.6,
-        "z": -2,
         "objUrl": "/assets/locations/lounge/props/furni_tradeLounge_sofa_01.obj",
         "textureUrl": "/assets/locations/lounge/props/TX_tradeLounge_furni_01.png",
+        "x": -4.6,
+        "z": -2,
+        "scale": 0.34,
+        "rotY": -1.5708,
         "parts": [
           {
             "objUrl": "/assets/locations/lounge/props/furni_tradeLounge_sofa_02.obj",
@@ -78,12 +102,12 @@
       },
       {
         "id": "coffee_3",
-        "scale": 0.34,
-        "rotY": -1.5708,
-        "x": -3,
-        "z": -2,
         "objUrl": "/assets/locations/lounge/props/furni_tradeLounge_coffeeTable_01.obj",
         "textureUrl": "/assets/locations/lounge/props/TX_tradeLounge_furni_01.png",
+        "x": -3,
+        "z": -2,
+        "scale": 0.34,
+        "rotY": -1.5708,
         "parts": [
           {
             "objUrl": "/assets/locations/lounge/props/furni_tradeLounge_coffeeTable_02.obj",
@@ -93,12 +117,12 @@
       },
       {
         "id": "counter_4",
-        "scale": 0.34,
-        "rotY": 3.1416,
-        "x": 1,
-        "z": -4.7,
         "objUrl": "/assets/locations/lounge/props/furni_tradeLounge_table_01.obj",
         "textureUrl": "/assets/locations/lounge/props/TX_tradeLounge_furni_01.png",
+        "x": 1,
+        "z": -4.7,
+        "scale": 0.34,
+        "rotY": 3.1416,
         "parts": [
           {
             "objUrl": "/assets/locations/lounge/props/furni_tradeLounge_table_02.obj",
@@ -113,12 +137,12 @@
       },
       {
         "id": "plant_5",
-        "scale": 0.34,
-        "rotY": 3.1416,
-        "x": 4.5,
-        "z": -4.6,
         "objUrl": "/assets/locations/lounge/props/furni_tradeLounge_pottedplant_01.obj",
         "textureUrl": "/assets/locations/lounge/props/TX_tradeLounge_furni_01.png",
+        "x": 4.5,
+        "z": -4.6,
+        "scale": 0.34,
+        "rotY": 3.1416,
         "parts": [
           {
             "objUrl": "/assets/locations/lounge/props/furni_tradeLounge_pottedplant_02.obj",
@@ -133,12 +157,12 @@
       },
       {
         "id": "sofa_6",
-        "scale": 0.34,
-        "rotY": 3.1416,
-        "x": 2,
-        "z": -0.8,
         "objUrl": "/assets/locations/lounge/props/furni_tradeLounge_sofa_01.obj",
         "textureUrl": "/assets/locations/lounge/props/TX_tradeLounge_furni_01.png",
+        "x": 2,
+        "z": -0.8,
+        "scale": 0.34,
+        "rotY": 3.1416,
         "parts": [
           {
             "objUrl": "/assets/locations/lounge/props/furni_tradeLounge_sofa_02.obj",
@@ -153,12 +177,12 @@
       },
       {
         "id": "coffee_7",
-        "scale": 0.34,
-        "rotY": 3.1416,
-        "x": 2,
-        "z": 0.8,
         "objUrl": "/assets/locations/lounge/props/furni_tradeLounge_coffeeTable_01.obj",
         "textureUrl": "/assets/locations/lounge/props/TX_tradeLounge_furni_01.png",
+        "x": 2,
+        "z": 0.8,
+        "scale": 0.34,
+        "rotY": 3.1416,
         "parts": [
           {
             "objUrl": "/assets/locations/lounge/props/furni_tradeLounge_coffeeTable_02.obj",
@@ -168,12 +192,12 @@
       },
       {
         "id": "plant_8",
-        "scale": 0.34,
-        "rotY": -1.5708,
-        "x": -4.5,
-        "z": 2,
         "objUrl": "/assets/locations/lounge/props/furni_tradeLounge_pottedplant_01.obj",
         "textureUrl": "/assets/locations/lounge/props/TX_tradeLounge_furni_01.png",
+        "x": -4.5,
+        "z": 2,
+        "scale": 0.34,
+        "rotY": -1.5708,
         "parts": [
           {
             "objUrl": "/assets/locations/lounge/props/furni_tradeLounge_pottedplant_02.obj",
@@ -188,79 +212,79 @@
       },
       {
         "id": "chair_9",
-        "scale": 0.34,
-        "rotY": 1.5708,
+        "objUrl": "/assets/locations/lounge/props/furni_tradeLounge_chair_01.obj",
+        "textureUrl": "/assets/locations/lounge/props/TX_tradeLounge_furni_01.png",
         "x": 4,
         "z": 0.8,
-        "objUrl": "/assets/locations/lounge/props/furni_tradeLounge_chair_01.obj",
-        "textureUrl": "/assets/locations/lounge/props/TX_tradeLounge_furni_01.png"
+        "scale": 0.34,
+        "rotY": 3.1416
       },
       {
         "id": "rug_10",
-        "scale": 0.34,
-        "rotY": -1.5708,
-        "x": -3.6,
-        "z": -2,
-        "y": 0.01,
         "objUrl": "/assets/locations/lounge/props/furni_tradeLounge_carpet_01.obj",
         "textureUrl": "/assets/locations/lounge/props/TX_tradeLounge_furni_02.png",
         "matrix": [
-          1.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          1.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          1.0,
-          0.0,
-          0.0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
           0.01,
-          0.0,
-          1.0
+          0,
+          1
         ],
-        "cutout": true
+        "cutout": true,
+        "x": -3.6,
+        "y": 0.01,
+        "z": -2,
+        "scale": 0.34,
+        "rotY": -1.5708
       },
       {
         "id": "rug_11",
-        "scale": 0.34,
-        "rotY": 3.1416,
-        "x": 2,
-        "z": 0.4,
-        "y": 0.01,
         "objUrl": "/assets/locations/lounge/props/furni_tradeLounge_carpet_01.obj",
         "textureUrl": "/assets/locations/lounge/props/TX_tradeLounge_furni_02.png",
         "matrix": [
-          1.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          1.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          1.0,
-          0.0,
-          0.0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
           0.01,
-          0.0,
-          1.0
+          0,
+          1
         ],
-        "cutout": true
+        "cutout": true,
+        "x": 2,
+        "y": 0.01,
+        "z": 0.4,
+        "scale": 0.34,
+        "rotY": 3.1416
       },
       {
         "id": "sofa_12",
-        "scale": 0.34,
-        "rotY": 0,
-        "x": 2,
-        "z": 2.3,
         "objUrl": "/assets/locations/lounge/props/furni_kaltsroom_sofa_01.obj",
         "textureUrl": "/assets/locations/lounge/props/TX_kaltsroom_furni_01.png",
+        "x": 2,
+        "z": 2.3,
+        "scale": 0.34,
+        "rotY": 0,
         "parts": [
           {
             "objUrl": "/assets/locations/lounge/props/furni_kaltsroom_sofa_02.obj",
@@ -275,12 +299,12 @@
       },
       {
         "id": "sofa_13",
-        "scale": 0.34,
-        "rotY": 0,
-        "x": -2,
-        "z": 3.4,
         "objUrl": "/assets/locations/lounge/props/furni_tradeLounge_sofa_01.obj",
         "textureUrl": "/assets/locations/lounge/props/TX_tradeLounge_furni_01.png",
+        "x": -2,
+        "z": 3.4,
+        "scale": 0.34,
+        "rotY": 0,
         "parts": [
           {
             "objUrl": "/assets/locations/lounge/props/furni_tradeLounge_sofa_02.obj",
@@ -295,12 +319,12 @@
       },
       {
         "id": "coffee_14",
-        "scale": 0.34,
-        "rotY": -1.5708,
-        "x": -2,
-        "z": 2,
         "objUrl": "/assets/locations/lounge/props/furni_tradeLounge_coffeeTable_01.obj",
         "textureUrl": "/assets/locations/lounge/props/TX_tradeLounge_furni_01.png",
+        "x": -2,
+        "z": 2,
+        "scale": 0.34,
+        "rotY": -1.5708,
         "parts": [
           {
             "objUrl": "/assets/locations/lounge/props/furni_tradeLounge_coffeeTable_02.obj",
@@ -310,41 +334,41 @@
       },
       {
         "id": "rug_15",
-        "scale": 0.34,
-        "rotY": -1.5708,
-        "x": -2,
-        "z": 2.5,
-        "y": 0.01,
         "objUrl": "/assets/locations/lounge/props/furni_tradeLounge_carpet_01.obj",
         "textureUrl": "/assets/locations/lounge/props/TX_tradeLounge_furni_02.png",
         "matrix": [
-          1.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          1.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          1.0,
-          0.0,
-          0.0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
           0.01,
-          0.0,
-          1.0
+          0,
+          1
         ],
-        "cutout": true
+        "cutout": true,
+        "x": -2,
+        "y": 0.01,
+        "z": 2.5,
+        "scale": 0.34,
+        "rotY": -1.5708
       },
       {
         "id": "cactus_16",
-        "scale": 0.34,
-        "rotY": 3.1416,
-        "x": 4,
-        "z": 3,
         "objUrl": "/assets/locations/lounge/props/furni_office_houseplant_01.obj",
         "textureUrl": "/assets/locations/lounge/props/TX_office_furni_01.png",
+        "x": 4,
+        "z": 3,
+        "scale": 0.34,
+        "rotY": 3.1416,
         "parts": [
           {
             "objUrl": "/assets/locations/lounge/props/furni_office_houseplant_02.obj",
@@ -355,42 +379,42 @@
       },
       {
         "id": "chair_17",
-        "scale": 0.34,
-        "rotY": 1.5708,
+        "objUrl": "/assets/locations/lounge/props/furni_tradeLounge_chair_01.obj",
+        "textureUrl": "/assets/locations/lounge/props/TX_tradeLounge_furni_01.png",
         "x": -1.5,
         "z": -2,
-        "objUrl": "/assets/locations/lounge/props/furni_tradeLounge_chair_01.obj",
-        "textureUrl": "/assets/locations/lounge/props/TX_tradeLounge_furni_01.png"
+        "scale": 0.34,
+        "rotY": 3.1416
       },
       {
         "id": "decor_coffee_3_lamp",
-        "scale": 0.1850815,
-        "rotY": -1.5708,
+        "objUrl": "/assets/locations/lounge/props/furni_midAutumn_handLamp_01.obj",
+        "textureUrl": "/assets/locations/lounge/props/detail_TX_midAutumn_furni_01.png",
         "x": -3.062,
         "y": 0.253,
         "z": -2.0696,
+        "scale": 0.1851,
+        "rotY": -1.5708,
         "surface": {
           "parentId": "coffee_3",
           "offsetX": -0.0696,
           "offsetZ": 0.062
-        },
-        "objUrl": "/assets/locations/lounge/props/furni_midAutumn_handLamp_01.obj",
-        "textureUrl": "/assets/locations/lounge/props/detail_TX_midAutumn_furni_01.png"
+        }
       },
       {
         "id": "decor_counter_4_basket",
-        "scale": 0.1371898,
-        "rotY": 3.1416,
+        "objUrl": "/assets/locations/lounge/props/furni_TempleFair_basket_01.obj",
+        "textureUrl": "/assets/locations/lounge/props/detail_TX_TempleFair_furni_01.png",
         "x": 0.5434,
         "y": 0.572,
         "z": -4.7025,
+        "scale": 0.1372,
+        "rotY": 3.1416,
         "surface": {
           "parentId": "counter_4",
           "offsetX": 0.4566,
           "offsetZ": 0.0025
         },
-        "objUrl": "/assets/locations/lounge/props/furni_TempleFair_basket_01.obj",
-        "textureUrl": "/assets/locations/lounge/props/detail_TX_TempleFair_furni_01.png",
         "parts": [
           {
             "objUrl": "/assets/locations/lounge/props/furni_TempleFair_basket_02.obj",
@@ -401,79 +425,79 @@
       },
       {
         "id": "decor_counter_4_magazines",
-        "scale": 0.1760839,
-        "rotY": 3.1416,
+        "objUrl": "/assets/locations/lounge/props/furni_musicalStore_basket_01.obj",
+        "textureUrl": "/assets/locations/lounge/props/detail_TX_musicalStore_furni_01.png",
         "x": 1.4434,
         "y": 0.572,
         "z": -4.9275,
+        "scale": 0.1761,
+        "rotY": 3.1416,
         "surface": {
           "parentId": "counter_4",
           "offsetX": -0.4434,
           "offsetZ": 0.2275
-        },
-        "objUrl": "/assets/locations/lounge/props/furni_musicalStore_basket_01.obj",
-        "textureUrl": "/assets/locations/lounge/props/detail_TX_musicalStore_furni_01.png"
+        }
       },
       {
         "id": "decor_coffee_7_vase",
-        "scale": 0.1433716,
-        "rotY": 3.1416,
+        "objUrl": "/assets/locations/lounge/props/furni_perfumer_vase_01.obj",
+        "textureUrl": "/assets/locations/lounge/props/detail_TX_perfumer_furni_01.png",
         "x": 2.0546,
         "y": 0.253,
         "z": 0.753,
+        "scale": 0.1434,
+        "rotY": 3.1416,
         "surface": {
           "parentId": "coffee_7",
           "offsetX": -0.0546,
           "offsetZ": 0.047
-        },
-        "objUrl": "/assets/locations/lounge/props/furni_perfumer_vase_01.obj",
-        "textureUrl": "/assets/locations/lounge/props/detail_TX_perfumer_furni_01.png"
+        }
       },
       {
         "id": "decor_coffee_14_water",
-        "scale": 0.126178,
-        "rotY": -1.5708,
+        "objUrl": "/assets/locations/lounge/props/furni_nightView_bottles_01.obj",
+        "textureUrl": "/assets/locations/lounge/props/detail_TX_nightView_furni_01.png",
         "x": -2.047,
         "y": 0.253,
         "z": 1.9304,
+        "scale": 0.1262,
+        "rotY": -1.5708,
         "surface": {
           "parentId": "coffee_14",
           "offsetX": -0.0696,
           "offsetZ": 0.047
-        },
-        "objUrl": "/assets/locations/lounge/props/furni_nightView_bottles_01.obj",
-        "textureUrl": "/assets/locations/lounge/props/detail_TX_nightView_furni_01.png"
+        }
       }
     ],
     "waypoints": [
       {
         "id": "wp_sofa_2_0",
         "anim": "Sit",
-        "y": 0.3,
-        "x": -4.32,
-        "z": -2.49,
+        "y": 0.52,
+        "x": -4.4,
+        "z": -2.2,
         "facing": 1
       },
       {
         "id": "wp_sofa_2_1",
         "anim": "Sit",
-        "y": 0.3,
-        "x": -4.32,
-        "z": -1.51,
+        "y": 0.52,
+        "x": -4.3,
+        "z": -1.4,
         "facing": 1
       },
       {
         "id": "wp_sofa_6_0",
         "anim": "Sit",
-        "y": 0.3,
-        "x": 2.49,
-        "z": -0.52,
+        "y": 0.5,
+        "x": 2.3,
+        "z": -0.5,
         "facing": -1
       },
       {
         "id": "wp_sofa_6_1",
         "anim": "Sit",
-        "y": 0.3,
+        "y": 0.48,
         "x": 1.51,
         "z": -0.52,
         "facing": -1
@@ -481,9 +505,9 @@
       {
         "id": "wp_chair_9_0",
         "anim": "Sit",
-        "y": 0.3,
-        "x": 3.75,
-        "z": 0.8,
+        "y": 0.48,
+        "x": 4,
+        "z": 1,
         "facing": -1
       },
       {
@@ -505,7 +529,7 @@
       {
         "id": "wp_sofa_13_0",
         "anim": "Sit",
-        "y": 0.3,
+        "y": 0.42,
         "x": -2.49,
         "z": 3.12,
         "facing": 1
@@ -513,17 +537,17 @@
       {
         "id": "wp_sofa_13_1",
         "anim": "Sit",
-        "y": 0.3,
-        "x": -1.51,
-        "z": 3.12,
+        "y": 0.62,
+        "x": -1.3,
+        "z": 3.3,
         "facing": 1
       },
       {
         "id": "wp_chair_17_0",
         "anim": "Sit",
-        "y": 0.3,
-        "x": -1.75,
-        "z": -2.0,
+        "y": 0.48,
+        "x": -1.5,
+        "z": -1.8,
         "facing": -1
       },
       {
@@ -561,30 +585,6 @@
         "facing": 1,
         "anim": "Relax"
       }
-    ],
-    "lighting": {
-      "lights": [
-        {
-          "id": "counter_4",
-          "type": "point",
-          "color": "#ffbc76",
-          "x": 1.0,
-          "y": 1.9,
-          "z": -4.1,
-          "intensity": 4.15,
-          "distance": 3.9
-        },
-        {
-          "id": "coffee_14",
-          "type": "point",
-          "color": "#ffda99",
-          "x": -2.0,
-          "y": 1.65,
-          "z": 2.0,
-          "intensity": 3.13,
-          "distance": 3.65
-        }
-      ]
-    }
+    ]
   }
 }
