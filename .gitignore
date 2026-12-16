@@ -36,8 +36,9 @@ data/locations/*/props/*
 !data/characters/**
 off.webp
 !data/presets/
-data/presets/*
-!data/presets/default_vn.json
+!data/presets/**
+!data/lorebooks/
+!data/lorebooks/**
 *.db
 
 # Logs & OS files
