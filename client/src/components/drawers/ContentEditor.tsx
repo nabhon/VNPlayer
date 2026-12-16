@@ -1417,6 +1417,14 @@ export function ContentEditor({
                 >
                   + New
                 </button>
+                {!isNewLoc && locDraft.id && (
+                  <a
+                    href={`/roomedit/${encodeURIComponent(locDraft.id)}`}
+                    className="rounded-lg bg-cyan-700 px-3 py-1.5 font-semibold text-white hover:bg-cyan-600"
+                  >
+                    3D Room Editor
+                  </a>
+                )}
                 <button
                   disabled={busy}
                   onClick={handleSaveLocation}

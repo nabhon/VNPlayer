@@ -6,6 +6,9 @@ import {
   ENVIRONMENTS,
   isFaceKey,
   type CharacterConfig,
+  type Location3DMesh,
+  type Location3DProp,
+  type Location3DScene,
   type LocationConfig,
 } from "@vnplayer/shared";
 import { findDefaultRoomBackgroundUrl, loadCharacters, loadLocations } from "../loaders/dataLoader.ts";
@@ -212,12 +215,88 @@ export function createEditorRoutes(dataRoot: string) {
 
   // ---- Locations CRUD & Background Upload ----
 
+  function sanitizeMesh(mesh: Location3DMesh): Location3DMesh | null {
+    if (!mesh || typeof mesh.objUrl !== "string" || !mesh.objUrl.trim()) return null;
+    if (typeof mesh.textureUrl !== "string" || !mesh.textureUrl.trim()) return null;
+    const clean: Location3DMesh = {
+      objUrl: mesh.objUrl.trim(),
+      textureUrl: mesh.textureUrl.trim(),
+    };
+    if (Array.isArray(mesh.matrix) && mesh.matrix.length === 16 && mesh.matrix.every((n) => typeof n === "number" && Number.isFinite(n))) {
+      clean.matrix = mesh.matrix;
+    }
+    if (mesh.cutout === true) {
+      clean.cutout = true;
+    }
+    return clean;
+  }
+
+  function sanitizeScene3d(scene: Location3DScene): Location3DScene {
+    const clean: Location3DScene = {
+      style: scene.style === "outdoor" ? "outdoor" : "indoor",
+    };
+    if (scene.floorTexture?.trim()) clean.floorTexture = scene.floorTexture.trim();
+    if (scene.wallTexture?.trim()) clean.wallTexture = scene.wallTexture.trim();
+    if (scene.floorColor?.trim()) clean.floorColor = scene.floorColor.trim();
+    if (scene.wallColor?.trim()) clean.wallColor = scene.wallColor.trim();
+    if (scene.lighting && Array.isArray(scene.lighting.lights)) {
+      clean.lighting = { lights: scene.lighting.lights };
+    }
+    if (Array.isArray(scene.props)) {
+      const cleanProps: Location3DProp[] = [];
+      for (const raw of scene.props) {
+        if (!raw || typeof raw.id !== "string" || !raw.id.trim()) continue;
+        const base = sanitizeMesh(raw);
+        if (!base) continue;
+        const prop: Location3DProp = {
+          id: raw.id.trim(),
+          ...base,
+          x: typeof raw.x === "number" && Number.isFinite(raw.x) ? Number(raw.x.toFixed(4)) : 0,
+          ...(typeof raw.y === "number" && Number.isFinite(raw.y) && raw.y !== 0 ? { y: Number(raw.y.toFixed(4)) } : {}),
+          z: typeof raw.z === "number" && Number.isFinite(raw.z) ? Number(raw.z.toFixed(4)) : 0,
+          scale: typeof raw.scale === "number" && Number.isFinite(raw.scale) && raw.scale > 0 ? Number(raw.scale.toFixed(4)) : 0.34,
+          ...(typeof raw.rotY === "number" && Number.isFinite(raw.rotY) ? { rotY: Number(raw.rotY.toFixed(4)) } : {}),
+        };
+        if (raw.surface && typeof raw.surface.parentId === "string" && raw.surface.parentId.trim()) {
+          prop.surface = {
+            parentId: raw.surface.parentId.trim(),
+            offsetX: typeof raw.surface.offsetX === "number" && Number.isFinite(raw.surface.offsetX) ? raw.surface.offsetX : 0,
+            offsetZ: typeof raw.surface.offsetZ === "number" && Number.isFinite(raw.surface.offsetZ) ? raw.surface.offsetZ : 0,
+          };
+        }
+        if (Array.isArray(raw.parts) && raw.parts.length > 0) {
+          const parts = raw.parts.map(sanitizeMesh).filter((p): p is Location3DMesh => p !== null);
+          if (parts.length > 0) prop.parts = parts;
+        }
+        cleanProps.push(prop);
+      }
+      clean.props = cleanProps;
+    }
+    if (Array.isArray(scene.waypoints)) {
+      clean.waypoints = scene.waypoints;
+    }
+    return clean;
+  }
+
   async function saveLocationJson(id: string, body: LocationConfig) {
     const safeId = sanitizeId(id);
     if (!safeId) throw new Error("Invalid location id");
     if (!body.name || !body.name.trim()) {
       throw new Error("Location name is required");
     }
+
+    const locDir = join(dataRoot, "locations", safeId);
+    let existingScene3d: Location3DScene | undefined;
+    if (body.scene3d === undefined) {
+      try {
+        const existing = JSON.parse(await readFile(join(locDir, "location.json"), "utf-8")) as LocationConfig;
+        existingScene3d = existing.scene3d;
+      } catch {
+        // new location or unreadable
+      }
+    }
+
+    const resolvedScene3d = body.scene3d ? sanitizeScene3d(body.scene3d) : existingScene3d;
 
     const clean: LocationConfig = {
       id: safeId,
@@ -242,9 +321,9 @@ export function createEditorRoutes(dataRoot: string) {
         ? { isRestLocation: body.isRestLocation }
         : {}),
       slots: Array.isArray(body.slots) ? body.slots : [],
+      ...(resolvedScene3d ? { scene3d: resolvedScene3d } : {}),
     };
 
-    const locDir = join(dataRoot, "locations", safeId);
     await mkdir(locDir, { recursive: true });
     await writeFile(
       join(locDir, "location.json"),
@@ -280,6 +359,28 @@ export function createEditorRoutes(dataRoot: string) {
     } catch (err) {
       return c.json(
         { error: err instanceof Error ? err.message : "Failed to update location" },
+        400
+      );
+    }
+  });
+
+  routes.put("/locations/:id/scene3d", async (c) => {
+    const safeId = sanitizeId(c.req.param("id"));
+    if (!safeId) return c.json({ error: "Invalid location id" }, 400);
+    const body = (await c.req.json().catch(() => null)) as { scene3d?: Location3DScene } | null;
+    if (!body?.scene3d) return c.json({ error: "Missing scene3d payload" }, 400);
+
+    const jsonPath = join(dataRoot, "locations", safeId, "location.json");
+    try {
+      const existing = JSON.parse(await readFile(jsonPath, "utf-8")) as LocationConfig;
+      existing.scene3d = sanitizeScene3d(body.scene3d);
+      await writeFile(jsonPath, JSON.stringify(existing, null, 2), "utf-8");
+      const all = await loadLocations(dataRoot);
+      const location = all.find((l) => l.id === safeId);
+      return c.json({ location });
+    } catch (err) {
+      return c.json(
+        { error: err instanceof Error ? err.message : "Failed to save scene3d" },
         400
       );
     }

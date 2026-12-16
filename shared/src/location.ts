@@ -58,6 +58,34 @@ export interface Location3DScene {
   waypoints?: Location3DWaypoint[];
 }
 
+export interface FurnitureCatalogPart {
+  objUrl: string;
+  textureUrl: string;
+  objRelPath?: string;
+  textureRelPath?: string;
+  matrix?: number[];
+  cutout?: boolean;
+}
+
+export interface FurnitureCatalogItem {
+  key: string;
+  name: string;
+  category: string;
+  theme?: string;
+  source: "builtin" | "folder";
+  sourceLabel: string;
+  rootId?: string;
+  defaultScale: number;
+  objUrl: string;
+  textureUrl: string;
+  objRelPath?: string;
+  textureRelPath?: string;
+  availableTextures?: Array<{ label: string; url: string; relPath?: string }>;
+  matrix?: number[];
+  cutout?: boolean;
+  parts?: FurnitureCatalogPart[];
+}
+
 export interface LocationAccessHours {
   from: string; // "HH:MM"
   to: string;   // "HH:MM"

@@ -15,6 +15,7 @@ import { createChatRoutes } from "./routes/chat.ts";
 import { createConfigRoutes } from "./routes/config.ts";
 import { createSaveRoutes } from "./routes/saves.ts";
 import { createEditorRoutes } from "./routes/editors.ts";
+import { createFurnitureRoutes } from "./routes/furniture.ts";
 import { createPackRoutes } from "./routes/packs.ts";
 import { createLorebookRoutes } from "./routes/lorebooks.ts";
 import type { LLMProvider } from "./providers/types.ts";
@@ -119,6 +120,7 @@ export function createApp(options: AppOptions = {}) {
   app.route("/api/lorebooks", createLorebookRoutes(dataRoot));
   app.route("/api", createConfigRoutes(dataRoot, configManager));
   app.route("/api", createEditorRoutes(dataRoot));
+  app.route("/api", createFurnitureRoutes(dataRoot));
 
   app.get("/api/characters", async (c) => {
     const data = await loadAllGameData(dataRoot);
