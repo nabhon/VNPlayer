@@ -14,6 +14,14 @@ server/dist/
 
 # Keep local saves and user data private. Track shared room configs and assets.
 data/*
+!data/defaults/
+data/defaults/*
+!data/defaults/private_room.json
+!data/defaults/dorm.png
+!data/defaults/props/
+data/defaults/props/*
+!data/defaults/props/*.obj
+!data/defaults/props/*.png
 !data/locations/
 data/locations/*
 !data/locations/*/

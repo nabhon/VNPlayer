@@ -91,8 +91,8 @@ Add optional `environment` metadata to `LocationConfig`, with an editor preview 
 | Profile | Example | Presentation |
 | --- | --- | --- |
 | Neutral | Unknown custom background | Original artwork, no automatic tint |
-| Interior (always lit) · `interior` | Office, generated private room | Stable lighting throughout the day and night |
-| Interior (lights off at night) · `interior_lights_off` | Dormitory, classroom | Original background by day. Darkens at 21:00 and returns to normal at 05:00. |
+| Interior (always lit) · `interior` | Canteen, engineering | Stable lighting throughout the day and night |
+| Interior (lights off at night) · `interior_lights_off` | Shared operator quarters, dorm corridor | Original background by day. Darkens at 21:00 and returns to normal at 05:00. |
 | Windowed | Bridge or greenhouse with visible windows | Subtle background warmth or coolness only |
 | Exterior | Open observation deck | Morning warmth, dusk tint, cooler night tones |
 | Baked | Art with fixed lighting or weather | Disable overlays entirely |
@@ -100,6 +100,30 @@ Add optional `environment` metadata to `LocationConfig`, with an editor preview 
 Use explicit metadata first, then a reviewed ID-based default for known locations, then Neutral. Review the actual art before assigning Windowed or Exterior. Never infer outdoors from a name alone. Apply one shared background overlay in Roam and Talk, below characters and UI. Blend on world-clock changes. Reserve weather for a later opt-in exterior setting. No global rain, mandatory audio, or extra background files.
 
 **Acceptance** — Compare the same scene in Roam and Talk at noon and midnight. Check private rooms, mixed lighting, mobile cropping, reduced motion and a pack missing optional faces.
+
+### Shared operator quarters
+
+New operators automatically get a private location named `room_<id>`. The loader uses
+`data/defaults/private_room.json` and the assets in `data/defaults/props/`.
+Run `python scripts/preview_roam3d.py --dorm` to see the packaged room at all four times.
+The editor's default background upload takes precedence over the packaged `dorm.png`.
+A character's own room image takes precedence over both in Roam and Talk.
+
+For an individual override, add `data/characters/<id>/room.json`. For example, this
+changes the floor while keeping the shared furniture, lighting and waypoints.
+
+```json
+{
+  "scene3d": {
+    "floorTexture": "/assets/characters/<id>/props/floor.png"
+  }
+}
+```
+
+The loader accepts `environment` and individual `scene3d` fields. Arrays replace the
+corresponding defaults in full. When moving furniture, supply matching waypoints and
+lighting. The first `Sleep` point is reserved for the resting owner. An existing
+location with the same ID takes precedence over the generated room.
 
 ## M3 — Talk delivery, Choices and continuity
 

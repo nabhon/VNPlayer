@@ -18,6 +18,7 @@ def main():
     mode.add_argument('--models', help='Case-insensitive regex on theme or prefab id')
     mode.add_argument('--details', nargs='*', metavar='ROOM',
                       help='Close-ups of decorated surfaces in selected rooms (default all)')
+    mode.add_argument('--dorm', action='store_true', help='Preview the shared private room at all four times')
     mode.add_argument('--floors', action='store_true')
     parser.add_argument('--page', type=int, default=1, help='Model results, 60 at a time')
     parser.add_argument('--lighting', nargs='+', metavar='ROOM', help='Compare four periods per room')
@@ -51,7 +52,8 @@ def main():
             for floor in catalog['floors']:
                 rows.append(dict(label=floor['id'], floorTexture=add(root/floor['path']), props=[]))
     else:
-        for path in sorted(LOCATIONS.glob('*/location.json')):
+        paths = [ROOT/'data/defaults/private_room.json'] if args.dorm else sorted(LOCATIONS.glob('*/location.json'))
+        for path in paths:
             if args.details and path.parent.name not in args.details:
                 continue
             if args.lighting and path.parent.name not in args.lighting:
@@ -74,8 +76,8 @@ def main():
                 continue
             background = path.parent/location['background']
             files[background.name] = background
-            for period in (['morning','afternoon','evening','night'] if args.lighting else ['afternoon']):
-                rows.append(dict(label=path.parent.name, period=period, background=background.name,
+            for period in (['morning','afternoon','evening','night'] if args.lighting or args.dorm else ['afternoon']):
+                rows.append(dict(label='Private room' if args.dorm else path.parent.name, period=period, background=background.name,
                                  environment=location.get('environment'), **scene))
         # Deduplicate repeated assets across rooms.
         for key, path in list(files.items()):

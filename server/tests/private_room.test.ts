@@ -190,6 +190,52 @@ async function seedPrivateRoomWorld(dir: string) {
 }
 
 describe("Auto-Populated Private Rooms & Preferred Rest Time", () => {
+  test("shared dorm visuals, new operators, optional overrides and a scheduled sleeper", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "vnplayer-dorm-"));
+    try {
+      await seedPrivateRoomWorld(dir);
+      await mkdir(join(dir, "defaults"));
+      const shipped = await Bun.file(join(import.meta.dir, "../../data/defaults/private_room.json")).json();
+      await writeFile(join(dir, "defaults", "private_room.json"), JSON.stringify(shipped));
+      await writeFile(join(dir, "defaults", "dorm.png"), new Uint8Array([1]));
+      const newOperator = join(dir, "characters", "newcomer");
+      await mkdir(newOperator);
+      await writeFile(join(newOperator, "character.json"), JSON.stringify({
+        id: "newcomer", name: "Newcomer", routine: [], attributes: {},
+      }));
+      const first = await loadAllGameData(dir);
+      const baseline = first.locations.find(l => l.id === "room_newcomer")!;
+      expect(baseline.scene3d).toEqual(shipped.scene3d);
+      expect(baseline.environment).toBe("interior_lights_off");
+      expect(baseline.backgroundUrl).toBe("/assets/defaults/dorm.png");
+      expect(first.locations.find(l => l.id === "room_hana")?.scene3d).toBe(baseline.scene3d);
+
+      await writeFile(join(newOperator, "room.json"), JSON.stringify({
+        id: "overwrite", ownerCharacterId: "hana", isPrivateRoom: false, environment: "windowed",
+        scene3d: { floorTexture: "/assets/characters/newcomer/tile.png", lighting: { lights: [] } },
+      }));
+      await writeFile(join(newOperator, "room.png"), new Uint8Array([2]));
+      const second = await loadAllGameData(dir);
+      const custom = second.locations.find(l => l.id === "room_newcomer")!;
+      expect(custom.isPrivateRoom).toBe(true);
+      expect(custom.ownerCharacterId).toBe("newcomer");
+      expect(custom.environment).toBe("windowed");
+      expect(custom.backgroundUrl).toBe("/assets/characters/newcomer/room.png");
+      expect(custom.scene3d).toEqual({ ...shipped.scene3d,
+        floorTexture: "/assets/characters/newcomer/tile.png", lighting: { lights: [] } });
+      expect(second.locations.find(l => l.id === "room_hana")?.scene3d).toEqual(shipped.scene3d);
+
+      const app = createApp({ dataRoot: dir, dbPath: ":memory:", worldStateOptions: {
+        initialLocationId: "room_hana", initialDay: 1, initialMinuteOfDay: 23 * 60,
+      } });
+      const scene = await (await app.request("/api/world/scene")).json() as RoamSceneState;
+      expect(scene.location.scene3d).toEqual(shipped.scene3d);
+      expect(scene.presentNpcs.find(n => n.characterId === "hana")?.resting).toBe(true);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
   test("auto-populates room_<id> per character with background fallback and hides from public locations", async () => {
     const dir = await mkdtemp(join(tmpdir(), "vnplayer-priv-bg-"));
     try {
@@ -415,7 +461,7 @@ describe("Auto-Populated Private Rooms & Preferred Rest Time", () => {
       const roomScene = (await moveRes.json()) as RoamSceneState;
       expect(roomScene.location.id).toBe("room_hana");
       expect(roomScene.location.isPrivateRoom).toBe(true);
-      expect(roomScene.presentNpcs.some((n) => n.characterId === "hana")).toBe(true);
+      expect(roomScene.presentNpcs.find(n => n.characterId === "hana")?.resting).toBe(false);
 
       // 5. Leaving Hana's Room back to a public sector works normally
       const leaveRes = await app.request("/api/world/move", {

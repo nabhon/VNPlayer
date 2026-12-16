@@ -8,7 +8,7 @@ import {
   type CharacterConfig,
   type LocationConfig,
 } from "@vnplayer/shared";
-import { loadCharacters, loadLocations } from "../loaders/dataLoader.ts";
+import { findDefaultRoomBackgroundUrl, loadCharacters, loadLocations } from "../loaders/dataLoader.ts";
 
 function sanitizeId(raw: string): string {
   return raw.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
@@ -207,7 +207,7 @@ export function createEditorRoutes(dataRoot: string) {
     ]) {
       await rm(join(defaultsDir, file), { force: true });
     }
-    return c.json({ ok: true, defaultRoomBackgroundUrl: null });
+    return c.json({ ok: true, defaultRoomBackgroundUrl: await findDefaultRoomBackgroundUrl(dataRoot) });
   });
 
   // ---- Locations CRUD & Background Upload ----

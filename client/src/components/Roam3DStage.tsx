@@ -2,6 +2,7 @@ import { environmentFor } from "../environment";
 import { addFoundation } from "../renderer3d/roomFoundation";
 import { createLighting, lightingFor } from "../renderer3d/environmentLighting";
 import { RoomBackdrop } from "./RoomBackdrop";
+import { roomWaypoints } from "../renderer3d/roomWaypoints";
 import { roomFloor } from "../renderer3d/roomFloor";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
@@ -366,15 +367,12 @@ export function Roam3DStage({ scene, onSelectNpc }: Roam3DStageProps) {
       }
     }
 
-    const waypoints = scene3d?.waypoints ?? [];
-    const usedWpIds = new Set<string>();
+    const { waypoints, spawn } = roomWaypoints(scene.location, scene.presentNpcs);
 
     scene.presentNpcs.forEach((npc, idx) => {
       const root = new THREE.Group();
       const count = Math.max(1, scene.presentNpcs.length);
-      const hasUniqueWp = idx < waypoints.length;
-      const assignedWp = hasUniqueWp ? waypoints[idx] : undefined;
-      if (assignedWp) usedWpIds.add(assignedWp.id);
+      const { waypoint: assignedWp, overflow: overflowIdx } = spawn(idx);
 
       const slotX = ((npc.slot.xPercent - 50) / 50) * (ROOM_HALF_W - 0.8);
       const spreadX =
@@ -388,8 +386,7 @@ export function Roam3DStage({ scene, onSelectNpc }: Roam3DStageProps) {
         startZ = assignedWp.z;
       } else if (waypoints.length > 0) {
         // Overflow beyond defined waypoints: ring-offset on the floor near a waypoint so chibis never stack
-        const anchor = waypoints[idx % waypoints.length]!;
-        const overflowIdx = idx - waypoints.length;
+        const anchor = waypoints[overflowIdx % waypoints.length]!;
         const angle = overflowIdx * 2.39996; // golden angle in radians
         const radius = 0.85 + Math.floor(overflowIdx / waypoints.length) * 0.55;
         startX = THREE.MathUtils.clamp(
@@ -548,7 +545,8 @@ export function Roam3DStage({ scene, onSelectNpc }: Roam3DStageProps) {
       if (!hit.spine) return;
       hit.state = "interact";
       hit.timer = 2.2;
-      hit.spine.playOnceThen(["Interact", "Special", "Sit"], ["Relax", "Idle", "Default"]);
+      hit.spine.playOnceThen(["Interact", "Special", "Sit"],
+        hit.npc.resting ? ["Sleep", "Sit", "Relax", "Default"] : ["Relax", "Idle", "Default"]);
     };
 
     const updatePointer = (clientX: number, clientY: number) => {

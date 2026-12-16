@@ -1700,7 +1700,10 @@ export class WorldStateManager {
       allLocations: locations.filter((l) => !l.isPrivateRoom),
       presentNpcs: this.cachedPresentNpcs.map((npc) => {
         const char = characters.find((c) => c.id === npc.characterId);
-        const resting = Boolean(this.runtimeStates.get(npc.characterId)?.restingLocationId);
+        // A host accompanying the player into their quarters is awake during a visit.
+        const scheduledRest = npc.resting && !this.companionOverride?.characterIds.includes(npc.characterId)
+          && !this.activeScenario?.characterIds.includes(npc.characterId);
+        const resting = Boolean(scheduledRest || this.runtimeStates.get(npc.characterId)?.restingLocationId);
         const routine = char && mode === "routine" && !this.activeScenario &&
           !this.companionOverride?.characterIds.includes(npc.characterId)
           ? findActiveRoutine(char, this.clock) : null;

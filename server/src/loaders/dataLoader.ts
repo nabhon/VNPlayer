@@ -2,6 +2,8 @@ import { readdir, readFile, stat } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import {
   DEFAULT_PRIVATE_ROOM_SLOTS,
+  ENVIRONMENTS,
+  type Location3DScene,
   getLocationBackgroundUrl,
   getPrivateRoomId,
   isBaseKey,
@@ -23,6 +25,7 @@ const DEFAULT_ROOM_BG_CANDIDATES = [
   "private_room.png",
   "private_room.jpg",
   "private_room.jpeg",
+  "dorm.png", // Packaged fallback survives resetting the uploaded background.
 ] as const;
 
 export interface LoadedGameData {
@@ -128,7 +131,10 @@ function assertValidLocation(raw: unknown, sourcePath: string): LocationConfig {
   return raw as LocationConfig;
 }
 
-export async function loadCharacters(dataRoot: string): Promise<LoadedCharacter[]> {
+export async function loadCharacters(
+  dataRoot: string,
+  roomFiles?: Map<string, string>,
+): Promise<LoadedCharacter[]> {
   const charsDir = join(dataRoot, "characters");
   if (!(await pathExists(charsDir))) return [];
 
@@ -167,21 +173,13 @@ export async function loadCharacters(dataRoot: string): Promise<LoadedCharacter[
       }
     }
 
-    let customRoomFile: string | null = null;
-    if (config.roomBackground?.trim()) {
-      const candidate = config.roomBackground.trim();
-      if (await pathExists(join(charDir, candidate))) {
-        customRoomFile = candidate;
-      }
+    const files = await readdir(charDir);
+    if (roomFiles && files.includes("room.json")) {
+      roomFiles.set(config.id, join(charDir, "room.json"));
     }
-    if (!customRoomFile) {
-      for (const file of ROOM_BG_CANDIDATES) {
-        if (await pathExists(join(charDir, file))) {
-          customRoomFile = file;
-          break;
-        }
-      }
-    }
+    const candidate = config.roomBackground?.trim();
+    const customRoomFile = candidate && await pathExists(join(charDir, candidate))
+      ? candidate : ROOM_BG_CANDIDATES.find(file => files.includes(file));
 
     results.push({
       ...config,
@@ -291,6 +289,32 @@ export async function loadPersonas(dataRoot: string): Promise<UserPersona[]> {
   return results.sort((a, b) => a.id.localeCompare(b.id));
 }
 
+// Visual overrides never replace identity, ownership, access rules or navigation slots.
+type RoomVisuals = Pick<LocationConfig, "environment"> & {
+  scene3d?: Partial<Location3DScene>;
+};
+
+async function readRoomVisuals(file: string): Promise<RoomVisuals> {
+  let raw: string;
+  try {
+    raw = await readFile(file, "utf8");
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return {};
+    throw error;
+  }
+  const room = JSON.parse(raw) as RoomVisuals;
+  const scene = room?.scene3d;
+  if (!room || typeof room !== "object" || Array.isArray(room) ||
+      (room.environment !== undefined && !ENVIRONMENTS.includes(room.environment)) ||
+      (scene !== undefined && (!scene || typeof scene !== "object" || Array.isArray(scene) ||
+        (scene.props !== undefined && !Array.isArray(scene.props)) ||
+        (scene.waypoints !== undefined && !Array.isArray(scene.waypoints)) ||
+        (scene.lighting !== undefined && !Array.isArray(scene.lighting?.lights))))) {
+    throw new Error(`Invalid private room configuration at ${file}`);
+  }
+  return room;
+}
+
 export async function findDefaultRoomBackgroundUrl(
   dataRoot: string
 ): Promise<string | null> {
@@ -306,14 +330,16 @@ export async function findDefaultRoomBackgroundUrl(
 
 export async function loadAllGameData(dataRoot: string): Promise<LoadedGameData> {
   const absRoot = resolve(dataRoot);
-  const [characters, publicLocations, presets, lorebooks, personas, defaultRoomBackgroundUrl] =
+  const roomFiles = new Map<string, string>();
+  const [characters, publicLocations, presets, lorebooks, personas, defaultRoomBackgroundUrl, defaults] =
     await Promise.all([
-      loadCharacters(absRoot),
+      loadCharacters(absRoot, roomFiles),
       loadLocations(absRoot),
       loadPresets(absRoot),
       loadLorebooks(absRoot),
       loadPersonas(absRoot),
       findDefaultRoomBackgroundUrl(absRoot),
+      readRoomVisuals(join(absRoot, "defaults", "private_room.json")),
     ]);
 
   const fallbackBgUrl =
@@ -323,19 +349,27 @@ export async function loadAllGameData(dataRoot: string): Promise<LoadedGameData>
     "";
 
   const existingLocIds = new Set(publicLocations.map((l) => l.id));
+  const template: Location3DScene | undefined = defaults.scene3d
+    ? { style: "indoor", ...defaults.scene3d } : undefined;
   const privateRooms: LoadedLocation[] = [];
-
   for (const char of characters) {
-    const roomId = getPrivateRoomId(char.id);
     const resolvedBgUrl = char.roomBackgroundUrl || fallbackBgUrl;
     char.roomBackgroundUrl = resolvedBgUrl;
-
+    const roomId = getPrivateRoomId(char.id);
     if (existingLocIds.has(roomId)) continue;
+
+    const roomFile = roomFiles.get(char.id);
+    const custom = roomFile ? await readRoomVisuals(roomFile) : {};
+    // Share the immutable template. A supplied props, waypoints or lights array replaces its default.
+    const scene3d = custom.scene3d
+      ? { style: "indoor" as const, ...template, ...custom.scene3d } : template;
     privateRooms.push({
       id: roomId,
       name: `${char.name}'s Room`,
       description: `The private quarters of ${char.name}. Quiet, personal, and off-limits without an invitation.`,
-      background: char.roomBackground ?? "private_room.webp",
+      background: decodeURIComponent(resolvedBgUrl.split("/").pop() || "private_room.webp"),
+      environment: custom.environment ?? defaults.environment,
+      scene3d,
       backgroundUrl: resolvedBgUrl,
       sector: "Private Quarters",
       travelMinutes: 10,

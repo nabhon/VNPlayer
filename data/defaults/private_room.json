@@ -1,0 +1,437 @@
+{
+  "background": "dorm.png",
+  "environment": "interior_lights_off",
+  "scene3d": {
+    "style": "indoor",
+    "floorTexture": "/assets/defaults/props/TX_KFC_floor_01.png",
+    "props": [
+      {
+        "id": "wardrobe",
+        "x": -4.8,
+        "z": -3.6,
+        "rotY": -1.5708,
+        "scale": 0.34,
+        "objUrl": "/assets/defaults/props/furni_tailorShop_wardrobe_01.obj",
+        "textureUrl": "/assets/defaults/props/TX_tailorShop_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/defaults/props/furni_tailorShop_wardrobe_02.obj",
+            "textureUrl": "/assets/defaults/props/TX_tailorShop_furni_02.png",
+            "cutout": true
+          },
+          {
+            "objUrl": "/assets/defaults/props/furni_tailorShop_wardrobe_03.obj",
+            "textureUrl": "/assets/defaults/props/TX_tailorShop_furni_03.png"
+          }
+        ]
+      },
+      {
+        "id": "bed",
+        "x": -2.65,
+        "z": -3.78,
+        "rotY": 3.1416,
+        "scale": 42,
+        "objUrl": "/assets/defaults/props/furni_s1_bed_01.obj",
+        "textureUrl": "/assets/defaults/props/TX_IKEAbw_IKEA_furni_01.png"
+      },
+      {
+        "id": "bedside",
+        "x": -1.05,
+        "z": -4.55,
+        "rotY": 3.1416,
+        "scale": 42,
+        "objUrl": "/assets/defaults/props/furni_s1_nightstand_01.obj",
+        "textureUrl": "/assets/defaults/props/TX_IKEAbw_IKEA_furni_01.png"
+      },
+      {
+        "id": "desk",
+        "x": 2.55,
+        "z": -4.8,
+        "rotY": 3.1416,
+        "scale": 0.34,
+        "objUrl": "/assets/defaults/props/furni_postOffice_desk_01.obj",
+        "textureUrl": "/assets/defaults/props/TX_postOffice_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/defaults/props/furni_postOffice_desk_02.obj",
+            "textureUrl": "/assets/defaults/props/TX_postOffice_furni_02.png",
+            "cutout": true
+          },
+          {
+            "objUrl": "/assets/defaults/props/furni_postOffice_desk_03.obj",
+            "textureUrl": "/assets/defaults/props/TX_postOffice_furni_03.png"
+          }
+        ]
+      },
+      {
+        "id": "chair",
+        "x": 2.55,
+        "z": -3.65,
+        "rotY": 0,
+        "scale": 0.34,
+        "objUrl": "/assets/defaults/props/furni_postOffice_chair_01.obj",
+        "textureUrl": "/assets/defaults/props/TX_postOffice_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/defaults/props/furni_postOffice_chair_02.obj",
+            "textureUrl": "/assets/defaults/props/TX_postOffice_furni_02.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "fern",
+        "x": 4.85,
+        "z": -4.55,
+        "rotY": 3.1416,
+        "scale": 0.34,
+        "objUrl": "/assets/defaults/props/furni_tailorShop_pottedplant_01.obj",
+        "textureUrl": "/assets/defaults/props/TX_tailorShop_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/defaults/props/furni_tailorShop_pottedplant_02.obj",
+            "textureUrl": "/assets/defaults/props/TX_tailorShop_furni_02.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "shelves",
+        "x": -4.98,
+        "z": -1.12,
+        "rotY": -1.5708,
+        "scale": 0.34,
+        "objUrl": "/assets/defaults/props/furni_bookshop_bookcase_02.obj",
+        "textureUrl": "/assets/defaults/props/TX_bookshop_furni_01.png"
+      },
+      {
+        "id": "sofa",
+        "x": -4.6,
+        "z": 2.55,
+        "rotY": -1.5708,
+        "scale": 0.34,
+        "objUrl": "/assets/defaults/props/furni_fNearl_sofa_M_01.obj",
+        "textureUrl": "/assets/defaults/props/TX_fNearl_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/defaults/props/furni_fNearl_sofa_M_02.obj",
+            "textureUrl": "/assets/defaults/props/TX_fNearl_furni_01.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "rug",
+        "x": -2.83,
+        "z": 2.56,
+        "rotY": -1.5708,
+        "scale": 0.424,
+        "objUrl": "/assets/defaults/props/furni_postOffice_carpet_01.obj",
+        "textureUrl": "/assets/defaults/props/TX_postOffice_furni_02.png",
+        "matrix": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.01,
+          0.0,
+          1.0
+        ],
+        "cutout": true,
+        "y": 0.01
+      },
+      {
+        "id": "coffee",
+        "x": -2.35,
+        "z": 2.55,
+        "rotY": -1.5708,
+        "scale": 30,
+        "objUrl": "/assets/defaults/props/furni_s2_lowtable_01.obj",
+        "textureUrl": "/assets/defaults/props/TX_KengoDark_KengoLight_furni_01.png"
+      },
+      {
+        "id": "armchair",
+        "x": -1.9,
+        "z": 0.38,
+        "rotY": 3.1416,
+        "scale": 0.34,
+        "objUrl": "/assets/defaults/props/furni_fNearl_sofa_S_01.obj",
+        "textureUrl": "/assets/defaults/props/TX_fNearl_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/defaults/props/furni_fNearl_sofa_S_02.obj",
+            "textureUrl": "/assets/defaults/props/TX_fNearl_furni_01.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "palm",
+        "x": -4.6,
+        "z": 4.86,
+        "rotY": 3.1416,
+        "scale": 0.34,
+        "objUrl": "/assets/defaults/props/furni_cafe_pottedplant_01.obj",
+        "textureUrl": "/assets/defaults/props/TX_cafe_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/defaults/props/furni_cafe_pottedplant_02.obj",
+            "textureUrl": "/assets/defaults/props/TX_cafe_furni_02.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "sideboard",
+        "x": 4.9,
+        "z": -1.25,
+        "rotY": 1.5708,
+        "scale": 0.34,
+        "objUrl": "/assets/defaults/props/furniM_basicRoom_cupboard_02.obj",
+        "textureUrl": "/assets/defaults/props/TX_basicRoom_furniM_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/defaults/props/furniM_basicRoom_cupboard_03.obj",
+            "textureUrl": "/assets/defaults/props/TX_basicRoom_furniM_01.png"
+          }
+        ]
+      },
+      {
+        "id": "reading_lamp",
+        "x": -4.64,
+        "z": 0.63,
+        "rotY": 3.1416,
+        "scale": 0.34,
+        "objUrl": "/assets/defaults/props/furni_community_floorLamp_01.obj",
+        "textureUrl": "/assets/defaults/props/TX_community_furni_01.png"
+      },
+      {
+        "id": "pot",
+        "x": 4.76,
+        "z": 1.28,
+        "rotY": 3.1416,
+        "scale": 0.34,
+        "objUrl": "/assets/defaults/props/furni_cafe_pottedplant_01.obj",
+        "textureUrl": "/assets/defaults/props/TX_cafe_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/defaults/props/furni_cafe_pottedplant_02.obj",
+            "textureUrl": "/assets/defaults/props/TX_cafe_furni_02.png",
+            "cutout": true
+          }
+        ]
+      },
+      {
+        "id": "lamp",
+        "x": -1.0468,
+        "z": -4.5568,
+        "rotY": 3.1416,
+        "scale": 0.1850815,
+        "objUrl": "/assets/defaults/props/furni_midAutumn_handLamp_01.obj",
+        "textureUrl": "/assets/defaults/props/detail_TX_midAutumn_furni_01.png",
+        "y": 0.604,
+        "surface": {
+          "parentId": "bedside",
+          "offsetX": -0.0032,
+          "offsetZ": 0.0068
+        }
+      },
+      {
+        "id": "books",
+        "x": -2.6532,
+        "z": 1.8971,
+        "rotY": -1.5708,
+        "scale": 0.1455918,
+        "objUrl": "/assets/defaults/props/furni_spirit_book_01.obj",
+        "textureUrl": "/assets/defaults/props/detail_TX_spirit_furni_01.png",
+        "y": 0.363,
+        "surface": {
+          "parentId": "coffee",
+          "offsetX": -0.6529,
+          "offsetZ": 0.3032
+        }
+      },
+      {
+        "id": "water",
+        "x": -2.0082,
+        "z": 3.2921,
+        "rotY": -1.5708,
+        "scale": 0.126178,
+        "objUrl": "/assets/defaults/props/furni_nightView_bottles_01.obj",
+        "textureUrl": "/assets/defaults/props/detail_TX_nightView_furni_01.png",
+        "y": 0.363,
+        "surface": {
+          "parentId": "coffee",
+          "offsetX": 0.7421,
+          "offsetZ": -0.3418
+        }
+      },
+      {
+        "id": "plant",
+        "x": 4.8941,
+        "z": -0.2613,
+        "rotY": 1.5708,
+        "scale": 0.1575414,
+        "objUrl": "/assets/defaults/props/furni_college_pottedPlant_01.obj",
+        "textureUrl": "/assets/defaults/props/detail_TX_college_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/defaults/props/furni_college_pottedPlant_02.obj",
+            "textureUrl": "/assets/defaults/props/detail_TX_college_furni_03.png",
+            "cutout": true
+          }
+        ],
+        "y": 0.67,
+        "surface": {
+          "parentId": "sideboard",
+          "offsetX": -0.9887,
+          "offsetZ": -0.0059
+        }
+      },
+      {
+        "id": "pencils",
+        "x": 2.2008,
+        "z": -4.966,
+        "rotY": 3.1416,
+        "scale": 0.1560667,
+        "objUrl": "/assets/defaults/props/furni_classroom_stationeryHolder_01.obj",
+        "textureUrl": "/assets/defaults/props/detail_TX_classroom_furni_01.png",
+        "parts": [
+          {
+            "objUrl": "/assets/defaults/props/furni_classroom_stationeryHolder_02.obj",
+            "textureUrl": "/assets/defaults/props/detail_TX_classroom_furni_01.png"
+          }
+        ],
+        "y": 0.69,
+        "surface": {
+          "parentId": "desk",
+          "offsetX": 0.3492,
+          "offsetZ": 0.166
+        }
+      }
+    ],
+    "waypoints": [
+      {
+        "id": "mattress",
+        "x": -2.65,
+        "y": 0.525,
+        "z": -3.95,
+        "facing": -1,
+        "anim": "Sleep"
+      },
+      {
+        "id": "sofa_left",
+        "x": -4.19,
+        "y": 0.39,
+        "z": 2.07,
+        "facing": 1,
+        "anim": "Sit"
+      },
+      {
+        "id": "reading",
+        "x": -1.9,
+        "y": 0.32,
+        "z": 0.76,
+        "facing": -1,
+        "anim": "Sit"
+      },
+      {
+        "id": "desk_chair",
+        "x": 2.55,
+        "y": 0.31,
+        "z": -3.91,
+        "facing": -1,
+        "anim": "Sit"
+      },
+      {
+        "id": "sofa_right",
+        "x": -4.19,
+        "y": 0.39,
+        "z": 3.08,
+        "facing": 1,
+        "anim": "Sit"
+      },
+      {
+        "id": "entry",
+        "x": 1.68,
+        "y": 0,
+        "z": 3.35,
+        "facing": -1,
+        "anim": "Relax"
+      },
+      {
+        "id": "center",
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "bedside",
+        "x": -1.68,
+        "y": 0,
+        "z": -1.68,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "shelves",
+        "x": -3.76,
+        "y": 0,
+        "z": -1.22,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "desk",
+        "x": 1.18,
+        "y": 0,
+        "z": -3.27,
+        "facing": 1,
+        "anim": "Relax"
+      },
+      {
+        "id": "east",
+        "x": 3.32,
+        "y": 0,
+        "z": 1.65,
+        "facing": -1,
+        "anim": "Relax"
+      }
+    ],
+    "lighting": {
+      "lights": [
+        {
+          "id": "bedside",
+          "type": "point",
+          "color": "#ffbf81",
+          "x": -1.06,
+          "y": 1.3,
+          "z": -4.24,
+          "intensity": 3.1,
+          "distance": 3.8
+        },
+        {
+          "id": "desk",
+          "type": "point",
+          "color": "#ffda9e",
+          "x": 3.67,
+          "y": 1.7,
+          "z": -4.36,
+          "intensity": 3.1,
+          "distance": 3.8
+        }
+      ]
+    }
+  }
+}

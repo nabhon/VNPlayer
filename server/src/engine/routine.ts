@@ -74,6 +74,7 @@ export interface ResolvedCharacterPlacement {
   locationId: string | null;
   base: BaseKey;
   isRandom: boolean;
+  scheduledRest?: boolean;
 }
 
 export function resolveCharacterPlacement(
@@ -186,6 +187,7 @@ export function resolveCharacterPlacement(
   ) {
     return {
       locationId: ownPrivateRoomId,
+      scheduledRest: true,
       base: resolveBaseSprite(
         character.availableBases,
         runtimeState?.currentBase ?? "default"
@@ -293,6 +295,7 @@ export function resolvePresentNpcs(
     char: LoadedCharacter;
     runtime: CharacterRuntimeState | undefined;
     base: BaseKey;
+    scheduledRest?: boolean;
   }> = [];
 
   for (const char of ordered) {
@@ -313,13 +316,13 @@ export function resolvePresentNpcs(
       continue;
     }
 
-    matched.push({ char, runtime, base: placement.base });
+    matched.push({ char, runtime, base: placement.base, scheduledRest: placement.scheduledRest });
   }
 
   const totalOverflow = Math.max(0, matched.length - availableSlots.length);
   let overflowIdx = 0;
 
-  const present: PresentNpc[] = matched.map(({ char, runtime, base }) => {
+  const present: PresentNpc[] = matched.map(({ char, runtime, base, scheduledRest }) => {
     const slot =
       availableSlots.length > 0
         ? availableSlots.pop()!
@@ -328,6 +331,7 @@ export function resolvePresentNpcs(
 
     return {
       characterId: char.id,
+      ...(scheduledRest ? { resting: true } : {}),
       name: char.name,
       base,
       face: resolveFaceSprite(char.availableFaces, requestedFace),

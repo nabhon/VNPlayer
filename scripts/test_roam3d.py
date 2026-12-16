@@ -53,6 +53,46 @@ class SurfaceTests(unittest.TestCase):
             self.assertEqual(surface.place(.3,.3)[1], .75)
             self.assertEqual(world_position(prop, (.1,.75,-.25)), dict(x=-2.75,y=.951,z=1.1))
 
+    def test_shared_dorm_assets_and_navigation(self):
+        root = Path(__file__).resolve().parents[1]/'data'
+        room = json.loads((root/'defaults/private_room.json').read_text('utf8'))
+        self.assertTrue((root/'defaults'/room['background']).is_file())
+        scene = room['scene3d']
+
+        def resolve(url):
+            self.assertTrue(url.startswith('/assets/defaults/props/'))
+            return root/url.removeprefix('/assets/')
+
+        for url in scene_urls(scene):
+            self.assertTrue(resolve(url).is_file(), url)
+        boxes = []
+        props = {p['id']: p for p in scene['props']}
+        for prop in props.values():
+            if 'surface' in prop:
+                self.assertIn(prop['surface']['parentId'], props)
+                continue
+            faces = parent_geometry(prop, resolve)
+            w, h, d = np.ptp(faces.reshape(-1,3), axis=0)
+            if abs(math.sin(prop.get('rotY', 0))) > .5:
+                w, d = d, w
+            x, z = prop['x'], prop['z']
+            self.assertLessEqual(max(abs(x)+w/2, abs(z)+d/2), 5.7)
+            if h >= .08:
+                for a,b,u,v in boxes:
+                    self.assertTrue(abs(x-a) >= w/2+u or abs(z-b) >= d/2+v, prop['id'])
+                boxes.append((x,z,w/2,d/2))
+        reachable = navigation(boxes)
+        self.assertEqual({p['anim'] for p in scene['waypoints']}, {'Sleep', 'Sit', 'Relax'})
+        for point in scene['waypoints']:
+            if point['anim'] == 'Sleep':
+                bed = props['bed']
+                top = Surfaces(parent_geometry(bed, resolve)).place(.3, .28)
+                self.assertIsNotNone(top)
+                self.assertAlmostEqual(point['y'], top[1], delta=.01)
+                self.assertLess(math.hypot(point['x']-bed['x'], point['z']-bed['z']), .4)
+            else:
+                self.assertTrue(reachable(point['x'], point['z'], point['anim']=='Sit'), point['id'])
+
     def test_shipped_details_fit_and_obey_budget(self):
         root = Path(__file__).resolve().parents[1]/'data'/'locations'
         for room in ROOM_DETAILS:
