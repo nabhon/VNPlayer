@@ -19,6 +19,7 @@ export function EncounterPanel({ scene, disabled, onListen }: {
   const name = (id: string) => npc(id)?.name ?? id;
   const show = offer && !scene.incomingCall && offer.id !== dismissed;
   const style = "border border-cyan-200/40 bg-black/80 px-3 py-2 text-xs text-cyan-100 hover:bg-cyan-900 disabled:opacity-50 cursor-pointer";
+  const iconButton = "relative flex h-14 w-14 sm:h-15 sm:w-15 shrink-0 items-center justify-center rounded-full border-2 border-white/30 bg-black/80 text-white backdrop-blur-md shadow-[0_10px_30px_rgba(0,0,0,0.75)] transition cursor-pointer hover:border-cyan-400 hover:bg-black/95 hover:text-cyan-200 disabled:opacity-50";
 
   async function play(record: EncounterRecord, replay: boolean) {
     const roster: PresentNpc[] = [];
@@ -60,9 +61,32 @@ export function EncounterPanel({ scene, disabled, onListen }: {
   }
 
   return <>
-    <div className="fixed left-4 bottom-5 z-30 flex max-w-[calc(100vw-7rem)] flex-wrap items-center gap-2">
-      <button className={style} disabled={busy || disabled} onClick={() => request("log")}>
-        {thai ? "บันทึก" : "ENCOUNTERS"}
+    <div className="fixed left-4 sm:left-6 bottom-[calc(1rem+env(safe-area-inset-bottom))] sm:bottom-6 z-30 flex max-w-[calc(100vw-7rem)] flex-wrap items-center gap-2">
+      <button
+        type="button"
+        className={iconButton}
+        disabled={busy || disabled}
+        title={thai ? "บันทึกบทสนทนา" : "Encounters"}
+        aria-label={thai ? "บันทึกบทสนทนา" : "Encounters"}
+        onClick={() => request("log")}
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeLinecap="square"
+          className="h-5 w-5"
+        >
+          <line x1="12" y1="5" x2="12" y2="14" />
+          <line x1="12" y1="18.5" x2="12" y2="19.5" />
+        </svg>
+        {show && (
+          <span
+            aria-hidden="true"
+            className="absolute top-1 right-1 h-2.5 w-2.5 rounded-full bg-cyan-400 ring-2 ring-black"
+          />
+        )}
       </button>
       {show && <>
         <span className="bg-black/80 p-2 text-sm text-white">{offer.pair.map(name).join(" · ")}</span>
