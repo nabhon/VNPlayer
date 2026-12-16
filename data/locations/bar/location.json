@@ -41,51 +41,75 @@
   "scene3d": {
     "style": "indoor",
     "floorTexture": "/assets/locations/bar/props/TX_artdeco_floor_01.png",
+    "lighting": {
+      "lights": [
+        {
+          "id": "bar_5",
+          "type": "point",
+          "color": "#ff943e",
+          "x": -1.5,
+          "y": 1.75,
+          "z": -2.35,
+          "intensity": 3.52,
+          "distance": 3.75
+        },
+        {
+          "id": "wine_2",
+          "type": "point",
+          "color": "#ff747e",
+          "x": -2,
+          "y": 1.6,
+          "z": -4.1,
+          "intensity": 2.94,
+          "distance": 3.6
+        }
+      ]
+    },
     "props": [
       {
         "id": "wine_1",
-        "scale": 0.34,
-        "rotY": 3.1416,
+        "objUrl": "/assets/locations/bar/props/furni_beerhouse_wineRack_01.obj",
+        "textureUrl": "/assets/locations/bar/props/TX_beerhouse_furni_01.png",
         "x": -3,
         "z": -4.9,
-        "objUrl": "/assets/locations/bar/props/furni_beerhouse_wineRack_01.obj",
-        "textureUrl": "/assets/locations/bar/props/TX_beerhouse_furni_01.png"
+        "scale": 0.34,
+        "rotY": 3.1416
       },
       {
         "id": "wine_2",
-        "scale": 0.34,
-        "rotY": 3.1416,
+        "objUrl": "/assets/locations/bar/props/furni_beerhouse_wineRack_01.obj",
+        "textureUrl": "/assets/locations/bar/props/TX_beerhouse_furni_01.png",
         "x": -2,
         "z": -4.9,
-        "objUrl": "/assets/locations/bar/props/furni_beerhouse_wineRack_01.obj",
-        "textureUrl": "/assets/locations/bar/props/TX_beerhouse_furni_01.png"
+        "scale": 0.34,
+        "rotY": 3.1416
       },
       {
         "id": "wine_3",
-        "scale": 0.34,
-        "rotY": 3.1416,
+        "objUrl": "/assets/locations/bar/props/furni_beerhouse_wineRack_01.obj",
+        "textureUrl": "/assets/locations/bar/props/TX_beerhouse_furni_01.png",
         "x": -1,
         "z": -4.9,
-        "objUrl": "/assets/locations/bar/props/furni_beerhouse_wineRack_01.obj",
-        "textureUrl": "/assets/locations/bar/props/TX_beerhouse_furni_01.png"
+        "scale": 0.34,
+        "rotY": 3.1416
       },
       {
         "id": "wine_4",
-        "scale": 0.34,
-        "rotY": 3.1416,
+        "objUrl": "/assets/locations/bar/props/furni_beerhouse_wineRack_01.obj",
+        "textureUrl": "/assets/locations/bar/props/TX_beerhouse_furni_01.png",
         "x": 0,
         "z": -4.9,
-        "objUrl": "/assets/locations/bar/props/furni_beerhouse_wineRack_01.obj",
-        "textureUrl": "/assets/locations/bar/props/TX_beerhouse_furni_01.png"
+        "scale": 0.34,
+        "rotY": 3.1416
       },
       {
         "id": "bar_5",
-        "scale": 0.34,
-        "rotY": 3.1416,
-        "x": -1.5,
-        "z": -3,
         "objUrl": "/assets/locations/bar/props/furni_beerhouse_cashierDesk_01.obj",
         "textureUrl": "/assets/locations/bar/props/TX_beerhouse_furni_01.png",
+        "x": -1.5,
+        "z": -3,
+        "scale": 0.34,
+        "rotY": 3.1416,
         "parts": [
           {
             "objUrl": "/assets/locations/bar/props/furni_beerhouse_cashierDesk_02.obj",
@@ -96,30 +120,30 @@
       },
       {
         "id": "chair_6",
-        "scale": 0.34,
-        "rotY": 0,
+        "objUrl": "/assets/locations/bar/props/furni_artdeco_barstool_01.obj",
+        "textureUrl": "/assets/locations/bar/props/TX_artdeco_furni_01.png",
         "x": -2.5,
         "z": -1.8,
-        "objUrl": "/assets/locations/bar/props/furni_artdeco_barstool_01.obj",
-        "textureUrl": "/assets/locations/bar/props/TX_artdeco_furni_01.png"
+        "scale": 0.34,
+        "rotY": 0
       },
       {
         "id": "chair_7",
-        "scale": 0.34,
-        "rotY": 0,
+        "objUrl": "/assets/locations/bar/props/furni_artdeco_barstool_01.obj",
+        "textureUrl": "/assets/locations/bar/props/TX_artdeco_furni_01.png",
         "x": -0.5,
         "z": -1.8,
-        "objUrl": "/assets/locations/bar/props/furni_artdeco_barstool_01.obj",
-        "textureUrl": "/assets/locations/bar/props/TX_artdeco_furni_01.png"
+        "scale": 0.34,
+        "rotY": 0
       },
       {
         "id": "sofa_8",
-        "scale": 0.34,
-        "rotY": -1.5708,
-        "x": -4.6,
-        "z": 2,
         "objUrl": "/assets/locations/bar/props/furni_nightView_sofa_01.obj",
         "textureUrl": "/assets/locations/bar/props/TX_nightView_furni_01.png",
+        "x": -4.6,
+        "z": 2,
+        "scale": 0.34,
+        "rotY": -1.5708,
         "parts": [
           {
             "objUrl": "/assets/locations/bar/props/furni_nightView_sofa_02.obj",
@@ -129,12 +153,12 @@
       },
       {
         "id": "coffee_9",
-        "scale": 0.34,
-        "rotY": -1.5708,
-        "x": -2.8,
-        "z": 2,
         "objUrl": "/assets/locations/bar/props/furni_artdeco_coffeeTable_01.obj",
         "textureUrl": "/assets/locations/bar/props/TX_artdeco_furni_01.png",
+        "x": -2.8,
+        "z": 2,
+        "scale": 0.34,
+        "rotY": -1.5708,
         "parts": [
           {
             "objUrl": "/assets/locations/bar/props/furni_artdeco_coffeeTable_02.obj",
@@ -145,12 +169,12 @@
       },
       {
         "id": "plant_10",
-        "scale": 0.34,
-        "rotY": 3.1416,
-        "x": 3,
-        "z": -4,
         "objUrl": "/assets/locations/bar/props/furni_cafe_pottedplant_01.obj",
         "textureUrl": "/assets/locations/bar/props/TX_cafe_furni_01.png",
+        "x": 3,
+        "z": -4,
+        "scale": 0.34,
+        "rotY": 3.1416,
         "parts": [
           {
             "objUrl": "/assets/locations/bar/props/furni_cafe_pottedplant_02.obj",
@@ -161,40 +185,40 @@
       },
       {
         "id": "rug_11",
-        "scale": 0.34,
-        "rotY": -1.5708,
-        "x": -3.4,
-        "z": 2,
-        "y": 0.01,
         "objUrl": "/assets/locations/bar/props/furni_artdeco_carpet_01.obj",
         "textureUrl": "/assets/locations/bar/props/TX_artdeco_furni_01.png",
         "matrix": [
-          1.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          1.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          1.0,
-          0.0,
-          0.0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
           0.01,
-          0.0,
-          1.0
-        ]
+          0,
+          1
+        ],
+        "x": -3.4,
+        "y": 0.01,
+        "z": 2,
+        "scale": 0.34,
+        "rotY": -1.5708
       },
       {
         "id": "sofa_12",
-        "scale": 0.34,
-        "rotY": 1.5708,
-        "x": -1.1,
-        "z": 2,
         "objUrl": "/assets/locations/bar/props/furni_nightView_sofa_01.obj",
         "textureUrl": "/assets/locations/bar/props/TX_nightView_furni_01.png",
+        "x": -1.1,
+        "z": 2,
+        "scale": 0.34,
+        "rotY": 1.5708,
         "parts": [
           {
             "objUrl": "/assets/locations/bar/props/furni_nightView_sofa_02.obj",
@@ -204,40 +228,40 @@
       },
       {
         "id": "rug_13",
-        "scale": 0.34,
-        "rotY": 3.1416,
-        "x": 2.8,
-        "z": 1,
-        "y": 0.01,
         "objUrl": "/assets/locations/bar/props/furni_artdeco_carpet_01.obj",
         "textureUrl": "/assets/locations/bar/props/TX_artdeco_furni_01.png",
         "matrix": [
-          1.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          1.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          1.0,
-          0.0,
-          0.0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
           0.01,
-          0.0,
-          1.0
-        ]
+          0,
+          1
+        ],
+        "x": 2.8,
+        "y": 0.01,
+        "z": 1,
+        "scale": 0.34,
+        "rotY": 3.1416
       },
       {
         "id": "sofa_14",
-        "scale": 0.34,
-        "rotY": 3.1416,
-        "x": 2.8,
-        "z": -0.4,
         "objUrl": "/assets/locations/bar/props/furni_nightView_sofa_01.obj",
         "textureUrl": "/assets/locations/bar/props/TX_nightView_furni_01.png",
+        "x": 2.8,
+        "z": -0.4,
+        "scale": 0.34,
+        "rotY": 3.1416,
         "parts": [
           {
             "objUrl": "/assets/locations/bar/props/furni_nightView_sofa_02.obj",
@@ -247,12 +271,12 @@
       },
       {
         "id": "coffee_15",
-        "scale": 0.34,
-        "rotY": 3.1416,
-        "x": 2.8,
-        "z": 1,
         "objUrl": "/assets/locations/bar/props/furni_tradeLounge_coffeeTable_01.obj",
         "textureUrl": "/assets/locations/bar/props/TX_tradeLounge_furni_01.png",
+        "x": 2.8,
+        "z": 1,
+        "scale": 0.34,
+        "rotY": 3.1416,
         "parts": [
           {
             "objUrl": "/assets/locations/bar/props/furni_tradeLounge_coffeeTable_02.obj",
@@ -262,12 +286,12 @@
       },
       {
         "id": "sofa_16",
-        "scale": 0.34,
-        "rotY": 0,
-        "x": 2.8,
-        "z": 2.5,
         "objUrl": "/assets/locations/bar/props/furni_carnival_sofa_01.obj",
         "textureUrl": "/assets/locations/bar/props/TX_carnival_furni_01.png",
+        "x": 2.8,
+        "z": 2.5,
+        "scale": 0.34,
+        "rotY": 0,
         "parts": [
           {
             "objUrl": "/assets/locations/bar/props/furni_carnival_sofa_02.obj",
@@ -282,12 +306,12 @@
       },
       {
         "id": "plant_17",
-        "scale": 0.34,
-        "rotY": -1.5708,
-        "x": -4.6,
-        "z": -2,
         "objUrl": "/assets/locations/bar/props/furni_cafe_pottedplant_01.obj",
         "textureUrl": "/assets/locations/bar/props/TX_cafe_furni_01.png",
+        "x": -4.6,
+        "z": -2,
+        "scale": 0.34,
+        "rotY": -1.5708,
         "parts": [
           {
             "objUrl": "/assets/locations/bar/props/furni_cafe_pottedplant_02.obj",
@@ -298,27 +322,27 @@
       },
       {
         "id": "wine_18",
-        "scale": 0.34,
-        "rotY": 3.1416,
+        "objUrl": "/assets/locations/bar/props/furni_beerhouse_wineRack_01.obj",
+        "textureUrl": "/assets/locations/bar/props/TX_beerhouse_furni_01.png",
         "x": 1,
         "z": -4.9,
-        "objUrl": "/assets/locations/bar/props/furni_beerhouse_wineRack_01.obj",
-        "textureUrl": "/assets/locations/bar/props/TX_beerhouse_furni_01.png"
+        "scale": 0.34,
+        "rotY": 3.1416
       },
       {
         "id": "decor_bar_5_ice",
-        "scale": 0.2000626,
-        "rotY": 3.1416,
+        "objUrl": "/assets/locations/bar/props/furni_pizzeria_icebucket_01.obj",
+        "textureUrl": "/assets/locations/bar/props/detail_TX_pizzeria_furni_01.png",
         "x": -0.8057,
         "y": 0.663,
         "z": -3.2517,
+        "scale": 0.2001,
+        "rotY": 3.1416,
         "surface": {
           "parentId": "bar_5",
           "offsetX": -0.6943,
           "offsetZ": 0.2517
         },
-        "objUrl": "/assets/locations/bar/props/furni_pizzeria_icebucket_01.obj",
-        "textureUrl": "/assets/locations/bar/props/detail_TX_pizzeria_furni_01.png",
         "parts": [
           {
             "objUrl": "/assets/locations/bar/props/furni_pizzeria_icebucket_02.obj",
@@ -332,33 +356,33 @@
       },
       {
         "id": "decor_bar_5_lamp",
-        "scale": 0.1850815,
-        "rotY": 3.1416,
+        "objUrl": "/assets/locations/bar/props/furni_midAutumn_handLamp_01.obj",
+        "textureUrl": "/assets/locations/bar/props/detail_TX_midAutumn_furni_01.png",
         "x": -2.3057,
         "y": 0.663,
         "z": -2.9517,
+        "scale": 0.1851,
+        "rotY": 3.1416,
         "surface": {
           "parentId": "bar_5",
           "offsetX": 0.8057,
           "offsetZ": -0.0483
-        },
-        "objUrl": "/assets/locations/bar/props/furni_midAutumn_handLamp_01.obj",
-        "textureUrl": "/assets/locations/bar/props/detail_TX_midAutumn_furni_01.png"
+        }
       },
       {
         "id": "decor_coffee_9_snacks",
-        "scale": 0.1672909,
-        "rotY": -1.5708,
+        "objUrl": "/assets/locations/bar/props/furni_teaCanteen_snackBox_01.obj",
+        "textureUrl": "/assets/locations/bar/props/detail_TX_teaCanteen_furni_01.png",
         "x": -2.9001,
         "y": 0.41,
         "z": 2.307,
+        "scale": 0.1673,
+        "rotY": -1.5708,
         "surface": {
           "parentId": "coffee_9",
           "offsetX": 0.307,
           "offsetZ": 0.1001
         },
-        "objUrl": "/assets/locations/bar/props/furni_teaCanteen_snackBox_01.obj",
-        "textureUrl": "/assets/locations/bar/props/detail_TX_teaCanteen_furni_01.png",
         "parts": [
           {
             "objUrl": "/assets/locations/bar/props/furni_teaCanteen_snackBox_02.obj",
@@ -369,18 +393,18 @@
       },
       {
         "id": "decor_coffee_9_ice",
-        "scale": 0.2000626,
-        "rotY": -1.5708,
+        "objUrl": "/assets/locations/bar/props/furni_pizzeria_icebucket_01.obj",
+        "textureUrl": "/assets/locations/bar/props/detail_TX_pizzeria_furni_01.png",
         "x": -2.7201,
         "y": 0.41,
         "z": 1.557,
+        "scale": 0.2001,
+        "rotY": -1.5708,
         "surface": {
           "parentId": "coffee_9",
           "offsetX": -0.443,
           "offsetZ": -0.0799
         },
-        "objUrl": "/assets/locations/bar/props/furni_pizzeria_icebucket_01.obj",
-        "textureUrl": "/assets/locations/bar/props/detail_TX_pizzeria_furni_01.png",
         "parts": [
           {
             "objUrl": "/assets/locations/bar/props/furni_pizzeria_icebucket_02.obj",
@@ -394,41 +418,41 @@
       },
       {
         "id": "decor_coffee_15_water",
-        "scale": 0.126178,
-        "rotY": 3.1416,
+        "objUrl": "/assets/locations/bar/props/furni_nightView_bottles_01.obj",
+        "textureUrl": "/assets/locations/bar/props/detail_TX_nightView_furni_01.png",
         "x": 2.8696,
         "y": 0.253,
         "z": 0.953,
+        "scale": 0.1262,
+        "rotY": 3.1416,
         "surface": {
           "parentId": "coffee_15",
           "offsetX": -0.0696,
           "offsetZ": 0.047
-        },
-        "objUrl": "/assets/locations/bar/props/furni_nightView_bottles_01.obj",
-        "textureUrl": "/assets/locations/bar/props/detail_TX_nightView_furni_01.png"
+        }
       }
     ],
     "waypoints": [
       {
         "id": "wp_chair_6_0",
         "anim": "Sit",
-        "y": 0.3,
+        "y": 0.6,
         "x": -2.5,
-        "z": -1.98,
+        "z": -1.9,
         "facing": 1
       },
       {
         "id": "wp_chair_7_0",
         "anim": "Sit",
-        "y": 0.3,
-        "x": -0.5,
-        "z": -1.98,
+        "y": 0.6,
+        "x": -0.47,
+        "z": -1.83,
         "facing": 1
       },
       {
         "id": "wp_sofa_8_0",
         "anim": "Sit",
-        "y": 0.3,
+        "y": 0.52,
         "x": -4.15,
         "z": 1.4,
         "facing": 1
@@ -436,7 +460,7 @@
       {
         "id": "wp_sofa_8_1",
         "anim": "Sit",
-        "y": 0.3,
+        "y": 0.48,
         "x": -4.15,
         "z": 2.6,
         "facing": 1
@@ -460,7 +484,7 @@
       {
         "id": "wp_sofa_14_0",
         "anim": "Sit",
-        "y": 0.3,
+        "y": 0.52,
         "x": 3.4,
         "z": 0.05,
         "facing": -1
@@ -468,7 +492,7 @@
       {
         "id": "wp_sofa_14_1",
         "anim": "Sit",
-        "y": 0.3,
+        "y": 0.52,
         "x": 2.2,
         "z": 0.05,
         "facing": -1
@@ -517,30 +541,6 @@
         "facing": 1,
         "anim": "Relax"
       }
-    ],
-    "lighting": {
-      "lights": [
-        {
-          "id": "bar_5",
-          "type": "point",
-          "color": "#ff943e",
-          "x": -1.5,
-          "y": 1.75,
-          "z": -2.35,
-          "intensity": 3.52,
-          "distance": 3.75
-        },
-        {
-          "id": "wine_2",
-          "type": "point",
-          "color": "#ff747e",
-          "x": -2.0,
-          "y": 1.6,
-          "z": -4.1,
-          "intensity": 2.94,
-          "distance": 3.6
-        }
-      ]
-    }
+    ]
   }
 }
