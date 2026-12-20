@@ -15,6 +15,7 @@ export interface SummarizeBatchInput {
   character: LoadedCharacter;
   entriesToSummarize: readonly ChatHistoryEntry[];
   participantNames?: readonly string[];
+  threadKey?: string;
 }
 
 export interface SummarizeBatchResult {
@@ -30,8 +31,14 @@ export interface SummarizeBatchResult {
 export async function summarizeBatchForCharacter(
   input: SummarizeBatchInput
 ): Promise<SummarizeBatchResult> {
-  const { worldState, provider, character, entriesToSummarize, participantNames } =
-    input;
+  const {
+    worldState,
+    provider,
+    character,
+    entriesToSummarize,
+    participantNames,
+    threadKey,
+  } = input;
 
   const existingMemory = worldState.getMemory(character.id);
   const sumMessages = buildSummarizeMessages(
@@ -64,11 +71,13 @@ export async function summarizeBatchForCharacter(
     content: entrySnippet || updatedSummary,
   });
 
-  const updatedMemory = worldState.setMemory(
-    character.id,
-    updatedSummary,
-    lastMsg.id
-  );
+  const isSeparateThread = Boolean(threadKey && threadKey !== character.id);
+  const updatedMemory = isSeparateThread
+    ? worldState.setMemory(character.id, updatedSummary)
+    : worldState.setMemory(character.id, updatedSummary, lastMsg.id);
+  if (isSeparateThread && threadKey) {
+    worldState.setThreadSummarizedMsgId(character.id, threadKey, lastMsg.id);
+  }
 
   return {
     memory: updatedMemory,
@@ -88,6 +97,7 @@ export async function maybeAutoSummarizeCharacter(params: {
   history: readonly ChatHistoryEntry[];
   contextSettings?: Partial<ContextSettings>;
   participantNames?: readonly string[];
+  threadKey?: string;
 }): Promise<CharacterMemory> {
   const {
     worldState,
@@ -96,6 +106,7 @@ export async function maybeAutoSummarizeCharacter(params: {
     history,
     contextSettings,
     participantNames,
+    threadKey,
   } = params;
 
   const ctx: ContextSettings = {
@@ -106,9 +117,11 @@ export async function maybeAutoSummarizeCharacter(params: {
   const memory = worldState.getMemory(character.id);
   if (!ctx.autoSummarize) return memory;
 
-  const unsummarized = history.filter(
-    (entry) => entry.id > memory.lastSummarizedMsgId
+  const lastSummarizedId = worldState.getThreadSummarizedMsgId(
+    character.id,
+    threadKey
   );
+  const unsummarized = history.filter((entry) => entry.id > lastSummarizedId);
   if (unsummarized.length < ctx.summarizeThreshold) {
     return memory;
   }
@@ -126,6 +139,7 @@ export async function maybeAutoSummarizeCharacter(params: {
       character,
       entriesToSummarize: toSummarize,
       participantNames,
+      threadKey,
     });
     return res.memory;
   } catch {

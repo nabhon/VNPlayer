@@ -2,6 +2,8 @@ import { conversationContext, parseOptions } from "../engine/conversationContext
 import { Hono } from "hono";
 import {
   CHOICE_INTERACTIONS,
+  type CharacterMemory,
+  type ChatHistoryEntry,
   type ChoiceInteraction,
   getPrivateRoomId,
   type CharacterRuntimeState,
@@ -32,6 +34,46 @@ export function createChatRoutes(
   configManager: ConfigManager
 ) {
   const chat = new Hono();
+
+  function buildRecallQuery(
+    primaryText: string,
+    scenarioPrompt?: string | null,
+    recentHistory?: readonly ChatHistoryEntry[]
+  ): string {
+    const parts: string[] = [];
+    const cleanedPrimary = primaryText.trim();
+    const isBoilerplatePrompt = /^\[(NPC_EXCHANGE|SCENE_OPENING|COMMS_OPENING|INCOMING_COMMS_CALL|CHARACTER_ARRIVED)\b/i.test(
+      cleanedPrimary
+    );
+    if (cleanedPrimary && !isBoilerplatePrompt) {
+      parts.push(cleanedPrimary);
+    }
+    if (scenarioPrompt?.trim()) {
+      parts.push(scenarioPrompt.trim());
+    }
+    if (recentHistory && recentHistory.length > 0) {
+      for (const entry of recentHistory.slice(-2)) {
+        const text = entry.beats?.length
+          ? entry.beats
+              .map((b) => b.dialogue || b.action || "")
+              .filter(Boolean)
+              .join(" ")
+          : stripMindTag(entry.rawText);
+        if (text.trim()) parts.push(text.trim());
+      }
+    }
+    return parts.join(" ").trim();
+  }
+
+  function getPersonalUnsummarizedHistory(
+    characterId: string,
+    memory: CharacterMemory
+  ): ChatHistoryEntry[] {
+    const directHistory = worldState.getChatHistory(characterId);
+    return directHistory
+      .filter((entry) => entry.id > memory.lastSummarizedMsgId)
+      .slice(-8);
+  }
 
   chat.get("/history/:characterId", async (c) => {
     const characterId = c.req.param("characterId");
@@ -215,12 +257,17 @@ export function createChatRoutes(
       contextSettings: ctxSettings,
     });
 
+    const activeScenario = worldState.getActiveScenario();
     // Lightweight SQLite FTS5 keyword recall (zero token bloat when nothing matches)
+    const recallQuery = buildRecallQuery(
+      body.message.trim(),
+      activeScenario?.prompt
+    );
     const recalledMemories =
-      ctxSettings.enableMemoryRecall !== false
+      ctxSettings.enableMemoryRecall !== false && recallQuery
         ? worldState.searchMemories(
             character.id,
-            body.message.trim(),
+            recallQuery,
             ctxSettings.maxRecalledMemories ?? 3
           )
         : [];
@@ -494,6 +541,25 @@ export function createChatRoutes(
       openingPrompt = `[SCENE_OPENING] ${userName} just walked up to you at ${scene.location.name} (${scene.clock.formattedTime}, ${scene.clock.period}). ${activity ? "You were " + activity + "." : ""} ${gapText} React and greet them naturally in 1-2 short beats.`;
     }
 
+    const activeScenario = worldState.getActiveScenario();
+    const openCtxSettings = {
+      ...DEFAULT_CONTEXT_SETTINGS,
+      ...(preset.context ?? {}),
+    };
+    const openRecallQuery = buildRecallQuery(
+      scenarioPrompt || "",
+      activeScenario?.prompt,
+      history
+    );
+    const openRecalledMemories =
+      openCtxSettings.enableMemoryRecall !== false && openRecallQuery
+        ? worldState.searchMemories(
+            character.id,
+            openRecallQuery,
+            openCtxSettings.maxRecalledMemories ?? 3
+          )
+        : [];
+
     const builtPrompt = buildPromptMessages({
       continuity: conversationContext(worldState, scene, [character], openingPrompt, isRemoteCall, undefined, {
         speakerId: character.id,
@@ -510,12 +576,13 @@ export function createChatRoutes(
       allCharacters: data.characters,
       history,
       memory,
+      recalledMemories: openRecalledMemories,
       playerMessage: openingPrompt,
       playerName: worldState.getPlayerName(),
       userPersona: configManager.getUserPersona(),
       responseLanguage: configManager.getResponseLanguage(),
       relationships: worldState.getRelationships(),
-      activeScenario: worldState.getActiveScenario(),
+      activeScenario,
       isRemoteCall,
       characterLocationId: charLocInfo?.locationId,
       characterLocationName: charLocInfo?.locationName,
@@ -1045,19 +1112,29 @@ export function createChatRoutes(
           history,
           contextSettings: ctxSettings,
           participantNames,
+          threadKey: groupKey,
         });
+        const recallQuery = buildRecallQuery(
+          promptText,
+          activeScenario?.prompt,
+          history
+        );
         const recalledMemories =
-          ctxSettings.enableMemoryRecall !== false
+          ctxSettings.enableMemoryRecall !== false && recallQuery
             ? worldState.searchMemories(
                 speaker.id,
-                promptText,
+                recallQuery,
                 ctxSettings.maxRecalledMemories ?? 3
               )
             : [];
+        const personalUserHistory = getPersonalUnsummarizedHistory(
+          speaker.id,
+          memory
+        );
 
         const triggeredLore = evaluateLorebooks({
           lorebooks: data.lorebooks,
-          playerMessage: promptText,
+          playerMessage: recallQuery || promptText,
           history,
           locationName: scene.location.name,
           locationDescription: scene.location.description,
@@ -1071,7 +1148,7 @@ export function createChatRoutes(
 
         const userName = configManager.getUserPersona().name?.trim() || worldState.getPlayerName();
         const builtPrompt = buildPromptMessages({
-          continuity: conversationContext(worldState, scene, participants, promptText, false, undefined, {
+          continuity: conversationContext(worldState, scene, participants, recallQuery || promptText, false, undefined, {
             speakerId: speaker.id,
             userName,
             allLocations: data.locations,
@@ -1087,6 +1164,11 @@ export function createChatRoutes(
           groupParticipants: participants,
           groupStates,
           history,
+          historySummarizedMsgId: worldState.getThreadSummarizedMsgId(
+            speaker.id,
+            groupKey
+          ),
+          personalUserHistory,
           memory,
           recalledMemories,
           triggeredLore,
@@ -1389,8 +1471,29 @@ export function createChatRoutes(
       : `[NPC_EXCHANGE] Respond naturally as ${speaker.name} directly to what ${lastSpeakerName} just said (discuss, tease, agree, or disagree with them, and optionally include ${worldState.getPlayerName()}). Do not write dialogue for other characters.`;
 
     const userName = configManager.getUserPersona().name?.trim() || worldState.getPlayerName();
+    const contCtxSettings = {
+      ...DEFAULT_CONTEXT_SETTINGS,
+      ...(preset.context ?? {}),
+    };
+    const contRecallQuery = buildRecallQuery(
+      exchangePrompt,
+      activeScenario?.prompt,
+      history
+    );
+    const contRecalledMemories =
+      contCtxSettings.enableMemoryRecall !== false && contRecallQuery
+        ? worldState.searchMemories(
+            speaker.id,
+            contRecallQuery,
+            contCtxSettings.maxRecalledMemories ?? 3
+          )
+        : [];
+    const personalUserHistory = getPersonalUnsummarizedHistory(
+      speaker.id,
+      memory
+    );
     const builtPrompt = buildPromptMessages({
-      continuity: conversationContext(worldState, scene, participants, exchangePrompt, false, undefined, {
+      continuity: conversationContext(worldState, scene, participants, contRecallQuery || exchangePrompt, false, undefined, {
         speakerId: speaker.id,
         userName,
         allLocations: data.locations,
@@ -1406,7 +1509,13 @@ export function createChatRoutes(
       groupParticipants: participants,
       groupStates,
       history,
+      historySummarizedMsgId: worldState.getThreadSummarizedMsgId(
+        speaker.id,
+        groupKey
+      ),
+      personalUserHistory,
       memory,
+      recalledMemories: contRecalledMemories,
       playerMessage: exchangePrompt,
       playerName: worldState.getPlayerName(),
       userPersona: configManager.getUserPersona(),
@@ -1590,8 +1699,29 @@ export function createChatRoutes(
     }
 
     const userName = configManager.getUserPersona().name?.trim() || worldState.getPlayerName();
+    const regenCtxSettings = {
+      ...DEFAULT_CONTEXT_SETTINGS,
+      ...(preset.context ?? {}),
+    };
+    const regenRecallQuery = buildRecallQuery(
+      promptText,
+      activeScenario?.prompt,
+      historyBefore
+    );
+    const regenRecalledMemories =
+      regenCtxSettings.enableMemoryRecall !== false && regenRecallQuery
+        ? worldState.searchMemories(
+            speaker.id,
+            regenRecallQuery,
+            regenCtxSettings.maxRecalledMemories ?? 3
+          )
+        : [];
+    const personalUserHistory = getPersonalUnsummarizedHistory(
+      speaker.id,
+      memory
+    );
     const builtPrompt = buildPromptMessages({
-      continuity: conversationContext(worldState, scene, participants, promptText, false, last.id, {
+      continuity: conversationContext(worldState, scene, participants, regenRecallQuery || promptText, false, last.id, {
         speakerId: speaker.id,
         userName,
         allLocations: data.locations,
@@ -1607,7 +1737,13 @@ export function createChatRoutes(
       groupParticipants: participants,
       groupStates,
       history: historyBefore,
+      historySummarizedMsgId: worldState.getThreadSummarizedMsgId(
+        speaker.id,
+        groupKey
+      ),
+      personalUserHistory,
       memory,
+      recalledMemories: regenRecalledMemories,
       playerMessage: promptText,
       playerName: worldState.getPlayerName(),
       userPersona: configManager.getUserPersona(),

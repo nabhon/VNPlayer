@@ -42,6 +42,7 @@ import type { DatabaseRepository } from "../db/repository.ts";
 import type { Encounters } from "./encounters.ts";
 import { activityFor } from "./routine.ts";
 import { makeGroupKey } from "./groupTurn.ts";
+import { stripMindTag } from "./parser.ts";
 
 import { minute, type Schedule, type TimeAction, type ScheduleContext } from "./schedule.ts";
 
@@ -133,6 +134,7 @@ export class WorldStateManager {
   private relationships = new Map<string, CharacterRelationshipState>();
   private chatHistories = new Map<string, ChatHistoryEntry[]>();
   private characterMemories = new Map<string, CharacterMemory>();
+  private threadSummarizedWatermarks = new Map<string, number>();
   private nextMessageId = 1;
   private rng: () => number;
   private getRoamingModeFn?: () => WorldRoamingMode;
@@ -220,6 +222,7 @@ export class WorldStateManager {
         : null;
     this.chatHistories.clear();
     this.characterMemories.clear();
+    this.threadSummarizedWatermarks.clear();
     this.invalidateSceneCache();
   }
 
@@ -454,32 +457,46 @@ export class WorldStateManager {
     locations: readonly LoadedLocation[]
   ): RoamSceneState {
     const ending = this.activeScenario;
-    if (ending?.mode === "narrator" && ending.characterIds.length >= 1) {
-      const groupKey =
-        ending.characterIds.length === 1
+    if (ending && ending.characterIds.length >= 1) {
+      const isNarrator = ending.mode === "narrator";
+      const isSingleParticipant = !isNarrator && ending.characterIds.length === 1;
+      const groupKey = isNarrator
+        ? ending.characterIds.length === 1
           ? `narrator:${ending.characterIds[0]}`
+          : makeGroupKey(ending.characterIds)
+        : isSingleParticipant
+          ? ending.characterIds[0]!
           : makeGroupKey(ending.characterIds);
-      const history = this.getGroupChatHistory(groupKey);
+      const history = isSingleParticipant
+        ? this.getChatHistory(groupKey)
+        : this.getGroupChatHistory(groupKey);
       const sceneLines = history
         .filter(
           (e) =>
-            e.role === "assistant" &&
+            (e.role === "assistant" || (!isNarrator && e.role === "user")) &&
             (e.day > ending.startedDay ||
               (e.day === ending.startedDay && e.locationId === ending.locationId))
         )
         .slice(-8)
         .map((e) => {
           const speakerName =
-            characters.find((c) => c.id === (e.speakerCharacterId ?? e.characterId))?.name ??
-            e.speakerCharacterId ??
-            e.characterId;
-          const text = e.beats?.map((b) => b.dialogue || b.action || "").filter(Boolean).join(" ") || e.rawText;
+            e.role === "user"
+              ? this.playerName
+              : (characters.find((c) => c.id === (e.speakerCharacterId ?? e.characterId))?.name ??
+                e.speakerCharacterId ??
+                e.characterId);
+          const text =
+            e.beats?.map((b) => b.dialogue || b.action || "").filter(Boolean).join(" ") ||
+            stripMindTag(e.rawText);
           return `${speakerName}: ${text.slice(0, 140)}`;
         });
       if (sceneLines.length > 0) {
-        const participantNames = ending.characterIds
-          .map((id) => characters.find((c) => c.id === id)?.name ?? id)
-          .join(", ");
+        const operatorNames = ending.characterIds.map(
+          (id) => characters.find((c) => c.id === id)?.name ?? id
+        );
+        const participantNames = isNarrator
+          ? operatorNames.join(", ")
+          : [this.playerName, ...operatorNames].join(", ");
         const locName = locations.find((l) => l.id === ending.locationId)?.name ?? ending.locationId;
         const summary = `[Scene at ${locName} (${ending.prompt.slice(0, 120)})] ${sceneLines.join(" | ")}`.slice(0, 750);
         for (const charId of ending.characterIds) {
@@ -1082,6 +1099,42 @@ export class WorldStateManager {
       this.characterMemories.set(characterId, next);
     }
     return { ...next };
+  }
+
+  /**
+   * Returns the last summarized message ID for a specific conversation thread.
+   * 1-on-1 threads use `character_memories.last_summarized_msg_id`; group and
+   * narrator threads use isolated per-thread watermarks so summarizing one thread
+   * never skips or hides unsummarized messages in another thread.
+   */
+  getThreadSummarizedMsgId(characterId: string, threadKey?: string): number {
+    if (!threadKey || threadKey === characterId) {
+      return this.getMemory(characterId).lastSummarizedMsgId;
+    }
+    const key = `thread_mem_watermark:${this.activeSaveId}:${characterId}:${threadKey}`;
+    if (this.repo) {
+      const saved = this.repo.getSetting<number>(key);
+      return typeof saved === "number" && Number.isFinite(saved) ? saved : 0;
+    }
+    return this.threadSummarizedWatermarks.get(key) ?? 0;
+  }
+
+  setThreadSummarizedMsgId(
+    characterId: string,
+    threadKey: string,
+    lastSummarizedMsgId: number
+  ): void {
+    if (!threadKey || threadKey === characterId) {
+      const prev = this.getMemory(characterId);
+      this.setMemory(characterId, prev.summary, lastSummarizedMsgId);
+      return;
+    }
+    const key = `thread_mem_watermark:${this.activeSaveId}:${characterId}:${threadKey}`;
+    if (this.repo) {
+      this.repo.setSetting(key, lastSummarizedMsgId);
+    } else {
+      this.threadSummarizedWatermarks.set(key, lastSummarizedMsgId);
+    }
   }
 
   addMemoryEntry(params: {

@@ -771,28 +771,73 @@ export class DatabaseRepository {
     queryText: string,
     limit = 3
   ): MemoryEntry[] {
-    const terms = extractSearchTerms(queryText);
-    if (terms.length === 0) return [];
-
-    // Quote each token so FTS5 operators never cause syntax errors
-    const ftsQuery = terms.map((t) => `"${t.replace(/"/g, "")}"`).join(" OR ");
     const safeLimit = Math.max(1, Math.min(10, Math.floor(limit)));
+    const terms = extractSearchTerms(queryText);
 
-    try {
-      const rows = this.db
-        .query<MemoryEntryRow, [string, string, string, number]>(
-          `SELECT m.*
-           FROM memory_fts f
-           JOIN memory_entries m ON m.id = f.entry_id
-           WHERE f.save_id = ? AND f.character_id = ? AND memory_fts MATCH ?
-           ORDER BY bm25(memory_fts)
-           LIMIT ?`
-        )
-        .all(saveId, characterId, ftsQuery, safeLimit);
-      return rows.map(mapMemoryEntryRow);
-    } catch {
-      return [];
+    if (terms.length > 0) {
+      // Quote each token so FTS5 operators never cause syntax errors
+      const ftsQuery = terms.map((t) => `"${t.replace(/"/g, "")}"`).join(" OR ");
+      try {
+        const rows = this.db
+          .query<MemoryEntryRow, [string, string, string, number]>(
+            `SELECT m.*
+             FROM memory_fts f
+             JOIN memory_entries m ON m.id = f.entry_id
+             WHERE f.save_id = ? AND f.character_id = ? AND memory_fts MATCH ?
+             ORDER BY bm25(memory_fts)
+             LIMIT ?`
+          )
+          .all(saveId, characterId, ftsQuery, safeLimit);
+        if (rows.length > 0) {
+          return rows.map(mapMemoryEntryRow);
+        }
+      } catch {
+        // Fall through to non-ASCII fallback if applicable
+      }
     }
+
+    // Fallback for unspaced non-ASCII scripts (e.g., Thai, Japanese, Chinese)
+    // where SQLite FTS5 unicode61 cannot segment words without spaces.
+    const queryLower = queryText.toLowerCase();
+    const nonAsciiRuns = queryLower.match(/[^\x00-\x7F\s\p{P}]+/gu) ?? [];
+    if (nonAsciiRuns.length === 0) return [];
+
+    const queryGrams = new Set<string>();
+    for (const run of nonAsciiRuns) {
+      if (run.length <= 4) {
+        if (run.length >= 2) queryGrams.add(run);
+      } else {
+        for (let i = 0; i <= run.length - 4; i++) {
+          queryGrams.add(run.slice(i, i + 4));
+        }
+      }
+    }
+    if (queryGrams.size === 0) return [];
+
+    const recentRows = this.db
+      .query<MemoryEntryRow, [string, string]>(
+        `SELECT * FROM memory_entries
+         WHERE save_id = ? AND character_id = ?
+         ORDER BY id DESC LIMIT 50`
+      )
+      .all(saveId, characterId);
+
+    const scored: Array<{ row: MemoryEntryRow; score: number }> = [];
+    for (const row of recentRows) {
+      const hay = `${row.participants} ${row.content}`.toLowerCase();
+      let hits = 0;
+      for (const gram of queryGrams) {
+        if (hay.includes(gram)) hits += 1;
+      }
+      // Require at least 2 matching n-grams (or 1 exact short run) to avoid noisy matches
+      const minHits = queryGrams.size === 1 ? 1 : 2;
+      if (hits >= minHits) {
+        scored.push({ row, score: hits });
+      }
+    }
+
+    scored.sort((a, b) => b.score - a.score || b.row.id - a.row.id);
+    return scored.slice(0, safeLimit).map((s) => mapMemoryEntryRow(s.row));
   }
 
   // ---- Character Relationships ----

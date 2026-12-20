@@ -50,6 +50,8 @@ export interface BuildPromptInput {
   groupParticipants?: readonly LoadedCharacter[];
   groupStates?: ReadonlyMap<string, CharacterRuntimeState>;
   history: readonly ChatHistoryEntry[];
+  historySummarizedMsgId?: number;
+  personalUserHistory?: readonly ChatHistoryEntry[];
   memory: CharacterMemory;
   recalledMemories?: readonly MemoryEntry[];
   triggeredLore?: readonly TriggeredLoreEntry[];
@@ -173,6 +175,31 @@ function formatFeltState(
   return lines.join("\n");
 }
 
+function formatPersonalUserHistory(
+  entries: readonly ChatHistoryEntry[],
+  userName: string
+): string {
+  if (!entries.length) return "";
+  const lines = entries.slice(-8).map((entry) => {
+    const who = entry.role === "user" ? userName : "You";
+    const text = entry.beats?.length
+      ? entry.beats
+          .map((b) =>
+            [b.action ? `*${b.action}*` : "", b.dialogue ? `"${b.dialogue}"` : ""]
+              .filter(Boolean)
+              .join(" ")
+          )
+          .join(" ")
+      : stripMindTag(entry.rawText)
+          .replace(/<(?:state|move|come_over|rel|relationship|appointment|next)\b[^>]*\/?>/gi, "")
+          .replace(/<\/?beat\b[^>]*>/gi, "")
+          .trim();
+    const compact = text.replace(/\s+/g, " ").trim().slice(0, 220);
+    return `- [Day ${entry.day} · ${entry.formattedTime} @ ${entry.locationId}] ${who}: ${compact}`;
+  });
+  return `[Your Recent Private History with ${userName} (Only You Know This Unless You Share It)]\n${lines.join("\n")}`;
+}
+
 function formatUserPersona(persona?: UserPersona): string {
   if (!persona) return "";
   const lines: string[] = [];
@@ -256,6 +283,8 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
     groupParticipants,
     groupStates,
     history,
+    historySummarizedMsgId,
+    personalUserHistory,
     memory,
     recalledMemories,
     triggeredLore,
@@ -535,7 +564,7 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
         `Current situation at ${location.name} (Day ${clock.day} · ${clock.formattedTime}): ${activeScenario.prompt.trim()}`,
         ...(isNarratorMode
           ? [
-              `IMPORTANT: ${effectiveUserName} is NOT physically present in this scene. ${isSoloNarrator ? "You are alone here." : "Only the selected operators are here."} Never address, look at, or reference ${effectiveUserName} as being in the room. Treat any [NARRATOR] text as an external scene event rather than spoken dialogue.`,
+              `IMPORTANT: ${effectiveUserName} is NOT physically present in this scene. ${isSoloNarrator ? "You are alone here." : "Only the selected operators are here."} Never speak directly TO ${effectiveUserName} or act as if they are in the room — however, you MAY freely talk ABOUT ${effectiveUserName} in the third person, sharing your honest feelings, opinions, or personal memories involving ${effectiveUserName} when it fits the conversation. Treat any [NARRATOR] text as an external scene event rather than spoken dialogue.`,
             ]
           : []),
         `Stay anchored to what is happening right now and react naturally.`,
@@ -544,7 +573,7 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
   }
 
   // Public-sector tone grounding (prevents lingering private/intimate tone bleed into everyday public decks)
-  if (!isRemoteCall && !location.isPrivateRoom) {
+  if (!isRemoteCall && !location.isPrivateRoom && location.id !== "doctor_quarters") {
     dynamicParts.push(
       `[Scene Setting] You are in a shared Rhodes Island sector (${location.name}) where others pass through. Keep your demeanor natural for a public space; do not carry over prior private/intimate tone into ordinary conversation unless ${effectiveUserName} steers it there.`
     );
@@ -625,6 +654,13 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
     );
   }
 
+  // Inject speaker's recent unsummarized 1-on-1 history with the user when in a group/narrator thread
+  if (personalUserHistory && personalUserHistory.length > 0) {
+    dynamicParts.push(
+      formatPersonalUserHistory(personalUserHistory, effectiveUserName)
+    );
+  }
+
   // Auto-inject recalled FTS5 memories right after chat_history if matches exist
   if (!presetUsedRecallVar && vars.recalledMemory) {
     dynamicParts.push(vars.recalledMemory);
@@ -650,8 +686,9 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
           : `Other NPCs actively in this conversation with you and ${effectiveUserName}:`,
         others,
         isNarratorMode
-          ? `Interact ONLY with the other operators listed above (discuss, agree, tease, comfort, or argue directly with them). Do NOT address ${effectiveUserName}, do NOT emit <move> or <appointment>, and keep trust_delta="0" (use <rel> to update relationships with the other operators here).`
+          ? `Interact ONLY with the other operators listed above (discuss, agree, tease, comfort, or argue directly with them). Do NOT speak directly to ${effectiveUserName} (they are not here), though you may freely talk ABOUT ${effectiveUserName} in third person using your own personal memories and feelings. Do NOT emit <move> or <appointment>, and keep trust_delta="0" (use <rel> to update relationships with the other operators here).`
           : `Feel free to respond directly to what other NPCs say (agree, tease, discuss, or argue) as well as ${effectiveUserName}.`,
+        `Each operator only knows their own personal history with ${effectiveUserName} unless someone shares it aloud here.`,
         "Use your relationships as guidance. You may trail off with a dash to let a listener interject. Never force an exit.",
         preset.controlMode === "tools"
           ? "Set nextSpeaker to another participant ID for a natural interjection, otherwise user. Optional beat.reaction: {character, face, fx} for a silent listener."
@@ -663,8 +700,8 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
     dynamicParts.push(
       [
         `[Solo Narrator Scene Active — ${effectiveUserName} Is NOT Present]`,
-        `You are alone in this scene as ${character.name}. React naturally through internal thoughts, actions, or muttering aloud to the narrator cues.`,
-        `Do NOT address ${effectiveUserName}, do NOT emit <move> or <appointment>, and keep trust_delta="0".`,
+        `You are alone in this scene as ${character.name}. React naturally through internal thoughts, actions, or muttering aloud to the narrator cues. You may think or reflect about ${effectiveUserName} based on your own memories, without speaking as if they are in the room.`,
+        `Do NOT speak directly to ${effectiveUserName}, do NOT emit <move> or <appointment>, and keep trust_delta="0".`,
       ].join("\n")
     );
   }
@@ -674,9 +711,13 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
       ? [{ role: "system", content: dynamicParts.join("\n\n") }]
       : [];
 
-  // Filter to unsummarized history (after lastSummarizedMsgId), capped by maxHistoryMessages
+  // Filter to unsummarized history (after thread's lastSummarizedMsgId), capped by maxHistoryMessages
+  const effectiveSummarizedId =
+    typeof historySummarizedMsgId === "number"
+      ? historySummarizedMsgId
+      : memory.lastSummarizedMsgId;
   const unsummarized = history.filter(
-    (entry) => entry.id > memory.lastSummarizedMsgId
+    (entry) => entry.id > effectiveSummarizedId
   );
   const capped = unsummarized.slice(-Math.max(0, ctx.maxHistoryMessages));
   let trimmedHistoryCount = Math.max(0, unsummarized.length - capped.length);
