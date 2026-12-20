@@ -1840,16 +1840,16 @@ export function createChatRoutes(
   });
 
   const instructions: Record<ChoiceInteraction, string> = {
-    reply: "Answer the latest remark naturally with spoken dialogue only.",
-    gesture: "Show a small visible gesture in *asterisks*, optionally followed by a line.",
-    observe: "Notice an established detail of the scene or conversation without reading minds.",
-    comfort: "Acknowledge the specific concern and offer reassurance or space.",
-    tease: "Playfully echo a recent remark. Keep the humor kind and appropriate to the relationship.",
-    invite: "Invite them to spend time together. Leave acceptance and scheduling open.",
-    activity: "Suggest something to do together here based on a known activity or feature of the location.",
-    assist: "Offer concrete help with the current task or problem.",
-    discuss: "Explore the current topic through a follow-up question, opinion or alternative.",
-    intimate: "Express affection or vulnerability grounded in the latest exchange. Match the established relationship, personality, mood and trust. Never infer romance or consent from trust. Respect hesitation and ask before any physical closeness.",
+    reply: "Spoken dialogue ONLY (zero *actions* or stage directions). Give a direct verbal answer, counterpoint, or candid reaction to what they just said.",
+    gesture: "Physical body language FIRST — begin every option with a concrete *action* in asterisks (a glance, posture shift, hand movement, stepping closer/back), followed by at most a few brief words or silence. No long speeches.",
+    observe: "Point out one specific, concrete detail you actually notice right now — their expression, posture, tone, hands, an item, or something in this room — without reading minds.",
+    comfort: "Focus strictly on emotional care and easing pressure: validate what they carry, offer quiet reassurance, or give them breathing room. Warm and unhurried, never lecturing or problem-solving.",
+    tease: "Playful banter, dry wit, or lighthearted teasing — playfully poke at a habit, exaggeration, or remark they just made. Must feel wry or mischievous, not earnestly polite.",
+    invite: "Explicitly propose going somewhere together (another sector or a quieter spot) OR making a concrete plan to meet later. Leave acceptance and timing open.",
+    activity: "Propose doing something concrete and hands-on together RIGHT HERE in this location (sharing food/drink, sparring, tinkering, reading, watching the view, sitting down) using what fits this room.",
+    assist: "Jump straight into practical, concrete help — offer to shoulder part of their workload, fetch supplies, fix a problem, or handle a specific task for them right now.",
+    discuss: "Dig deeper into the topic — ask a probing follow-up question, challenge an assumption, or offer a fresh perspective/alternative angle.",
+    intimate: "Express genuine romantic warmth, personal vulnerability, longing, or closeness grounded in the moment and your Trust — not generic polite care. Match their personality and mood; never assume consent or force physical intimacy if trust or privacy does not fit.",
   };
 
   // On-demand Arknights-style dialogue choice generator (never mutates history or clock)
@@ -1956,16 +1956,27 @@ export function createChatRoutes(
       `Cast: ${castDesc}. Address: ${target?.name ?? "everyone"}.`,
       ...participants.map((p) => {
         const state = worldState.getCharacterState(p);
-        return `${p.name}: mood ${state.mood}, trust ${state.trust}/200.${interaction ? " Personality: " + p.attributes.personality : ""}`;
+        const traitSummary = p.attributes.personality.replace(/\s+/g, " ").trim().slice(0, 260);
+        return `${p.name}: mood ${state.mood}, trust ${state.trust}/200.${interaction ? " Personality: " + traitSummary : ""}`;
       }),
       activeScenario?.prompt, persona.personality, continuity,
     ].filter(Boolean).join("\n");
 
+    const userName = persona.name?.trim() || worldState.getPlayerName() || "Doctor";
+    const addressee = target?.name ?? participants.map((p) => p.name).join(" and ");
+    const userPrompt = interaction
+      ? [
+          recentTranscript ? `Recent conversation:\n${recentTranscript}` : "Opening — no lines yet.",
+          `Generate 3 sharply distinct [${interaction.toUpperCase()}] options for ${userName} addressing ${addressee}.`,
+          `Strictly embody "${interaction}" (${instructions[interaction]}) — do NOT drift into generic polite replies. Make the 3 options take 3 noticeably different angles (e.g., understated/subtle, direct/candid, bold/expressive).`,
+        ].join("\n\n")
+      : recentTranscript || "Suggest opening lines.";
+
     try {
       const raw = await provider.summarize([
         { role: "system", content: systemPrompt },
-        { role: "user", content: recentTranscript || "Suggest opening lines." },
-      ], 500);
+        { role: "user", content: userPrompt },
+      ], 500, 0.85);
       const result = parseOptions(raw);
       if (!result.choices.length && (interaction || !result.interactions.length)) {
         return c.json({ error: "Model did not return usable choices" }, 502);

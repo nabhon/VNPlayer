@@ -388,7 +388,8 @@ export class OpenAICompatibleProvider implements LLMProvider {
 
   async summarize(
     messages: readonly ChatMessagePayload[],
-    maxTokens = 300
+    maxTokens = 300,
+    temperature = 0.3
   ): Promise<string> {
     const res = await this.fetchImpl(this.getEndpoint(), {
       method: "POST",
@@ -396,7 +397,7 @@ export class OpenAICompatibleProvider implements LLMProvider {
       body: JSON.stringify({
         model: this.config.model,
         messages,
-        temperature: 0.3,
+        temperature,
         max_tokens: maxTokens,
       }),
     });

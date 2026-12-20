@@ -32,6 +32,10 @@ export interface LLMProvider {
   readonly kind: string;
   readonly model: string;
   generateTurn(ctx: ProviderTurnContext): Promise<ProviderTurnOutput>;
-  summarize(messages: readonly ChatMessagePayload[], maxTokens?: number): Promise<string>;
+  summarize(
+    messages: readonly ChatMessagePayload[],
+    maxTokens?: number,
+    temperature?: number
+  ): Promise<string>;
   testConnection(): Promise<{ ok: boolean; message: string }>;
 }

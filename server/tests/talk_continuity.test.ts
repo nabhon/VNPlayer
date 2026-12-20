@@ -55,8 +55,10 @@ test("Choices returns replies and interactions from one read-only generation", a
 test("interaction choices use recent dialogue and validate category, call mode and addressee before generation", async () => {
   const provider = new TestStubProvider();
   const prompts: string[] = [];
-  provider.summarize = async (messages) => {
+  const temps: Array<number | undefined> = [];
+  provider.summarize = async (messages, _maxTokens, temperature) => {
     prompts.push(messages.map((m) => m.content).join("\n"));
+    temps.push(temperature);
     return JSON.stringify({ choices: ["One", "Two", "Three"], interactions: ["Unrelated"] });
   };
   const app = createApp({ dataRoot, provider });
@@ -85,6 +87,8 @@ test("interaction choices use recent dialogue and validate category, call mode a
       isRemoteCall ? "words alone" : "Public setting"]) expect(prompt).toContain(text);
   }
   expect(prompts).toHaveLength(3);
+  expect(temps).toEqual([0.85, 0.85, 0.85]);
+  expect(prompts[0]).toContain("[COMFORT]");
 });
 
 test("movement survives reload and previews, applies once, and regenerates with the same context", async () => {
