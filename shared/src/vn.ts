@@ -115,6 +115,7 @@ export interface Appointment {
 }
 
 export interface VNTurnResponse {
+  innerThought?: string;
   appointment?: MeetingProposal;
   beats: VNBeat[];
   moodUpdate?: MoodUpdate;
@@ -155,6 +156,7 @@ export interface MemoryEntry {
 export interface TurnDebugInfo {
   messages: ChatMessagePayload[];
   rawOutput: string;
+  innerThought?: string;
   estimatedTokens: number;
   trimmedHistoryCount: number;
   providerKind: string;

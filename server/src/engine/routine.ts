@@ -15,7 +15,7 @@ import {
   type WorldClock,
   type WorldRoamingMode,
 } from "@vnplayer/shared";
-import { isTimeInRange } from "./clock.ts";
+import { isTimeInRange, parseTimeToMinutes } from "./clock.ts";
 
 export function findActiveRoutine(
   character: LoadedCharacter,
@@ -28,6 +28,36 @@ export function findActiveRoutine(
     }
   }
   return null;
+}
+
+export function findNextRoutine(
+  character: LoadedCharacter,
+  clock: WorldClock
+): { block: RoutineBlock; minutesUntil: number } | null {
+  let best: { block: RoutineBlock; minutesUntil: number } | null = null;
+  for (const block of character.routine) {
+    if (!block.days.includes(clock.weekday)) continue;
+    const start = parseTimeToMinutes(block.from);
+    if (start <= clock.minuteOfDay) continue;
+    const minutesUntil = start - clock.minuteOfDay;
+    if (!best || minutesUntil < best.minutesUntil) {
+      best = { block, minutesUntil };
+    }
+  }
+  return best;
+}
+
+export function minutesUntilPreferredRest(
+  character: LoadedCharacter,
+  clock: WorldClock
+): { from: string; minutesUntil: number } | null {
+  const rest = character.preferredRestTime ?? DEFAULT_PREFERRED_REST_TIME;
+  if (isTimeInRange(clock.minuteOfDay, rest.from, rest.to)) return null;
+  const start = parseTimeToMinutes(rest.from);
+  const diff = start > clock.minuteOfDay
+    ? start - clock.minuteOfDay
+    : 1440 - clock.minuteOfDay + start;
+  return { from: rest.from, minutesUntil: diff };
 }
 
 const activities: Record<string, ActivityId> = {

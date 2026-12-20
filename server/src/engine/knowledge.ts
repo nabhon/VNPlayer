@@ -75,7 +75,15 @@ export class Knowledge {
     }
   }
 
-  recall(save: string, now: number, actors: string[], message: string, venue?: string) {
+  recall(
+    save: string,
+    now: number,
+    actors: string[],
+    message: string,
+    venue?: string,
+    userName = "Doctor",
+    maxFacts = 3
+  ) {
     if (!actors.length) return;
     const lower = message.toLowerCase();
     const candidates = this.db.query<Fact & { audience: string }, [string, number, number, string, number]>(
@@ -85,26 +93,27 @@ export class Knowledge {
        AND k.actor IN (SELECT value FROM json_each(?))
        GROUP BY f.source HAVING count(*)=? ORDER BY f.minute DESC,f.source LIMIT 50`
     ).all(save, now, now, JSON.stringify(actors), actors.length);
-    let best = 0;
-    let result = "";
+    const scored: Array<{ score: number; minute: number; text: string }> = [];
     for (const fact of candidates) {
       const participants: string[] = JSON.parse(fact.participants);
       const mentioned = participants.some((id) => !actors.includes(id) && lower.includes(id.toLowerCase()));
       const topic = fact.summary.toLowerCase().match(/[\p{L}\p{M}]{4,}/gu)?.some((word) =>
-        !["player", "with", "that", "they", "this", "from", "have", "were", "about", "their"].includes(word) && lower.includes(word));
+        !["player", "doctor", "with", "that", "they", "this", "from", "have", "were", "about", "their"].includes(word) && lower.includes(word));
       const sameGroup = actors.length > 1 && participants.every((id) => actors.includes(id));
       const local = venue === fact.location && now - fact.minute < 1440;
       const score = Number(!!topic) * 8 + Number(mentioned) * 4 + Number(sameGroup) * 2 + Number(local);
-      if (!(score > best)) continue;
+      if (score <= 0) continue;
       const known: Audience[] = JSON.parse(fact.audience);
       const reported = known.filter((k) => k.basis === "reported" && actors.includes(k.actor));
-      result = "Earlier on day " + (Math.floor(fact.minute / 1440) + 1) + " involving " +
-        participants.join(", ") + ": " + JSON.stringify(fact.summary) + ". " +
-        (reported.length ? reported.map((r) => r.actor).join(", ") +
-          " learned this secondhand from the player. Never claim they attended." : "") +
-        (fact.source.startsWith("encounter:") ? " Do not assume the player was noticed listening." : "");
-      best = score;
+      const summaryText = fact.summary.replace(/^The player\b/, userName);
+      const text = "Earlier on Day " + (Math.floor(fact.minute / 1440) + 1) + " involving " +
+        participants.join(", ") + ": " + JSON.stringify(summaryText) + "." +
+        (reported.length ? " " + reported.map((r) => r.actor).join(", ") +
+          " learned this secondhand from " + userName + ". Never claim they attended." : "") +
+        (fact.source.startsWith("encounter:") ? " Do not assume " + userName + " was noticed listening." : "");
+      scored.push({ score, minute: fact.minute, text });
     }
-    return result;
+    scored.sort((a, b) => b.score - a.score || b.minute - a.minute);
+    return scored.slice(0, Math.max(1, maxFacts)).map((s) => s.text).join("\n");
   }
 }

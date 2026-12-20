@@ -78,6 +78,11 @@ export function buildDeliverVnTurnTool(
       parameters: {
         type: "object",
         properties: {
+          innerThought: {
+            type: "string",
+            description:
+              "Private first-person ('I') inner reaction before speaking or acting: what you are doing right now, how what just happened lands against your feelings/history/schedule, and what you choose to say aloud vs. hold back. Never shown to the other person.",
+          },
           beats: {
             type: "array",
             minItems: 1,

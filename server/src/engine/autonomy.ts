@@ -68,6 +68,15 @@ export class Autonomy {
     ).all(save).map((row): Trip => JSON.parse(row.trip));
   }
 
+  activeTrip(save: string, actor: string, now: number): Trip | null {
+    const row = this.db.query<{trip: string}, [string, string, number]>(
+      "SELECT trip FROM npc_overrides WHERE save_id=? AND actor=? AND expires>?"
+    ).get(save, actor, now);
+    if (!row) return null;
+    const trip: Trip = JSON.parse(row.trip);
+    return now >= trip.departure && now < trip.end ? trip : null;
+  }
+
   interrupt(save: string, actor: string, now: number) {
     const row = this.db.query<{trip: string}, [string, string, number]>(
       "SELECT trip FROM npc_overrides WHERE save_id=? AND actor=? AND expires>?"

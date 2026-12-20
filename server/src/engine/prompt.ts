@@ -23,7 +23,9 @@ import {
 import {
   findTriggeredRelationships,
   formatTriggeredRelationshipsBlock,
+  resolveRelationshipState,
 } from "./relationships.ts";
+import { stripMindTag } from "./parser.ts";
 
 export const DEFAULT_CONTEXT_SETTINGS: ContextSettings = {
   maxContextTokens: 8192,
@@ -117,7 +119,7 @@ function formatHistoryEntry(
     if (speakerId === activeSpeakerId) {
       return {
         role: "assistant",
-        content: entry.rawText,
+        content: stripMindTag(entry.rawText),
       };
     }
     // Another NPC spoke this line — present as user-side context so {{char}} responds to them
@@ -129,7 +131,7 @@ function formatHistoryEntry(
               .join(" ")
           )
           .join(" ")
-      : entry.rawText;
+      : stripMindTag(entry.rawText);
     return {
       role: "user",
       content: `${stamp} [${speakerName}]: ${spokenText}`,
@@ -137,8 +139,38 @@ function formatHistoryEntry(
   }
   return {
     role: "assistant",
-    content: entry.rawText,
+    content: stripMindTag(entry.rawText),
   };
+}
+
+function describeTrustFeeling(trust: number, userName: string): string {
+  if (trust < 25) return `unfamiliar and guarded with ${userName}; keep professional distance`;
+  if (trust < 50) return `acquainted with ${userName}; polite or casual comradeship, still reserved personally`;
+  if (trust < 100) return `comfortable and trusting toward ${userName}, still grounded in duty and personal boundaries`;
+  if (trust < 150) return `deeply trusting of ${userName}; candid and close in private, composed in public`;
+  return `sworn confidant to ${userName}; unguarded in private, steady and natural on duty`;
+}
+
+function describeMoraleFeeling(energy: number): string {
+  if (energy < 20) return "exhausted and frayed; patience is very thin, strongly wants rest";
+  if (energy < 40) return "worn down and tired; shorter fuse, less willing to go out of your way";
+  if (energy < 65) return "somewhat drained; functional, running on habit";
+  if (energy < 85) return "steady and alert";
+  return "well-rested and clear-headed";
+}
+
+function formatFeltState(
+  state: CharacterRuntimeState,
+  userName: string
+): string {
+  const lines = [
+    `Mood: ${state.mood} | Energy: ${state.energy}% (${describeMoraleFeeling(state.energy)})`,
+    `How you feel about ${userName}: Trust ${state.trust}% (${describeTrustFeeling(state.trust, userName)})`,
+  ];
+  if (state.statusNote?.trim()) {
+    lines.push(`On your mind just before this: ${state.statusNote.trim()}`);
+  }
+  return lines.join("\n");
 }
 
 function formatUserPersona(persona?: UserPersona): string {
@@ -156,17 +188,26 @@ function formatUserPersona(persona?: UserPersona): string {
 
 function formatNearbyNpcs(
   nearbyNpcs: readonly PresentNpc[],
-  excludeCharId: string,
-  allCharacters?: readonly LoadedCharacter[]
+  speaker: LoadedCharacter,
+  allCharacters?: readonly LoadedCharacter[],
+  runtimeRelationships?: ReadonlyMap<string, CharacterRelationshipState>
 ): string {
-  const others = nearbyNpcs.filter((n) => n.characterId !== excludeCharId);
+  const others = nearbyNpcs.filter((n) => n.characterId !== speaker.id);
   if (others.length === 0) return "None (just the two of you)";
   return others
     .map((n) => {
       const full = allCharacters?.find((c) => c.id === n.characterId);
       const outfitLabel = full?.spriteLabels?.[n.base] ?? n.base;
-      const desc = full?.shortDescription ? ` — ${full.shortDescription}` : "";
-      return `${n.name}${desc} (currently here in the same area; mood: ${n.mood}, wearing: ${outfitLabel})`;
+      const rel = resolveRelationshipState(speaker, n.characterId, runtimeRelationships);
+      const hasKnownTie =
+        Boolean(rel.note) ||
+        rel.affinity !== 0 ||
+        rel.standing !== "Colleague / Unfamiliar";
+      const relText = hasKnownTie
+        ? `your standing: ${rel.standing}${rel.note ? ` — ${rel.note}` : ""}`
+        : "unfamiliar colleague";
+      const activityText = n.activity ? `${n.activity}, ` : "";
+      return `${n.name} (${activityText}mood: ${n.mood}, wearing: ${outfitLabel}; ${relText})`;
     })
     .join("; ");
 }
@@ -258,7 +299,7 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
     availableLocations: destinations.list,
     nearbyNpcs: isRemoteCall
       ? "None (remote comms call)"
-      : formatNearbyNpcs(nearbyNpcs, character.id, allCharacters),
+      : formatNearbyNpcs(nearbyNpcs, character, allCharacters, relationships),
     gender: character.attributes.gender,
     race: character.attributes.race || character.attributes.species || "Unknown",
     species: character.attributes.race || character.attributes.species || "Unknown",
@@ -286,10 +327,11 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
     trust: String(characterState.trust),
     affection: String(characterState.trust),
     statusNote: characterState.statusNote || "None",
+    feltState: formatFeltState(characterState, effectiveUserName),
     baseLabels: formatBaseLabels(character),
     maxBeats: String(preset.maxBeats || 3),
     memorySummary: memory.summary.trim()
-      ? `[Memory of Earlier Events]\n${memory.summary.trim()}`
+      ? `[Your Memories of Earlier Events]\n${memory.summary.trim()}`
       : "",
     recalledMemory:
       recalledMemories && recalledMemories.length > 0
@@ -326,6 +368,9 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
   let presetUsedLocations = false;
   let presetUsedRecallVar = false;
   let presetUsedLoreVar = false;
+  let presetUsedStatusNote = false;
+  let presetUsedFeltState = false;
+  let presetUsedMindTag = false;
 
   const beforeCharLore = (triggeredLore ?? [])
     .filter((t) => t.entry.position === 0)
@@ -357,6 +402,15 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
     }
     if (/\{\{\s*lorebook\s*\}\}/.test(block.content)) {
       presetUsedLoreVar = true;
+    }
+    if (/\{\{\s*statusNote\s*\}\}/.test(block.content)) {
+      presetUsedStatusNote = true;
+    }
+    if (/\{\{\s*feltState\s*\}\}/.test(block.content)) {
+      presetUsedFeltState = true;
+    }
+    if (/<mind\b/i.test(block.content) || /\binnerThought\b/.test(block.content)) {
+      presetUsedMindTag = true;
     }
 
     const rendered = resolveTemplate(block.content, vars).trim();
@@ -409,32 +463,65 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
       role: "system",
       content: [
         `[Language & Localization: Natural Thai]`,
-        `Write ALL narration (*...*) and spoken dialogue ("...") in natural, idiomatic Thai — compose directly in Thai rather than translating literally from English.`,
+        `Write ALL inner thoughts (<mind>), narration (*...*), and spoken dialogue ("...") in natural, idiomatic Thai — think and compose directly in Thai rather than translating literally from English.`,
         `- Avoid "translationese" (สำนวนแปล): do NOT overuse literal pronouns like ฉัน/คุณ/มัน in every sentence; drop subjects naturally as real Thai speakers do, and avoid stiff passive voice (ถูก...) or textbook phrasing.`,
         `- Match ${character.name}'s exact personality, rank, and speech style in Thai: choose fitting first/second-person pronouns (e.g., ฉัน/เรา/หนู/ดิฉัน and ด็อกเตอร์/คุณ/นาย/ท่านด็อกเตอร์), sentence-final particles (นะ, ล่ะ, สิ, เหรอ, งั้น, เดี๋ยว, ค่ะ/ครับ/คะ), and formality level.`,
         `- Keep Arknights proper nouns and lore terms natural (e.g., Rhodes Island / โรดส์ไอแลนด์, PRTS, Originium / ออริจิเนียม, Oripathy / โอริพาธี, Arts) without awkward literal translations.`,
-        `- STRICT TAG INTEGRITY: Keep ALL XML tags (<beat>, <move>, <come_over>, <next>, <state>), attribute names, and attribute values (face, base, pos, fx, location, mood, note) in English exactly as specified.`,
+        `- STRICT TAG INTEGRITY: Keep ALL XML tags (<mind>, <beat>, <move>, <come_over>, <rel>, <appointment>, <next>, <state>), attribute names, and attribute values (face, base, pos, fx, location, mood, note) in English exactly as specified.`,
       ].join("\n"),
     });
   }
+
+  // Static engine & stage protocol (placed in preHistory so it stays prefix-cached
+  // instead of flooding the high-attention dynamic tail right before generation)
+  const staticProtocolParts: string[] = [];
+  if (!presetUsedMindTag) {
+    staticProtocolParts.push(
+      preset.controlMode === "tools"
+        ? `Before filling beats, use innerThought for 2–4 brief first-person ("I") sentences of private thinking as ${character.name} (your current situation, schedule, reaction, and what you hold back vs. say). Never write meta-commentary.`
+        : `Before your first <beat>, begin with a brief private <mind>...</mind> block (2–4 short sentences strictly in first-person "I") thinking directly as ${character.name}: ground yourself in your current situation/schedule, react honestly through your values and mood, and decide what you say aloud vs. hold back. Never write meta-commentary inside <mind>.`
+    );
+  }
+  staticProtocolParts.push(
+    "Only when discussing concrete future plans, propose one public meeting for " + effectiveUserName + " and current participants. Use game time, dayOffset 0–7, duration 5–180 minutes. Wait for calendar confirmation. " +
+      (preset.controlMode === "tools"
+        ? "Use appointment with dayOffset, time, location, activity and duration."
+        : 'Optional format outside beats: <appointment dayOffset="1" time="12:00" location="venue_id" duration="30" activity="Lunch" />')
+  );
+  if (preset.timingHints) {
+    staticProtocolParts.push(
+      "Optional delivery: speed slow, normal, fast or instant. Use a brief pause only for hesitation, 0–1200 milliseconds (" +
+        (preset.controlMode === "tools"
+          ? "pauseBeforeMs on a beat)."
+          : 'e.g. <beat face="neutral" speed="slow" pause="450">...</beat>).')
+    );
+  }
+  if (isRemoteCall) {
+    staticProtocolParts.push(
+      `[Stage Kinetics] Optionally add fx="hop|nod|tremble|recoil" on a <beat> (or fx in deliver_vn_turn) only when your physical reaction on your end of the call clearly warrants it; omit when calm.`
+    );
+  } else {
+    staticProtocolParts.push(
+      `[Stage Kinetics] Optionally add pos="normal|close|very_close" and/or fx="emphasis|hesitate|lean_in|startled|shake|shake_hard|hop|nod|tremble|lunge|recoil" on a <beat>${preset.controlMode === "tools" ? " (or pos/fx in deliver_vn_turn)" : ""} only when proximity or physical motion genuinely calls for it; omit when calm.`
+    );
+  }
+  preHistory.push({
+    role: "system",
+    content: `[Output & Stage Protocol]\n${staticProtocolParts.join("\n")}`,
+  });
 
   // Dynamic per-turn context (placed AFTER chat_history, right before currentPlayerMsg)
   // Keeping all per-turn mutating values after chat_history preserves LLM prefix cache hits
   // across the entire static system prompt, character card, memory summary, and chat history.
   const dynamicParts: string[] = [];
   if (input.continuity) dynamicParts.push(input.continuity);
-  dynamicParts.push("Only when discussing concrete future plans, propose one public meeting for the player and current participants. Use game time, dayOffset 0–7, duration 5–180 minutes. Wait for calendar confirmation. " +
-    (preset.controlMode === "tools" ? "Use appointment with dayOffset, time, location, activity and duration."
-      : 'Optional format outside beats: <appointment dayOffset="1" time="12:00" location="venue_id" duration="30" activity="Lunch" />'));
-  if (preset.timingHints) {
-    dynamicParts.push("Optional delivery: speed slow, normal, fast or instant. Use a brief pause only for hesitation, 0–1200 milliseconds (" +
-      (preset.controlMode === "tools" ? "pauseBeforeMs on a beat)." : 'e.g. <beat face="neutral" speed="slow" pause="450">...</beat>).'));
+  if (!presetUsedFeltState && !presetUsedStatusNote && characterState.statusNote?.trim()) {
+    dynamicParts.push(`[On Your Mind] ${characterState.statusNote.trim()}`);
   }
-  if (!isRemoteCall) dynamicParts.push("Subtle optional sprite fx: emphasis, hesitate, lean_in, startled.");
   if (!isNarratorMode && destinations.indirect.length) {
     const field = preset.controlMode === "tools" ? "suggestMove.locationId" : "<move location=\"...\">";
     dynamicParts.push(
-      `[Travel] Use the final destination ID in ${field}. The game handles all intermediate stops automatically.` +
+      `[Travel] Use the final destination ID in ${field}. Route hops are handled automatically.` +
       (presetUsedLocations ? "" : ` Additional reachable destinations: ${destinations.indirect.join(", ")}.`)
     );
   }
@@ -445,13 +532,13 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
     dynamicParts.push(
       [
         `[Active Scenario Mode${isNarratorMode ? " — Narrator / NPC-Only Scene" : ""}]`,
-        `Current staged situation at ${location.name} (Day ${clock.day} · ${clock.formattedTime}): ${activeScenario.prompt.trim()}`,
+        `Current situation at ${location.name} (Day ${clock.day} · ${clock.formattedTime}): ${activeScenario.prompt.trim()}`,
         ...(isNarratorMode
           ? [
-              `IMPORTANT: ${effectiveUserName} is NOT physically present in this scene. ${isSoloNarrator ? "You are alone here." : "Only the selected operators are here."} Never address, look at, or reference ${effectiveUserName} as being in the room. Treat any [NARRATOR] text as an external scene cue/event rather than spoken dialogue.`,
+              `IMPORTANT: ${effectiveUserName} is NOT physically present in this scene. ${isSoloNarrator ? "You are alone here." : "Only the selected operators are here."} Never address, look at, or reference ${effectiveUserName} as being in the room. Treat any [NARRATOR] text as an external scene event rather than spoken dialogue.`,
             ]
           : []),
-        `Stay anchored to this scenario and react naturally in-character to what is happening right now.`,
+        `Stay anchored to what is happening right now and react naturally.`,
       ].join("\n")
     );
   }
@@ -459,7 +546,7 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
   // Public-sector tone grounding (prevents lingering private/intimate tone bleed into everyday public decks)
   if (!isRemoteCall && !location.isPrivateRoom) {
     dynamicParts.push(
-      `[Scene Setting] You are in a public/shared Rhodes Island sector (${location.name}). Keep your demeanor grounded in your normal personality and appropriate to the setting; do not carry over prior private/intimate tone into ordinary conversation unless ${effectiveUserName} steers it there.`
+      `[Scene Setting] You are in a shared Rhodes Island sector (${location.name}) where others pass through. Keep your demeanor natural for a public space; do not carry over prior private/intimate tone into ordinary conversation unless ${effectiveUserName} steers it there.`
     );
   }
 
@@ -467,7 +554,7 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
   const otherNearby = nearbyNpcs.filter((n) => n.characterId !== character.id);
   if (!isRemoteCall && !presetUsedNearbyVar && otherNearby.length > 0 && !isGroup) {
     dynamicParts.push(
-      `[People Nearby in ${location.name}] You can see the following character(s) present in this same location right now: ${vars.nearbyNpcs}. You are aware they are here and can naturally notice or mention them if relevant.`
+      `[People Nearby in ${location.name}] Present in this same area right now: ${vars.nearbyNpcs}. You are aware they are here and can naturally notice, mention, or keep your voice down around them.`
     );
   }
 
@@ -478,7 +565,7 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
   // Private room invite awareness (face-to-face when not already in own room)
   if (!isRemoteCall && !isNarratorMode && ownPrivateRoom && location.id !== ownPrivateRoom.id) {
     dynamicParts.push(
-      `[Private Quarters] You have your own private room: ${ownPrivateRoom.name} (location id: ${ownPrivateRoom.id}). ${effectiveUserName} cannot enter it from the UI on their own — they can only go there if you choose to invite them via ${preset.controlMode === "tools" ? `suggestMove: { locationId: "${ownPrivateRoom.id}", reason: "..." }` : `<move location="${ownPrivateRoom.id}" reason="..." />`}. You do NOT have to invite or agree if ${effectiveUserName} asks and your Trust (${characterState.trust}%) or mood does not warrant it.`
+      `[Private Quarters] Your own private room is ${ownPrivateRoom.name} (location id: ${ownPrivateRoom.id}). It is invite-only — ${effectiveUserName} can only go there if you choose to invite them via ${preset.controlMode === "tools" ? `suggestMove: { locationId: "${ownPrivateRoom.id}", reason: "..." }` : `<move location="${ownPrivateRoom.id}" reason="..." />`}. You do NOT have to invite or agree if your trust (${characterState.trust}%) or mood does not feel right for it.`
     );
   }
 
@@ -516,13 +603,6 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
     }
     dynamicParts.push(callLines.join("\n"));
   }
-
-  // Optional VN stage direction (proximity & kinetic/camera FX)
-  dynamicParts.push(
-    isRemoteCall
-      ? `[Stage Kinetics] You may optionally add fx="hop|nod|tremble|recoil" on a <beat> (or fx in deliver_vn_turn) ONLY when your physical reaction on your end of the call clearly warrants it. Use sparingly; omit when calm.`
-      : `[Stage Kinetics] You may optionally add pos="normal|close|very_close" (persistent proximity — e.g. stepping closer / leaning in, or returning to normal) and/or fx="shake|shake_hard|hop|nod|tremble|lunge|recoil" (one-shot motion/screen shake — e.g. shake for desk slam/grab, shake_hard for jumping on ${effectiveUserName}/heavy impact, lunge for surging forward, recoil for flinching) on a <beat>${preset.controlMode === "tools" ? " (or pos/fx in deliver_vn_turn)" : ""}. Use sparingly and only when the physical action genuinely calls for it.`
-  );
 
   // Trigger-indexed NPC-to-NPC relationships (present in scene OR mentioned in recent chat)
   const triggeredRelationships = findTriggeredRelationships({
@@ -684,7 +764,7 @@ export function buildSummarizeMessages(
         e.role === "user"
           ? "Doctor"
           : e.speakerCharacterId ?? characterName;
-      return `[Day ${e.day} ${e.formattedTime} @ ${e.locationId}] ${who}: ${e.rawText}`;
+      return `[Day ${e.day} ${e.formattedTime} @ ${e.locationId}] ${who}: ${stripMindTag(e.rawText)}`;
     })
     .join("\n");
 
@@ -696,18 +776,17 @@ export function buildSummarizeMessages(
   return [
     {
       role: "system",
-      content:
-        "You summarize Rhodes Island (Arknights) comms logs into a concise, factual timeline memory for an Operator. Preserve what happened, which sector, when (Day/Time), who was involved, promises or orders given by Doctor, and Trust shifts. Summarize any private or intimate moments briefly in one neutral factual phrase rather than explicit detail so everyday scenes stay balanced. Keep it under 200 words in plain bullet points.",
+      content: `You maintain ${characterName}'s personal memory journal aboard Rhodes Island. Consolidate what happened into concise bullet points written from ${characterName}'s perspective: preserve when and where (Day/Time/Sector), who was involved, what mattered emotionally to ${characterName}, any promises/orders/plans made, unresolved questions or lingering friction, and meaningful Trust shifts. Keep any private or intimate moments to one brief, neutral phrase so everyday scenes stay balanced. Under 220 words.`,
     },
     {
       role: "user",
       content: [
         peopleNote,
         existingSummary.trim()
-          ? `Existing Memory Summary:\n${existingSummary.trim()}\n`
+          ? `Existing Personal Memory:\n${existingSummary.trim()}\n`
           : "",
-        `New Conversation Excerpt to Fold In:\n${transcript}\n`,
-        "Return the updated consolidated Timeline Memory Summary:",
+        `New Excerpt to Fold In:\n${transcript}\n`,
+        `Return ${characterName}'s updated consolidated Personal Memory:`,
       ]
         .filter(Boolean)
         .join("\n"),

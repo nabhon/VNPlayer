@@ -263,6 +263,33 @@ function parseRelationshipTags(
 
 const stripReactions = (text: string) => text.replace(/<\/?reaction\b[^>]*(?:>|$)/gi, "").trim();
 
+/**
+ * Extracts private first-person inner thoughts from <mind>...</mind>.
+ */
+export function parseMindTag(rawText: string): string | undefined {
+  const matches = [...rawText.matchAll(/<mind\b[^>]*>([\s\S]*?)<\/mind>/gi)];
+  if (matches.length === 0) return undefined;
+  const combined = matches
+    .map((m) => (m[1] ?? "").trim())
+    .filter(Boolean)
+    .join("\n\n")
+    .trim();
+  return combined || undefined;
+}
+
+/**
+ * Strips private <mind>...</mind> cognition blocks so they never leak into
+ * visible beats, fallback prose, or subsequent chat history prompts.
+ */
+export function stripMindTag(rawText: string): string {
+  let cleaned = rawText.replace(/<mind\b[^>]*>[\s\S]*?<\/mind>/gi, "");
+  // Defensive recovery if a model opened <mind> without closing before <beat>
+  if (/<mind\b/i.test(cleaned) && /<beat\b/i.test(cleaned)) {
+    cleaned = cleaned.replace(/<mind\b[^>]*>[\s\S]*?(?=<beat\b)/gi, "");
+  }
+  return cleaned.trim();
+}
+
 function deliveryOptions(speaker: LoadedCharacter, remote: boolean, group?: readonly LoadedCharacter[]) {
   let remaining = 2;
   return (pause: unknown, speed: unknown, reaction: unknown): Partial<VNBeat> => {
@@ -294,7 +321,7 @@ function fallbackPlainTextToBeats(
   fallbackFace: string,
   maxBeats: number
 ): VNBeat[] {
-  const cleaned = stripReactions(rawText)
+  const cleaned = stripReactions(stripMindTag(rawText))
     .replace(/<state\b[^>]*\/?>/gi, "")
     .replace(/<(?:move|suggest_move)\b[^>]*\/?>/gi, "")
     .replace(/<(?:come_over|comeover|summon_accept)\b[^>]*\/?>/gi, "")
@@ -365,6 +392,8 @@ export function parseTagTurn(
 ): VNTurnResponse {
   const delivery = deliveryOptions(character, isRemoteCall, group);
   const safeMax = Math.max(1, Math.min(3, Math.floor(maxBeats)));
+  const innerThought = parseMindTag(rawText);
+  rawText = stripMindTag(rawText);
   const proposal = meeting(parseAttributes(/<appointment\b([^>]*)>/i.exec(rawText)?.[1] ?? ""));
   rawText = rawText.replace(/<\/?appointment\b[^>]*>/gi, "");
   const moodUpdate = parseStateTag(rawText);
@@ -420,6 +449,7 @@ export function parseTagTurn(
 
   if (beats.length === 0) {
     return {
+      ...(innerThought ? { innerThought } : {}),
       beats: fallbackPlainTextToBeats(rawText, character, fallbackFace, safeMax),
       ...(moodUpdate ? { moodUpdate } : {}),
       ...(moveSuggestion ? { moveSuggestion } : {}),
@@ -431,6 +461,7 @@ export function parseTagTurn(
   }
 
   return {
+    ...(innerThought ? { innerThought } : {}),
     beats,
     ...(moodUpdate ? { moodUpdate } : {}),
     ...(moveSuggestion ? { moveSuggestion } : {}),
@@ -471,6 +502,7 @@ export function parseToolTurn(
 
   const proposal = meeting((toolArgs as { appointment?: unknown }).appointment);
   const obj = toolArgs as {
+    innerThought?: string;
     beats?: Array<{
       speed?: string;
       pauseBeforeMs?: number;
@@ -600,7 +632,13 @@ export function parseToolTurn(
       ? obj.nextSpeaker.trim().toLowerCase()
       : undefined;
 
+  const innerThought =
+    typeof obj.innerThought === "string" && obj.innerThought.trim()
+      ? obj.innerThought.trim()
+      : undefined;
+
   return {
+    ...(innerThought ? { innerThought } : {}),
     beats:
       beats.length > 0
         ? beats

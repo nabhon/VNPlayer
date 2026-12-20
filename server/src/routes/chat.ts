@@ -11,7 +11,7 @@ import {
   type OpenConversationResult,
 } from "@vnplayer/shared";
 import { loadAllGameData } from "../loaders/dataLoader.ts";
-import { parseTagTurn, parseToolTurn } from "../engine/parser.ts";
+import { parseTagTurn, parseToolTurn, stripMindTag } from "../engine/parser.ts";
 import { getElapsedMinutes } from "../engine/clock.ts";
 import { makeGroupKey, pickNextGroupSpeaker } from "../engine/groupTurn.ts";
 import {
@@ -234,8 +234,13 @@ export function createChatRoutes(
       characterNames: [character.name],
     });
 
+    const userName = configManager.getUserPersona().name?.trim() || worldState.getPlayerName();
     const builtPrompt = buildPromptMessages({
-      continuity: conversationContext(worldState, scene, [character], body.message, isRemoteCall),
+      continuity: conversationContext(worldState, scene, [character], body.message, isRemoteCall, undefined, {
+        speakerId: character.id,
+        userName,
+        allLocations: data.locations,
+      }),
       preset,
       character,
       characterState: { ...characterState, currentBase: effectiveBase },
@@ -342,6 +347,7 @@ export function createChatRoutes(
       debug: {
         messages: builtPrompt.messages,
         rawOutput: providerOutput.rawText,
+        ...(parsed.innerThought ? { innerThought: parsed.innerThought } : {}),
         estimatedTokens: builtPrompt.estimatedTokens,
         trimmedHistoryCount: builtPrompt.trimmedHistoryCount,
         providerKind: provider.kind,
@@ -462,12 +468,13 @@ export function createChatRoutes(
         )
       : null;
 
+    const userName = configManager.getUserPersona().name?.trim() || worldState.getPlayerName();
     let openingPrompt: string;
     if (scenarioPrompt) {
-      openingPrompt = `[SCENARIO_OPENING] Begin this staged scene immediately in-character at ${scene.location.name} (${scene.clock.formattedTime}, ${scene.clock.period}). Scenario: ${scenarioPrompt} Open the scene naturally in 1-2 short beats.`;
+      openingPrompt = `[SCENARIO_OPENING] Begin this situation right now at ${scene.location.name} (${scene.clock.formattedTime}, ${scene.clock.period}). Situation: ${scenarioPrompt} Open naturally in 1-2 short beats.`;
     } else if (isIncomingCall) {
       const charLocLabel = charLocInfo?.locationName || "another sector";
-      openingPrompt = `[INCOMING_COMMS_CALL] You just called ${worldState.getPlayerName()} over the Rhodes Island PRTS mobile comms link from ${charLocLabel} (${scene.clock.formattedTime}, ${scene.clock.period}), and they just picked up! Speak first naturally in character in 1-2 short beats — checking in, mentioning something on your mind, or asking how their shift is going. Remember this is a mobile comms/phone call, not face-to-face.`;
+      openingPrompt = `[INCOMING_COMMS_CALL] You just called ${userName} over the Rhodes Island PRTS mobile comms link from ${charLocLabel} (${scene.clock.formattedTime}, ${scene.clock.period}), and they just picked up. Speak first naturally in 1-2 short beats — checking in, mentioning something on your mind, or asking how their shift is going. Remember this is a mobile comms/phone call, not face-to-face.`;
     } else if (isRemoteCall) {
       const charLocLabel = charLocInfo?.locationName || "another sector / off-duty";
       const nightNote =
@@ -479,16 +486,20 @@ export function createChatRoutes(
         : "";
       const missedNote =
         priorMissedCallsTonight > 0
-          ? ` Before you finally picked up, the player already called you ${priorMissedCallsTonight} time(s) tonight without an answer — react naturally to the repeated late-night rings based on your Trust (${characterState.trust}%) and personality (you can be noticeably annoyed, groggy, or terse if you aren't close).`
+          ? ` Before you finally picked up, ${userName} already called you ${priorMissedCallsTonight} time(s) tonight without an answer — react naturally to the repeated late-night rings based on your Trust (${characterState.trust}%) and personality (you can be noticeably annoyed, groggy, or terse if you aren't close).`
           : "";
-      openingPrompt = `[COMMS_OPENING] The player just called you over the Rhodes Island PRTS long-distance comms link from ${scene.location.name} while you are at ${charLocLabel} (${scene.clock.formattedTime}, ${scene.clock.period}).${nightNote}${restNote}${missedNote} ${gapText} Answer the call naturally in character in 1-2 short beats. Remember this is a remote call, not face-to-face.`;
+      openingPrompt = `[COMMS_OPENING] ${userName} just called you over the Rhodes Island PRTS long-distance comms link from ${scene.location.name} while you are at ${charLocLabel} (${scene.clock.formattedTime}, ${scene.clock.period}).${nightNote}${restNote}${missedNote} ${gapText} Answer the call naturally in 1-2 short beats. Remember this is a remote call, not face-to-face.`;
     } else {
       const activity = scene.presentNpcs.find((n) => n.characterId === character.id)?.activity;
-      openingPrompt = `[SCENE_OPENING] The player just walked up to talk to you at ${scene.location.name} (${scene.clock.formattedTime}, ${scene.clock.period}). ${activity ? "Your activity: " + activity + "." : ""} ${gapText} Greet them naturally in character in 1-2 short beats.`;
+      openingPrompt = `[SCENE_OPENING] ${userName} just walked up to you at ${scene.location.name} (${scene.clock.formattedTime}, ${scene.clock.period}). ${activity ? "You were " + activity + "." : ""} ${gapText} React and greet them naturally in 1-2 short beats.`;
     }
 
     const builtPrompt = buildPromptMessages({
-      continuity: conversationContext(worldState, scene, [character], openingPrompt, isRemoteCall),
+      continuity: conversationContext(worldState, scene, [character], openingPrompt, isRemoteCall, undefined, {
+        speakerId: character.id,
+        userName,
+        allLocations: data.locations,
+      }),
       preset,
       character,
       characterState: { ...characterState, currentBase: effectiveBase },
@@ -580,6 +591,7 @@ export function createChatRoutes(
       debug: {
         messages: builtPrompt.messages,
         rawOutput: providerOutput.rawText,
+        ...(parsed.innerThought ? { innerThought: parsed.innerThought } : {}),
         estimatedTokens: builtPrompt.estimatedTokens,
         trimmedHistoryCount: builtPrompt.trimmedHistoryCount,
         providerKind: provider.kind,
@@ -614,10 +626,15 @@ export function createChatRoutes(
     const history = worldState.getChatHistory(character.id);
     const memory = worldState.getMemory(character.id);
 
-    const arrivalPrompt = `[CHARACTER_ARRIVED] After ending the remote comms call, you walked over and have now just arrived in person at ${scene.location.name} (${scene.clock.formattedTime}, ${scene.clock.period}) to meet ${worldState.getPlayerName()}. You are now face-to-face. Greet them naturally in character in 1-2 short beats.`;
+    const userName = configManager.getUserPersona().name?.trim() || worldState.getPlayerName();
+    const arrivalPrompt = `[CHARACTER_ARRIVED] After ending the remote comms call, you walked over and have now just arrived in person at ${scene.location.name} (${scene.clock.formattedTime}, ${scene.clock.period}) to meet ${userName}. You are now face-to-face. Greet them naturally in 1-2 short beats.`;
 
     const builtPrompt = buildPromptMessages({
-      continuity: conversationContext(worldState, scene, [character], arrivalPrompt),
+      continuity: conversationContext(worldState, scene, [character], arrivalPrompt, false, undefined, {
+        speakerId: character.id,
+        userName,
+        allLocations: data.locations,
+      }),
       preset,
       character,
       characterState: { ...characterState, currentBase: effectiveBase },
@@ -694,6 +711,7 @@ export function createChatRoutes(
       debug: {
         messages: builtPrompt.messages,
         rawOutput: providerOutput.rawText,
+        ...(parsed.innerThought ? { innerThought: parsed.innerThought } : {}),
         estimatedTokens: builtPrompt.estimatedTokens,
         trimmedHistoryCount: builtPrompt.trimmedHistoryCount,
         providerKind: provider.kind,
@@ -734,11 +752,12 @@ export function createChatRoutes(
       .reverse()
       .find((entry) => entry.role === "user");
 
+    const userName = configManager.getUserPersona().name?.trim() || worldState.getPlayerName();
     const promptText = lastUser
       ? lastUser.rawText
       : isRemoteCall
-        ? `[COMMS_OPENING] Answer the remote comms call naturally in character.`
-        : `[SCENE_OPENING] Greet the player naturally in character.`;
+        ? `[COMMS_OPENING] Answer ${userName}'s remote comms call naturally.`
+        : `[SCENE_OPENING] Greet ${userName} naturally.`;
     const historyBeforePrompt = lastUser
       ? trimmedHistory.filter((e) => e.id < lastUser.id)
       : trimmedHistory;
@@ -758,7 +777,11 @@ export function createChatRoutes(
       : null;
 
     const builtPrompt = buildPromptMessages({
-      continuity: conversationContext(worldState, scene, [character], promptText, isRemoteCall, last.id),
+      continuity: conversationContext(worldState, scene, [character], promptText, isRemoteCall, last.id, {
+        speakerId: character.id,
+        userName,
+        allLocations: data.locations,
+      }),
       preset,
       character,
       characterState: { ...characterState, currentBase: effectiveBase },
@@ -862,6 +885,7 @@ export function createChatRoutes(
       debug: {
         messages: builtPrompt.messages,
         rawOutput: providerOutput.rawText,
+        ...(parsed.innerThought ? { innerThought: parsed.innerThought } : {}),
         estimatedTokens: builtPrompt.estimatedTokens,
         trimmedHistoryCount: builtPrompt.trimmedHistoryCount,
         providerKind: provider.kind,
@@ -1045,8 +1069,13 @@ export function createChatRoutes(
           groupStates.set(p.id, worldState.getCharacterState(p));
         }
 
+        const userName = configManager.getUserPersona().name?.trim() || worldState.getPlayerName();
         const builtPrompt = buildPromptMessages({
-          continuity: conversationContext(worldState, scene, participants, promptText),
+          continuity: conversationContext(worldState, scene, participants, promptText, false, undefined, {
+            speakerId: speaker.id,
+            userName,
+            allLocations: data.locations,
+          }),
           preset,
           character: speaker,
           characterState: { ...speakerState, currentBase: effectiveBase },
@@ -1176,8 +1205,9 @@ export function createChatRoutes(
         body.targetSpeakerId
       );
       const rawMsg = body.message.trim();
+      const groupUserName = configManager.getUserPersona().name?.trim() || worldState.getPlayerName();
       const firstPromptText = joined
-        ? `[The player joins your existing conversation: ${JSON.stringify(joined.transcript)}]\n${rawMsg}`
+        ? `[${groupUserName} joins your existing conversation: ${JSON.stringify(joined.transcript)}]\n${rawMsg}`
         : isNarratorMode && !body.isScenarioOpening
           ? `[NARRATOR / STAGE DIRECTION] ${rawMsg}`
           : rawMsg;
@@ -1358,8 +1388,13 @@ export function createChatRoutes(
         : `[NPC_EXCHANGE] Respond naturally as ${speaker.name} directly to what ${lastSpeakerName} just said (discuss, tease, agree, comfort, or disagree with them). ${worldState.getPlayerName()} is NOT present in this scene. Do not write dialogue for other characters.`
       : `[NPC_EXCHANGE] Respond naturally as ${speaker.name} directly to what ${lastSpeakerName} just said (discuss, tease, agree, or disagree with them, and optionally include ${worldState.getPlayerName()}). Do not write dialogue for other characters.`;
 
+    const userName = configManager.getUserPersona().name?.trim() || worldState.getPlayerName();
     const builtPrompt = buildPromptMessages({
-      continuity: conversationContext(worldState, scene, participants, exchangePrompt),
+      continuity: conversationContext(worldState, scene, participants, exchangePrompt, false, undefined, {
+        speakerId: speaker.id,
+        userName,
+        allLocations: data.locations,
+      }),
       preset,
       character: speaker,
       characterState: { ...speakerState, currentBase: effectiveBase },
@@ -1473,6 +1508,7 @@ export function createChatRoutes(
       debug: {
         messages: builtPrompt.messages,
         rawOutput: providerOutput.rawText,
+        ...(parsed.innerThought ? { innerThought: parsed.innerThought } : {}),
         estimatedTokens: builtPrompt.estimatedTokens,
         trimmedHistoryCount: builtPrompt.trimmedHistoryCount,
         providerKind: provider.kind,
@@ -1553,8 +1589,13 @@ export function createChatRoutes(
       groupStates.set(p.id, worldState.getCharacterState(p));
     }
 
+    const userName = configManager.getUserPersona().name?.trim() || worldState.getPlayerName();
     const builtPrompt = buildPromptMessages({
-      continuity: conversationContext(worldState, scene, participants, promptText, false, last.id),
+      continuity: conversationContext(worldState, scene, participants, promptText, false, last.id, {
+        speakerId: speaker.id,
+        userName,
+        allLocations: data.locations,
+      }),
       preset,
       character: speaker,
       characterState: { ...speakerState, currentBase: effectiveBase },
@@ -1651,6 +1692,7 @@ export function createChatRoutes(
       debug: {
         messages: builtPrompt.messages,
         rawOutput: providerOutput.rawText,
+        ...(parsed.innerThought ? { innerThought: parsed.innerThought } : {}),
         estimatedTokens: builtPrompt.estimatedTokens,
         trimmedHistoryCount: builtPrompt.trimmedHistoryCount,
         providerKind: provider.kind,
@@ -1733,7 +1775,7 @@ export function createChatRoutes(
                     .join(" ")
                 )
                 .join(" ")
-            : entry.rawText;
+            : stripMindTag(entry.rawText);
         return `${who}: ${text}`;
       })
       .join("\n");
@@ -1749,7 +1791,11 @@ export function createChatRoutes(
     if (body?.isRemoteCall && interaction === "gesture") {
       return c.json({ error: "Gestures require an in-person conversation" }, 400);
     }
-    const continuity = conversationContext(worldState, scene, participants, recentTranscript, isRemoteCall);
+    const continuity = conversationContext(worldState, scene, participants, recentTranscript, isRemoteCall, undefined, {
+      speakerId: target?.id ?? participants[0]?.id,
+      userName: persona.name?.trim() || worldState.getPlayerName(),
+      allLocations: data.locations,
+    });
     const systemPrompt = [
       `Write player options for ${persona.name || "Doctor"} in ${responseLanguage === "th" ? "natural spoken Thai" : "natural English"}.`,
       ...(interaction ? [

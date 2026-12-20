@@ -1737,7 +1737,9 @@ export function VNStage({
                           ))}
                         </div>
                       ) : (
-                        <p className="text-neutral-200">{entry.rawText}</p>
+                        <p className="text-neutral-200">
+                          {entry.rawText.replace(/<mind\b[^>]*>[\s\S]*?<\/mind>/gi, "").trim()}
+                        </p>
                       )}
                     </div>
                   );

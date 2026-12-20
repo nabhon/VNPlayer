@@ -60,6 +60,17 @@ export function PromptInspector({ open, debug, onClose }: PromptInspectorProps) 
                 </div>
               </div>
 
+              {debug.innerThought && (
+                <div>
+                  <h3 className="font-semibold uppercase tracking-wider text-amber-300/90 mb-2">
+                    Character Inner Thought (&lt;mind&gt;)
+                  </h3>
+                  <pre className="rounded-xl border border-amber-500/30 bg-slate-950/90 p-3 whitespace-pre-wrap font-mono text-amber-100 leading-relaxed">
+                    {debug.innerThought}
+                  </pre>
+                </div>
+              )}
+
               <div>
                 <h3 className="font-semibold uppercase tracking-wider text-slate-400 mb-2">
                   Raw AI Output
