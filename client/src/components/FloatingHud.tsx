@@ -27,6 +27,7 @@ export interface FloatingHudProps {
   onDeclineIncomingCall?: () => void;
   onOpenCharacters: () => void;
   onOpenScenario: () => void;
+  onResumeScenario?: () => void;
   onRequestEndScenario?: () => void;
   onOpenSettings: () => void;
 }
@@ -128,6 +129,7 @@ export function FloatingHud({
   onDeclineIncomingCall,
   onOpenCharacters,
   onOpenScenario,
+  onResumeScenario,
   onRequestEndScenario,
   onOpenSettings,
 }: FloatingHudProps) {
@@ -429,6 +431,21 @@ export function FloatingHud({
                   <path d="M13.73 21a2 2 0 0 1-3.46 0" />
                 </svg>
               )}
+            </button>
+          )}
+          {activeScenario && onResumeScenario && (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={onResumeScenario}
+              title={
+                activeScenario.mode === "narrator"
+                  ? "Return to active Narrator Mode scene"
+                  : "Return to active Scenario Mode conversation"
+              }
+              className="flex h-8 items-center gap-1.5 border border-cyan-400/75 bg-cyan-950/80 px-2.5 font-mono text-[10px] font-bold tracking-[0.16em] text-cyan-200 uppercase shadow-[0_6px_20px_rgba(0,0,0,0.55)] backdrop-blur-md transition hover:border-cyan-300 hover:bg-cyan-900/85 hover:text-white cursor-pointer disabled:opacity-45"
+            >
+              {activeScenario.mode === "narrator" ? "RESUME NARRATOR" : "RESUME SCENARIO"}
             </button>
           )}
           {activeScenario && onRequestEndScenario && (

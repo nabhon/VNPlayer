@@ -317,6 +317,45 @@ export function VNStage({
     }
   }, [participants, usesGroupEndpoints, activeSpeaker.characterId, activeSpeaker.base]);
 
+  const restoreLastBeatFromHistory = useCallback(
+    (loadedHistory: readonly ChatHistoryEntry[], roster: readonly PresentNpc[]): boolean => {
+      const lastAssistant = [...loadedHistory]
+        .reverse()
+        .find((e) => e.role === "assistant" && e.beats && e.beats.length > 0);
+      if (!lastAssistant?.beats || lastAssistant.beats.length === 0) return false;
+      const fallbackNpc = roster[0] ?? npc;
+      const speakerId =
+        lastAssistant.speakerCharacterId ??
+        lastAssistant.characterId ??
+        fallbackNpc.characterId;
+      const speakerNpc =
+        roster.find((p) => p.characterId === speakerId) ?? fallbackNpc;
+      const queued: QueuedBeat[] = lastAssistant.beats.map((b) => ({
+        speakerCharacterId: speakerId,
+        beat: { ...b, fx: undefined, reaction: undefined },
+      }));
+      const lastIdx = queued.length - 1;
+      const lastBeat = queued[lastIdx]!.beat;
+      setActiveSpeakerId(speakerId);
+      setBeatQueue(queued);
+      setBeatIndex(lastIdx);
+      setSpriteStates((prev) => ({
+        ...prev,
+        [speakerId]: {
+          base: prev[speakerId]?.base ?? speakerNpc.base,
+          face: lastBeat.face,
+          pos:
+            !isRemoteCall && lastBeat.pos
+              ? lastBeat.pos
+              : (prev[speakerId]?.pos ?? "normal"),
+        },
+      }));
+      setRevealed(true);
+      return true;
+    },
+    [npc, isRemoteCall]
+  );
+
   // Initial solo opening / resume when first entering VNStage
   useEffect(() => {
     let cancelled = false;
@@ -390,38 +429,13 @@ export function VNStage({
           await applyOpenData(initialOpenResult);
           return;
         }
-        // Restored session after mobile tab reload / refresh: resume last beat directly without re-opening
+        // Restored session (or returning to an existing Group / Narrator / Scenario thread): resume last beat directly without re-opening
         if (
-          (isRestored || (!autoStartScenarioPrompt && startingRoster.length > 1)) &&
+          (isRestored || (!autoStartScenarioPrompt && (startingRoster.length > 1 || isNarratorMode))) &&
           loadedHistory &&
           loadedHistory.length > 0
         ) {
-          const lastAssistant = [...loadedHistory]
-            .reverse()
-            .find((e) => e.role === "assistant" && e.beats && e.beats.length > 0);
-          if (lastAssistant?.beats && lastAssistant.beats.length > 0) {
-            const speakerId =
-              lastAssistant.speakerCharacterId ??
-              lastAssistant.characterId ??
-              npc.characterId;
-            const queued: QueuedBeat[] = lastAssistant.beats.map((b) => ({
-              speakerCharacterId: speakerId,
-              beat: { ...b, fx: undefined, reaction: undefined },
-            }));
-            const lastIdx = queued.length - 1;
-            const lastBeat = queued[lastIdx]!.beat;
-            setActiveSpeakerId(speakerId);
-            setBeatQueue(queued);
-            setBeatIndex(lastIdx);
-            setSpriteStates((prev) => ({
-              ...prev,
-              [speakerId]: {
-                base: prev[speakerId]?.base ?? npc.base,
-                face: lastBeat.face,
-                pos: !isRemoteCall && lastBeat.pos ? lastBeat.pos : (prev[speakerId]?.pos ?? "normal"),
-              },
-            }));
-            setRevealed(true);
+          if (restoreLastBeatFromHistory(loadedHistory, startingRoster)) {
             return;
           }
         }
@@ -463,6 +477,10 @@ export function VNStage({
           }
           return;
         }
+        // Never call 1-on-1 Doctor-present /api/chat/open for Narrator Mode or multi-NPC group threads
+        if (isNarratorMode || startingRoster.length > 1) {
+          return;
+        }
         const openRes = await fetch("/api/chat/open", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -493,10 +511,24 @@ export function VNStage({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [npc.characterId]);
 
-  // Reload history whenever group roster changes
+  // Reload history (and restore that thread's latest beat) whenever group roster changes after mount
+  const didMountRosterRef = useRef(false);
   useEffect(() => {
-    if (!observing) refreshHistory();
-  }, [participantIdsKey, refreshHistory, observing]);
+    if (!didMountRosterRef.current) {
+      didMountRosterRef.current = true;
+      return;
+    }
+    if (observing) return;
+    let cancelled = false;
+    void refreshHistory().then((loaded) => {
+      if (cancelled || !loaded || loaded.length === 0) return;
+      restoreLastBeatFromHistory(loaded, participants);
+    });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [participantIdsKey, observing]);
 
   const activeQueued = beatQueue[beatIndex] ?? null;
   const activeBeat = activeQueued?.beat ?? null;
@@ -1183,8 +1215,20 @@ export function VNStage({
         <button
           type="button"
           onClick={onLeave}
-          title={isRemoteCall ? "End Comms Call" : "Leave Conversation"}
-          aria-label={isRemoteCall ? "End Comms Call" : "Leave Conversation"}
+          title={
+            isRemoteCall
+              ? "End Comms Call"
+              : isGroup || activeScenario
+                ? "Step Back to Room (Conversation Stays Resumable)"
+                : "Leave Conversation"
+          }
+          aria-label={
+            isRemoteCall
+              ? "End Comms Call"
+              : isGroup || activeScenario
+                ? "Step Back to Room"
+                : "Leave Conversation"
+          }
           className="group relative flex h-9 w-9 items-center justify-center text-white/80 transition hover:text-rose-300 cursor-pointer"
         >
           <svg

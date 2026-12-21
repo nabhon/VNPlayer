@@ -34,6 +34,48 @@ function LoadingNotice() {
 }
 
 const TALK_SESSION_KEY = "vn.activeTalkSession";
+const PAUSED_GROUP_KEY = "vn.pausedGroupSession";
+
+interface PausedGroupSession {
+  saveId: string;
+  locationId: string;
+  participantIds: string[];
+}
+
+function readPausedGroupSession(): PausedGroupSession | null {
+  try {
+    const raw = localStorage.getItem(PAUSED_GROUP_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<PausedGroupSession>;
+    if (
+      !parsed.saveId ||
+      !parsed.locationId ||
+      !Array.isArray(parsed.participantIds) ||
+      parsed.participantIds.length < 2
+    ) {
+      return null;
+    }
+    return parsed as PausedGroupSession;
+  } catch {
+    return null;
+  }
+}
+
+function writePausedGroupSession(session: PausedGroupSession): void {
+  try {
+    localStorage.setItem(PAUSED_GROUP_KEY, JSON.stringify(session));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function clearPausedGroupSession(): void {
+  try {
+    localStorage.removeItem(PAUSED_GROUP_KEY);
+  } catch {
+    // ignore storage errors
+  }
+}
 
 interface PersistedTalkSession {
   saveId: string;
@@ -103,6 +145,9 @@ export function App() {
     isRestored: boolean;
   } | null>(null);
   const [liveParticipantIds, setLiveParticipantIds] = useState<string[]>([]);
+  const [pausedGroup, setPausedGroup] = useState<PausedGroupSession | null>(() =>
+    readPausedGroupSession()
+  );
   const restoredTalkRef = useRef(false);
 
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -521,6 +566,25 @@ export function App() {
 
   const handleLeaveVN = useCallback(() => {
     clearPersistedTalkSession();
+    if (scene && !playback && !activeCall?.isRemoteCall && !scene.activeScenario) {
+      const currentIds =
+        liveParticipantIds.length > 0
+          ? liveParticipantIds
+          : (
+              scenarioLaunch?.participants ??
+              restoredTalk?.participants ??
+              (activeNpc ? [activeNpc] : [])
+            ).map((p) => p.characterId);
+      if (currentIds.length >= 2) {
+        const paused: PausedGroupSession = {
+          saveId: scene.saveId,
+          locationId: scene.location.id,
+          participantIds: currentIds,
+        };
+        writePausedGroupSession(paused);
+        setPausedGroup(paused);
+      }
+    }
     setPlayback(undefined);
     setActiveNpc(null);
     setActiveCall(null);
@@ -531,7 +595,91 @@ export function App() {
     setVnInputLocked(false);
     setMoveSuggestionRequest(null);
     fetchScene();
-  }, [fetchScene]);
+  }, [
+    scene,
+    playback,
+    activeCall,
+    liveParticipantIds,
+    scenarioLaunch,
+    restoredTalk,
+    activeNpc,
+    fetchScene,
+  ]);
+
+  const pausedGroupParticipants =
+    scene &&
+    !scene.activeScenario &&
+    pausedGroup &&
+    pausedGroup.saveId === scene.saveId &&
+    pausedGroup.locationId === scene.location.id
+      ? pausedGroup.participantIds
+          .map((id) => scene.presentNpcs.find((n) => n.characterId === id))
+          .filter((n): n is PresentNpc => Boolean(n))
+      : [];
+
+  const handleDismissPausedGroup = useCallback(() => {
+    clearPausedGroupSession();
+    setPausedGroup(null);
+  }, []);
+
+  const handleResumeGroup = useCallback(() => {
+    if (pausedGroupParticipants.length < 2) return;
+    setActiveCall(null);
+    setScenarioLaunch(null);
+    setRestoredTalk({
+      participants: pausedGroupParticipants,
+      isRestored: true,
+    });
+    setLiveParticipantIds(pausedGroupParticipants.map((p) => p.characterId));
+    setActiveNpc(pausedGroupParticipants[0]!);
+    setError(null);
+  }, [pausedGroupParticipants]);
+
+  const handleResumeScenario = useCallback(async () => {
+    if (!scene?.activeScenario) return;
+    const scenario = scene.activeScenario;
+    let targetScene = scene;
+
+    if (scenario.locationId && scenario.locationId !== scene.location.id) {
+      setBusy(true);
+      try {
+        const res = await fetch("/api/world/move", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ targetLocationId: scenario.locationId }),
+        });
+        if (!res.ok) {
+          const errBody = (await res.json().catch(() => null)) as { error?: string } | null;
+          throw new Error(errBody?.error ?? `Failed to return to scenario location (${res.status})`);
+        }
+        targetScene = (await res.json()) as RoamSceneState;
+        setScene(targetScene);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Failed to resume scenario");
+        return;
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    const cast = scenario.characterIds
+      .map((id) => targetScene.presentNpcs.find((n) => n.characterId === id))
+      .filter((n): n is PresentNpc => Boolean(n));
+    if (cast.length === 0) {
+      setError("Scenario participants are not present in this sector.");
+      return;
+    }
+
+    setActiveCall(null);
+    setScenarioLaunch(null);
+    setRestoredTalk({
+      participants: cast,
+      isRestored: true,
+    });
+    setLiveParticipantIds(cast.map((p) => p.characterId));
+    setActiveNpc(cast[0]!);
+    setError(null);
+  }, [scene, setScene]);
 
   const handleToggleDnd = useCallback(async () => {
     const next = !dndEnabled;
@@ -631,6 +779,8 @@ export function App() {
       if (!res.ok) throw new Error("Failed to end scenario");
       const nextScene = (await res.json()) as RoamSceneState;
       clearPersistedTalkSession();
+      clearPausedGroupSession();
+      setPausedGroup(null);
       setScene(nextScene);
       setActiveNpc(null);
       setActiveCall(null);
@@ -673,6 +823,7 @@ export function App() {
         onDeclineIncomingCall={handleDeclineIncomingCall}
         onOpenCharacters={() => setTrackerOpen(true)}
         onOpenScenario={() => setScenarioOpen(true)}
+        onResumeScenario={handleResumeScenario}
         onRequestEndScenario={() => setEndScenarioConfirmOpen(true)}
         onOpenSettings={() => setSettingsOpen(true)}
       />
@@ -729,10 +880,20 @@ export function App() {
               setActiveNpc(roster[0]!);
             }}
             busy={busy}
+            pausedGroupParticipants={pausedGroupParticipants}
+            onResumeGroup={handleResumeGroup}
+            onDismissPausedGroup={handleDismissPausedGroup}
             onMove={(targetLocationId) =>
               postWorldAction("/api/world/move", { targetLocationId })
             }
             onSelectNpc={(npc) => {
+              if (
+                scene.activeScenario &&
+                scene.activeScenario.characterIds.includes(npc.characterId)
+              ) {
+                void handleResumeScenario();
+                return;
+              }
               setActiveCall(null);
               setRestoredTalk(null);
               setLiveParticipantIds([npc.characterId]);
@@ -835,6 +996,8 @@ export function App() {
         onClose={() => setSavesOpen(false)}
         onSceneLoaded={(nextScene) => {
           clearPersistedTalkSession();
+          clearPausedGroupSession();
+          setPausedGroup(null);
           setScene(nextScene);
           setActiveNpc(null);
           setRestoredTalk(null);

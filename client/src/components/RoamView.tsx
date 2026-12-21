@@ -11,6 +11,9 @@ export interface RoamViewProps {
   onListen: ListenHandler;
   scene: RoamSceneState;
   busy?: boolean;
+  pausedGroupParticipants?: readonly PresentNpc[];
+  onResumeGroup?: () => void;
+  onDismissPausedGroup?: () => void;
   onMove: (targetLocationId: string) => void;
   onSelectNpc: (npc: PresentNpc) => void;
 }
@@ -19,6 +22,9 @@ export function RoamView({
   dnd, onListen, onChange,
   scene,
   busy = false,
+  pausedGroupParticipants = [],
+  onResumeGroup,
+  onDismissPausedGroup,
   onMove,
   onSelectNpc,
 }: RoamViewProps) {
@@ -49,6 +55,36 @@ export function RoamView({
           <div className="border border-white/15 border-l-2 border-l-cyan-400 bg-black/75 px-5 py-3 text-center font-mono text-xs tracking-wider text-neutral-300 uppercase backdrop-blur-md">
             NO OPERATORS DETECTED IN THIS SECTOR // WAIT OR RELOCATE
           </div>
+        </div>
+      )}
+
+      {/* Paused Group Conversation Resume Pill */}
+      {!navOpen && pausedGroupParticipants.length >= 2 && onResumeGroup && (
+        <div className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] sm:bottom-6 left-3 sm:left-5 z-40 flex items-center border border-cyan-400/60 bg-[#0b1018]/92 shadow-[0_10px_30px_rgba(0,0,0,0.75)] backdrop-blur-md">
+          <button
+            type="button"
+            disabled={busy}
+            onClick={onResumeGroup}
+            title="Return to paused group conversation"
+            className="flex items-center gap-2 px-3.5 py-2 font-mono text-[10px] sm:text-[11px] font-bold tracking-[0.14em] text-cyan-200 uppercase transition hover:bg-cyan-500/20 hover:text-white cursor-pointer disabled:opacity-45"
+          >
+            <span className="h-2 w-2 rounded-full bg-cyan-400 animate-pulse" />
+            <span className="truncate max-w-[210px] sm:max-w-[300px]">
+              RESUME GROUP · {pausedGroupParticipants.map((p) => p.name).join(" & ")}
+            </span>
+          </button>
+          {onDismissPausedGroup && (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={onDismissPausedGroup}
+              title="Dismiss paused group conversation"
+              aria-label="Dismiss paused group conversation"
+              className="border-l border-white/15 px-2.5 py-2 font-mono text-[11px] text-neutral-400 transition hover:bg-white/10 hover:text-white cursor-pointer disabled:opacity-45"
+            >
+              ✕
+            </button>
+          )}
         </div>
       )}
 
