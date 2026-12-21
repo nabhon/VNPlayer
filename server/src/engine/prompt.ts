@@ -204,14 +204,16 @@ function formatPersonalUserHistory(
 function formatUserPersona(persona?: UserPersona): string {
   if (!persona) return "";
   const lines: string[] = [];
-  const header = [persona.gender, persona.species].filter(Boolean).join(", ");
+  const gender = persona.gender?.trim() || "";
+  const species = persona.species?.trim() || "";
+  const header = [gender, species].filter(Boolean).join(", ");
   lines.push(
-    `[Player: ${persona.name || "Player"}${header ? ` (${header})` : ""}]`
+    `[Player: ${persona.name?.trim() || "Player"}${header ? ` (${header})` : ""}]`
   );
-  if (persona.appearance.trim()) lines.push(`Appearance: ${persona.appearance.trim()}`);
-  if (persona.personality.trim()) lines.push(`Personality: ${persona.personality.trim()}`);
-  if (persona.notes.trim()) lines.push(`Notes: ${persona.notes.trim()}`);
-  return lines.length > 1 ? lines.join("\n") : "";
+  if (persona.appearance?.trim()) lines.push(`Appearance: ${persona.appearance.trim()}`);
+  if (persona.personality?.trim()) lines.push(`Personality: ${persona.personality.trim()}`);
+  if (persona.notes?.trim()) lines.push(`Notes: ${persona.notes.trim()}`);
+  return lines.length > 1 || Boolean(gender) ? lines.join("\n") : "";
 }
 
 function formatNearbyNpcs(
@@ -490,13 +492,30 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
 
   // Static localized Thai output directive (placed in preHistory to preserve prefix cache)
   if (responseLanguage === "th") {
+    const userGender = userPersona?.gender?.trim() || "";
+    const lowerGender = userGender.toLowerCase();
+    const isFemaleUser =
+      /\b(female|woman|girl|she\/her)\b/i.test(lowerGender) ||
+      /(หญิง|ผู้หญิง|สาว)/.test(userGender);
+    const isMaleUser =
+      !isFemaleUser &&
+      (/\b(male|man|boy|he\/him)\b/i.test(lowerGender) || /(ชาย|ผู้ชาย|หนุ่ม)/.test(userGender));
+    const userGenderDirective = !userGender
+      ? null
+      : isFemaleUser
+        ? `- ${effectiveUserName}'s gender is ${userGender} (ผู้หญิง): ALWAYS refer to and address ${effectiveUserName} as female in Thai dialogue, narration, and <mind> (e.g., ด็อกเตอร์/คุณ/เธอ) even when their messages omit ค่ะ/คะ — NEVER misgender ${effectiveUserName} with masculine terms or pronouns like นาย, หนุ่ม, or ผู้ชาย.`
+        : isMaleUser
+          ? `- ${effectiveUserName}'s gender is ${userGender} (ผู้ชาย): ALWAYS refer to and address ${effectiveUserName} as male in Thai dialogue, narration, and <mind> even when their messages omit ครับ — NEVER misgender ${effectiveUserName} with feminine terms.`
+          : `- ${effectiveUserName}'s gender is ${userGender}: ALWAYS respect this gender in Thai dialogue, narration, and <mind> even when their messages omit gendered particles.`;
+
     preHistory.push({
       role: "system",
       content: [
         `[Language & Localization: Natural Thai]`,
         `Write ALL inner thoughts (<mind>), narration (*...*), and spoken dialogue ("...") in natural, idiomatic Thai — think and compose directly in Thai rather than translating literally from English.`,
         `- Avoid "translationese" (สำนวนแปล): do NOT overuse literal pronouns like ฉัน/คุณ/มัน in every sentence; drop subjects naturally as real Thai speakers do, and avoid stiff passive voice (ถูก...) or textbook phrasing.`,
-        `- Match ${character.name}'s exact personality, rank, and speech style in Thai: choose fitting first/second-person pronouns (e.g., ฉัน/เรา/หนู/ดิฉัน and ด็อกเตอร์/คุณ/นาย/ท่านด็อกเตอร์), sentence-final particles (นะ, ล่ะ, สิ, เหรอ, งั้น, เดี๋ยว, ค่ะ/ครับ/คะ), and formality level.`,
+        `- Match ${character.name}'s exact personality, rank, and speech style in Thai: choose fitting first/second-person pronouns (e.g., ฉัน/เรา/หนู/ดิฉัน and ด็อกเตอร์/คุณ/ท่านด็อกเตอร์), sentence-final particles (นะ, ล่ะ, สิ, เหรอ, งั้น, เดี๋ยว, ค่ะ/ครับ/คะ), and formality level.`,
+        ...(userGenderDirective ? [userGenderDirective] : []),
         `- Keep Arknights proper nouns and lore terms natural (e.g., Rhodes Island / โรดส์ไอแลนด์, PRTS, Originium / ออริจิเนียม, Oripathy / โอริพาธี, Arts) without awkward literal translations.`,
         `- STRICT TAG INTEGRITY: Keep ALL XML tags (<mind>, <beat>, <move>, <come_over>, <rel>, <appointment>, <next>, <state>), attribute names, and attribute values (face, base, pos, fx, location, mood, note) in English exactly as specified.`,
       ].join("\n"),
