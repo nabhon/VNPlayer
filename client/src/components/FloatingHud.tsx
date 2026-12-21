@@ -15,10 +15,13 @@ export interface FloatingHudProps {
   dndEnabled?: boolean;
   showTimeControls?: boolean;
   showUtilityButtons?: boolean;
+  showMoveButton?: boolean;
+  moveDisabled?: boolean;
   busy?: boolean;
   onWait: (minutes: number) => void;
   onSkipPeriod: (period: TimePeriod) => void;
   onSleep: () => void;
+  onOpenMove?: () => void;
   onToggleDnd?: () => void;
   onAnswerIncomingCall?: (call: IncomingCallEvent) => void;
   onDeclineIncomingCall?: () => void;
@@ -113,10 +116,13 @@ export function FloatingHud({
   dndEnabled = false,
   showTimeControls = true,
   showUtilityButtons = true,
+  showMoveButton = false,
+  moveDisabled = false,
   busy = false,
   onWait,
   onSkipPeriod,
   onSleep,
+  onOpenMove,
   onToggleDnd,
   onAnswerIncomingCall,
   onDeclineIncomingCall,
@@ -213,6 +219,17 @@ export function FloatingHud({
                 >
                   <span>SKIP</span>
                   <span className="text-[8px]">{timeMenuOpen ? "▲" : "▼"}</span>
+                </button>
+              ) : showMoveButton && onOpenMove ? (
+                <button
+                  type="button"
+                  disabled={busy || moveDisabled}
+                  onClick={onOpenMove}
+                  title="Suggest moving to another location"
+                  aria-label="Suggest Move Location"
+                  className="inline-flex items-center gap-1 border border-cyan-400/50 bg-cyan-500/15 px-2 py-0.5 text-[9px] font-semibold tracking-widest text-cyan-200 uppercase transition hover:border-cyan-300 hover:bg-cyan-500/25 hover:text-white cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                >
+                  <span>MOVE</span>
                 </button>
               ) : (
                 <span

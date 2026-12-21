@@ -12,6 +12,7 @@ import type {
   WorldClock,
 } from "@vnplayer/shared";
 import { FloatingHud } from "./components/FloatingHud.tsx";
+import { LandshipMapModal } from "./components/LandshipMapModal.tsx";
 import { RoamView } from "./components/RoamView.tsx";
 import { VNStage } from "./components/VNStage.tsx";
 import { SaveDrawer } from "./components/drawers/SaveDrawer.tsx";
@@ -117,6 +118,13 @@ export function App() {
 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [vnMovePickerOpen, setVnMovePickerOpen] = useState(false);
+  const [vnInputLocked, setVnInputLocked] = useState(false);
+  const [moveSuggestionRequest, setMoveSuggestionRequest] = useState<{
+    nonce: number;
+    locationId: string;
+    locationName: string;
+  } | null>(null);
 
   const fetchScene = useCallback(async () => {
     const ticket = ++revision.current;
@@ -519,6 +527,9 @@ export function App() {
     setScenarioLaunch(null);
     setRestoredTalk(null);
     setLiveParticipantIds([]);
+    setVnMovePickerOpen(false);
+    setVnInputLocked(false);
+    setMoveSuggestionRequest(null);
     fetchScene();
   }, [fetchScene]);
 
@@ -645,10 +656,18 @@ export function App() {
         dndEnabled={dndEnabled}
         showTimeControls={activeNpc === null}
         showUtilityButtons={activeNpc === null}
+        showMoveButton={
+          activeNpc !== null &&
+          !playback &&
+          scene?.activeScenario?.mode !== "narrator" &&
+          !activeCall?.isRemoteCall
+        }
+        moveDisabled={vnInputLocked}
         busy={busy}
         onWait={(minutes) => postWorldAction("/api/world/wait", { minutes })}
         onSkipPeriod={(period) => postWorldAction("/api/world/skip-period", { period })}
         onSleep={() => postWorldAction("/api/world/sleep")}
+        onOpenMove={() => setVnMovePickerOpen(true)}
         onToggleDnd={handleToggleDnd}
         onAnswerIncomingCall={handleAnswerIncomingCall}
         onDeclineIncomingCall={handleDeclineIncomingCall}
@@ -689,6 +708,9 @@ export function App() {
             activeScenario={scene.activeScenario ?? null}
             autoStartScenarioPrompt={scenarioLaunch?.prompt ?? null}
             isRestored={Boolean(restoredTalk?.isRestored)}
+            moveSuggestionRequest={moveSuggestionRequest}
+            onMoveRequestHandled={() => setMoveSuggestionRequest(null)}
+            onInputLockedChange={setVnInputLocked}
             onParticipantsChange={setLiveParticipantIds}
             onClockUpdate={handleClockUpdate}
             onAcceptMove={handleAcceptMoveInVN}
@@ -727,6 +749,29 @@ export function App() {
             PRTS // INITIALIZING RHODES ISLAND TERMINAL...
           </div>
         </div>
+      )}
+
+      {scene && activeNpc && (
+        <LandshipMapModal
+          open={vnMovePickerOpen}
+          scene={scene}
+          busy={busy || vnInputLocked}
+          mode="suggest"
+          chatParticipantIds={
+            liveParticipantIds.length > 0 ? liveParticipantIds : [activeNpc.characterId]
+          }
+          onMove={(targetLocationId) => {
+            const target = scene.allLocations.find((l) => l.id === targetLocationId);
+            if (!target) return;
+            setVnMovePickerOpen(false);
+            setMoveSuggestionRequest({
+              nonce: Date.now(),
+              locationId: target.id,
+              locationName: target.name,
+            });
+          }}
+          onClose={() => setVnMovePickerOpen(false)}
+        />
       )}
 
       {settingsOpen && (

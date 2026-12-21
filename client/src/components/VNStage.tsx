@@ -46,6 +46,13 @@ export interface VNStageProps {
   activeScenario?: ActiveScenario | null;
   autoStartScenarioPrompt?: string | null;
   isRestored?: boolean;
+  moveSuggestionRequest?: {
+    nonce: number;
+    locationId: string;
+    locationName: string;
+  } | null;
+  onMoveRequestHandled?: () => void;
+  onInputLockedChange?: (locked: boolean) => void;
   onParticipantsChange?: (participantIds: string[]) => void;
   onClockUpdate: (clock: WorldClock) => void;
   onAcceptMove: (
@@ -106,6 +113,9 @@ export function VNStage({
   activeScenario = null,
   autoStartScenarioPrompt = null,
   isRestored = false,
+  moveSuggestionRequest = null,
+  onMoveRequestHandled,
+  onInputLockedChange,
   onParticipantsChange,
   onClockUpdate,
   onAcceptMove,
@@ -495,6 +505,12 @@ export function VNStage({
   const inputLocked = observing || sending || isTyping || hasMoreBeats;
 
   useEffect(() => {
+    onInputLockedChange?.(
+      inputLocked || moving || Boolean(pendingMove) || Boolean(pendingComeOver)
+    );
+  }, [inputLocked, moving, pendingMove, pendingComeOver, onInputLockedChange]);
+
+  useEffect(() => {
     setReaction(undefined);
     const cue = activeBeat?.reaction;
     if (!isGroup || !cue || sending || cue.characterId === activeQueued?.speakerCharacterId ||
@@ -663,7 +679,10 @@ export function VNStage({
     setRevealed(false);
   }
 
-  async function sendMessageText(rawMessage: string) {
+  async function sendMessageText(
+    rawMessage: string,
+    options?: { requestedMoveLocationId?: string }
+  ) {
     const trimmed = rawMessage.trim();
     if (!trimmed || inputLocked) return;
 
@@ -689,6 +708,9 @@ export function VNStage({
             targetSpeakerId: target || undefined,
             chainId: requestId,
             lastSpeakerId: activeSpeakerId,
+            ...(options?.requestedMoveLocationId
+              ? { requestedMoveLocationId: options.requestedMoveLocationId }
+              : {}),
           }),
         });
         if (!res.ok) {
@@ -710,6 +732,9 @@ export function VNStage({
             characterId: activeSpeaker.characterId,
             message: trimmed,
             ...(isRemoteCall ? { isRemoteCall: true } : {}),
+            ...(options?.requestedMoveLocationId
+              ? { requestedMoveLocationId: options.requestedMoveLocationId }
+              : {}),
           }),
         });
         if (!res.ok) {
@@ -746,6 +771,23 @@ export function VNStage({
       setSending(false);
     }
   }
+
+  const lastMoveRequestNonceRef = useRef<number>(0);
+  useEffect(() => {
+    if (!moveSuggestionRequest) return;
+    if (moveSuggestionRequest.nonce === lastMoveRequestNonceRef.current) return;
+    lastMoveRequestNonceRef.current = moveSuggestionRequest.nonce;
+    onMoveRequestHandled?.();
+    if (inputLocked) return;
+    const suggestionText =
+      language === "th"
+        ? `ไปที่${moveSuggestionRequest.locationName}กันไหม`
+        : `Want to head over to ${moveSuggestionRequest.locationName}?`;
+    void sendMessageText(suggestionText, {
+      requestedMoveLocationId: moveSuggestionRequest.locationId,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [moveSuggestionRequest]);
 
   async function handleSend(e: React.FormEvent) {
     e.preventDefault();

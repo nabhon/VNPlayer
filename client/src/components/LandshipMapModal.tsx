@@ -21,6 +21,8 @@ export interface LandshipMapModalProps {
   open: boolean;
   scene: RoamSceneState;
   busy?: boolean;
+  mode?: "travel" | "suggest";
+  chatParticipantIds?: readonly string[];
   onMove: (targetLocationId: string) => void;
   onClose: () => void;
 }
@@ -145,6 +147,8 @@ export function LandshipMapModal({
   open,
   scene,
   busy = false,
+  mode = "travel",
+  chatParticipantIds,
   onMove,
   onClose,
 }: LandshipMapModalProps) {
@@ -169,11 +173,25 @@ export function LandshipMapModal({
     [scene.allLocations]
   );
 
+  const privateRoomDestinations = useMemo(() => {
+    if (mode !== "suggest" || !chatParticipantIds?.length) return [];
+    const ownerSet = new Set(chatParticipantIds);
+    return scene.allLocations.filter(
+      (l) => Boolean(l.isPrivateRoom) && Boolean(l.ownerCharacterId) && ownerSet.has(l.ownerCharacterId!)
+    );
+  }, [mode, chatParticipantIds, scene.allLocations]);
+
   const locationById = useMemo(() => {
     const map = new Map<string, LoadedLocation>();
     for (const loc of publicLocations) map.set(loc.id, loc);
     return map;
   }, [publicLocations]);
+
+  const privateRoomById = useMemo(() => {
+    const map = new Map<string, LoadedLocation>();
+    for (const loc of privateRoomDestinations) map.set(loc.id, loc);
+    return map;
+  }, [privateRoomDestinations]);
 
   const adjacency = useMemo(
     () => buildAdjacencyMap(publicLocations),
@@ -384,7 +402,9 @@ export function LandshipMapModal({
     return keys;
   }, [shortestPath]);
 
-  const inspectedLocation = inspectedId ? locationById.get(inspectedId) ?? null : null;
+  const inspectedLocation = inspectedId
+    ? locationById.get(inspectedId) ?? privateRoomById.get(inspectedId) ?? null
+    : null;
   const assetUrl = useAssetUrl();
   useEffect(() => {
     if (!open || !inspectedLocation?.backgroundUrl) return;
@@ -413,13 +433,17 @@ export function LandshipMapModal({
             <div className="flex items-center gap-2">
               <span className="h-2 w-2 bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.85)]" />
               <h2 className="font-mono text-xs sm:text-sm font-semibold tracking-[0.2em] text-cyan-200 uppercase truncate">
-                PRTS // RHODES ISLAND LANDSHIP MAP
+                {mode === "suggest"
+                  ? "PRTS // SUGGEST DESTINATION"
+                  : "PRTS // RHODES ISLAND LANDSHIP MAP"}
               </h2>
             </div>
             <div className="mt-0.5 font-mono text-[10px] tracking-wider text-neutral-400 uppercase truncate">
-              {scene.location.isPrivateRoom
-                ? `PRIVATE QUARTERS (${scene.location.name}) — SELECT ANY DECK TO EXIT`
-                : `CURRENT: ${scene.location.name}${scene.location.sector ? ` · ${scene.location.sector}` : ""}`}
+              {mode === "suggest"
+                ? `CURRENT: ${scene.location.name}${scene.location.sector ? ` · ${scene.location.sector}` : ""} — PICK A LOCATION TO SUGGEST MOVING`
+                : scene.location.isPrivateRoom
+                  ? `PRIVATE QUARTERS (${scene.location.name}) — SELECT ANY DECK TO EXIT`
+                  : `CURRENT: ${scene.location.name}${scene.location.sector ? ` · ${scene.location.sector}` : ""}`}
             </div>
           </div>
 
@@ -574,6 +598,95 @@ export function LandshipMapModal({
                   );
                 })}
               </svg>
+
+              {/* Private Quarters Section (Suggest Mode — active chat operator rooms) */}
+              {privateRoomDestinations.length > 0 && (
+                <div className="relative z-10 flex flex-col gap-2.5 border border-amber-400/30 bg-amber-950/15 px-3 py-3 sm:px-4 sm:py-3.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="border border-amber-400/60 bg-amber-950/70 px-1.5 py-0.5 font-mono text-[9px] font-bold tracking-widest text-amber-300">
+                        PVT
+                      </span>
+                      <span className="font-mono text-[10px] sm:text-[11px] font-semibold tracking-[0.2em] text-amber-200 uppercase">
+                        PRIVATE QUARTERS // INVITE-ONLY
+                      </span>
+                    </div>
+                    <span className="font-mono text-[9px] tracking-widest text-amber-300/70 uppercase">
+                      REQUIRES AGREEMENT
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap gap-3 sm:gap-4">
+                    {privateRoomDestinations.map((loc) => {
+                      const isCurrent = loc.id === scene.location.id;
+                      const isInspected = inspectedId === loc.id;
+                      return (
+                        <button
+                          key={loc.id}
+                          type="button"
+                          disabled={busy || isCurrent}
+                          onMouseEnter={() => setInspectedId(loc.id)}
+                          onFocus={() => setInspectedId(loc.id)}
+                          onClick={() => {
+                            if (!isCurrent) {
+                              onClose();
+                              onMove(loc.id);
+                            }
+                          }}
+                          className={`group relative flex w-full max-w-[178px] flex-col overflow-hidden border text-left transition duration-200 ${
+                            isCurrent
+                              ? "border-cyan-400 bg-cyan-950/65 shadow-[0_0_22px_rgba(34,211,238,0.35)] cursor-default"
+                              : isInspected
+                                ? "border-amber-300 bg-[#1a140a]/95 shadow-[0_0_18px_rgba(251,191,36,0.28)] cursor-pointer"
+                                : "border-amber-400/50 bg-[#14110b]/95 hover:border-amber-300 hover:bg-[#1a140a] cursor-pointer"
+                          }`}
+                        >
+                          <div className="relative h-14 sm:h-16 w-full overflow-hidden bg-black">
+                            <img
+                              src={assetUrl(loc.backgroundUrl)}
+                              loading="lazy"
+                              decoding="async"
+                              alt={loc.name}
+                              draggable={false}
+                              className={`h-full w-full object-cover transition duration-300 ${
+                                isCurrent
+                                  ? "brightness-100"
+                                  : "brightness-85 group-hover:scale-105 group-hover:brightness-105"
+                              }`}
+                            />
+                            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
+                            <div className="absolute top-1 left-1 flex items-center gap-1">
+                              {isCurrent ? (
+                                <span className="bg-cyan-400 px-1.5 py-0.5 font-mono text-[9px] font-bold tracking-wider text-black uppercase">
+                                  HERE
+                                </span>
+                              ) : (
+                                <span className="bg-amber-400/90 px-1.5 py-0.5 font-mono text-[9px] font-bold tracking-wider text-black uppercase">
+                                  INVITE ONLY
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                          <div className="flex flex-1 flex-col justify-between px-2 py-1.5">
+                            <div
+                              className={`text-[11px] sm:text-xs font-semibold leading-tight line-clamp-2 ${
+                                isCurrent
+                                  ? "text-cyan-200"
+                                  : "text-amber-100 group-hover:text-amber-200"
+                              }`}
+                            >
+                              {loc.name}
+                            </div>
+                            <div className="mt-0.5 font-mono text-[8px] tracking-widest text-amber-300/80 uppercase">
+                              ASK OPERATOR
+                            </div>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
 
               {/* Deck Rows */}
               {deckRows.map((row, rowIdx) => (
@@ -749,6 +862,10 @@ export function LandshipMapModal({
               <div className="mt-0.5 font-mono text-[10px] tracking-wider text-neutral-400 truncate">
                 {inspectedLocation.id === scene.location.id ? (
                   <span className="text-cyan-300">YOU ARE CURRENTLY IN THIS SECTOR</span>
+                ) : inspectedLocation.isPrivateRoom ? (
+                  <span className="text-amber-300">
+                    PRIVATE QUARTERS — OPERATOR WILL DECIDE WHETHER TO INVITE YOU IN
+                  </span>
                 ) : inspectedRoute && inspectedRoute.path.length > 1 ? (
                   <span className={accessById.get(inspectedLocation.id)?.allowed ? "text-emerald-300" : "text-amber-300"}>
                     ROUTE (+{inspectedRoute.totalMinutes}M):{" "}
@@ -763,13 +880,16 @@ export function LandshipMapModal({
             </div>
           ) : (
             <div className="font-mono text-[10px] tracking-wider text-neutral-400 uppercase">
-              CLICK ANY CONNECTED SECTOR TO TRAVEL — TIME COST SCALES AUTOMATICALLY ALONG THE ROUTE
+              {mode === "suggest"
+                ? "CLICK ANY CONNECTED SECTOR OR PRIVATE ROOM TO SUGGEST MOVING IN CHAT"
+                : "CLICK ANY CONNECTED SECTOR TO TRAVEL — TIME COST SCALES AUTOMATICALLY ALONG THE ROUTE"}
             </div>
           )}
 
           {inspectedLocation &&
             inspectedLocation.id !== scene.location.id &&
-            (accessById.get(inspectedLocation.id)?.allowed ||
+            (inspectedLocation.isPrivateRoom ||
+              accessById.get(inspectedLocation.id)?.allowed ||
               Boolean(routeById.get(inspectedLocation.id))) && (
               <button
                 type="button"
@@ -780,7 +900,11 @@ export function LandshipMapModal({
                 }}
                 className="shrink-0 border border-cyan-400 bg-cyan-950/80 px-3.5 py-1.5 font-mono text-[10px] font-semibold tracking-widest text-cyan-100 uppercase hover:bg-cyan-900 cursor-pointer disabled:opacity-50"
               >
-                TRAVEL (+{routeById.get(inspectedLocation.id)?.totalMinutes ?? inspectedLocation.travelMinutes ?? 10}M)
+                {inspectedLocation.isPrivateRoom
+                  ? "ASK TO VISIT"
+                  : mode === "suggest"
+                    ? `SUGGEST MOVE (+${routeById.get(inspectedLocation.id)?.totalMinutes ?? inspectedLocation.travelMinutes ?? 10}M)`
+                    : `TRAVEL (+${routeById.get(inspectedLocation.id)?.totalMinutes ?? inspectedLocation.travelMinutes ?? 10}M)`}
               </button>
             )}
         </div>

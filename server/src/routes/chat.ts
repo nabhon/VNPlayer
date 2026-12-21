@@ -1,7 +1,9 @@
 import { conversationContext, parseOptions } from "../engine/conversationContext.ts";
 import { Hono } from "hono";
 import {
+  checkLocationAccess,
   CHOICE_INTERACTIONS,
+  findLocationRoute,
   type CharacterMemory,
   type ChatHistoryEntry,
   type ChoiceInteraction,
@@ -10,6 +12,7 @@ import {
   type ChatTurnResult,
   type GroupSpeakerTurn,
   type GroupTurnResult,
+  type LoadedLocation,
   type OpenConversationResult,
 } from "@vnplayer/shared";
 import { loadAllGameData } from "../loaders/dataLoader.ts";
@@ -34,6 +37,33 @@ export function createChatRoutes(
   configManager: ConfigManager
 ) {
   const chat = new Hono();
+
+  function resolveRequestedMoveLocation(
+    requestedLocationId: string | undefined,
+    currentLocation: LoadedLocation,
+    allLocations: readonly LoadedLocation[],
+    minuteOfDay: number,
+    allowedPrivateOwnerIds: readonly string[],
+    isRemoteCall = false,
+    speakerLocationId?: string | null
+  ): LoadedLocation | null {
+    const id = requestedLocationId?.trim();
+    if (!id) return null;
+    const target = allLocations.find((loc) => loc.id === id);
+    if (!target || target.id === currentLocation.id) return null;
+    if (target.isPrivateRoom) {
+      return target.ownerCharacterId && allowedPrivateOwnerIds.includes(target.ownerCharacterId)
+        ? target
+        : null;
+    }
+    if (isRemoteCall) {
+      return speakerLocationId && target.id === speakerLocationId ? target : null;
+    }
+    const direct = checkLocationAccess(currentLocation, target, minuteOfDay);
+    if (direct.allowed) return target;
+    const route = findLocationRoute(currentLocation, target, allLocations, minuteOfDay);
+    return route ? target : null;
+  }
 
   function buildRecallQuery(
     primaryText: string,
@@ -213,6 +243,7 @@ export function createChatRoutes(
       characterId?: string;
       message?: string;
       isRemoteCall?: boolean;
+      requestedMoveLocationId?: string;
     } | null;
 
     if (!body?.characterId || typeof body.characterId !== "string") {
@@ -282,6 +313,15 @@ export function createChatRoutes(
     });
 
     const userName = configManager.getUserPersona().name?.trim() || worldState.getPlayerName();
+    const requestedMoveLocation = resolveRequestedMoveLocation(
+      body.requestedMoveLocationId,
+      scene.location,
+      data.locations,
+      scene.clock.minuteOfDay,
+      [character.id],
+      isRemoteCall,
+      charLocInfo?.locationId
+    );
     const builtPrompt = buildPromptMessages({
       continuity: conversationContext(worldState, scene, [character], body.message, isRemoteCall, undefined, {
         speakerId: character.id,
@@ -310,6 +350,7 @@ export function createChatRoutes(
       characterLocationId: charLocInfo?.locationId,
       characterLocationName: charLocInfo?.locationName,
       isCharacterResting: charLocInfo?.isResting,
+      requestedMoveLocation,
     });
 
     const providerOutput = await provider.generateTurn({
@@ -351,6 +392,18 @@ export function createChatRoutes(
           isRemoteCall,
           charLocInfo?.locationId
         );
+
+    if (
+      requestedMoveLocation &&
+      !requestedMoveLocation.isPrivateRoom &&
+      (!parsed.moveSuggestion || parsed.moveSuggestion.locationId !== requestedMoveLocation.id)
+    ) {
+      parsed.moveSuggestion = {
+        locationId: requestedMoveLocation.id,
+        locationName: requestedMoveLocation.name,
+        ...(parsed.moveSuggestion?.reason ? { reason: parsed.moveSuggestion.reason } : {}),
+      };
+    }
 
     if (parsed.moveSuggestion?.locationId === getPrivateRoomId(character.id)) {
       worldState.grantPrivateRoomInvite(character.id, parsed.moveSuggestion.locationId);
@@ -1031,6 +1084,7 @@ export function createChatRoutes(
       lastSpeakerId?: string;
       autoChain?: number;
       isScenarioOpening?: boolean;
+      requestedMoveLocationId?: string;
     } | null;
 
     const activeScenario = worldState.getActiveScenario();
@@ -1089,11 +1143,22 @@ export function createChatRoutes(
           ? Math.min(baseFollowUps, participants.length - 1)
           : baseFollowUps;
 
+      const requestedMoveLocation = isNarratorMode
+        ? null
+        : resolveRequestedMoveLocation(
+            body.requestedMoveLocationId,
+            scene.location,
+            data.locations,
+            scene.clock.minuteOfDay,
+            participants.map((p) => p.id)
+          );
+
       async function runSpeakerStep(
         speaker: (typeof participants)[number],
         promptText: string,
         playerMessageToStore: string | null,
-        minutesToAdvance: number
+        minutesToAdvance: number,
+        stepRequestedMoveLocation: LoadedLocation | null = null
       ) {
         const speakerState = worldState.getCharacterState(speaker);
         const effectiveBase = worldState.getEffectiveBase(speaker);
@@ -1179,6 +1244,7 @@ export function createChatRoutes(
         relationships: worldState.getRelationships(),
         activeScenario,
         isNarratorMode,
+        requestedMoveLocation: stepRequestedMoveLocation,
         });
 
         const providerOutput = await provider.generateTurn({
@@ -1219,6 +1285,17 @@ export function createChatRoutes(
           parsed.moveSuggestion = undefined;
           parsed.comeOverSuggestion = undefined;
           if (parsed.moodUpdate) parsed.moodUpdate.trustDelta = 0;
+        } else if (
+          stepRequestedMoveLocation &&
+          !stepRequestedMoveLocation.isPrivateRoom &&
+          (!parsed.moveSuggestion ||
+            parsed.moveSuggestion.locationId !== stepRequestedMoveLocation.id)
+        ) {
+          parsed.moveSuggestion = {
+            locationId: stepRequestedMoveLocation.id,
+            locationName: stepRequestedMoveLocation.name,
+            ...(parsed.moveSuggestion?.reason ? { reason: parsed.moveSuggestion.reason } : {}),
+          };
         }
 
         if (parsed.relationshipUpdates?.length) {
@@ -1280,11 +1357,18 @@ export function createChatRoutes(
           r.pair.every((id) => participants.some((p) => p.id === id) && scene.presentNpcs.some((n) => n.characterId === id)));
       if (body.encounterId && !joined) return c.json({ error: "The speakers are no longer together." }, 409);
       // Step 1: First NPC responds to the player
+      // If requesting a participant's private room, route directly to that room's owner
+      const effectiveTargetSpeakerId =
+        requestedMoveLocation?.isPrivateRoom &&
+        requestedMoveLocation.ownerCharacterId &&
+        participants.some((p) => p.id === requestedMoveLocation.ownerCharacterId)
+          ? requestedMoveLocation.ownerCharacterId
+          : body.targetSpeakerId;
       const firstSpeaker = pickNextGroupSpeaker(
         participants,
         body.lastSpeakerId,
         body.message.trim(),
-        body.targetSpeakerId
+        effectiveTargetSpeakerId
       );
       const rawMsg = body.message.trim();
       const groupUserName = configManager.getUserPersona().name?.trim() || worldState.getPlayerName();
@@ -1302,7 +1386,8 @@ export function createChatRoutes(
         firstSpeaker,
         firstPromptText,
         firstStoredMessage,
-        body.isScenarioOpening ? 0 : 5
+        body.isScenarioOpening ? 0 : 5,
+        requestedMoveLocation
       );
 
       const turns: GroupSpeakerTurn[] = [first.turnItem];

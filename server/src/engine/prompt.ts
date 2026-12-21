@@ -67,6 +67,7 @@ export interface BuildPromptInput {
   relationships?: ReadonlyMap<string, CharacterRelationshipState>;
   activeScenario?: ActiveScenario | null;
   isNarratorMode?: boolean;
+  requestedMoveLocation?: LoadedLocation | null;
 }
 
 export interface BuiltPrompt {
@@ -300,6 +301,7 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
     relationships,
     activeScenario,
     isNarratorMode: explicitNarratorMode,
+    requestedMoveLocation = null,
   } = input;
   const isNarratorMode = Boolean(
     explicitNarratorMode ?? activeScenario?.mode === "narrator"
@@ -596,6 +598,23 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
     dynamicParts.push(
       `[Private Quarters] Your own private room is ${ownPrivateRoom.name} (location id: ${ownPrivateRoom.id}). It is invite-only — ${effectiveUserName} can only go there if you choose to invite them via ${preset.controlMode === "tools" ? `suggestMove: { locationId: "${ownPrivateRoom.id}", reason: "..." }` : `<move location="${ownPrivateRoom.id}" reason="..." />`}. You do NOT have to invite or agree if your trust (${characterState.trust}%) or mood does not feel right for it.`
     );
+  }
+
+  // Player-initiated Move button suggestion (guides AI to reply naturally and emit <move>)
+  if (!isNarratorMode && requestedMoveLocation && requestedMoveLocation.id !== location.id) {
+    const moveSyntax =
+      preset.controlMode === "tools"
+        ? `suggestMove: { locationId: "${requestedMoveLocation.id}", reason: "brief in-character note" }`
+        : `<move location="${requestedMoveLocation.id}" reason="brief in-character note" />`;
+    if (requestedMoveLocation.isPrivateRoom && requestedMoveLocation.ownerCharacterId === character.id) {
+      dynamicParts.push(
+        `[Location Move Request — Your Private Quarters] ${effectiveUserName} is suggesting heading to your private room: ${requestedMoveLocation.name} (location id: ${requestedMoveLocation.id}). React naturally in-character. If you agree based on your current Trust (${characterState.trust}%), mood (${characterState.mood}), and personality, emit ${moveSyntax} so you can head there together. If you are not comfortable or prefer not to, decline naturally in-character and do NOT emit a move tag.`
+      );
+    } else if (!requestedMoveLocation.isPrivateRoom) {
+      dynamicParts.push(
+        `[Location Move Request] ${effectiveUserName} is suggesting moving together to ${requestedMoveLocation.name} (location id: ${requestedMoveLocation.id}). Respond naturally in-character to going there and include ${moveSyntax} at the end of your response so the relocation integrates smoothly with the conversation.`
+      );
+    }
   }
 
   // Long-distance mobile PRTS comms call rules
