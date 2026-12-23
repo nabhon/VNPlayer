@@ -65,7 +65,8 @@
       "disable": false,
       "probability": 100,
       "caseSensitive": false,
-      "matchWholeWords": true
+      "matchWholeWords": true,
+      "sticky": 4
     },
     {
       "uid": 1,
@@ -87,7 +88,8 @@
         "ติดเป้ง",
         "ล็อคติด",
         "น็อต",
-        "ปลอกหุ้ม"
+        "ปลอกหุ้ม",
+        "/(ควย|ดุ้น).{0,4}(หมา|สุนัข)|(ปม|น็อต).{0,5}(บวม|พอง|ล็อค|ติด)/"
       ],
       "keysecondary": [],
       "comment": "Canine / Lupo / Perro Anatomy & Knotting",
@@ -101,7 +103,8 @@
       "disable": false,
       "probability": 100,
       "caseSensitive": false,
-      "matchWholeWords": true
+      "matchWholeWords": true,
+      "sticky": 8
     },
     {
       "uid": 2,
@@ -122,7 +125,8 @@
         "ใหญ่เกิน",
         "ลำใหญ่",
         "ยัดไม่เข้า",
-        "ควยใหญ่เกิน"
+        "ควยใหญ่เกิน",
+        "/(ควย|ดุ้น).{0,4}ม้า/"
       ],
       "keysecondary": [],
       "comment": "Equine / Kuranta Anatomy & Size Difference",
@@ -136,7 +140,8 @@
       "disable": false,
       "probability": 100,
       "caseSensitive": false,
-      "matchWholeWords": true
+      "matchWholeWords": true,
+      "sticky": 8
     },
     {
       "uid": 3,
@@ -169,7 +174,8 @@
       "disable": false,
       "probability": 100,
       "caseSensitive": false,
-      "matchWholeWords": true
+      "matchWholeWords": true,
+      "sticky": 8
     },
     {
       "uid": 4,
@@ -193,7 +199,8 @@
       "disable": false,
       "probability": 100,
       "caseSensitive": false,
-      "matchWholeWords": true
+      "matchWholeWords": true,
+      "sticky": 8
     },
     {
       "uid": 5,
@@ -276,7 +283,8 @@
         "พ่นใส่หน้า",
         "กลืนน้ำควย",
         "กลืนให้หมด",
-        "น้ำลายไหล"
+        "น้ำลายไหล",
+        "/(อม|ดูด|โม๊ค|เลีย).{0,6}(ควย|ดุ้น|หี|แตด|ตูด)/"
       ],
       "keysecondary": [],
       "comment": "Oral Acts (Fellatio, Cunnilingus, Rimming, Deepthroat, Facials)",
@@ -315,7 +323,8 @@
         "ปลั๊กเสียบตูด",
         "รูโบ๋",
         "รูบาน",
-        "ยัดมือ"
+        "ยัดมือ",
+        "/(เย็ด|เสียบ|แหย่|ล้วง|ยัด).{0,6}(ตูด|รูหลัง|ประตูหลัง)/"
       ],
       "keysecondary": [],
       "comment": "Anal Penetration, Training, Gaping & Fisting",
@@ -684,7 +693,8 @@
         "สวนตูด",
         "สวนทวาร",
         "ฉีดน้ำเข้าตูด",
-        "ตด"
+        "ตด",
+        "/(อั้น|กลั้น|ปวด|รด|ราด|แตก|พุ่ง|ดื่ม|กิน).{0,5}(ฉี่|เยี่ยว)|(ฉี่|เยี่ยว).{0,5}(ใส่|รด|ราด|แตก|ข้างใน)/"
       ],
       "keysecondary": [],
       "comment": "Watersports, Enema & Taboo Bodily Fluids",
@@ -783,7 +793,8 @@
         "ใช้เท้า",
         "ใช้ตีน",
         "ถุงน่อง",
-        "ถุงเท้ายาว"
+        "ถุงเท้ายาว",
+        "/(ใช้|เอา|เลีย|จูบ|ดม|อม|เหยียบ|เขี่ย|ถู).{0,6}(เท้า|ตีน)/"
       ],
       "keysecondary": [],
       "comment": "Foot Worship, Footjob & Stockings / Pantyhose",
@@ -839,7 +850,8 @@
         "นมพุ่ง",
         "ดูดน้ำนม",
         "น้ำนมไหล",
-        "นมคัด"
+        "นมคัด",
+        "/(มี|กิน|ดื่ม|รีด|คั้น|คัด).{0,6}นม|นม.{0,6}(ไหล|พุ่ง|ออก|คัด|หวาน|เต็ม|มีไหม)/"
       ],
       "keysecondary": [],
       "comment": "Lactation, Milking & Breast-Milk Play",
@@ -853,7 +865,8 @@
       "disable": false,
       "probability": 100,
       "caseSensitive": false,
-      "matchWholeWords": true
+      "matchWholeWords": true,
+      "sticky": 8
     },
     {
       "uid": 21,

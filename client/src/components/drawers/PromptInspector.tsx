@@ -39,6 +39,43 @@ export function PromptInspector({ open, debug, onClose }: PromptInspectorProps) 
             </p>
           ) : (
             <>
+              {debug.triggeredLore && debug.triggeredLore.length > 0 && (
+                <div>
+                  <h3 className="font-semibold uppercase tracking-wider text-cyan-300/90 mb-2">
+                    Triggered Lorebook Entries ({debug.triggeredLore.length})
+                  </h3>
+                  <div className="flex flex-wrap gap-2 rounded-xl border border-cyan-500/25 bg-slate-950/80 p-3">
+                    {debug.triggeredLore.map((item, idx) => {
+                      const posLabel =
+                        item.position === 0
+                          ? "Before Char"
+                          : item.position === 4
+                            ? `At Depth ${item.depth ?? 2}`
+                            : "After Char";
+                      return (
+                        <div
+                          key={`${item.lorebookId}-${item.uid}-${idx}`}
+                          className="flex flex-wrap items-center gap-1.5 rounded-lg border border-cyan-500/30 bg-cyan-950/40 px-2.5 py-1 font-mono text-[11px] text-cyan-100"
+                        >
+                          <span className="font-semibold">{item.comment}</span>
+                          <span className="text-slate-400">({item.lorebookName})</span>
+                          <span className="rounded bg-slate-900 px-1.5 py-0.5 text-[10px] text-sky-300">
+                            {posLabel}
+                          </span>
+                          <span className="rounded bg-cyan-900/60 px-1.5 py-0.5 text-[10px] text-cyan-200">
+                            {item.matchedBy}
+                            {item.matchedKeyword ? `: ${item.matchedKeyword}` : ""}
+                          </span>
+                          <span className="text-[10px] text-slate-400">
+                            ~{item.estimatedTokens}t
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
               <div>
                 <h3 className="font-semibold uppercase tracking-wider text-slate-400 mb-2">
                   Sent Messages ({debug.messages.length})

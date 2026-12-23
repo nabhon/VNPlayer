@@ -27,7 +27,10 @@ import {
   maybeAutoSummarizeCharacter,
   summarizeBatchForCharacter,
 } from "../engine/summarizer.ts";
-import { evaluateLorebooks } from "../engine/lorebook.ts";
+import {
+  evaluateLorebooks,
+  formatTriggeredLoreDebug,
+} from "../engine/lorebook.ts";
 import type { WorldStateManager } from "../engine/worldState.ts";
 import type { ConfigManager } from "../engine/configManager.ts";
 
@@ -448,6 +451,9 @@ export function createChatRoutes(
         messages: builtPrompt.messages,
         rawOutput: providerOutput.rawText,
         ...(parsed.innerThought ? { innerThought: parsed.innerThought } : {}),
+        ...(triggeredLore.length > 0
+          ? { triggeredLore: formatTriggeredLoreDebug(triggeredLore) }
+          : {}),
         estimatedTokens: builtPrompt.estimatedTokens,
         trimmedHistoryCount: builtPrompt.trimmedHistoryCount,
         providerKind: provider.kind,
@@ -896,6 +902,15 @@ export function createChatRoutes(
         )
       : null;
 
+    const triggeredLore = evaluateLorebooks({
+      lorebooks: data.lorebooks,
+      playerMessage: promptText,
+      history: historyBeforePrompt,
+      locationName: scene.location.name,
+      locationDescription: scene.location.description,
+      characterNames: [character.name],
+    });
+
     const builtPrompt = buildPromptMessages({
       continuity: conversationContext(worldState, scene, [character], promptText, isRemoteCall, last.id, {
         speakerId: character.id,
@@ -912,6 +927,7 @@ export function createChatRoutes(
       allCharacters: data.characters,
       history: historyBeforePrompt,
       memory,
+      triggeredLore,
       playerMessage: promptText,
       playerName: worldState.getPlayerName(),
       userPersona: configManager.getUserPersona(),
@@ -1006,6 +1022,9 @@ export function createChatRoutes(
         messages: builtPrompt.messages,
         rawOutput: providerOutput.rawText,
         ...(parsed.innerThought ? { innerThought: parsed.innerThought } : {}),
+        ...(triggeredLore.length > 0
+          ? { triggeredLore: formatTriggeredLoreDebug(triggeredLore) }
+          : {}),
         estimatedTokens: builtPrompt.estimatedTokens,
         trimmedHistoryCount: builtPrompt.trimmedHistoryCount,
         providerKind: provider.kind,
@@ -1344,6 +1363,10 @@ export function createChatRoutes(
           debug: {
             messages: builtPrompt.messages,
             rawOutput: providerOutput.rawText,
+            ...(parsed.innerThought ? { innerThought: parsed.innerThought } : {}),
+            ...(triggeredLore.length > 0
+              ? { triggeredLore: formatTriggeredLoreDebug(triggeredLore) }
+              : {}),
             estimatedTokens: builtPrompt.estimatedTokens,
             trimmedHistoryCount: builtPrompt.trimmedHistoryCount,
             providerKind: provider.kind,

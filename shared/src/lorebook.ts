@@ -28,6 +28,10 @@ export interface LorebookEntry {
   caseSensitive?: boolean;
   matchWholeWords?: boolean;
   scanDepth?: number;
+  /** Keep entry active for N turns after its last keyword/regex match. */
+  sticky?: number;
+  /** Optional cooldown turns before re-triggering (SillyTavern V3 compatible). */
+  cooldown?: number;
 }
 
 export interface LorebookConfig {
@@ -41,8 +45,32 @@ export interface LorebookConfig {
   entries: LorebookEntry[];
 }
 
+export type LorebookMatchSource =
+  | "constant"
+  | "keyword"
+  | "regex"
+  | "sticky"
+  | "recursive";
+
 export interface TriggeredLoreEntry {
   lorebookId: string;
   lorebookName: string;
   entry: LorebookEntry;
+  matchedBy?: LorebookMatchSource;
+  matchedKeyword?: string;
+  inCurrentMessage?: boolean;
+  score?: number;
+}
+
+export interface TriggeredLoreDebug {
+  lorebookId: string;
+  lorebookName: string;
+  uid: number;
+  comment: string;
+  position: LorebookPosition;
+  depth?: number;
+  matchedBy: LorebookMatchSource;
+  matchedKeyword?: string;
+  inCurrentMessage?: boolean;
+  estimatedTokens: number;
 }

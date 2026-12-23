@@ -2,8 +2,10 @@ import type {
   ChatHistoryEntry,
   LorebookConfig,
   LorebookEntry,
+  LorebookMatchSource,
   LorebookPosition,
   SelectiveLogic,
+  TriggeredLoreDebug,
   TriggeredLoreEntry,
 } from "@vnplayer/shared";
 
@@ -132,6 +134,12 @@ export function importSillyTavernLorebook(
           ? { matchWholeWords: e.matchWholeWords }
           : {}),
         ...(typeof e.scanDepth === "number" ? { scanDepth: e.scanDepth } : {}),
+        ...(typeof e.sticky === "number" && e.sticky > 0
+          ? { sticky: Math.floor(e.sticky) }
+          : {}),
+        ...(typeof e.cooldown === "number" && e.cooldown > 0
+          ? { cooldown: Math.floor(e.cooldown) }
+          : {}),
       };
     });
 
@@ -184,6 +192,8 @@ export function exportSillyTavernLorebook(lorebook: LorebookConfig) {
       caseSensitive: entry.caseSensitive ?? null,
       matchWholeWords: entry.matchWholeWords ?? null,
       scanDepth: entry.scanDepth ?? null,
+      sticky: entry.sticky ?? 0,
+      cooldown: entry.cooldown ?? 0,
     };
   });
 
@@ -201,68 +211,186 @@ function escapeRegex(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-function matchKeyword(
-  haystack: string,
+/**
+ * Strips invisible zero-width characters and collapses 3+ repeated characters
+ * (e.g. "เสียวววว" -> "เสียว", "นมไหลลล" -> "นมไหล", "sooo" -> "so") while
+ * leaving normal 2-character doubles ("cock", "pussy", "สวัสดี") untouched.
+ */
+export function normalizeLoreSearchText(text: string): string {
+  if (!text) return "";
+  return text
+    .replace(/[\u200B-\u200D\uFEFF]/g, "")
+    .replace(/(.)\1{2,}/gu, "$1");
+}
+
+function matchKeywordDetailed(
+  rawHaystack: string,
+  normalizedHaystack: string,
   keyword: string,
   caseSensitive = false,
   matchWholeWords = false
-): boolean {
+): { matched: boolean; isRegex: boolean } {
   const trimmed = keyword.trim();
-  if (!trimmed) return false;
+  if (!trimmed) return { matched: false, isRegex: false };
 
   // Support SillyTavern /regex/flags syntax
   const regexMatch = /^\/(.+)\/([a-z]*)$/.exec(trimmed);
   if (regexMatch) {
     try {
-      const re = new RegExp(regexMatch[1]!, regexMatch[2] || (caseSensitive ? "" : "i"));
-      return re.test(haystack);
+      const re = new RegExp(
+        regexMatch[1]!,
+        regexMatch[2] || (caseSensitive ? "" : "i")
+      );
+      return {
+        matched: re.test(rawHaystack) || re.test(normalizedHaystack),
+        isRegex: true,
+      };
     } catch {
-      return false;
+      return { matched: false, isRegex: true };
     }
   }
 
   if (matchWholeWords && /^[a-z0-9_\s-]+$/i.test(trimmed)) {
     const flags = caseSensitive ? "" : "i";
-    const re = new RegExp(`(?<![a-z0-9_])${escapeRegex(trimmed)}(?![a-z0-9_])`, flags);
-    return re.test(haystack);
+    const re = new RegExp(
+      `(?<![a-z0-9_])${escapeRegex(trimmed)}(?![a-z0-9_])`,
+      flags
+    );
+    return {
+      matched: re.test(rawHaystack) || re.test(normalizedHaystack),
+      isRegex: false,
+    };
   }
 
   if (caseSensitive) {
-    return haystack.includes(trimmed);
+    return {
+      matched:
+        rawHaystack.includes(trimmed) || normalizedHaystack.includes(trimmed),
+      isRegex: false,
+    };
   }
-  return haystack.toLowerCase().includes(trimmed.toLowerCase());
+  const needle = trimmed.toLowerCase();
+  return {
+    matched:
+      rawHaystack.toLowerCase().includes(needle) ||
+      normalizedHaystack.toLowerCase().includes(needle),
+    isRegex: false,
+  };
 }
 
-function matchesEntry(entry: LorebookEntry, haystack: string): boolean {
-  if (entry.disable || !entry.content.trim()) return false;
-  if (entry.constant) return true;
-  if (entry.key.length === 0) return false;
+interface EntryMatchDetail {
+  hit: boolean;
+  matchedKeyword?: string;
+  matchCount: number;
+  isRegex: boolean;
+}
 
-  const primaryHit = entry.key.some((k) =>
-    matchKeyword(haystack, k, entry.caseSensitive, entry.matchWholeWords)
-  );
-  if (!primaryHit) return false;
+function evaluateEntryAgainstText(
+  entry: LorebookEntry,
+  rawHaystack: string,
+  normalizedHaystack: string
+): EntryMatchDetail {
+  if (entry.disable || !entry.content.trim()) {
+    return { hit: false, matchCount: 0, isRegex: false };
+  }
+  if (entry.key.length === 0) {
+    return { hit: false, matchCount: 0, isRegex: false };
+  }
+
+  let matchCount = 0;
+  let firstMatchedKeyword: string | undefined;
+  let matchedViaRegex = false;
+
+  for (const k of entry.key) {
+    const res = matchKeywordDetailed(
+      rawHaystack,
+      normalizedHaystack,
+      k,
+      entry.caseSensitive,
+      entry.matchWholeWords
+    );
+    if (res.matched) {
+      matchCount += 1;
+      if (firstMatchedKeyword === undefined) {
+        firstMatchedKeyword = k.trim();
+        matchedViaRegex = res.isRegex;
+      }
+    }
+  }
+
+  if (matchCount === 0) {
+    return { hit: false, matchCount: 0, isRegex: false };
+  }
 
   if (!entry.selective || entry.keysecondary.length === 0) {
-    return true;
+    return {
+      hit: true,
+      matchedKeyword: firstMatchedKeyword,
+      matchCount,
+      isRegex: matchedViaRegex,
+    };
   }
 
-  const secondaryHits = entry.keysecondary.map((k) =>
-    matchKeyword(haystack, k, entry.caseSensitive, entry.matchWholeWords)
+  const secondaryHits = entry.keysecondary.map(
+    (k) =>
+      matchKeywordDetailed(
+        rawHaystack,
+        normalizedHaystack,
+        k,
+        entry.caseSensitive,
+        entry.matchWholeWords
+      ).matched
   );
 
+  let secondaryPass = true;
   switch (entry.selectiveLogic) {
     case 0: // AND ANY
-      return secondaryHits.some(Boolean);
+      secondaryPass = secondaryHits.some(Boolean);
+      break;
     case 1: // NOT ALL
-      return !secondaryHits.every(Boolean);
+      secondaryPass = !secondaryHits.every(Boolean);
+      break;
     case 2: // NOT ANY
-      return !secondaryHits.some(Boolean);
+      secondaryPass = !secondaryHits.some(Boolean);
+      break;
     case 3: // AND ALL
-      return secondaryHits.every(Boolean);
+      secondaryPass = secondaryHits.every(Boolean);
+      break;
     default:
-      return true;
+      secondaryPass = true;
   }
+
+  return secondaryPass
+    ? {
+        hit: true,
+        matchedKeyword: firstMatchedKeyword,
+        matchCount,
+        isRegex: matchedViaRegex,
+      }
+    : { hit: false, matchCount: 0, isRegex: false };
+}
+
+export function estimateLoreEntryTokens(entry: LorebookEntry): number {
+  return Math.ceil(entry.content.length / 4) + 4;
+}
+
+export function formatTriggeredLoreDebug(
+  triggered: readonly TriggeredLoreEntry[]
+): TriggeredLoreDebug[] {
+  return triggered.map((item) => ({
+    lorebookId: item.lorebookId,
+    lorebookName: item.lorebookName,
+    uid: item.entry.uid,
+    comment: item.entry.comment,
+    position: item.entry.position,
+    ...(typeof item.entry.depth === "number" ? { depth: item.entry.depth } : {}),
+    matchedBy: item.matchedBy ?? (item.entry.constant ? "constant" : "keyword"),
+    ...(item.matchedKeyword ? { matchedKeyword: item.matchedKeyword } : {}),
+    ...(typeof item.inCurrentMessage === "boolean"
+      ? { inCurrentMessage: item.inCurrentMessage }
+      : {}),
+    estimatedTokens: estimateLoreEntryTokens(item.entry),
+  }));
 }
 
 export interface EvaluateLorebooksInput {
@@ -275,10 +403,19 @@ export interface EvaluateLorebooksInput {
   rng?: () => number;
 }
 
+interface CandidateLoreMatch {
+  entry: LorebookEntry;
+  matchedBy: LorebookMatchSource;
+  matchedKeyword?: string;
+  inCurrentMessage: boolean;
+  score: number;
+}
+
 /**
  * Evaluates all enabled lorebooks against the current turn context,
- * supporting constant entries, regex/keyword/selective triggers, recursive scanning,
- * priority ordering, and token budget caps.
+ * supporting constant entries, regex/keyword/selective triggers, Thai elongation
+ * normalization, per-entry scanDepth, stateless sticky turn persistence,
+ * recursive scanning, relevance-weighted token budgeting, and order sorting.
  */
 export function evaluateLorebooks(
   input: EvaluateLorebooksInput
@@ -296,69 +433,212 @@ export function evaluateLorebooks(
   const activeBooks = lorebooks.filter((b) => b.enabled && b.entries.length > 0);
   if (activeBooks.length === 0) return [];
 
+  const rawPlayerMsg = playerMessage ?? "";
+  const normPlayerMsg = normalizeLoreSearchText(rawPlayerMsg);
+  const sceneMeta = [
+    locationName,
+    locationDescription,
+    characterNames.join(" "),
+  ]
+    .filter(Boolean)
+    .join("\n");
+  const normSceneMeta = normalizeLoreSearchText(sceneMeta);
+
+  // Pre-normalize history entries once across all books
+  const historyTexts = history.map((h) => ({
+    raw: h.rawText ?? "",
+    norm: normalizeLoreSearchText(h.rawText ?? ""),
+  }));
+
   const allTriggered: TriggeredLoreEntry[] = [];
 
   for (const book of activeBooks) {
-    const recentHistory = history
-      .slice(-Math.max(1, book.scanDepth || 4))
-      .map((h) => h.rawText)
-      .join("\n");
-
-    let haystack = [
-      playerMessage,
-      recentHistory,
-      locationName,
-      locationDescription,
-      characterNames.join(" "),
-    ]
-      .filter(Boolean)
-      .join("\n");
-
+    const bookDefaultDepth = Math.max(1, book.scanDepth || 4);
     const triggeredUids = new Set<number>();
-    const bookTriggered: LorebookEntry[] = [];
+    const candidates: CandidateLoreMatch[] = [];
+    const newlyTriggeredText: string[] = [];
 
-    const maxPasses = book.recursiveScanning ? 2 : 1;
-    for (let pass = 0; pass < maxPasses; pass++) {
-      let addedInPass = false;
-      const newlyTriggeredText: string[] = [];
+    // Pass 0: Constant, current player message, per-entry scanDepth, and sticky lookback
+    for (const entry of book.entries) {
+      if (entry.disable || !entry.content.trim()) continue;
 
+      let match: CandidateLoreMatch | null = null;
+
+      if (entry.constant) {
+        match = {
+          entry,
+          matchedBy: "constant",
+          inCurrentMessage: false,
+          score: 10000,
+        };
+      } else {
+        // 1) Direct match on current playerMessage (highest relevance)
+        const curHit = evaluateEntryAgainstText(entry, rawPlayerMsg, normPlayerMsg);
+        if (curHit.hit) {
+          match = {
+            entry,
+            matchedBy: curHit.isRegex ? "regex" : "keyword",
+            matchedKeyword: curHit.matchedKeyword,
+            inCurrentMessage: true,
+            score: 500 + Math.min(curHit.matchCount, 5) * 40,
+          };
+        } else {
+          // 2) Per-entry scanDepth window + scene metadata
+          const entryDepth =
+            typeof entry.scanDepth === "number" && entry.scanDepth > 0
+              ? Math.floor(entry.scanDepth)
+              : bookDefaultDepth;
+          const recentSlice = historyTexts.slice(-entryDepth);
+          const rawWindow = [
+            rawPlayerMsg,
+            ...recentSlice.map((h) => h.raw),
+            sceneMeta,
+          ]
+            .filter(Boolean)
+            .join("\n");
+          const normWindow = [
+            normPlayerMsg,
+            ...recentSlice.map((h) => h.norm),
+            normSceneMeta,
+          ]
+            .filter(Boolean)
+            .join("\n");
+
+          const windowHit = evaluateEntryAgainstText(entry, rawWindow, normWindow);
+          if (windowHit.hit) {
+            // Find recency bonus (most recent matching history message gets higher score)
+            let recencyBonus = 10;
+            for (let i = recentSlice.length - 1; i >= 0; i--) {
+              const singleHit = evaluateEntryAgainstText(
+                entry,
+                recentSlice[i]!.raw,
+                recentSlice[i]!.norm
+              );
+              if (singleHit.hit) {
+                recencyBonus = Math.max(10, 80 - (recentSlice.length - 1 - i) * 10);
+                break;
+              }
+            }
+            match = {
+              entry,
+              matchedBy: windowHit.isRegex ? "regex" : "keyword",
+              matchedKeyword: windowHit.matchedKeyword,
+              inCurrentMessage: false,
+              score: 200 + recencyBonus + Math.min(windowHit.matchCount, 3) * 10,
+            };
+          } else if (typeof entry.sticky === "number" && entry.sticky > 0) {
+            // 3) Stateless sticky lookback (1 turn ≈ 2 messages: user + assistant)
+            const stickyMsgWindow = Math.max(entryDepth, Math.floor(entry.sticky) * 2);
+            const stickySlice = historyTexts.slice(-stickyMsgWindow);
+            if (stickySlice.length > 0) {
+              const rawSticky = stickySlice.map((h) => h.raw).join("\n");
+              const normSticky = stickySlice.map((h) => h.norm).join("\n");
+              const stickyHit = evaluateEntryAgainstText(
+                entry,
+                rawSticky,
+                normSticky
+              );
+              if (stickyHit.hit) {
+                let recencyBonus = 5;
+                for (let i = stickySlice.length - 1; i >= 0; i--) {
+                  const singleHit = evaluateEntryAgainstText(
+                    entry,
+                    stickySlice[i]!.raw,
+                    stickySlice[i]!.norm
+                  );
+                  if (singleHit.hit) {
+                    recencyBonus = Math.max(
+                      5,
+                      60 - (stickySlice.length - 1 - i) * 4
+                    );
+                    break;
+                  }
+                }
+                match = {
+                  entry,
+                  matchedBy: "sticky",
+                  matchedKeyword: stickyHit.matchedKeyword,
+                  inCurrentMessage: false,
+                  score: 100 + recencyBonus,
+                };
+              }
+            }
+          }
+        }
+      }
+
+      if (!match) continue;
+      const prob = entry.probability ?? 100;
+      if (prob < 100 && rng() * 100 > prob) continue;
+
+      triggeredUids.add(entry.uid);
+      candidates.push(match);
+      newlyTriggeredText.push(entry.content);
+    }
+
+    // Pass 1: Recursive scanning (entries triggered by content of Pass 0 entries)
+    if (book.recursiveScanning && newlyTriggeredText.length > 0) {
+      const rawRecursive = newlyTriggeredText.join("\n");
+      const normRecursive = normalizeLoreSearchText(rawRecursive);
       for (const entry of book.entries) {
         if (triggeredUids.has(entry.uid)) continue;
-        if (!matchesEntry(entry, haystack)) continue;
-
+        if (entry.disable || !entry.content.trim()) continue;
+        const recHit = evaluateEntryAgainstText(
+          entry,
+          rawRecursive,
+          normRecursive
+        );
+        if (!recHit.hit) continue;
         const prob = entry.probability ?? 100;
         if (prob < 100 && rng() * 100 > prob) continue;
 
         triggeredUids.add(entry.uid);
-        bookTriggered.push(entry);
-        newlyTriggeredText.push(entry.content);
-        addedInPass = true;
+        candidates.push({
+          entry,
+          matchedBy: "recursive",
+          matchedKeyword: recHit.matchedKeyword,
+          inCurrentMessage: false,
+          score: 150,
+        });
       }
-
-      if (!addedInPass) break;
-      haystack = `${haystack}\n${newlyTriggeredText.join("\n")}`;
     }
 
-    // Sort by ST order ascending (lower order inserted earlier; constant first on tie)
-    bookTriggered.sort((a, b) => {
-      if (a.order !== b.order) return a.order - b.order;
-      if (a.constant !== b.constant) return a.constant ? -1 : 1;
-      return a.uid - b.uid;
+    // Rank by relevance score DESC first so current-turn hits win tokenBudget over stale matches
+    candidates.sort((a, b) => {
+      if (a.score !== b.score) return b.score - a.score;
+      if (a.entry.order !== b.entry.order) return a.entry.order - b.entry.order;
+      return a.entry.uid - b.entry.uid;
     });
 
     // Enforce book's token budget (~4 chars/token)
     let usedTokens = 0;
     const budget = Math.max(64, book.tokenBudget || 1024);
-    for (const entry of bookTriggered) {
-      const est = Math.ceil(entry.content.length / 4) + 4;
-      if (usedTokens + est > budget && bookTriggered.length > 1) {
+    const selected: CandidateLoreMatch[] = [];
+    for (const item of candidates) {
+      const est = estimateLoreEntryTokens(item.entry);
+      if (usedTokens + est > budget && selected.length > 0) {
         continue;
       }
       usedTokens += est;
+      selected.push(item);
+    }
+
+    // Sort final selected entries by ST order ascending for stable prompt injection
+    selected.sort((a, b) => {
+      if (a.entry.order !== b.entry.order) return a.entry.order - b.entry.order;
+      if (a.entry.constant !== b.entry.constant) return a.entry.constant ? -1 : 1;
+      return a.entry.uid - b.entry.uid;
+    });
+
+    for (const item of selected) {
       allTriggered.push({
         lorebookId: book.id,
         lorebookName: book.name,
-        entry,
+        entry: item.entry,
+        matchedBy: item.matchedBy,
+        ...(item.matchedKeyword ? { matchedKeyword: item.matchedKeyword } : {}),
+        inCurrentMessage: item.inCurrentMessage,
+        score: item.score,
       });
     }
   }

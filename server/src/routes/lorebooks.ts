@@ -1,10 +1,12 @@
 import { Hono } from "hono";
 import { mkdir, unlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import type { LorebookConfig } from "@vnplayer/shared";
+import type { ChatHistoryEntry, LorebookConfig } from "@vnplayer/shared";
 import { loadLorebooks } from "../loaders/dataLoader.ts";
 import {
+  evaluateLorebooks,
   exportSillyTavernLorebook,
+  formatTriggeredLoreDebug,
   importSillyTavernLorebook,
 } from "../engine/lorebook.ts";
 
@@ -114,6 +116,59 @@ export function createLorebookRoutes(dataRoot: string) {
         400
       );
     }
+  });
+
+  // Live trigger tester for LorebookDrawer (tests either a draft book or all enabled books)
+  routes.post("/test", async (c) => {
+    const body = (await c.req.json().catch(() => null)) as {
+      message?: string;
+      recentMessages?: string[];
+      draftBook?: LorebookConfig;
+      testAllEnabled?: boolean;
+      locationName?: string;
+      characterNames?: string[];
+    } | null;
+
+    const message = typeof body?.message === "string" ? body.message : "";
+    const recentHistory: ChatHistoryEntry[] = Array.isArray(body?.recentMessages)
+      ? body.recentMessages
+          .filter((m): m is string => typeof m === "string" && Boolean(m.trim()))
+          .map((rawText, idx) => ({
+            id: idx + 1,
+            characterId: "test",
+            role: idx % 2 === 0 ? "user" : "assistant",
+            rawText,
+            day: 1,
+            formattedTime: "12:00",
+            locationId: "test",
+          }))
+      : [];
+
+    const books = body?.testAllEnabled
+      ? await loadLorebooks(dataRoot)
+      : body?.draftBook
+        ? [{ ...body.draftBook, enabled: true }]
+        : await loadLorebooks(dataRoot);
+
+    const triggered = evaluateLorebooks({
+      lorebooks: books,
+      playerMessage: message,
+      history: recentHistory,
+      locationName: body?.locationName ?? "",
+      locationDescription: "",
+      characterNames: Array.isArray(body?.characterNames) ? body.characterNames : [],
+    });
+
+    const debugItems = formatTriggeredLoreDebug(triggered);
+    const totalEstimatedTokens = debugItems.reduce(
+      (sum, item) => sum + item.estimatedTokens,
+      0
+    );
+
+    return c.json({
+      triggered: debugItems,
+      totalEstimatedTokens,
+    });
   });
 
   // Export as SillyTavern World Info JSON

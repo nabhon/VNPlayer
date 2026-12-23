@@ -40,7 +40,8 @@
         "เหม็นคาว",
         "เหม็นอับ",
         "กลิ่นอับ",
-        "ดมจั๊ก"
+        "ดมจั๊ก",
+        "/(ดม|สูด|เหม็น).{0,6}(กลิ่น|เหงื่อ|จั๊ก|รักแร้|ตีน|เท้า|กกน|กางเกงใน|ถุงเท้า|ถุงน่อง|ควย|หี|ตูด)/"
       ],
       "keysecondary": [],
       "comment": "Scent Kink, Sniffing & Raw Body Musk (TH/EN)",
@@ -54,7 +55,8 @@
       "disable": false,
       "probability": 100,
       "caseSensitive": false,
-      "matchWholeWords": true
+      "matchWholeWords": true,
+      "sticky": 6
     },
     {
       "uid": 1,
@@ -122,7 +124,8 @@
       "disable": false,
       "probability": 100,
       "caseSensitive": false,
-      "matchWholeWords": true
+      "matchWholeWords": true,
+      "sticky": 8
     }
   ]
 }

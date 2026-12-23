@@ -8,6 +8,7 @@ import type {
   WorldClock,
 } from "./world.ts";
 import type { ChatMessagePayload } from "./preset.ts";
+import type { TriggeredLoreDebug } from "./lorebook.ts";
 
 export const CHOICE_INTERACTIONS = [
   "reply", "gesture", "observe", "comfort", "tease", "invite", "activity", "assist", "discuss", "intimate",
@@ -157,6 +158,7 @@ export interface TurnDebugInfo {
   messages: ChatMessagePayload[];
   rawOutput: string;
   innerThought?: string;
+  triggeredLore?: TriggeredLoreDebug[];
   estimatedTokens: number;
   trimmedHistoryCount: number;
   providerKind: string;
