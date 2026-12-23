@@ -221,9 +221,9 @@ function matchKeyword(
     }
   }
 
-  if (matchWholeWords) {
+  if (matchWholeWords && /^[a-z0-9_\s-]+$/i.test(trimmed)) {
     const flags = caseSensitive ? "" : "i";
-    const re = new RegExp(`\\b${escapeRegex(trimmed)}\\b`, flags);
+    const re = new RegExp(`(?<![a-z0-9_])${escapeRegex(trimmed)}(?![a-z0-9_])`, flags);
     return re.test(haystack);
   }
 
