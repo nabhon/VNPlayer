@@ -145,6 +145,76 @@ export const playerDeliveryGroups: PlayerDeliveryGroups = {
   ],
 };
 
+export interface PlayerDeliveryCombo {
+  id: string;
+  en: string;
+  th: string;
+  mood: keyof typeof playerMoods;
+  expression: keyof typeof playerExpressions;
+}
+
+export type PlayerDeliveryComboGroup = readonly [
+  string,
+  string,
+  ReadonlyArray<PlayerDeliveryCombo>,
+];
+
+export const playerDeliveryComboGroups: ReadonlyArray<PlayerDeliveryComboGroup> = [
+  [
+    "Everyday",
+    "ทั่วไป",
+    [
+      { id: "warm_greet", en: "Warm & Gentle", th: "อ่อนโยนอบอุ่น", mood: "affectionate", expression: "soft_smile" },
+      { id: "playful_tease", en: "Playful Tease", th: "แกล้งหยอกขี้เล่น", mood: "teasing", expression: "wink" },
+      { id: "hushed_secret", en: "Whispered Secret", th: "กระซิบเบา ๆ", mood: "whispering", expression: "smirk" },
+      { id: "shy_flustered", en: "Shy & Flustered", th: "เขินหน้าแดง", mood: "embarrassed", expression: "blushing" },
+      { id: "sorry_guilty", en: "Apologetic", th: "รู้สึกผิดก้มหน้า", mood: "apologetic", expression: "looking_down" },
+      { id: "dead_tired", en: "Worn Out", th: "เหนื่อยล้าสุด ๆ", mood: "tired", expression: "sleepy" },
+      { id: "skeptical_stare", en: "Suspicious", th: "ระแวงหรี่ตา", mood: "suspicious", expression: "skeptical" },
+      { id: "strict_order", en: "Strict & Serious", th: "จริงจังเข้มงวด", mood: "stern", expression: "serious" },
+    ],
+  ],
+  [
+    "Contrast & Subtext",
+    "ปากไม่ตรงกับใจ",
+    [
+      { id: "acting_calm", en: "Acting Calm (Flustered)", th: "เก๊กนิ่งแต่หน้าแดง", mood: "calm", expression: "blushing" },
+      { id: "hiding_hurt", en: "Hiding Pain", th: "ฝืนยิ้มกลบเกลื่อน", mood: "happy", expression: "forced_smile" },
+      { id: "cold_hurt", en: "Cold Outside, Hurt Inside", th: "เย็นชาแต่น้ำตาคลอ", mood: "cold", expression: "teary_eyed" },
+      { id: "bratty_sub", en: "Reluctant / Bratty Sub", th: "ยอมแต่ยังจ้องเขม็ง", mood: "submissive", expression: "glare" },
+      { id: "shy_defiant", en: "Flustered Defensive", th: "ร้อนตัวหน้าแดง", mood: "defensive", expression: "flushed" },
+    ],
+  ],
+  [
+    "Intimate",
+    "วาบหวาม",
+    [
+      { id: "sultry_invite", en: "Sultry Invite", th: "ยั่วยวนตาเยิ้ม", mood: "seductive", expression: "bedroom_eyes" },
+      { id: "hungry_desire", en: "Hungry Desire", th: "มีอารมณ์หื่นกระหาย", mood: "aroused", expression: "lustful" },
+      { id: "holding_back", en: "Holding Back", th: "หอบกัดปากกลั้นไว้", mood: "breathless", expression: "biting_lip" },
+      { id: "desperate_beg", en: "Desperate Begging", th: "อ้อนวอนตาฉ่ำ", mood: "pleading", expression: "pleading_eyes" },
+      { id: "heated_moan", en: "Heated & Panting", th: "ครางเสียวหอบกระเส่า", mood: "moaning", expression: "panting" },
+    ],
+  ],
+  [
+    "Power, Climax & Afterglow",
+    "ข่มและถึงจุดสุดยอด",
+    [
+      { id: "dominant_control", en: "Dominant Control", th: "สั่งการยิ้มเหนือกว่า", mood: "commanding", expression: "dominant_smirk" },
+      { id: "possessive_claim", en: "Possessive Claim", th: "หวงแหนจ้องไม่วางตา", mood: "possessive", expression: "lustful" },
+      { id: "cruel_tease", en: "Mocking Tease", th: "เย้ยหยันยิ้มมุมปาก", mood: "mocking_tease", expression: "smirk" },
+      { id: "shame_flush", en: "Humiliated Sub", th: "ยอมจำนนอับอายหน้าแดง", mood: "submissive", expression: "humiliated_flush" },
+      { id: "pure_ecstasy", en: "Pure Ecstasy", th: "สุขสมสุดขีด", mood: "moaning", expression: "ecstasy" },
+      { id: "mind_melted", en: "Mind-Melted (Ahegao)", th: "สติหลุดตาเหลือก", mood: "overwhelmed", expression: "ahegao" },
+      { id: "overwhelmed_tears", en: "Tears of Pleasure", th: "เสียวจนน้ำตาไหล", mood: "overwhelmed", expression: "tears_of_pleasure" },
+      { id: "spent_afterglow", en: "Spent Afterglow", th: "อ่อนระทวยตาพร่า", mood: "afterglow", expression: "dazed" },
+    ],
+  ],
+];
+
+export const playerDeliveryCombos: ReadonlyArray<PlayerDeliveryCombo> =
+  playerDeliveryComboGroups.flatMap(([, , list]) => list);
+
 // null means invalid input, undefined means ordinary dialogue.
 export function parseDelivery(raw: unknown, voiceOnly = false): PlayerDelivery | undefined | null {
   if (raw === undefined) return undefined;

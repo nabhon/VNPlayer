@@ -1,6 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import {
   parseDelivery,
+  playerDeliveryComboGroups,
+  playerDeliveryCombos,
   playerDeliveryGroups,
   playerExpressions,
   playerMoods,
@@ -42,5 +44,22 @@ describe("Player Delivery expanded moods and expressions", () => {
       mood: "commanding",
     });
     expect(parseDelivery({ mood: "invalid_mood" as never })).toBeNull();
+  });
+
+  test("every Quick Combo has a unique id and valid mood/expression pair", () => {
+    expect(playerDeliveryCombos.length).toBeGreaterThanOrEqual(26);
+    const ids = new Set<string>();
+    for (const [, , list] of playerDeliveryComboGroups) {
+      for (const combo of list) {
+        expect(ids.has(combo.id), `duplicate combo id ${combo.id}`).toBe(false);
+        ids.add(combo.id);
+        expect(Object.hasOwn(playerMoods, combo.mood)).toBe(true);
+        expect(Object.hasOwn(playerExpressions, combo.expression)).toBe(true);
+        expect(parseDelivery({ mood: combo.mood, expression: combo.expression })).toEqual({
+          mood: combo.mood,
+          expression: combo.expression,
+        });
+      }
+    }
   });
 });
