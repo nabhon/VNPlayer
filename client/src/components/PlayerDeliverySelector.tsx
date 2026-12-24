@@ -1,6 +1,12 @@
 import { useEffect, useState } from "react";
 import { MobileDeliveryPicker } from "./MobileDeliveryPicker";
-import { parseDelivery, playerExpressions, playerMoods, type PlayerDelivery } from "@vnplayer/shared";
+import {
+  parseDelivery,
+  playerDeliveryGroups,
+  playerExpressions,
+  playerMoods,
+  type PlayerDelivery,
+} from "@vnplayer/shared";
 
 export function usePlayerDelivery(key: string, restored: boolean, voiceOnly: boolean) {
   const [value, setValue] = useState<PlayerDelivery>(() => {
@@ -52,8 +58,16 @@ export function PlayerDeliverySelector({ value, change, thai, voiceOnly, disable
               onChange={e => change({ ...value, [field]: e.target.value || undefined })}
               className={`min-w-0 w-full sm:flex-1 cursor-pointer truncate border bg-neutral-950/90 px-1 py-2 disabled:opacity-50 ${value[field] ? "border-cyan-400/60 text-cyan-200" : "border-white/20 text-neutral-300"}`}>
               <option value="">{thai ? "อัตโนมัติ" : "Auto"}</option>
-              {Object.entries(mood ? playerMoods : playerExpressions).map(([id, labels]) =>
-                <option key={id} value={id}>{labels[thai ? 1 : 0]}</option>)}
+              {playerDeliveryGroups[field].map(([enGroup, thGroup, ids]) => {
+                const items: Record<string, readonly string[]> = mood ? playerMoods : playerExpressions;
+                return (
+                  <optgroup key={enGroup} label={thai ? thGroup : enGroup}>
+                    {ids.map(id => (
+                      <option key={id} value={id}>{items[id]?.[thai ? 1 : 0] ?? id}</option>
+                    ))}
+                  </optgroup>
+                );
+              })}
             </select>
           </label>
         );

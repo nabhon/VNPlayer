@@ -1,45 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { playerExpressions, playerMoods, type PlayerDelivery } from "@vnplayer/shared";
+import {
+  playerDeliveryGroups,
+  playerExpressions,
+  playerMoods,
+  type PlayerDelivery,
+} from "@vnplayer/shared";
 
 type Field = keyof PlayerDelivery;
-type Groups = { [F in Field]: [string, string, NonNullable<PlayerDelivery[F]>[]][] };
-const groups: Groups = {
-  mood: [
-    ["Natural", "ทั่วไป", ["calm", "serious"]],
-    ["Positive", "เชิงบวก", ["happy", "playful", "affectionate"]],
-    ["Vulnerable", "เปราะบาง", ["embarrassed", "nervous", "worried", "frightened"]],
-    ["Low energy", "อ่อนล้าและเศร้า", ["sad", "lonely", "tired", "disappointed"]],
-    ["Tense", "ตึงเครียด", ["annoyed", "angry", "cold", "sarcastic"]],
-  ],
-  expression: [
-    ["Natural", "ทั่วไป", ["neutral", "expressionless"]],
-    ["Smiling", "รอยยิ้ม", ["soft_smile", "bright_smile", "forced_smile", "smirk"]],
-    ["Shy", "เขินอาย", ["blushing", "avoiding_eye_contact", "looking_down"]],
-    ["Distressed", "ทุกข์ใจ", ["teary_eyed", "crying", "exhausted"]],
-    ["Tense", "ตึงเครียด", ["serious", "frowning", "pouting", "glare"]],
-    ["Reactive", "ปฏิกิริยา", ["surprised", "confused"]],
-  ],
-};
-
-const thaiCues: { [F in Field]: Record<NonNullable<PlayerDelivery[F]>, string> } = {
-  mood: {
-    calm: "น้ำเสียงสงบนิ่ง", happy: "น้ำเสียงสดใส กระตือรือร้น", playful: "พูดหยอกล้อเบา ๆ",
-    affectionate: "น้ำเสียงอบอุ่น ห่วงใย", embarrassed: "พูดติดขัดด้วยความเขิน", nervous: "พูดเว้นช่วงอย่างไม่สบายใจ",
-    sad: "เสียงเบาและหม่นเศร้า", lonely: "น้ำเสียงแผ่วเบา โหยหา", tired: "น้ำเสียงอ่อนล้า ไร้เรี่ยวแรง",
-    worried: "น้ำเสียงตึงเครียดและกังวล", serious: "พูดหนักแน่น ชัดถ้อยชัดคำ", annoyed: "พูดห้วนอย่างไม่สบอารมณ์",
-    angry: "น้ำเสียงแข็งกร้าว ร้อนแรง", cold: "น้ำเสียงเย็นชา ห่างเหิน", sarcastic: "เน้นคำอย่างเหน็บแนม",
-    frightened: "เสียงสั่นด้วยความกลัว", disappointed: "น้ำเสียงข่มความผิดหวัง",
-  },
-  expression: {
-    neutral: "สีหน้าผ่อนคลาย", soft_smile: "ยิ้มบาง ๆ อย่างอ่อนโยน", bright_smile: "ยิ้มกว้างอย่างสดใส",
-    forced_smile: "ยิ้มเกร็งอย่างเห็นได้ชัด", smirk: "ยกมุมปากข้างหนึ่ง", blushing: "แก้มแดง",
-    avoiding_eye_contact: "คอยเบนสายตาหนี", looking_down: "หลุบตาลง", serious: "สีหน้านิ่งและจดจ่อ",
-    frowning: "ขมวดคิ้วเข้าหากัน", pouting: "ยื่นริมฝีปากเล็กน้อย", surprised: "เบิกตากว้าง",
-    confused: "มองอย่างสงสัย", teary_eyed: "น้ำตาเอ่อคลอ", crying: "น้ำตาไหลอาบแก้ม",
-    exhausted: "หนังตาหนัก สีหน้าอ่อนล้า", expressionless: "สีหน้านิ่ง อ่านไม่ออก", glare: "จ้องเขม็งอย่างท้าทาย",
-  },
-};
-
 const catalog = { mood: playerMoods, expression: playerExpressions };
 const recentKey = "vn.delivery.recent";
 type Recent = Record<Field, string[]>;
@@ -167,9 +134,8 @@ export function MobileDeliveryPicker({ value, change, thai, voiceOnly, disabled 
           {fields.map(f => {
             const id = draft[f];
             const items: Record<string, readonly string[]> = catalog[f];
-            const translations: Record<string, string> = thaiCues[f];
             return <div key={f}><strong className="text-cyan-200">{id ? items[id][lang] : labels[f]}</strong>
-              {" · "}{id ? (thai ? translations[id] : items[id][2]) : (thai ? "ตีความตามบทสนทนา" : "Inferred from context")}</div>;
+              {" · "}{id ? items[id][thai ? 3 : 2] : (thai ? "ตีความตามบทสนทนา" : "Inferred from context")}</div>;
           })}
         </div>
         <div key={field} className="ak-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain pb-3">
@@ -178,7 +144,7 @@ export function MobileDeliveryPicker({ value, change, thai, voiceOnly, disabled 
             <h3 className="mt-3 mb-1 text-xs uppercase text-neutral-400">{thai ? "ล่าสุด" : "Recent"}</h3>
             <div className="grid grid-cols-3 gap-1 text-xs">{recent[field].map(option)}</div>
           </>}
-          {groups[field].map(group => <section key={group[0]}>
+          {playerDeliveryGroups[field].map(group => <section key={group[0]}>
             <h3 className="mt-3 mb-1 text-xs uppercase text-neutral-400">{group[lang]}</h3>
             <div className="grid grid-cols-2 gap-1.5">{group[2].map(option)}</div>
           </section>)}
