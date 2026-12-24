@@ -199,6 +199,9 @@ export function openDatabase(dbPath: string): Database {
   const msgCols = db
     .query<{ name: string }, []>("PRAGMA table_info(chat_messages)")
     .all();
+  if (!msgCols.some(c => c.name === "delivery_json")) {
+    db.exec("ALTER TABLE chat_messages ADD COLUMN delivery_json TEXT");
+  }
   if (!msgCols.some((c) => c.name === "group_key")) {
     db.exec("ALTER TABLE chat_messages ADD COLUMN group_key TEXT;");
   }

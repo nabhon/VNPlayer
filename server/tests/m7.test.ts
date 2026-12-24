@@ -209,11 +209,21 @@ describe("Milestone 7: Group Chat API & NPC <-> NPC Exchanges", () => {
           message: "What do you both think about studying at the cafe?",
           lastSpeakerId: "hana",
           autoChain: 2,
+          delivery: { mood: "sad", expression: "forced_smile" },
         }),
       });
       expect(chainRes.status).toBe(200);
       const chainData = (await chainRes.json()) as GroupTurnResult;
       expect(chainData.turns.length).toBe(3);
+      const tail = chainData.debug!.messages.at(-1)!.content;
+      expect(tail).toContain("line that started this exchange");
+      expect(tail).toContain("strained smile");
+      const retry = await app.request("/api/chat/group/regenerate", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ participantIds: ["ren", "hana"] }),
+      });
+      expect(retry.status).toBe(200);
+      expect((await retry.json() as GroupTurnResult).debug!.messages.at(-1)!.content).toBe(tail);
       expect(chainData.turns.map((t) => t.speakerCharacterId)).toEqual([
         "ren",
         "hana",
@@ -236,6 +246,31 @@ describe("Milestone 7: Group Chat API & NPC <-> NPC Exchanges", () => {
       const soloPrompt = soloData.debug.messages.map((m) => m.content).join("\n");
       expect(soloPrompt).toContain("[People Nearby in Classroom]");
       expect(soloPrompt).toContain("Ren Takahashi");
+      expect(soloPrompt).not.toContain("[Current player delivery]");
+      const post = (route: string, body: object) => app.request("/api/chat/" + route, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ characterId: "hana", ...body }),
+      });
+      const message = "ไม่เป็นไร";
+      const delivery = { mood: "sad", expression: "forced_smile" } as const;
+      const invalid = await post("turn", { message, delivery: { mood: "toString" } });
+      expect(invalid.status).toBe(400);
+      const response = await post("turn", { message, delivery });
+      expect(response.status).toBe(200);
+      const messages = (await response.json() as typeof soloData).debug.messages;
+      expect(messages.at(-1)!.content).toContain("subdued, heavy voice");
+      expect(messages.at(-1)!.content).toContain("strained smile");
+      expect(messages.some(m => m.content.includes(message) && m.content.includes("strained smile"))).toBe(true);
+      const historyRes = await app.request("/api/chat/history/hana");
+      const saved = (await historyRes.json() as { history: ChatHistoryEntry[] }).history.at(-2)!;
+      expect(saved.rawText).toBe(message);
+      expect(saved.delivery).toEqual(delivery);
+      const soloRetry = await post("regenerate", { delivery: { mood: "happy" } });
+      expect((await soloRetry.json() as typeof soloData).debug.messages.at(-1)).toEqual(messages.at(-1));
+      const next = await post("turn", { message: "All good now." });
+      const nextPrompt = (await next.json() as typeof soloData).debug.messages.map(m => m.content).join(" ");
+      expect(nextPrompt).toContain("[Earlier delivery: Tone: Sad / Expression: Forced smile]");
+      expect(nextPrompt).not.toContain("[Current player delivery]");
     } finally {
       await rm(tempData, { recursive: true, force: true });
     }

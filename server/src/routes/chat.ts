@@ -1,3 +1,4 @@
+import { parseDelivery } from "@vnplayer/shared";
 import { conversationContext, parseOptions } from "../engine/conversationContext.ts";
 import { Hono } from "hono";
 import {
@@ -245,6 +246,7 @@ export function createChatRoutes(
     const body = (await c.req.json().catch(() => null)) as {
       characterId?: string;
       message?: string;
+      delivery?: unknown;
       isRemoteCall?: boolean;
       requestedMoveLocationId?: string;
     } | null;
@@ -257,6 +259,8 @@ export function createChatRoutes(
     }
 
     const isRemoteCall = Boolean(body.isRemoteCall);
+    const delivery = parseDelivery(body.delivery, isRemoteCall);
+    if (delivery === null) return c.json({ error: "Invalid player delivery" }, 400);
     const data = await loadAllGameData(dataRoot);
     const character = data.characters.find((ch) => ch.id === body.characterId);
     if (!character) {
@@ -344,6 +348,7 @@ export function createChatRoutes(
       recalledMemories,
       triggeredLore,
       playerMessage: body.message.trim(),
+      delivery,
       playerName: worldState.getPlayerName(),
       userPersona: configManager.getUserPersona(),
       responseLanguage: configManager.getResponseLanguage(),
@@ -427,7 +432,8 @@ export function createChatRoutes(
       body.message.trim(),
       providerOutput.rawText,
       parsed,
-      5
+      5,
+      delivery
     );
 
     const result: ChatTurnResult = {
@@ -929,6 +935,7 @@ export function createChatRoutes(
       memory,
       triggeredLore,
       playerMessage: promptText,
+      delivery: lastUser?.delivery,
       playerName: worldState.getPlayerName(),
       userPersona: configManager.getUserPersona(),
       responseLanguage: configManager.getResponseLanguage(),
@@ -1099,6 +1106,7 @@ export function createChatRoutes(
       encounterId?: string;
       participantIds?: string[];
       message?: string;
+      delivery?: unknown;
       targetSpeakerId?: string;
       lastSpeakerId?: string;
       autoChain?: number;
@@ -1120,6 +1128,9 @@ export function createChatRoutes(
       return c.json({ error: "Message cannot be empty" }, 400);
     }
 
+    const parsedDelivery = isNarratorMode || body.isScenarioOpening ? undefined : parseDelivery(body.delivery);
+    if (parsedDelivery === null) return c.json({ error: "Invalid player delivery" }, 400);
+    const delivery = parsedDelivery;
     const chainKey = worldState.getActiveSaveId() + ":" + (body.chainId || crypto.randomUUID());
     const chain = { stopped: false };
     chains.set(chainKey, chain);
@@ -1257,6 +1268,8 @@ export function createChatRoutes(
           recalledMemories,
           triggeredLore,
           playerMessage: promptText,
+          delivery,
+          deliveryFollowUp: playerMessageToStore === null,
           playerName: worldState.getPlayerName(),
           userPersona: configManager.getUserPersona(),
         responseLanguage: configManager.getResponseLanguage(),
@@ -1334,6 +1347,7 @@ export function createChatRoutes(
           parsed,
           minutesToAdvance,
           {
+            delivery,
             playerMessageRole: isNarratorMode ? "system" : "user",
             isNarratorMode,
           }
@@ -1853,6 +1867,8 @@ export function createChatRoutes(
       memory,
       recalledMemories: regenRecalledMemories,
       playerMessage: promptText,
+      delivery: isPromptEntry ? lastEntry?.delivery : last.delivery,
+      deliveryFollowUp: !isPromptEntry,
       playerName: worldState.getPlayerName(),
       userPersona: configManager.getUserPersona(),
       responseLanguage: configManager.getResponseLanguage(),

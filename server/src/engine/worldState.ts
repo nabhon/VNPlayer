@@ -891,7 +891,7 @@ export class WorldStateManager {
     rawAssistantOutput: string,
     turn: VNTurnResponse,
     minutesPerTurn = 5,
-    options?: { playerMessageRole?: "user" | "system"; isNarratorMode?: boolean }
+    options?: { delivery?: ChatHistoryEntry["delivery"]; playerMessageRole?: "user" | "system"; isNarratorMode?: boolean }
   ): { characterState: CharacterRuntimeState; clock: WorldClock } {
     const state = this.getCharacterState(speaker);
     const userDay = this.clock.day;
@@ -907,6 +907,7 @@ export class WorldStateManager {
           characterId: speaker.id,
           groupKey,
           role: msgRole,
+          delivery: options?.delivery,
           rawText: playerMessage,
           locationId,
           day: userDay,
@@ -918,6 +919,7 @@ export class WorldStateManager {
           id: this.nextMessageId++,
           characterId: speaker.id,
           role: msgRole,
+          delivery: options?.delivery,
           rawText: playerMessage,
           locationId,
           day: userDay,
@@ -962,6 +964,7 @@ export class WorldStateManager {
         characterId: speaker.id,
         groupKey,
         speakerCharacterId: speaker.id,
+        delivery: playerMessage === null ? options?.delivery : undefined,
         role: "assistant",
         rawText: rawAssistantOutput,
         beats: turn.beats,
@@ -984,6 +987,7 @@ export class WorldStateManager {
         id: this.nextMessageId++,
         characterId: speaker.id,
         speakerCharacterId: speaker.id,
+        delivery: playerMessage === null ? options?.delivery : undefined,
         role: "assistant",
         rawText: rawAssistantOutput,
         beats: turn.beats,
@@ -1035,6 +1039,7 @@ export class WorldStateManager {
         characterId: speaker.id,
         groupKey,
         speakerCharacterId: speaker.id,
+        delivery: last?.delivery,
         role: "assistant",
         rawText: rawAssistantOutput,
         beats: turn.beats,
@@ -1052,6 +1057,7 @@ export class WorldStateManager {
         id: this.nextMessageId++,
         characterId: speaker.id,
         speakerCharacterId: speaker.id,
+        delivery: last?.delivery,
         role: "assistant",
         rawText: rawAssistantOutput,
         beats: turn.beats,
@@ -1197,7 +1203,8 @@ export class WorldStateManager {
     playerMessage: string,
     rawAssistantOutput: string,
     turn: VNTurnResponse,
-    minutesPerTurn = 5
+    minutesPerTurn = 5,
+    delivery?: ChatHistoryEntry["delivery"]
   ): { characterState: CharacterRuntimeState; clock: WorldClock } {
     const state = this.getCharacterState(character);
     const userDay = this.clock.day;
@@ -1209,6 +1216,7 @@ export class WorldStateManager {
         saveId: this.activeSaveId,
         characterId: character.id,
         role: "user",
+        delivery,
         rawText: playerMessage,
         locationId,
         day: userDay,
@@ -1220,6 +1228,7 @@ export class WorldStateManager {
         id: this.nextMessageId++,
         characterId: character.id,
         role: "user",
+        delivery,
         rawText: playerMessage,
         locationId,
         day: userDay,

@@ -1,3 +1,4 @@
+import { deliveryLabel, PlayerDeliverySelector, usePlayerDelivery } from "./PlayerDeliverySelector";
 import { resolveFaceSprite } from "@vnplayer/shared";
 import { InteractionChoices } from "./InteractionChoices.tsx";
 import { MemoryReports } from "./MemoryReports.tsx";
@@ -45,6 +46,7 @@ export interface VNStageProps {
   initialOpenResult?: OpenConversationResult | null;
   activeScenario?: ActiveScenario | null;
   autoStartScenarioPrompt?: string | null;
+  saveId?: string;
   isRestored?: boolean;
   moveSuggestionRequest?: {
     nonce: number;
@@ -112,6 +114,7 @@ export function VNStage({
   initialOpenResult = null,
   activeScenario = null,
   autoStartScenarioPrompt = null,
+  saveId,
   isRestored = false,
   moveSuggestionRequest = null,
   onMoveRequestHandled,
@@ -238,6 +241,11 @@ export function VNStage({
     .map((p) => p.characterId)
     .sort()
     .join(",");
+
+  const [delivery, setDelivery] = usePlayerDelivery(
+    JSON.stringify([saveId, participantIdsKey, activeScenario?.id, isRemoteCall, isNarratorMode]),
+    isRestored, isRemoteCall
+  );
 
   // Nearby NPCs in the same location who aren't in the chat yet (cap group at 3, disabled on remote calls)
   const invitableNpcs =
@@ -640,7 +648,7 @@ export function VNStage({
       if (showLog || showMemory || showInspector) return;
       if (e.key !== " " && e.key !== "Enter") return;
       const activeTag = document.activeElement?.tagName.toLowerCase();
-      if (activeTag === "input" || activeTag === "textarea" || (observing && activeTag === "button")) return;
+      if (activeTag === "input" || activeTag === "textarea" || activeTag === "select" || activeTag === "button") return;
       if (isTyping || hasMoreBeats) {
         e.preventDefault();
         handleAdvanceBeat();
@@ -716,6 +724,7 @@ export function VNStage({
     options?: { requestedMoveLocationId?: string }
   ) {
     const trimmed = rawMessage.trim();
+    const cues = !isNarratorMode && (delivery.mood || delivery.expression) ? delivery : undefined;
     if (!trimmed || inputLocked) return;
 
     setSending(true);
@@ -736,6 +745,7 @@ export function VNStage({
           body: JSON.stringify({
             participantIds: participants.map((p) => p.characterId),
             message: trimmed,
+            delivery: cues,
             encounterId: joinedId.current,
             targetSpeakerId: target || undefined,
             chainId: requestId,
@@ -763,6 +773,7 @@ export function VNStage({
           body: JSON.stringify({
             characterId: activeSpeaker.characterId,
             message: trimmed,
+            delivery: cues,
             ...(isRemoteCall ? { isRemoteCall: true } : {}),
             ...(options?.requestedMoveLocationId
               ? { requestedMoveLocationId: options.requestedMoveLocationId }
@@ -1634,7 +1645,10 @@ export function VNStage({
                       </button>
                     )}
                   </div>
-                ) : <form
+                ) : <>
+                  {!isNarratorMode && <PlayerDeliverySelector value={delivery} change={setDelivery}
+                    thai={language === "th"} voiceOnly={isRemoteCall} disabled={sending} />}
+                  <form
                   onSubmit={(e) => {
                     if (isNarratorMode && !input.trim()) {
                       e.preventDefault();
@@ -1697,7 +1711,7 @@ export function VNStage({
                   >
                     {isNarratorMode ? "DIRECT" : "SEND"}
                   </button>
-                </form>}
+                </form></>}
               </div>
 
               {/* Right Column: Regen Button & Beat Counter (desktop only) */}
@@ -1806,7 +1820,10 @@ export function VNStage({
                         </span>
                       </div>
                       {entry.role === "user" ? (
-                        <p className="text-neutral-100">{entry.rawText}</p>
+                        <>
+                          {entry.delivery && <p className="text-xs text-cyan-200">{deliveryLabel(entry.delivery, language === "th")}</p>}
+                          <p className="text-neutral-100">{entry.rawText}</p>
+                        </>
                       ) : entry.beats && entry.beats.length > 0 ? (
                         <div className="space-y-1.5">
                           {entry.beats.map((b, i) => (

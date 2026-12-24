@@ -13,7 +13,7 @@ import type {
 import { createApp } from "../src/app.ts";
 import { createClock } from "../src/engine/clock.ts";
 import { parseTagTurn, parseToolTurn } from "../src/engine/parser.ts";
-import { buildPromptMessages } from "../src/engine/prompt.ts";
+import { buildPromptMessages, DEFAULT_CONTEXT_SETTINGS } from "../src/engine/prompt.ts";
 import { computeCallPickupChance } from "../src/engine/worldState.ts";
 import { ConfigManager } from "../src/engine/configManager.ts";
 import type {
@@ -329,7 +329,7 @@ describe("Remote Call, Night Pickup Rolls, & Come-Over Feature", () => {
         lastInteractedMinute: null,
       };
 
-      const built = buildPromptMessages({
+      const input: Parameters<typeof buildPromptMessages>[0] = {
         preset,
         character: char,
         characterState: state,
@@ -357,7 +357,25 @@ describe("Remote Call, Night Pickup Rolls, & Come-Over Feature", () => {
         characterLocationId: "dorm",
         characterLocationName: "Dormitory",
         priorMissedCallsTonight: 2,
-      });
+      };
+      const built = buildPromptMessages(input);
+      for (const controlMode of ["tags", "tools"] as const) {
+        const tight = buildPromptMessages({
+          ...input, isRemoteCall: false, delivery: { mood: "sad", expression: "forced_smile" },
+          responseLanguage: "th", playerMessage: "ไม่เป็นไร",
+          preset: { ...preset, controlMode,
+            context: { ...DEFAULT_CONTEXT_SETTINGS, ...preset.context, maxContextTokens: 1024 },
+            blocks: [...preset.blocks, { id: "late", role: "system", name: "Late", enabled: true,
+              content: "The player usually sounds cheerful." }] },
+          history: [{ id: 1, characterId: "hana", role: "user", locationId: "office",
+            day: 1, formattedTime: "08:15", rawText: "Earlier conversation ".repeat(5000) }],
+        });
+        expect(tight.trimmedHistoryCount).toBe(1);
+        expect(tight.messages.at(-1)?.content).toContain("Expression: Forced smile");
+        expect(tight.messages.some(m => m.content.includes("usually sounds cheerful"))).toBe(true);
+        expect(tight.messages.some(m => m.role === "user" && m.content.includes("Tone: Sad")
+          && m.content.endsWith("ไม่เป็นไร"))).toBe(true);
+      }
 
       const joined = built.messages.map((m) => m.content).join("\n");
       expect(joined).toContain("[Long-Distance Comms Call Active]");
@@ -489,10 +507,14 @@ describe("Remote Call, Night Pickup Rolls, & Come-Over Feature", () => {
         body: JSON.stringify({
           characterId: "hana",
           message: "Could you come over to Command Office?",
+          delivery: { mood: "playful", expression: "glare" },
           isRemoteCall: true,
         }),
       });
       const turnData = (await turnRes.json()) as ChatTurnResult;
+      const callPrompt = turnData.debug!.messages.map(m => m.content).join(" ");
+      expect(callPrompt).toContain("light, teasing tone");
+      expect(callPrompt).not.toContain("hard, confrontational stare");
       expect(turnData.comeOverSuggestion?.targetLocationId).toBe("office");
       expect(turnData.comeOverSuggestion?.reason).toContain("Command Office");
 

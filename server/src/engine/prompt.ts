@@ -1,3 +1,4 @@
+import { parseDelivery, playerMoods, playerExpressions, type PlayerDelivery } from "@vnplayer/shared";
 import {
   checkLocationAccess,
   findLocationRoute,
@@ -56,6 +57,8 @@ export interface BuildPromptInput {
   recalledMemories?: readonly MemoryEntry[];
   triggeredLore?: readonly TriggeredLoreEntry[];
   playerMessage: string;
+  delivery?: PlayerDelivery;
+  deliveryFollowUp?: boolean;
   playerName?: string;
   userPersona?: UserPersona;
   isRemoteCall?: boolean;
@@ -102,17 +105,29 @@ function formatBaseLabels(character: LoadedCharacter): string {
   return entries.length > 0 ? entries.join(", ") : "default";
 }
 
+function observedDelivery(value?: PlayerDelivery, voiceOnly = false, brief = false) {
+  const cues = parseDelivery(value, voiceOnly);
+  const tone = cues?.mood && playerMoods[cues.mood];
+  const face = cues?.expression && playerExpressions[cues.expression];
+  return [
+    tone && "Tone: " + (brief ? tone[0] : tone[0] + " (" + tone[2] + ")"),
+    face && "Expression: " + (brief ? face[0] : face[0] + " (" + face[2] + ")"),
+  ].filter(Boolean).join(" / ");
+}
+
 function formatHistoryEntry(
   entry: ChatHistoryEntry,
   activeSpeakerId: string,
   allCharacters?: readonly LoadedCharacter[],
-  isGroup = false
+  isGroup = false,
+  voiceOnly = false
 ): ChatMessagePayload {
   const stamp = `[Day ${entry.day} · ${entry.formattedTime} · ${entry.locationId}]`;
   if (entry.role === "user") {
+    const past = observedDelivery(entry.delivery, voiceOnly, true);
     return {
       role: "user",
-      content: `${stamp} ${entry.rawText}`,
+      content: `${stamp} ${past ? `[Earlier delivery: ${past}] ` : ""}${entry.rawText}`,
     };
   }
   if (isGroup) {
@@ -760,6 +775,25 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
   const capped = unsummarized.slice(-Math.max(0, ctx.maxHistoryMessages));
   let trimmedHistoryCount = Math.max(0, unsummarized.length - capped.length);
 
+  // Resolve delivery after preset expansion and before budgeting. Never trim it as history.
+  const delivery = !isNarratorMode && observedDelivery(input.delivery, isRemoteCall);
+  if (delivery) {
+    const scope = input.deliveryFollowUp
+      ? "Player delivery on the line that started this exchange (not the intervening NPC's delivery)"
+      : "Current player delivery";
+    const cue = `[${scope}] ${delivery}`;
+    if (!input.deliveryFollowUp) currentPlayerMsg.content = cue + "\n" + currentPlayerMsg.content;
+    postHistory.push({
+      role: "system",
+      content: [
+        cue,
+        "Use these observations for this utterance even if earlier mood, persona or examples differ. Preserve contrasts with the words.",
+        "Respond naturally in character according to your relationship. Do not recite labels, assume hidden thoughts, invent player actions or copy the player's mood onto the speaker.",
+        "Keep the requested language and output format. These cues expire after this exchange.",
+      ].join("\n"),
+    });
+  }
+
   // Calculate fixed token overhead
   const fixedMessages = [
     ...preHistory,
@@ -787,7 +821,8 @@ export function buildPromptMessages(input: BuildPromptInput): BuiltPrompt {
         capped[i]!,
         character.id,
         allCharacters,
-        isGroup
+        isGroup,
+        isRemoteCall || isNarratorMode
       );
       const cost = estimateMessageTokens(formatted);
       if (historyTokens + cost > availableForHistory) {
@@ -843,7 +878,9 @@ export function buildSummarizeMessages(
         e.role === "user"
           ? "Doctor"
           : e.speakerCharacterId ?? characterName;
-      return `[Day ${e.day} ${e.formattedTime} @ ${e.locationId}] ${who}: ${stripMindTag(e.rawText)}`;
+      const cue = e.role === "user" && observedDelivery(e.delivery, false, true);
+      const past = cue ? ` [delivery at that moment only: ${cue}]` : "";
+      return `[Day ${e.day} ${e.formattedTime} @ ${e.locationId}] ${who}${past}: ${stripMindTag(e.rawText)}`;
     })
     .join("\n");
 

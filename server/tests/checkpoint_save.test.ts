@@ -122,7 +122,7 @@ describe("Checkpoint Saves", () => {
       const t1 = await app.request("/api/chat/turn", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ characterId: "texas", message: "Before checkpoint" }),
+        body: JSON.stringify({ characterId: "texas", message: "Before checkpoint", delivery: { mood: "worried" } }),
       });
       expect(t1.status).toBe(200);
 
@@ -185,6 +185,7 @@ describe("Checkpoint Saves", () => {
       ).json()) as { history: Array<{ rawText: string }>; characterState: { trust: number } };
       expect(histAtCheckpoint.history.length).toBe(2); // only Turn 1!
       expect(histAtCheckpoint.history[0]!.rawText).toBe("Before checkpoint");
+      expect(histAtCheckpoint.history[0]).toMatchObject({ delivery: { mood: "worried" } });
       expect(histAtCheckpoint.characterState.trust).toBe(15);
     } finally {
       await rm(dir, { recursive: true, force: true });

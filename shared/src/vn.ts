@@ -127,10 +127,11 @@ export interface VNTurnResponse {
 }
 
 export interface ChatHistoryEntry {
+  delivery?: import("./playerDelivery.ts").PlayerDelivery;
   id: number;
   characterId: string;
   speakerCharacterId?: string;
-  role: "user" | "assistant";
+  role: "user" | "assistant" | "system";
   rawText: string;
   beats?: VNBeat[];
   locationId: string;

@@ -113,6 +113,7 @@ function writePersistedTalkSession(session: PersistedTalkSession): void {
 function clearPersistedTalkSession(): void {
   try {
     localStorage.removeItem(TALK_SESSION_KEY);
+    sessionStorage.removeItem("vn.delivery");
   } catch {
     // ignore storage errors
   }
@@ -839,6 +840,7 @@ export function App() {
         activeNpc ? (
           <VNStage
             key={scenarioLaunch?.key ?? activeNpc.characterId}
+            saveId={scene.saveId}
             npc={activeNpc}
             initialParticipants={
               scenarioLaunch?.participants ??

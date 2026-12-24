@@ -175,6 +175,7 @@ describe("Narrator Scenario Mode", () => {
         body: JSON.stringify({
           participantIds: ["texas", "ines"],
           targetSpeakerId: "texas",
+          delivery: { mood: "angry", expression: "glare" },
           message: "Thunder rumbles outside and the bar lights flicker briefly.",
         }),
       });
@@ -183,6 +184,7 @@ describe("Narrator Scenario Mode", () => {
       expect(turnData.turns.length).toBe(2);
 
       // Prompt explicitly tells operators that Doctor is NOT present and frames cue as Narrator
+      expect(capturedPrompts.join(" ")).not.toContain("[Current player delivery]");
       expect(capturedPrompts[0]).toContain("NOT physically present in this scene");
       expect(capturedPrompts[0]).toContain("[NARRATOR / STAGE DIRECTION] Thunder rumbles outside");
 
